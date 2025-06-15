@@ -23,6 +23,8 @@ export const users = pgTable("users", {
   firstName: text("first_name"),
   lastName: text("last_name"),
   profileImageUrl: text("profile_image_url"),
+  phoneNumber: text("phone_number"),
+  telegramUsername: text("telegram_username"),
   userType: text("user_type", { enum: ["student", "teacher", "professional", "parent"] }).notNull(),
   focusArea: text("focus_area"), // 'productivity' | 'habits' | 'learning' etc.
   profileImage: text("profile_image"), // URL or emoji

@@ -11,12 +11,14 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { CheckCircle, AlertCircle, User, Sparkles, Heart } from "lucide-react";
+import { CheckCircle, AlertCircle, User, Sparkles, Heart, Phone, MessageCircle } from "lucide-react";
 import { useTelegram } from "@/hooks/use-telegram";
 
 const signupSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters").max(30, "Username must be less than 30 characters"),
   fullName: z.string().min(2, "Full name must be at least 2 characters"),
+  phoneNumber: z.string().min(10, "Please enter a valid phone number").regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format"),
+  telegramUsername: z.string().min(3, "Telegram username is required").regex(/^[a-zA-Z0-9_]+$/, "Invalid Telegram username"),
 });
 
 type SignupForm = z.infer<typeof signupSchema>;
@@ -33,6 +35,8 @@ export default function Signup() {
     defaultValues: {
       username: "",
       fullName: telegramUser?.first_name ? `${telegramUser.first_name} ${telegramUser.last_name || ''}`.trim() : "",
+      phoneNumber: "",
+      telegramUsername: telegramUser?.username || "",
     },
   });
 
@@ -66,6 +70,8 @@ export default function Signup() {
         fullName: data.fullName,
         firstName: telegramUser?.first_name || data.fullName.split(' ')[0],
         lastName: telegramUser?.last_name || data.fullName.split(' ').slice(1).join(' ') || null,
+        phoneNumber: data.phoneNumber,
+        telegramUsername: data.telegramUsername,
         userType: 'student',
         hasCompletedOnboarding: false,
         consentToShare: false,
@@ -262,9 +268,66 @@ export default function Signup() {
                 </motion.div>
 
                 <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.8 }}
+                >
+                  <FormField
+                    control={form.control}
+                    name="phoneNumber"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-2 text-gray-700 font-semibold">
+                          <span className="text-lg">📱</span>
+                          Phone Number
+                        </FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="+1234567890" 
+                            {...field}
+                            className="border-2 border-gray-200 focus:border-[#f20789] transition-colors duration-200 rounded-lg h-12"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.9 }}
+                >
+                  <FormField
+                    control={form.control}
+                    name="telegramUsername"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-2 text-gray-700 font-semibold">
+                          <span className="text-lg">💬</span>
+                          Telegram Username
+                        </FormLabel>
+                        <FormControl>
+                          <div className="relative">
+                            <div className="absolute left-3 top-4 text-gray-500 font-semibold">@</div>
+                            <Input 
+                              placeholder="your_telegram_username" 
+                              {...field}
+                              className="pl-8 border-2 border-gray-200 focus:border-[#f20789] transition-colors duration-200 rounded-lg h-12"
+                            />
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </motion.div>
+
+                <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.8 }}
+                  transition={{ delay: 1.0 }}
                 >
                   <Button 
                     type="submit" 

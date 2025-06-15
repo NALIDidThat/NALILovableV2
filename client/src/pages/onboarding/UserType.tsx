@@ -50,7 +50,7 @@ export default function OnboardingUserType() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-50 p-6">
+    <div className="min-h-screen bg-nali-neon-pulse-animated p-6">
       <div className="max-w-md mx-auto">
         {/* Header */}
         <motion.div
@@ -58,10 +58,10 @@ export default function OnboardingUserType() {
           animate={{ opacity: 1, x: 0 }}
           className="flex items-center mb-8"
         >
-          <button onClick={handleBack} className="p-2 -ml-2 rounded-lg">
-            <ArrowLeft className="text-gray-600" size={24} />
+          <button onClick={handleBack} className="p-2 -ml-2 rounded-lg hover:bg-white/20">
+            <ArrowLeft className="text-white" size={24} />
           </button>
-          <h1 className="text-2xl font-bold text-gray-900 ml-4">About You</h1>
+          <h1 className="text-2xl font-bold text-white ml-4 drop-shadow-lg">About You</h1>
         </motion.div>
 
         {/* Progress indicator */}
@@ -71,11 +71,11 @@ export default function OnboardingUserType() {
           className="flex justify-center mb-8"
         >
           <div className="flex space-x-2">
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-            <div className="w-8 h-2 bg-primary rounded-full"></div>
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
+            <div className="w-8 h-2 bg-white/30 rounded-full"></div>
+            <div className="w-8 h-2 bg-nali-tertiary-light rounded-full shadow-lg"></div>
+            <div className="w-8 h-2 bg-white/30 rounded-full"></div>
+            <div className="w-8 h-2 bg-white/30 rounded-full"></div>
+            <div className="w-8 h-2 bg-white/30 rounded-full"></div>
           </div>
         </motion.div>
 

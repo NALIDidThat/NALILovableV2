@@ -3,51 +3,75 @@
 @tailwind utilities;
 
 :root {
+  /* NALI Brand Colors */
+  --nali-primary: #F20789;
+  --nali-primary-light: #F45CB1;
+  --nali-primary-dark: #A1055F;
+  --nali-primary-accent: #FF5CA3;
+  
+  --nali-secondary: #6805F2;
+  --nali-secondary-light: #A86CFF;
+  --nali-secondary-dark: #3F03A3;
+  --nali-secondary-accent: #8A33FF;
+  
+  --nali-tertiary: #04ADBF;
+  --nali-tertiary-light: #5FD9E7;
+  --nali-tertiary-dark: #02717B;
+  --nali-tertiary-accent: #2FD2E2;
+  
+  --nali-black: #0A0A0A;
+  --nali-dark-gray: #1E1E2A;
+  --nali-light-gray: #EDEDED;
+  --nali-white: #FFFFFF;
+  
+  /* NALI Gradients */
+  --nali-aurora: linear-gradient(135deg, #F20789, #6805F2, #04ADBF);
+  --nali-neon-pulse: linear-gradient(135deg, #F20789, #8A33FF);
+  --nali-futurewater: linear-gradient(135deg, #04ADBF, #5FD9E7, #F20789);
+  
+  /* Shadcn Integration */
   --background: hsl(0, 0%, 100%);
-  --foreground: hsl(20, 14.3%, 4.1%);
-  --muted: hsl(60, 4.8%, 95.9%);
-  --muted-foreground: hsl(25, 5.3%, 44.7%);
+  --foreground: hsl(220, 16%, 4%);
+  --muted: hsl(208, 7%, 93%);
+  --muted-foreground: hsl(210, 6%, 44%);
   --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(20, 14.3%, 4.1%);
+  --popover-foreground: hsl(220, 16%, 4%);
   --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(20, 14.3%, 4.1%);
-  --border: hsl(20, 5.9%, 90%);
-  --input: hsl(20, 5.9%, 90%);
-  --primary: hsl(332, 91%, 50%);
+  --card-foreground: hsl(220, 16%, 4%);
+  --border: hsl(208, 7%, 87%);
+  --input: hsl(208, 7%, 87%);
+  --primary: hsl(326, 90%, 48%);
   --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(154, 69%, 45%);
-  --secondary-foreground: hsl(24, 9.8%, 10%);
-  --accent: hsl(332, 91%, 50%);
+  --secondary: hsl(257, 89%, 49%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --accent: hsl(187, 96%, 38%);
   --accent-foreground: hsl(0, 0%, 100%);
-  --destructive: hsl(0, 84.2%, 60.2%);
-  --destructive-foreground: hsl(60, 9.1%, 97.8%);
-  --ring: hsl(20, 14.3%, 4.1%);
-  --radius: 0.5rem;
-  --pending: hsl(218, 11%, 65%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(326, 90%, 48%);
+  --radius: 0.75rem;
 }
 
 .dark {
-  --background: hsl(240, 10%, 3.9%);
+  --background: hsl(225, 20%, 8%);
   --foreground: hsl(0, 0%, 98%);
-  --muted: hsl(240, 3.7%, 15.9%);
-  --muted-foreground: hsl(240, 5%, 64.9%);
-  --popover: hsl(240, 10%, 3.9%);
+  --muted: hsl(225, 15%, 15%);
+  --muted-foreground: hsl(225, 8%, 65%);
+  --popover: hsl(225, 20%, 8%);
   --popover-foreground: hsl(0, 0%, 98%);
-  --card: hsl(240, 10%, 3.9%);
+  --card: hsl(225, 18%, 12%);
   --card-foreground: hsl(0, 0%, 98%);
-  --border: hsl(240, 3.7%, 15.9%);
-  --input: hsl(240, 3.7%, 15.9%);
-  --primary: hsl(332, 91%, 50%);
+  --border: hsl(225, 15%, 20%);
+  --input: hsl(225, 15%, 20%);
+  --primary: hsl(326, 90%, 48%);
   --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(154, 69%, 45%);
+  --secondary: hsl(257, 89%, 49%);
   --secondary-foreground: hsl(0, 0%, 98%);
-  --accent: hsl(332, 91%, 50%);
+  --accent: hsl(187, 96%, 38%);
   --accent-foreground: hsl(0, 0%, 100%);
-  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive: hsl(0, 62%, 51%);
   --destructive-foreground: hsl(0, 0%, 98%);
-  --ring: hsl(240, 4.9%, 83.9%);
-  --radius: 0.5rem;
-  --pending: hsl(218, 11%, 65%);
+  --ring: hsl(326, 90%, 48%);
 }
 
 @layer base {
@@ -62,8 +86,52 @@
 }
 
 @layer utilities {
+  /* NALI Color Utilities */
+  .bg-nali-primary { background-color: var(--nali-primary); }
+  .bg-nali-primary-light { background-color: var(--nali-primary-light); }
+  .bg-nali-primary-dark { background-color: var(--nali-primary-dark); }
+  .bg-nali-primary-accent { background-color: var(--nali-primary-accent); }
+  
+  .bg-nali-secondary { background-color: var(--nali-secondary); }
+  .bg-nali-secondary-light { background-color: var(--nali-secondary-light); }
+  .bg-nali-secondary-dark { background-color: var(--nali-secondary-dark); }
+  .bg-nali-secondary-accent { background-color: var(--nali-secondary-accent); }
+  
+  .bg-nali-tertiary { background-color: var(--nali-tertiary); }
+  .bg-nali-tertiary-light { background-color: var(--nali-tertiary-light); }
+  .bg-nali-tertiary-dark { background-color: var(--nali-tertiary-dark); }
+  .bg-nali-tertiary-accent { background-color: var(--nali-tertiary-accent); }
+  
+  .text-nali-primary { color: var(--nali-primary); }
+  .text-nali-secondary { color: var(--nali-secondary); }
+  .text-nali-tertiary { color: var(--nali-tertiary); }
+  .text-nali-black { color: var(--nali-black); }
+  .text-nali-dark-gray { color: var(--nali-dark-gray); }
+  
+  .border-nali-primary { border-color: var(--nali-primary); }
+  .border-nali-secondary { border-color: var(--nali-secondary); }
+  .border-nali-tertiary { border-color: var(--nali-tertiary); }
+  
+  /* NALI Gradient Backgrounds */
+  .bg-nali-aurora { background: var(--nali-aurora); }
+  .bg-nali-neon-pulse { background: var(--nali-neon-pulse); }
+  .bg-nali-futurewater { background: var(--nali-futurewater); }
+  
+  /* Enhanced Gradient Animations */
+  .bg-nali-aurora-animated {
+    background: linear-gradient(135deg, #F20789, #6805F2, #04ADBF);
+    background-size: 300% 300%;
+    animation: gradientShift 6s ease infinite;
+  }
+  
+  .bg-nali-neon-pulse-animated {
+    background: linear-gradient(135deg, #F20789, #8A33FF);
+    background-size: 200% 200%;
+    animation: gradientPulse 4s ease infinite;
+  }
+  
   .milestone-line {
-    background: linear-gradient(to bottom, hsl(154, 69%, 45%) 0%, hsl(154, 69%, 45%) 40%, hsl(229, 8%, 88%) 40%, hsl(229, 8%, 88%) 100%);
+    background: linear-gradient(to bottom, var(--nali-tertiary) 0%, var(--nali-tertiary) 40%, var(--nali-light-gray) 40%, var(--nali-light-gray) 100%);
   }
 }
 
@@ -86,6 +154,17 @@
   0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
   40% { transform: translateY(-10px); }
   60% { transform: translateY(-5px); }
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes gradientPulse {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
 }
 
 .animate-slide-up {

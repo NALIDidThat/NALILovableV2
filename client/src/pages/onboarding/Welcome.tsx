@@ -13,7 +13,7 @@ export default function Welcome() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-50 p-6">
+    <div className="min-h-screen bg-nali-aurora-animated p-6">
       <div className="max-w-md mx-auto">
         {/* Progress indicator */}
         <motion.div
@@ -22,11 +22,11 @@ export default function Welcome() {
           className="flex justify-center mb-8 mt-8"
         >
           <div className="flex space-x-2">
-            <div className="w-8 h-2 bg-primary rounded-full"></div>
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
+            <div className="w-8 h-2 bg-nali-primary rounded-full shadow-lg"></div>
+            <div className="w-8 h-2 bg-white/30 rounded-full"></div>
+            <div className="w-8 h-2 bg-white/30 rounded-full"></div>
+            <div className="w-8 h-2 bg-white/30 rounded-full"></div>
+            <div className="w-8 h-2 bg-white/30 rounded-full"></div>
           </div>
         </motion.div>
 
@@ -38,10 +38,10 @@ export default function Welcome() {
           className="text-center mb-8"
         >
           <div className="mb-6">
-            <Target className="text-primary mx-auto mb-4" size={60} />
+            <Target className="text-white mx-auto mb-4 drop-shadow-lg" size={60} />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">Welcome to NALI</h1>
-          <p className="text-gray-600 text-lg leading-relaxed">
+          <h1 className="text-3xl font-bold text-white mb-4 drop-shadow-lg">Welcome to NALI</h1>
+          <p className="text-white/90 text-lg leading-relaxed drop-shadow-md">
             Your personal accountability platform that helps you achieve goals through community support and meaningful connections.
           </p>
         </motion.div>
@@ -53,27 +53,27 @@ export default function Welcome() {
           transition={{ delay: 0.4 }}
           className="space-y-4 mb-8"
         >
-          <div className="flex items-center space-x-4 bg-white/80 rounded-lg p-4">
-            <Target className="text-primary flex-shrink-0" size={24} />
+          <div className="flex items-center space-x-4 bg-white/20 backdrop-blur-sm rounded-xl p-4 border border-white/30">
+            <Target className="text-nali-tertiary-light flex-shrink-0" size={24} />
             <div>
-              <h3 className="font-semibold text-gray-900">Personalized Goals</h3>
-              <p className="text-sm text-gray-600">Set and track meaningful objectives tailored to you</p>
+              <h3 className="font-semibold text-white">Personalized Goals</h3>
+              <p className="text-sm text-white/80">Set and track meaningful objectives tailored to you</p>
             </div>
           </div>
           
-          <div className="flex items-center space-x-4 bg-white/80 rounded-lg p-4">
-            <Users className="text-primary flex-shrink-0" size={24} />
+          <div className="flex items-center space-x-4 bg-white/20 backdrop-blur-sm rounded-xl p-4 border border-white/30">
+            <Users className="text-nali-secondary-light flex-shrink-0" size={24} />
             <div>
-              <h3 className="font-semibold text-gray-900">Accountability Partners</h3>
-              <p className="text-sm text-gray-600">Connect with like-minded people for mutual support</p>
+              <h3 className="font-semibold text-white">Accountability Partners</h3>
+              <p className="text-sm text-white/80">Connect with like-minded people for mutual support</p>
             </div>
           </div>
           
-          <div className="flex items-center space-x-4 bg-white/80 rounded-lg p-4">
-            <MessageCircle className="text-primary flex-shrink-0" size={24} />
+          <div className="flex items-center space-x-4 bg-white/20 backdrop-blur-sm rounded-xl p-4 border border-white/30">
+            <MessageCircle className="text-nali-primary-light flex-shrink-0" size={24} />
             <div>
-              <h3 className="font-semibold text-gray-900">Real-time Updates</h3>
-              <p className="text-sm text-gray-600">Stay motivated with progress notifications</p>
+              <h3 className="font-semibold text-white">Real-time Updates</h3>
+              <p className="text-sm text-white/80">Stay motivated with progress notifications</p>
             </div>
           </div>
         </motion.div>
@@ -86,12 +86,11 @@ export default function Welcome() {
         >
           <Button 
             onClick={handleStart}
-            className="w-full h-12 text-lg"
-            style={{ backgroundColor: '#f20789' }}
+            className="w-full h-12 text-lg bg-white text-nali-primary hover:bg-white/90 font-bold shadow-lg"
           >
             Let's Get Started
           </Button>
-          <p className="text-xs text-gray-500 text-center mt-3">
+          <p className="text-xs text-white/70 text-center mt-3">
             Takes 2-3 minutes to personalize your experience
           </p>
         </motion.div>

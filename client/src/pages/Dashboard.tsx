@@ -142,7 +142,7 @@ export default function Dashboard() {
       </div>
 
       {/* Partnership Status */}
-      {(userChallenge as any)?.partnerTelegramUsername && (
+      {(userActivity as any)?.partnerTelegramUsername && (
         <div className="px-6 pb-8">
           <div className="bg-purple-50 border border-purple-200 rounded-xl p-4">
             <div className="flex items-center space-x-3">
@@ -151,7 +151,7 @@ export default function Dashboard() {
               </div>
               <div className="flex-1">
                 <h4 className="font-semibold text-gray-900">Accountability Partner</h4>
-                <p className="text-sm text-gray-600">@{(userChallenge as any)?.partnerTelegramUsername}</p>
+                <p className="text-sm text-gray-600">@{(userActivity as any)?.partnerTelegramUsername}</p>
               </div>
               <div className="text-green-500">
                 <div className="w-2 h-2 bg-green-500 rounded-full"></div>

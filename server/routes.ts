@@ -160,6 +160,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Alias route for frontend compatibility
+  app.get("/api/user-activity/user/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const userActivityDetails = await storage.getUserActivityWithDetails(userId);
+      if (!userActivityDetails) {
+        return res.status(404).json({ error: "No active activity found" });
+      }
+
+      res.json(userActivityDetails);
+    } catch (error) {
+      console.error("Get user activity error:", error);
+      res.status(500).json({ error: "Failed to get user activity" });
+    }
+  });
+
+  // Create user activity (alias for frontend compatibility)
+  app.post("/api/user-activity", async (req, res) => {
+    try {
+      const userActivity = await storage.createUserActivity(req.body);
+      
+      // Create initial milestones for the activity
+      const activity = await storage.getActivity(userActivity.activityId);
+      if (activity) {
+        for (let i = 1; i <= activity.totalMilestones; i++) {
+          await storage.createMilestone({
+            userActivityId: userActivity.id,
+            dayNumber: i,
+            title: `Day ${i}`,
+            description: `Complete day ${i} of ${activity.title}`,
+            status: "pending",
+          });
+        }
+      }
+      
+      res.json({ userActivity });
+    } catch (error) {
+      console.error("Create user activity error:", error);
+      res.status(400).json({ error: "Invalid activity data" });
+    }
+  });
+
   // Update milestone status
   app.patch("/api/milestones/:id", async (req, res) => {
     try {

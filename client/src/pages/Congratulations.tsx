@@ -30,7 +30,7 @@ export default function Congratulations() {
           title: "Access granted!",
           description: "Welcome to your dashboard!",
         });
-        setLocation("/user-type");
+        setLocation("/activity-assignment");
       } else {
         toast({
           title: "Incorrect password",

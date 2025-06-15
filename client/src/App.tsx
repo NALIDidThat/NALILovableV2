@@ -11,6 +11,7 @@ import Interest from "@/pages/Interest";
 import ChallengeAssignment from "@/pages/ChallengeAssignment";
 import AccountabilityPartner from "@/pages/AccountabilityPartner";
 import Dashboard from "@/pages/Dashboard";
+import TestBot from "@/pages/TestBot";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -23,6 +24,7 @@ function Router() {
       <Route path="/challenge-assignment" component={ChallengeAssignment} />
       <Route path="/accountability-partner" component={AccountabilityPartner} />
       <Route path="/dashboard" component={Dashboard} />
+      <Route path="/test-bot" component={TestBot} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -108,38 +108,38 @@ class TelegramBotService {
         };
       }
 
-      // Validate chat ID before sending
-      if (!partner.telegramId || isNaN(partner.telegramId)) {
+      // Always use invitation links instead of direct messages to avoid "chat not found" errors
+      const invitationCode = Math.random().toString(36).substring(2, 15);
+      
+      // Find the requester user ID
+      const requester = await storage.getUserByUsername(requesterUsername);
+      
+      // Only create invitation if we have a valid requester
+      if (!requester?.id) {
         return {
           success: false,
-          error: `Invalid Telegram ID for @${partnerUsername}. They need to restart the bot.`
+          error: `Requester @${requesterUsername} not found. They need to register first.`
         };
       }
 
-      const message = `🤝 <b>Accountability Partner Invitation</b>
+      await storage.createPartnershipInvitation({
+        requesterId: requester.id,
+        invitationCode: invitationCode,
+        activityId: 1,
+        invitationType: 'username',
+        partnerUsername: partnerUsername,
+        status: 'pending',
+      });
 
-<b>${requesterName}</b> (@${requesterUsername}) wants you to be their accountability partner!
-
-<b>Activity:</b> ${activityTitle}
-
-As accountability partners, you'll:
-• Receive updates on each other's progress
-• Celebrate milestones together
-• Support each other's journey
-
-What would you like to do?`;
-
-      const keyboard = {
-        inline_keyboard: [
-          [
-            { text: '✅ Accept', callback_data: `accept_${invitationId}` },
-            { text: '❌ Decline', callback_data: `decline_${invitationId}` }
-          ]
-        ]
+      const botUsername = process.env.TELEGRAM_BOT_USERNAME || 'NALIAccountabilityBot';
+      const inviteLink = `https://t.me/${botUsername}?start=invite_${invitationCode}`;
+      
+      return { 
+        success: true, 
+        inviteLink,
+        message: `Share this invitation link with @${partnerUsername}: ${inviteLink}`,
+        requiresManualShare: true
       };
-
-      await this.sendMessage(partner.telegramId, message, keyboard);
-      return { success: true, message: 'Invitation sent successfully!' };
     } catch (error) {
       console.error('Failed to send accountability partner invitation:', error);
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error occurred' };

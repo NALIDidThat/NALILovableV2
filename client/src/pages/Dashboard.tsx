@@ -148,7 +148,7 @@ export default function Dashboard() {
 
       {/* Partnership Section */}
       <div className="px-6 pb-8">
-        {partnershipData?.partner ? (
+        {(partnershipData as any)?.partner ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -157,12 +157,12 @@ export default function Dashboard() {
           >
             <div className="flex items-center space-x-3">
               <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold">
-                {partnershipData.partner.fullName?.charAt(0) || partnershipData.partner.username?.charAt(0) || 'P'}
+                {(partnershipData as any).partner.fullName?.charAt(0) || (partnershipData as any).partner.username?.charAt(0) || 'P'}
               </div>
               <div className="flex-1">
                 <h4 className="font-semibold text-gray-900">Accountability Partner</h4>
                 <p className="text-sm text-gray-600">
-                  {partnershipData.partner.fullName || `@${partnershipData.partner.username}`}
+                  {(partnershipData as any).partner.fullName || `@${(partnershipData as any).partner.username}`}
                 </p>
                 <div className="flex items-center space-x-2 mt-1">
                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>

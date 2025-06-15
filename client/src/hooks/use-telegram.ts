@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode, createElement } from 'react';
+import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { initTelegramWebApp, getTelegramWebApp, TelegramWebApp } from '@/lib/telegram';
 
 interface TelegramContextType {
@@ -32,7 +32,7 @@ export function TelegramProvider({ children }: { children: ReactNode }) {
 
   const contextValue = { webApp, user, isReady };
   
-  return createElement(
+  return React.createElement(
     TelegramContext.Provider,
     { value: contextValue },
     children

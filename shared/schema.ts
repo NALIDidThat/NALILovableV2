@@ -97,6 +97,21 @@ export const milestoneCompletions = pgTable("milestone_completions", {
   completedAt: timestamp("completed_at").defaultNow().notNull(),
 });
 
+// Partnership invitations tracking
+export const partnershipInvitations = pgTable("partnership_invitations", {
+  id: serial("id").primaryKey(),
+  invitationCode: varchar("invitation_code").notNull().unique(),
+  requesterId: varchar("requester_id").references(() => users.id).notNull(),
+  responderId: varchar("responder_id").references(() => users.id),
+  activityId: integer("activity_id").references(() => activities.id).notNull(),
+  status: text("status", { enum: ["pending", "accepted", "declined", "expired"] }).notNull().default("pending"),
+  invitationType: text("invitation_type", { enum: ["username", "link"] }).notNull(),
+  partnerUsername: text("partner_username"), // For username-based invitations
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  respondedAt: timestamp("responded_at"),
+  expiresAt: timestamp("expires_at"),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
@@ -138,6 +153,12 @@ export const insertMilestoneCompletionSchema = createInsertSchema(milestoneCompl
   completedAt: true,
 });
 
+export const insertPartnershipInvitationSchema = createInsertSchema(partnershipInvitations).omit({
+  id: true,
+  createdAt: true,
+  respondedAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -161,3 +182,6 @@ export type InsertUserChallenge = z.infer<typeof insertUserChallengeSchema>;
 
 export type MilestoneCompletion = typeof milestoneCompletions.$inferSelect;
 export type InsertMilestoneCompletion = z.infer<typeof insertMilestoneCompletionSchema>;
+
+export type PartnershipInvitation = typeof partnershipInvitations.$inferSelect;
+export type InsertPartnershipInvitation = z.infer<typeof insertPartnershipInvitationSchema>;

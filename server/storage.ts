@@ -50,6 +50,12 @@ export interface IStorage {
   createMilestone(milestone: InsertMilestone): Promise<Milestone>;
   updateMilestone(id: number, updates: Partial<Milestone>): Promise<Milestone | undefined>;
 
+  // Partnership invitation operations
+  createPartnershipInvitation(invitation: InsertPartnershipInvitation): Promise<PartnershipInvitation>;
+  getPartnershipInvitation(invitationCode: string): Promise<PartnershipInvitation | undefined>;
+  updatePartnershipInvitation(id: number, updates: Partial<PartnershipInvitation>): Promise<PartnershipInvitation | undefined>;
+  getUserPartnershipInvitations(userId: string): Promise<PartnershipInvitation[]>;
+
   // Legacy challenge operations
   getChallenge(id: number): Promise<Challenge | undefined>;
   getChallengesByInterest(interest: string): Promise<Challenge[]>;

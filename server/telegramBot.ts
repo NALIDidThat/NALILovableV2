@@ -82,9 +82,26 @@ class TelegramBotService {
       const partner = await this.findUserByUsername(partnerUsername);
       
       if (!partner || partner.telegramId === 0) {
+        // Create invitation link for users who haven't started the bot
+        const invitationCode = Math.random().toString(36).substring(2, 15);
+        
+        await storage.createPartnershipInvitation({
+          requesterId: '', // Will be filled when target accepts
+          invitationCode: invitationCode,
+          activityId: 1, // Default activity
+          invitationType: 'username',
+          partnerUsername: partnerUsername,
+          status: 'pending',
+        });
+
+        const botUsername = process.env.TELEGRAM_BOT_USERNAME || 'NALIAccountabilityBot';
+        const inviteLink = `https://t.me/${botUsername}?start=invite_${invitationCode}`;
+        
         return { 
-          success: false, 
-          error: `@${partnerUsername} needs to start the NALI bot first. They should message /start to your bot on Telegram.` 
+          success: true, 
+          inviteLink,
+          message: `Share this invitation link with @${partnerUsername}: ${inviteLink}`,
+          requiresManualShare: true
         };
       }
 

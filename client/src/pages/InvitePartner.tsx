@@ -44,12 +44,32 @@ export default function InvitePartner() {
         activityId: (userActivity as any)?.activityId
       });
     },
-    onSuccess: () => {
-      toast({
-        title: "Invitation Sent!",
-        description: `Invitation sent to @${username} via Telegram`,
-      });
-      setUsername("");
+    onSuccess: async (response: any) => {
+      const data = await response.json();
+      
+      if (data.success) {
+        if (data.requiresManualShare && data.inviteLink) {
+          // Copy link to clipboard and show it for manual sharing
+          await navigator.clipboard.writeText(data.inviteLink);
+          setInviteLink(data.inviteLink);
+          toast({
+            title: "Share Invitation Link",
+            description: "Link copied! Send it to your partner on Telegram",
+          });
+        } else {
+          toast({
+            title: "Invitation Sent!",
+            description: `Invitation sent to @${username} via Telegram`,
+          });
+          setUsername("");
+        }
+      } else {
+        toast({
+          title: "Failed to Send Invitation", 
+          description: data.error || "Please check the username and try again",
+          variant: "destructive",
+        });
+      }
     },
     onError: (error: any) => {
       toast({

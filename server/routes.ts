@@ -255,6 +255,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get bot information
+  app.get("/api/telegram/bot-info", async (req, res) => {
+    try {
+      const botToken = process.env.TELEGRAM_BOT_TOKEN;
+      const hasToken = !!botToken;
+      
+      let botUsername = "your_bot_username";
+      let botName = "Your Bot";
+      
+      if (hasToken) {
+        try {
+          const response = await fetch(`https://api.telegram.org/bot${botToken}/getMe`);
+          const data = await response.json();
+          if (data.ok) {
+            botUsername = data.result.username;
+            botName = data.result.first_name;
+          }
+        } catch (error) {
+          console.error("Failed to get bot info:", error);
+        }
+      }
+      
+      res.json({
+        hasToken,
+        botUsername,
+        botName,
+        botUrl: `https://t.me/${botUsername}`,
+        webhookConfigured: true,
+      });
+    } catch (error) {
+      console.error("Bot info error:", error);
+      res.status(500).json({ error: "Failed to get bot info" });
+    }
+  });
+
   // Legacy endpoints for backward compatibility
 
   app.post("/api/user-challenges", async (req, res) => {

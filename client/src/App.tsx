@@ -11,6 +11,7 @@ import UserType from "@/pages/UserType";
 import Interest from "@/pages/Interest";
 import ChallengeAssignment from "@/pages/ChallengeAssignment";
 import ActivityAssignment from "@/pages/ActivityAssignment";
+import InvitePartner from "@/pages/InvitePartner";
 import AccountabilityPartner from "@/pages/AccountabilityPartner";
 import Dashboard from "@/pages/Dashboard";
 import TestBot from "@/pages/TestBot";

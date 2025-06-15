@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { ChevronRight, Clock, Target, Users } from "lucide-react";
@@ -66,10 +66,11 @@ export default function ActivityAssignment() {
   const activities = (activitiesData as any)?.activities || [];
 
   // If user already has an active activity, redirect to dashboard
-  if (userActivity) {
-    setLocation('/dashboard');
-    return null;
-  }
+  useEffect(() => {
+    if (userActivity) {
+      setLocation('/dashboard');
+    }
+  }, [userActivity, setLocation]);
 
   if (isLoading) {
     return (

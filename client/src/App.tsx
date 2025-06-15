@@ -18,6 +18,7 @@ import TestBot from "@/pages/TestBot";
 import TestInvitation from "@/pages/TestInvitation";
 import InvitationDemo from "@/pages/InvitationDemo";
 import PartnerProfile from "@/pages/PartnerProfile";
+import Profile from "@/pages/Profile";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -37,6 +38,7 @@ function Router() {
       <Route path="/test-invitation" component={TestInvitation} />
       <Route path="/demo" component={InvitationDemo} />
       <Route path="/partner-profile" component={PartnerProfile} />
+      <Route path="/profile" component={Profile} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -1,0 +1,326 @@
+import { motion } from "framer-motion";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { ArrowLeft, Edit, User, Calendar, Clock, Trophy, Target, Flame, Settings, LogOut, Phone, Mail, MapPin } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+
+export default function Profile() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const userId = localStorage.getItem('nali_user_id');
+
+  const { data: userData, isLoading } = useQuery({
+    queryKey: [`/api/users/${userId}`],
+    enabled: !!userId,
+  });
+
+  const { data: userActivity } = useQuery({
+    queryKey: [`/api/user-activity/user/${userId}`],
+    enabled: !!userId,
+  });
+
+  const { data: partnershipData } = useQuery({
+    queryKey: [`/api/partnerships/user/${userId}`],
+    enabled: !!userId,
+  });
+
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      localStorage.removeItem('nali_user_id');
+      return Promise.resolve();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Logged Out",
+        description: "You have been successfully logged out.",
+      });
+      setLocation('/');
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading profile...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const user = (userData as any)?.user || {};
+  const activity = (userActivity as any)?.activity || {};
+  const milestones = (userActivity as any)?.milestones || [];
+  const completions = (userActivity as any)?.completions || [];
+  const partnership = (partnershipData as any)?.partner;
+
+  // Calculate user stats
+  const totalMilestones = milestones.length;
+  const completedMilestones = completions.length;
+  const progressPercentage = totalMilestones > 0 ? (completedMilestones / totalMilestones) * 100 : 0;
+  
+  const joinDate = new Date(user.createdAt || Date.now());
+  const daysSinceJoined = Math.floor((Date.now() - joinDate.getTime()) / (1000 * 60 * 60 * 24));
+
+  const interests = user.interests ? JSON.parse(user.interests) : [];
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-50">
+      <div className="p-4 sm:p-6 pb-20">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center mb-6"
+        >
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setLocation('/dashboard')}
+            className="mr-4 p-2"
+          >
+            <ArrowLeft size={20} />
+          </Button>
+          <div className="text-center flex-1">
+            <h1 className="text-2xl font-bold text-gray-900">Profile</h1>
+            <p className="text-gray-600">Manage your account and preferences</p>
+          </div>
+        </motion.div>
+
+        {/* Profile Header Card */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="mb-6"
+        >
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-4 mb-4">
+                <Avatar className="w-20 h-20">
+                  <AvatarFallback className="bg-gradient-to-br from-pink-500 to-purple-600 text-white text-2xl font-bold">
+                    {user.fullName?.charAt(0) || user.username?.charAt(0) || 'U'}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <h2 className="text-2xl font-bold text-gray-900">{user.fullName || user.username}</h2>
+                  <p className="text-gray-600">@{user.username}</p>
+                  <div className="flex items-center space-x-2 mt-2">
+                    <Badge variant="secondary" className="text-xs">
+                      {user.userType || 'Student'}
+                    </Badge>
+                    {user.focusArea && (
+                      <Badge variant="outline" className="text-xs">
+                        {user.focusArea}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+                <Button variant="outline" size="sm">
+                  <Edit size={16} className="mr-2" />
+                  Edit
+                </Button>
+              </div>
+
+              {/* Contact Info */}
+              <div className="grid grid-cols-1 gap-3 pt-4 border-t border-gray-200">
+                {user.phoneNumber && (
+                  <div className="flex items-center space-x-3 text-sm">
+                    <Phone size={16} className="text-gray-400" />
+                    <span className="text-gray-700">{user.phoneNumber}</span>
+                  </div>
+                )}
+                {user.email && (
+                  <div className="flex items-center space-x-3 text-sm">
+                    <Mail size={16} className="text-gray-400" />
+                    <span className="text-gray-700">{user.email}</span>
+                  </div>
+                )}
+                <div className="flex items-center space-x-3 text-sm">
+                  <Calendar size={16} className="text-gray-400" />
+                  <span className="text-gray-700">Joined {formatDate(user.createdAt)}</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Stats Cards */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="grid grid-cols-2 gap-4 mb-6"
+        >
+          <Card>
+            <CardContent className="p-4 text-center">
+              <div className="flex items-center justify-center space-x-2 text-orange-600 mb-2">
+                <Flame size={20} />
+                <span className="text-sm font-medium">Current Streak</span>
+              </div>
+              <p className="text-2xl font-bold text-gray-900">{user.currentStreak || 0}</p>
+              <p className="text-xs text-gray-600">days</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4 text-center">
+              <div className="flex items-center justify-center space-x-2 text-green-600 mb-2">
+                <Trophy size={20} />
+                <span className="text-sm font-medium">Completed</span>
+              </div>
+              <p className="text-2xl font-bold text-gray-900">{completedMilestones}</p>
+              <p className="text-xs text-gray-600">milestones</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Current Activity */}
+        {activity.title && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="mb-6"
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Target size={20} className="text-pink-600" />
+                  <span>Current Activity</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div>
+                    <h3 className="font-medium text-gray-900">{activity.title}</h3>
+                    <p className="text-sm text-gray-600 mt-1">{activity.description}</p>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-600">Progress</span>
+                    <span className="text-sm font-medium">{Math.round(progressPercentage)}%</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div 
+                      className="bg-gradient-to-r from-pink-500 to-purple-600 h-2 rounded-full transition-all duration-300" 
+                      style={{ width: `${progressPercentage}%` }}
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {/* Partnership Status */}
+        {partnership && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6 }}
+            className="mb-6"
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <User size={20} className="text-purple-600" />
+                  <span>Accountability Partner</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center space-x-3">
+                  <Avatar>
+                    <AvatarFallback className="bg-purple-100 text-purple-600">
+                      {partnership.fullName?.charAt(0) || partnership.username?.charAt(0) || 'P'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1">
+                    <p className="font-medium text-gray-900">{partnership.fullName || partnership.username}</p>
+                    <p className="text-sm text-gray-600">@{partnership.username}</p>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setLocation('/partner-profile')}
+                  >
+                    View Profile
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {/* Interests */}
+        {interests.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8 }}
+            className="mb-6"
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle>Interests</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-wrap gap-2">
+                  {interests.map((interest: string, index: number) => (
+                    <Badge key={index} variant="outline" className="text-xs">
+                      {interest}
+                    </Badge>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {/* Account Actions */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.0 }}
+          className="space-y-3"
+        >
+          <Button 
+            variant="outline"
+            className="w-full h-12 justify-start"
+            onClick={() => {
+              toast({
+                title: "Settings",
+                description: "Settings page coming soon!",
+              });
+            }}
+          >
+            <Settings size={16} className="mr-3" />
+            Settings & Preferences
+          </Button>
+          
+          <Button 
+            variant="outline"
+            className="w-full h-12 justify-start text-red-600 border-red-200 hover:bg-red-50"
+            onClick={() => logoutMutation.mutate()}
+            disabled={logoutMutation.isPending}
+          >
+            <LogOut size={16} className="mr-3" />
+            {logoutMutation.isPending ? 'Logging out...' : 'Logout'}
+          </Button>
+        </motion.div>
+      </div>
+    </div>
+  );
+}

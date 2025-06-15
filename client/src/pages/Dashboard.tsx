@@ -221,11 +221,11 @@ export default function Dashboard() {
             <span className="text-xs">Test</span>
           </button>
           <button 
-            onClick={() => setLocation('/')}
+            onClick={() => setLocation('/profile')}
             className="flex flex-col items-center space-y-1 text-gray-400 hover:text-primary"
           >
             <User size={24} />
-            <span className="text-xs">Start</span>
+            <span className="text-xs">Profile</span>
           </button>
         </div>
       </div>

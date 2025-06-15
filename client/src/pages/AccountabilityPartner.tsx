@@ -241,8 +241,9 @@ export default function AccountabilityPartner() {
             <h4 className="font-semibold text-gray-900 mb-2">They'll receive this invitation:</h4>
             <div className="bg-white p-3 rounded-lg text-sm text-gray-700 border-l-4 border-primary">
               <div className="font-medium mb-1">🤝 Accountability Partner Invitation</div>
-              <div className="mb-2">You've been invited to be an accountability partner!</div>
-              <div className="text-xs text-gray-500">They can accept or decline directly in Telegram</div>
+              <div className="mb-2">Your friend wants you to be their accountability partner!</div>
+              <div className="text-xs text-gray-500 mb-2">• They need to start the NALI bot first (/start)</div>
+              <div className="text-xs text-gray-500">• They can accept or decline with buttons in Telegram</div>
             </div>
           </motion.div>
 

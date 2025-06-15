@@ -58,7 +58,9 @@ class TelegramBotService {
       });
 
       if (!response.ok) {
-        throw new Error(`Telegram API error: ${response.status}`);
+        const errorData = await response.text();
+        console.error('Telegram API response:', errorData);
+        throw new Error(`Telegram API error: ${response.status} - ${errorData}`);
       }
 
       return await response.json();
@@ -80,10 +82,17 @@ class TelegramBotService {
       const partner = await this.findUserByUsername(partnerUsername);
       
       if (!partner || partner.telegramId === 0) {
-        // Store the invitation for when the user starts the bot
         return { 
           success: false, 
-          error: `@${partnerUsername} needs to start the NALI bot first. Ask them to message /start to @your_bot_name on Telegram.` 
+          error: `@${partnerUsername} needs to start the NALI bot first. They should message /start to your bot on Telegram.` 
+        };
+      }
+
+      // Validate chat ID before sending
+      if (!partner.telegramId || isNaN(partner.telegramId)) {
+        return {
+          success: false,
+          error: `Invalid Telegram ID for @${partnerUsername}. They need to restart the bot.`
         };
       }
 

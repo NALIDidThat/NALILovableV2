@@ -41,12 +41,20 @@ export default function Dashboard() {
         <div className="text-center">
           <h2 className="text-xl font-semibold text-gray-900 mb-2">No Active Challenge</h2>
           <p className="text-gray-600 mb-4">You don't have an active challenge yet.</p>
-          <button
-            onClick={() => setLocation('/')}
-            className="text-primary hover:underline"
-          >
-            Go back to home
-          </button>
+          <div className="space-y-2">
+            <button
+              onClick={() => setLocation('/accountability-partner')}
+              className="block w-full bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90"
+            >
+              Set Up Your Challenge
+            </button>
+            <button
+              onClick={() => setLocation('/')}
+              className="text-primary hover:underline"
+            >
+              Go back to home
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -153,21 +161,33 @@ export default function Dashboard() {
       {/* Bottom Navigation */}
       <div className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200">
         <div className="flex items-center justify-around py-3">
-          <button className="flex flex-col items-center space-y-1 text-primary">
+          <button 
+            onClick={() => setLocation('/dashboard')}
+            className="flex flex-col items-center space-y-1 text-primary"
+          >
             <Home size={24} />
             <span className="text-xs">Home</span>
           </button>
-          <button className="flex flex-col items-center space-y-1 text-gray-400">
+          <button 
+            onClick={() => setLocation('/demo')}
+            className="flex flex-col items-center space-y-1 text-gray-400 hover:text-primary"
+          >
             <TrendingUp size={24} />
-            <span className="text-xs">Progress</span>
+            <span className="text-xs">Demo</span>
           </button>
-          <button className="flex flex-col items-center space-y-1 text-gray-400">
+          <button 
+            onClick={() => setLocation('/test-invitation')}
+            className="flex flex-col items-center space-y-1 text-gray-400 hover:text-primary"
+          >
             <Users size={24} />
-            <span className="text-xs">Community</span>
+            <span className="text-xs">Test</span>
           </button>
-          <button className="flex flex-col items-center space-y-1 text-gray-400">
+          <button 
+            onClick={() => setLocation('/')}
+            className="flex flex-col items-center space-y-1 text-gray-400 hover:text-primary"
+          >
             <User size={24} />
-            <span className="text-xs">Profile</span>
+            <span className="text-xs">Start</span>
           </button>
         </div>
       </div>

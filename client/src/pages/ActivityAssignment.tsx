@@ -51,7 +51,8 @@ export default function ActivityAssignment() {
         description: "Your new activity is ready. Let's get started!",
       });
       queryClient.invalidateQueries({ queryKey: [`/api/user-activity/user/${userId}`] });
-      setLocation('/dashboard');
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
+      setLocation('/');
     },
     onError: () => {
       toast({

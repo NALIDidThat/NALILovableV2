@@ -229,19 +229,26 @@ export default function NALIDashboard() {
               {activity.title ? (
                 <div>
                   <h2 className="text-lg font-medium mb-3 text-gray-900">Your Progress</h2>
-                  <Card className="shadow-sm">
+                  <Card 
+                    className="shadow-sm cursor-pointer hover:shadow-md transition-shadow"
+                    onClick={() => setLocation('/dashboard')}
+                  >
                     <CardContent className="p-4">
                       <div className="flex justify-between items-center mb-2">
                         <h3 className="font-medium text-gray-900">{activity.title}</h3>
-                        <span className="text-sm text-gray-500">
-                          {completedMilestones}/{totalMilestones} completed
-                        </span>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-sm text-gray-500">
+                            {completedMilestones}/{totalMilestones} completed
+                          </span>
+                          <ChevronRight size={16} className="text-gray-400" />
+                        </div>
                       </div>
                       <Progress 
                         value={totalMilestones > 0 ? (completedMilestones / totalMilestones) * 100 : 0} 
                         className="h-2 mb-2" 
                       />
                       <p className="text-sm text-gray-600">{activity.description}</p>
+                      <p className="text-xs text-[#FF0099] mt-2">Click to view detailed timeline</p>
                     </CardContent>
                   </Card>
                 </div>

@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { ArrowLeft, Send, Link, Copy, User, MessageCircle } from "lucide-react";
+import { ArrowLeft, Send, Link, Copy, User, MessageCircle, Users, Plus, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +14,11 @@ export default function InvitePartner() {
   const { toast } = useToast();
   const [username, setUsername] = useState("");
   const [inviteLink, setInviteLink] = useState("");
+  const [contacts, setContacts] = useState([
+    { id: 1, name: "Sarah Johnson", username: "sarah_learns", status: "available" },
+    { id: 2, name: "Mike Chen", username: "mike_fitness", status: "partnered" },
+    { id: 3, name: "Emma Wilson", username: "emma_codes", status: "available" },
+  ]);
   
   const userId = localStorage.getItem('nali_user_id');
 
@@ -196,30 +201,77 @@ export default function InvitePartner() {
             </CardContent>
           </Card>
 
+          {/* Method 2: Friends & Contacts */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Users size={20} style={{ color: '#f20789' }} />
+                <span>Friends & Contacts</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-gray-600">
+                Invite friends from your contact list to be your accountability partner
+              </p>
+              
+              <div className="border-t border-gray-200 my-4"></div>
+              
+              <div className="space-y-3">
+                {contacts.map((contact) => (
+                  <div key={contact.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                        <User size={16} className="text-gray-600" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900">{contact.name}</p>
+                        <p className="text-sm text-gray-500">@{contact.username}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      {contact.status === "partnered" ? (
+                        <div className="flex items-center space-x-1 text-green-600">
+                          <UserCheck size={16} />
+                          <span className="text-xs font-medium">Partner</span>
+                        </div>
+                      ) : (
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            setUsername(contact.username);
+                            handleUsernameInvite();
+                          }}
+                          className="px-3 py-1"
+                          style={{ backgroundColor: '#f20789' }}
+                        >
+                          <Send size={14} className="mr-1" />
+                          Invite
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              
+              <Button
+                variant="outline"
+                className="w-full h-10 border-2 border-dashed border-gray-300 hover:border-gray-400"
+                onClick={() => {
+                  toast({
+                    title: "Add Contact",
+                    description: "Contact management feature coming soon!",
+                  });
+                }}
+              >
+                <Plus size={16} className="mr-2" />
+                Add New Contact
+              </Button>
+            </CardContent>
+          </Card>
 
         </div>
 
-        {/* Bot Info */}
-        {botUsername && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-            className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-xl"
-          >
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                <MessageCircle className="text-blue-600" size={20} />
-              </div>
-              <div>
-                <h4 className="font-semibold text-gray-900">NALI Bot</h4>
-                <p className="text-sm text-gray-600">
-                  Invitations are sent through @{botUsername}
-                </p>
-              </div>
-            </div>
-          </motion.div>
-        )}
+        
 
         {/* Tips */}
         <motion.div

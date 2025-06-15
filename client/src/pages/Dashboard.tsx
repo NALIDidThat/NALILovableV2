@@ -148,21 +148,34 @@ export default function Dashboard() {
 
       {/* Partnership Section */}
       <div className="px-6 pb-8">
-        {(userActivity as any)?.partnerTelegramUsername ? (
-          <div className="bg-purple-50 border border-purple-200 rounded-xl p-4">
+        {partnershipData?.partner ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-xl p-4 cursor-pointer hover:shadow-md transition-shadow"
+            onClick={() => setLocation('/partner-profile')}
+          >
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
-                <Users className="text-purple-600" size={20} />
+              <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold">
+                {partnershipData.partner.fullName?.charAt(0) || partnershipData.partner.username?.charAt(0) || 'P'}
               </div>
               <div className="flex-1">
                 <h4 className="font-semibold text-gray-900">Accountability Partner</h4>
-                <p className="text-sm text-gray-600">@{(userActivity as any)?.partnerTelegramUsername}</p>
+                <p className="text-sm text-gray-600">
+                  {partnershipData.partner.fullName || `@${partnershipData.partner.username}`}
+                </p>
+                <div className="flex items-center space-x-2 mt-1">
+                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                  <span className="text-xs text-green-600">Connected</span>
+                </div>
               </div>
-              <div className="text-green-500">
-                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+              <div className="text-gray-400">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
               </div>
             </div>
-          </div>
+          </motion.div>
         ) : (
           <div className="text-center">
             <div className="bg-gray-50 border-2 border-dashed border-gray-200 rounded-xl p-6 mb-4">

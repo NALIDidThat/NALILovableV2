@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Heart, Rocket, HandHeart } from "lucide-react";
+import { ArrowLeft, Heart, Rocket, HandHeart, Target, BookOpen, Users, TrendingUp } from "lucide-react";
 import { useLocation } from "wouter";
 import { triggerHapticFeedback } from "@/lib/telegram";
 
@@ -12,9 +12,9 @@ export default function Interest() {
     setLocation('/user-type');
   };
 
-  const selectInterest = (interest: 'personal' | 'career' | 'community') => {
+  const selectFocusArea = (focusArea: 'productivity' | 'habits' | 'learning' | 'community') => {
     triggerHapticFeedback('selection');
-    localStorage.setItem('nali_interest', interest);
+    localStorage.setItem('nali_focus_area', focusArea);
     setTimeout(() => setLocation('/challenge-assignment'), 300);
   };
 
@@ -41,6 +41,7 @@ export default function Interest() {
           <div className="w-8 h-2 bg-primary rounded-full"></div>
           <div className="w-8 h-2 bg-primary rounded-full"></div>
           <div className="w-8 h-2 bg-primary rounded-full"></div>
+          <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
         </div>
       </motion.div>
 
@@ -50,7 +51,7 @@ export default function Interest() {
         transition={{ delay: 0.2 }}
         className="text-gray-600 mb-6"
       >
-        Select your primary area of interest. We'll create a personalized challenge to help you grow.
+        Select your focus area. We'll assign you a curated activity to help you build momentum and accountability.
       </motion.p>
 
       <div className="space-y-4">
@@ -60,17 +61,17 @@ export default function Interest() {
           transition={{ delay: 0.3 }}
         >
           <Button
-            onClick={() => selectInterest('personal')}
+            onClick={() => selectFocusArea('productivity')}
             variant="outline"
             className="w-full p-6 h-auto border-2 border-gray-200 rounded-2xl text-left transition-all duration-200 hover:border-primary hover:bg-primary/5"
           >
             <div className="flex items-center space-x-4">
-              <div className="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center">
-                <Heart className="text-purple-600" size={32} />
+              <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center">
+                <TrendingUp className="text-blue-600" size={32} />
               </div>
               <div className="flex-1">
-                <h3 className="text-xl font-semibold text-gray-900">Personal Growth</h3>
-                <p className="text-gray-600">Build better habits and mindset</p>
+                <h3 className="text-xl font-semibold text-gray-900">Improve Productivity</h3>
+                <p className="text-gray-600">Build systems and routines for better focus</p>
               </div>
             </div>
           </Button>
@@ -82,17 +83,17 @@ export default function Interest() {
           transition={{ delay: 0.4 }}
         >
           <Button
-            onClick={() => selectInterest('career')}
+            onClick={() => selectFocusArea('habits')}
             variant="outline"
             className="w-full p-6 h-auto border-2 border-gray-200 rounded-2xl text-left transition-all duration-200 hover:border-primary hover:bg-primary/5"
           >
             <div className="flex items-center space-x-4">
-              <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center">
-                <Rocket className="text-blue-600" size={32} />
+              <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center">
+                <Target className="text-green-600" size={32} />
               </div>
               <div className="flex-1">
-                <h3 className="text-xl font-semibold text-gray-900">Career Development</h3>
-                <p className="text-gray-600">Advance your professional skills</p>
+                <h3 className="text-xl font-semibold text-gray-900">Build a Habit</h3>
+                <p className="text-gray-600">Form consistent positive daily practices</p>
               </div>
             </div>
           </Button>
@@ -104,17 +105,39 @@ export default function Interest() {
           transition={{ delay: 0.5 }}
         >
           <Button
-            onClick={() => selectInterest('community')}
+            onClick={() => selectFocusArea('learning')}
             variant="outline"
             className="w-full p-6 h-auto border-2 border-gray-200 rounded-2xl text-left transition-all duration-200 hover:border-primary hover:bg-primary/5"
           >
             <div className="flex items-center space-x-4">
-              <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center">
-                <HandHeart className="text-green-600" size={32} />
+              <div className="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center">
+                <BookOpen className="text-purple-600" size={32} />
+              </div>
+              <div className="flex-1">
+                <h3 className="text-xl font-semibold text-gray-900">Help Others Learn</h3>
+                <p className="text-gray-600">Share knowledge and support others' growth</p>
+              </div>
+            </div>
+          </Button>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+        >
+          <Button
+            onClick={() => selectFocusArea('community')}
+            variant="outline"
+            className="w-full p-6 h-auto border-2 border-gray-200 rounded-2xl text-left transition-all duration-200 hover:border-primary hover:bg-primary/5"
+          >
+            <div className="flex items-center space-x-4">
+              <div className="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center">
+                <Users className="text-orange-600" size={32} />
               </div>
               <div className="flex-1">
                 <h3 className="text-xl font-semibold text-gray-900">Community Impact</h3>
-                <p className="text-gray-600">Make a difference locally</p>
+                <p className="text-gray-600">Make a difference in your local community</p>
               </div>
             </div>
           </Button>

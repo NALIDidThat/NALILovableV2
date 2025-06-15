@@ -13,7 +13,7 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// Updated users table with Telegram integration
+// Updated users table with Telegram integration and comprehensive user data
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().notNull(), // Telegram user ID as string
   telegramId: varchar("telegram_id").unique().notNull(),
@@ -25,16 +25,42 @@ export const users = pgTable("users", {
   profileImageUrl: text("profile_image_url"),
   phoneNumber: text("phone_number"),
   telegramUsername: text("telegram_username"),
-  userType: text("user_type", { enum: ["student", "teacher", "professional", "parent"] }).notNull(),
+  
+  // Core profile data
+  userType: text("user_type", { enum: ["student", "teacher", "professional", "parent"] }),
   focusArea: text("focus_area"), // 'productivity' | 'habits' | 'learning' etc.
   profileImage: text("profile_image"), // URL or emoji
   accountabilityPartnerId: text("accountability_partner_id"), // Telegram username
+  
+  // Demographics
+  ageRange: text("age_range", { enum: ["18-24", "25-34", "35-44", "45-54", "55+"] }),
+  location: text("location"), // City/Country
+  timezone: text("timezone"),
+  occupation: text("occupation"),
+  
+  // Behavioral insights
+  motivationStyle: text("motivation_style", { enum: ["self-driven", "peer-support", "competition", "rewards"] }),
+  preferredTime: text("preferred_time", { enum: ["morning", "afternoon", "evening", "flexible"] }),
+  communicationFrequency: text("communication_frequency", { enum: ["daily", "weekly", "milestone-based"] }),
+  challengeLevel: text("challenge_level", { enum: ["beginner", "intermediate", "advanced"] }),
+  
+  // Interests and goals
+  primaryGoals: text("primary_goals").array(), // Array of goal categories
+  interests: text("interests").array(), // Array of specific interests
+  previousExperience: text("previous_experience"), // Text description
+  availableTimePerDay: integer("available_time_per_day"), // Minutes per day
+  
+  // Onboarding and consent
   hasCompletedOnboarding: boolean("has_completed_onboarding").default(false),
+  onboardingStep: integer("onboarding_step").default(0),
   consentToShare: boolean("consent_to_share").default(false),
-  interests: text("interests"), // JSON string of user interests
+  
+  // Activity tracking
   lastActiveAt: timestamp("last_active_at").defaultNow(),
   lastTelegramMessageAt: timestamp("last_telegram_message_at"),
   currentStreak: integer("current_streak").default(0),
+  
+  // Timestamps
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

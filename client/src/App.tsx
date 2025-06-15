@@ -40,9 +40,25 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/signup" component={Signup} />
       <Route path="/congratulations" component={Congratulations} />
+      
+      {/* New comprehensive onboarding flow */}
+      <Route path="/onboarding/welcome" component={Welcome} />
+      <Route path="/onboarding/user-type" component={OnboardingUserType} />
+      <Route path="/onboarding/age-range" component={AgeRange} />
+      <Route path="/onboarding/location" component={Location} />
+      <Route path="/onboarding/goals" component={Goals} />
+      <Route path="/onboarding/motivation-style" component={MotivationStyle} />
+      <Route path="/onboarding/preferred-time" component={PreferredTime} />
+      <Route path="/onboarding/available-time" component={AvailableTime} />
+      <Route path="/onboarding/experience" component={Experience} />
+      <Route path="/onboarding/challenge-level" component={ChallengeLevel} />
+      <Route path="/onboarding/complete" component={OnboardingComplete} />
+      
+      {/* Legacy onboarding flow */}
       <Route path="/user-type" component={UserType} />
       <Route path="/interest" component={Interest} />
       <Route path="/challenge-assignment" component={ChallengeAssignment} />
+      
       <Route path="/activity-assignment" component={ActivityAssignment} />
       <Route path="/invite-partner" component={InvitePartner} />
       <Route path="/accountability-partner" component={AccountabilityPartner} />

@@ -100,6 +100,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update user profile (for onboarding completion)
+  app.patch("/api/auth/update-profile", async (req, res) => {
+    try {
+      // For demo purposes, use a mock user ID. In production, this would come from session/auth
+      const userId = req.headers['user-id'] || "demo_user_id";
+      const updates = req.body;
+      
+      const user = await storage.updateUser(userId.toString(), updates);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      res.json({ user });
+    } catch (error) {
+      console.error("Update profile error:", error);
+      res.status(500).json({ error: "Failed to update profile" });
+    }
+  });
+
+  // Get current user (for authentication)
+  app.get("/api/auth/me", async (req, res) => {
+    try {
+      // For demo purposes, return a mock user. In production, this would use session data
+      const userId = req.headers['user-id'] || "demo_user_id";
+      const user = await storage.getUser(userId.toString());
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      res.json({ user });
+    } catch (error) {
+      console.error("Get current user error:", error);
+      res.status(500).json({ error: "Failed to get user" });
+    }
+  });
+
   // Activity operations (new MVP system)
   app.get("/api/activities", async (req, res) => {
     try {

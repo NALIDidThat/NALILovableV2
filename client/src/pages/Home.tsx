@@ -9,7 +9,7 @@ export default function Home() {
 
   const handleGetStarted = () => {
     triggerHapticFeedback('light');
-    setLocation('/signup');
+    setLocation('/onboarding/welcome');
   };
 
   return (

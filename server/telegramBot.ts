@@ -85,10 +85,13 @@ class TelegramBotService {
         // Create invitation link for users who haven't started the bot
         const invitationCode = Math.random().toString(36).substring(2, 15);
         
+        // Find the requester user ID
+        const requester = await storage.getUserByUsername(requesterUsername);
+        
         await storage.createPartnershipInvitation({
-          requesterId: '', // Will be filled when target accepts
+          requesterId: requester?.id || '',
           invitationCode: invitationCode,
-          activityId: 1, // Default activity
+          activityId: 1,
           invitationType: 'username',
           partnerUsername: partnerUsername,
           status: 'pending',

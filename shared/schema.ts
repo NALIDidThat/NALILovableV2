@@ -105,7 +105,7 @@ export const milestoneCompletions = pgTable("milestone_completions", {
 export const partnershipInvitations = pgTable("partnership_invitations", {
   id: serial("id").primaryKey(),
   invitationCode: varchar("invitation_code").notNull().unique(),
-  requesterId: varchar("requester_id").references(() => users.id).notNull(),
+  requesterId: varchar("requester_id").references(() => users.id),
   responderId: varchar("responder_id").references(() => users.id),
   activityId: integer("activity_id").references(() => activities.id).notNull(),
   status: text("status", { enum: ["pending", "accepted", "declined", "expired"] }).notNull().default("pending"),

@@ -115,6 +115,13 @@ export default function TestInvitation() {
     testInviteMutation.mutate(partnerUsername.replace('@', ''));
   };
 
+  const handleGenerateLink = () => {
+    // Generate a test user for link generation
+    const timestamp = Date.now();
+    const testUserId = `test_link_${timestamp}`;
+    generateLinkMutation.mutate(testUserId);
+  };
+
   return (
     <div className="p-6 min-h-screen bg-gray-50">
       <motion.div
@@ -155,13 +162,29 @@ export default function TestInvitation() {
                 </ol>
               </div>
             </div>
-            <Button 
-              onClick={handleTestInvite}
-              disabled={testInviteMutation.isPending}
-              className="w-full"
-            >
-              {testInviteMutation.isPending ? "Sending..." : "Send Test Invitation"}
-            </Button>
+            <div className="space-y-3">
+              <Button 
+                onClick={handleTestInvite}
+                disabled={testInviteMutation.isPending}
+                className="w-full"
+              >
+                {testInviteMutation.isPending ? "Sending..." : "Send Test Invitation"}
+              </Button>
+              
+              <div className="text-center text-gray-500 text-sm">or</div>
+              
+              <Button 
+                onClick={handleGenerateLink}
+                disabled={generateLinkMutation.isPending}
+                variant="outline"
+                className="w-full"
+              >
+                {generateLinkMutation.isPending ? "Generating..." : "Generate Invitation Link"}
+              </Button>
+              <p className="text-xs text-gray-500 text-center">
+                Link approach bypasses username lookup issues
+              </p>
+            </div>
           </CardContent>
         </Card>
 

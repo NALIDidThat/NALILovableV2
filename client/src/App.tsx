@@ -19,6 +19,7 @@ import TestInvitation from "@/pages/TestInvitation";
 import InvitationDemo from "@/pages/InvitationDemo";
 import PartnerProfile from "@/pages/PartnerProfile";
 import Profile from "@/pages/Profile";
+import NALIDashboard from "@/pages/NALIDashboard";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -39,6 +40,7 @@ function Router() {
       <Route path="/demo" component={InvitationDemo} />
       <Route path="/partner-profile" component={PartnerProfile} />
       <Route path="/profile" component={Profile} />
+      <Route path="/nali-dashboard" component={NALIDashboard} />
       <Route component={NotFound} />
     </Switch>
   );

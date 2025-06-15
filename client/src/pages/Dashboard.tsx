@@ -60,19 +60,19 @@ export default function Dashboard() {
     );
   }
 
-  const user = userData?.user;
-  const challenge = userChallenge.challenge;
-  const completions = userChallenge.completions || [];
-  const milestones = challenge?.milestones || [];
+  const user = (userData as any)?.user || {};
+  const activity = (userChallenge as any)?.activity || {};
+  const completions = (userChallenge as any)?.completions || [];
+  const milestones = (userChallenge as any)?.milestones || [];
 
   // Calculate progress
   const totalMilestones = milestones.length;
   const completedMilestones = completions.length;
   const progressPercentage = totalMilestones > 0 ? (completedMilestones / totalMilestones) * 100 : 0;
 
-  // Calculate days left (assuming 30-day challenge)
-  const startDate = new Date(userChallenge.startDate);
-  const endDate = new Date(startDate.getTime() + (challenge?.duration || 30) * 24 * 60 * 60 * 1000);
+  // Calculate days left (assuming 30-day activity)
+  const startDate = new Date((userChallenge as any)?.startDate || Date.now());
+  const endDate = new Date(startDate.getTime() + 30 * 24 * 60 * 60 * 1000);
   const today = new Date();
   const daysLeft = Math.max(0, Math.ceil((endDate.getTime() - today.getTime()) / (24 * 60 * 60 * 1000)));
 
@@ -96,7 +96,7 @@ export default function Dashboard() {
         
         <div className="bg-white/10 rounded-2xl p-4">
           <h3 className="font-semibold mb-2">Current Challenge</h3>
-          <p className="text-white/90 text-sm">{challenge?.title}</p>
+          <p className="text-white/90 text-sm">{activity?.title || 'Daily Activity'}</p>
           <div className="mt-3 flex items-center space-x-2">
             <div className="flex-1 bg-white/20 rounded-full h-2">
               <div 
@@ -117,7 +117,7 @@ export default function Dashboard() {
         <MilestoneTimeline 
           milestones={milestones} 
           completions={completions}
-          userChallengeId={userChallenge.id}
+          userChallengeId={(userChallenge as any)?.id || 0}
           startDate={startDate}
         />
       </div>
@@ -139,7 +139,7 @@ export default function Dashboard() {
       </div>
 
       {/* Partnership Status */}
-      {userChallenge.partnerTelegramUsername && (
+      {(userChallenge as any)?.partnerTelegramUsername && (
         <div className="px-6 pb-8">
           <div className="bg-purple-50 border border-purple-200 rounded-xl p-4">
             <div className="flex items-center space-x-3">
@@ -148,7 +148,7 @@ export default function Dashboard() {
               </div>
               <div className="flex-1">
                 <h4 className="font-semibold text-gray-900">Accountability Partner</h4>
-                <p className="text-sm text-gray-600">@{userChallenge.partnerTelegramUsername}</p>
+                <p className="text-sm text-gray-600">@{(userChallenge as any)?.partnerTelegramUsername}</p>
               </div>
               <div className="text-green-500">
                 <div className="w-2 h-2 bg-green-500 rounded-full"></div>

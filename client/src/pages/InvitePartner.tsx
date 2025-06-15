@@ -127,7 +127,7 @@ export default function InvitePartner() {
           >
             <ArrowLeft size={20} />
           </Button>
-          <div>
+          <div className="text-center flex-1">
             <h1 className="text-2xl font-bold text-gray-900">Invite Partner</h1>
             <p className="text-gray-600">Find an accountability partner for your journey</p>
           </div>
@@ -164,6 +164,8 @@ export default function InvitePartner() {
                 Enter your partner's Telegram username to send them a direct invitation
               </p>
               
+              <div className="border-t border-gray-200 my-4"></div>
+              
               <div className="flex space-x-2">
                 <div className="flex-1 relative">
                   <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">@</span>
@@ -194,65 +196,7 @@ export default function InvitePartner() {
             </CardContent>
           </Card>
 
-          {/* Method 2: Shareable Link */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Link size={20} style={{ color: '#f20789' }} />
-                <span>Share Invite Link</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-sm text-gray-600">
-                Generate a shareable link that anyone can use to become your accountability partner
-              </p>
-              
-              {!inviteLink ? (
-                <Button
-                  onClick={() => generateLinkMutation.mutate()}
-                  disabled={generateLinkMutation.isPending}
-                  className="w-full h-12"
-                  style={{ backgroundColor: '#f20789' }}
-                >
-                  {generateLinkMutation.isPending ? (
-                    <div className="flex items-center space-x-2">
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                      <span>Generating Link...</span>
-                    </div>
-                  ) : (
-                    <>
-                      <Link size={16} className="mr-2" />
-                      Generate Invite Link
-                    </>
-                  )}
-                </Button>
-              ) : (
-                <div className="space-y-3">
-                  <div className="p-3 bg-gray-50 rounded-lg border">
-                    <p className="text-sm text-gray-600 break-all">{inviteLink}</p>
-                  </div>
-                  <div className="flex space-x-2">
-                    <Button
-                      onClick={() => copyToClipboard(inviteLink)}
-                      variant="outline"
-                      className="flex-1 h-12"
-                    >
-                      <Copy size={16} className="mr-2" />
-                      Copy Link
-                    </Button>
-                    <Button
-                      onClick={() => window.open(inviteLink, '_blank')}
-                      className="flex-1 h-12"
-                      style={{ backgroundColor: '#f20789' }}
-                    >
-                      <MessageCircle size={16} className="mr-2" />
-                      Open in Telegram
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+
         </div>
 
         {/* Bot Info */}

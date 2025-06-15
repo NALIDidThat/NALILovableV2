@@ -335,7 +335,7 @@ Here's their progress from the past week:`;
             progressMessage += `
 
 <b>Recent achievements:</b>`;
-            progress.weeklyMilestones.forEach(milestone => {
+            progress.weeklyMilestones.forEach((milestone: any) => {
               const date = new Date(milestone.completedAt).toLocaleDateString();
               progressMessage += `\n• ${milestone.title} (${date})`;
             });
@@ -376,7 +376,7 @@ Here's their progress from the past week:
               requesterMessage += `
 
 <b>Recent achievements:</b>`;
-              progress.weeklyMilestones.forEach(milestone => {
+              progress.weeklyMilestones.forEach((milestone: any) => {
                 const date = new Date(milestone.completedAt).toLocaleDateString();
                 requesterMessage += `\n• ${milestone.title} (${date})`;
               });
@@ -420,11 +420,17 @@ Here's their progress from the past week:
       const user = await storage.getUser(userId);
       if (!user || !user.telegramId) return;
 
+      // Get user's progress for personalized messaging
+      const userProgress = await storage.getUserWeeklyProgress(userId);
+      const streakText = userProgress?.progress?.currentStreak ? 
+        `🔥 Current streak: ${userProgress.progress.currentStreak} days` : '';
+
       const message = isCompletion 
         ? `🎉 <b>Milestone Completed!</b>
 
 <b>${milestoneTitle}</b>
 Activity: ${activityTitle}
+${streakText}
 
 Great job staying on track! Keep up the momentum! 💪`
         : `📅 <b>Milestone Reminder</b>
@@ -436,18 +442,27 @@ Don't forget to complete today's milestone! Your accountability partner is count
 
       await this.sendMessage(parseInt(user.telegramId), message);
 
-      // Notify accountability partner if they exist
-      if (user.accountabilityPartnerId) {
-        const partner = await storage.getUserByUsername(user.accountabilityPartnerId);
+      // Notify accountability partner with enhanced context
+      const partnership = await storage.getUserPartnership(userId);
+      if (partnership) {
+        const partnerId = partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
+        const partner = await storage.getUser(partnerId);
+        
         if (partner && partner.telegramId) {
+          const partnerProgress = await storage.getUserWeeklyProgress(partnerId);
+          const userProgressText = userProgress?.progress ? 
+            `Progress: ${userProgress.progress.completedMilestones}/${userProgress.progress.totalMilestones} milestones` : '';
+
           const partnerMessage = isCompletion
             ? `🎉 Your accountability partner <b>${user.fullName || user.username}</b> just completed:
 
 <b>${milestoneTitle}</b>
 Activity: ${activityTitle}
+${userProgressText}
+${streakText}
 
 Send them some encouragement! 👏`
-            : `📢 Reminder: Your accountability partner <b>${user.fullName || user.username}</b> has a milestone due:
+            : `📢 Your accountability partner <b>${user.fullName || user.username}</b> has a milestone due:
 
 <b>${milestoneTitle}</b>
 Activity: ${activityTitle}

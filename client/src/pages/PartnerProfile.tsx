@@ -40,7 +40,11 @@ export default function PartnerProfile() {
     );
   }
 
-  const { partner, partnerActivity, partnerProgress, connectedAt, lastInteractionAt } = partnershipData || {};
+  const partner = partnershipData?.partner;
+  const partnerActivity = partnershipData?.partnerActivity;
+  const partnerProgress = partnershipData?.partnerProgress;
+  const connectedAt = partnershipData?.connectedAt;
+  const lastInteractionAt = partnershipData?.lastInteractionAt;
   const interests = partner?.interests ? JSON.parse(partner.interests) : [];
 
   const formatDate = (dateString: string) => {

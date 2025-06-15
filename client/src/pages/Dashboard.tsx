@@ -27,6 +27,11 @@ export default function Dashboard() {
     enabled: !!userId,
   });
 
+  const { data: partnershipData } = useQuery({
+    queryKey: [`/api/partnerships/user/${userId}`],
+    enabled: !!userId,
+  });
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">

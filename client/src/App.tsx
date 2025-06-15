@@ -36,6 +36,7 @@ function Router() {
       <Route path="/test-bot" component={TestBot} />
       <Route path="/test-invitation" component={TestInvitation} />
       <Route path="/demo" component={InvitationDemo} />
+      <Route path="/partner-profile" component={PartnerProfile} />
       <Route component={NotFound} />
     </Switch>
   );

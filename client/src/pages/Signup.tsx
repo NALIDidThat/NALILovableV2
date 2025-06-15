@@ -1,26 +1,22 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { ArrowLeft } from "lucide-react";
-import { useLocation } from "wouter";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { triggerHapticFeedback } from "@/lib/telegram";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { CheckCircle, AlertCircle, User, Sparkles, Heart } from "lucide-react";
+import { useTelegram } from "@/hooks/use-telegram";
 
 const signupSchema = z.object({
+  username: z.string().min(3, "Username must be at least 3 characters").max(30, "Username must be less than 30 characters"),
   fullName: z.string().min(2, "Full name must be at least 2 characters"),
-  username: z.string().min(3, "Username must be at least 3 characters").regex(/^[a-zA-Z0-9_]+$/, "Username can only contain letters, numbers, and underscores"),
-  solanaWallet: z.string().min(32, "Please enter a valid Solana wallet address"),
-  city: z.string().min(2, "City is required"),
-  country: z.string().min(2, "Country is required"),
-  telegramUsername: z.string().min(3, "Telegram username is required"),
 });
 
 type SignupForm = z.infer<typeof signupSchema>;
@@ -28,241 +24,285 @@ type SignupForm = z.infer<typeof signupSchema>;
 export default function Signup() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  
+  const { user: telegramUser } = useTelegram();
+  const [isCheckingUsername, setIsCheckingUsername] = useState(false);
+  const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null);
+
   const form = useForm<SignupForm>({
     resolver: zodResolver(signupSchema),
     defaultValues: {
-      fullName: "",
       username: "",
-      solanaWallet: "",
-      city: "",
-      country: "",
-      telegramUsername: "",
+      fullName: telegramUser?.first_name ? `${telegramUser.first_name} ${telegramUser.last_name || ''}`.trim() : "",
     },
   });
 
-  const checkUsernameMutation = useMutation({
-    mutationFn: async (username: string) => {
+  // Check username availability
+  const checkUsername = async (username: string) => {
+    if (username.length < 3) {
+      setUsernameAvailable(null);
+      return;
+    }
+
+    setIsCheckingUsername(true);
+    try {
       const res = await apiRequest("GET", `/api/auth/check-username/${username}`);
-      return await res.json();
-    },
-  });
-
-  const handleBack = () => {
-    triggerHapticFeedback('light');
-    setLocation('/');
-  };
-
-  const handleContinue = (data: SignupForm) => {
-    triggerHapticFeedback('light');
-    // Store form data in localStorage for next steps
-    localStorage.setItem('nali_signup_data', JSON.stringify(data));
-    setLocation('/user-type');
-  };
-
-  const handleUsernameBlur = async (username: string) => {
-    if (username.length >= 3) {
-      try {
-        const result = await checkUsernameMutation.mutateAsync(username);
-        if (!result.available) {
-          form.setError('username', { message: 'Username is already taken' });
-        }
-      } catch (error) {
-        console.error('Username check failed:', error);
-      }
+      const data = await res.json();
+      setUsernameAvailable(data.available);
+    } catch (error) {
+      setUsernameAvailable(null);
+    } finally {
+      setIsCheckingUsername(false);
     }
   };
 
+  const signupMutation = useMutation({
+    mutationFn: async (data: SignupForm) => {
+      const telegramId = telegramUser?.id?.toString() || Date.now().toString();
+      
+      const userData = {
+        id: telegramId,
+        telegramId: telegramId,
+        username: data.username,
+        fullName: data.fullName,
+        firstName: telegramUser?.first_name || data.fullName.split(' ')[0],
+        lastName: telegramUser?.last_name || data.fullName.split(' ').slice(1).join(' ') || null,
+        userType: 'student',
+        hasCompletedOnboarding: false,
+        consentToShare: false,
+      };
+
+      const res = await apiRequest("POST", "/api/auth/register", userData);
+      return await res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "🎉 Account created successfully!",
+        description: "Welcome to NALI! Let's celebrate your new journey.",
+      });
+      setLocation("/congratulations");
+    },
+    onError: (error) => {
+      toast({
+        title: "❌ Registration failed",
+        description: error.message || "Please try again",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleContinue = (data: SignupForm) => {
+    if (usernameAvailable === false) {
+      toast({
+        title: "⚠️ Username unavailable",
+        description: "Please choose a different username",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    signupMutation.mutate(data);
+  };
+
   return (
-    <div className="p-6 min-h-screen">
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        className="flex items-center mb-8"
-      >
-        <button onClick={handleBack} className="p-2 -ml-2 rounded-lg">
-          <ArrowLeft className="text-gray-600" size={24} />
-        </button>
-        <h2 className="text-2xl font-bold text-gray-900 ml-4">Create Account</h2>
-      </motion.div>
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-indigo-50 flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Floating decorative elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <motion.div
+          animate={{ y: [-20, 20, -20], rotate: [0, 180, 360] }}
+          transition={{ duration: 6, repeat: Infinity }}
+          className="absolute top-20 left-10 text-pink-300 opacity-60"
+        >
+          <Sparkles size={24} />
+        </motion.div>
+        <motion.div
+          animate={{ y: [20, -20, 20], rotate: [360, 180, 0] }}
+          transition={{ duration: 8, repeat: Infinity }}
+          className="absolute top-32 right-16 text-purple-300 opacity-60"
+        >
+          <Heart size={20} />
+        </motion.div>
+        <motion.div
+          animate={{ y: [-15, 15, -15], x: [-10, 10, -10] }}
+          transition={{ duration: 7, repeat: Infinity }}
+          className="absolute bottom-32 left-20 text-indigo-300 opacity-50"
+        >
+          <Sparkles size={18} />
+        </motion.div>
+      </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="flex justify-center mb-8"
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        className="w-full max-w-md relative z-10"
       >
-        <div className="flex space-x-2">
-          <div className="w-8 h-2 bg-primary rounded-full"></div>
-          <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-          <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-        </div>
-      </motion.div>
-
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(handleContinue)} className="space-y-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <FormField
-              control={form.control}
-              name="fullName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name</FormLabel>
-                  <FormControl>
-                    <Input 
-                      placeholder="Enter your full name"
-                      className="h-12 rounded-xl"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-          >
-            <FormField
-              control={form.control}
-              name="username"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Username</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <span className="absolute left-4 top-3 text-gray-500">@</span>
-                      <Input 
-                        placeholder="naliwarrior"
-                        className="h-12 pl-8 rounded-xl"
-                        {...field}
-                        onBlur={(e) => handleUsernameBlur(e.target.value)}
-                      />
-                    </div>
-                  </FormControl>
-                  <p className="text-xs text-gray-500 mt-1">Choose a unique handle for your NALI profile</p>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-          >
-            <FormField
-              control={form.control}
-              name="solanaWallet"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Solana Wallet Address</FormLabel>
-                  <FormControl>
-                    <Input 
-                      placeholder="Enter your Solana wallet address"
-                      className="h-12 rounded-xl font-mono text-sm"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="grid grid-cols-2 gap-4"
-          >
-            <FormField
-              control={form.control}
-              name="city"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>City</FormLabel>
-                  <FormControl>
-                    <Input 
-                      placeholder="London"
-                      className="h-12 rounded-xl"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="country"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Country</FormLabel>
-                  <FormControl>
-                    <Input 
-                      placeholder="UK"
-                      className="h-12 rounded-xl"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6 }}
-          >
-            <FormField
-              control={form.control}
-              name="telegramUsername"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Telegram Username</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <span className="absolute left-4 top-3 text-gray-500">@</span>
-                      <Input 
-                        placeholder="your_telegram"
-                        className="h-12 pl-8 rounded-xl"
-                        {...field}
-                      />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7 }}
-            className="pt-4"
-          >
-            <Button 
-              type="submit"
-              className="w-full bg-primary text-white py-4 rounded-2xl font-semibold text-lg transition-all duration-200 hover:bg-primary/90 active:scale-95 h-14"
-              disabled={form.formState.isSubmitting}
+        <Card className="shadow-2xl border-0 bg-white/90 backdrop-blur-sm">
+          <CardHeader className="text-center pb-6 relative">
+            <motion.div
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ delay: 0.3, type: "spring", stiffness: 260, damping: 20 }}
+              className="mx-auto mb-6 w-20 h-20 rounded-full flex items-center justify-center relative"
+              style={{ background: 'linear-gradient(135deg, #f20789 0%, #ff4081 100%)' }}
             >
-              Continue
-            </Button>
-          </motion.div>
-        </form>
-      </Form>
+              <User className="w-10 h-10 text-white" />
+              <motion.div
+                animate={{ scale: [1, 1.2, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
+                className="absolute inset-0 rounded-full border-4 border-pink-200 opacity-60"
+              />
+            </motion.div>
+            
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+            >
+              <CardTitle className="text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent mb-3">
+                ✨ Join NALI ✨
+              </CardTitle>
+              <p className="text-gray-600 text-lg mb-4">
+                🚀 Start your accountability journey today
+              </p>
+              <div className="flex justify-center space-x-4 text-2xl">
+                <span>🎯</span>
+                <span>🤝</span>
+                <span>📈</span>
+                <span>🏆</span>
+              </div>
+            </motion.div>
+          </CardHeader>
+          
+          <CardContent className="px-8 pb-8">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(handleContinue)} className="space-y-6">
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.6 }}
+                >
+                  <FormField
+                    control={form.control}
+                    name="fullName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-2 text-gray-700 font-semibold">
+                          <span className="text-lg">👤</span>
+                          Full Name
+                        </FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Enter your amazing name ✨" 
+                            {...field}
+                            className="border-2 border-gray-200 focus:border-[#f20789] transition-colors duration-200 rounded-lg h-12"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.7 }}
+                >
+                  <FormField
+                    control={form.control}
+                    name="username"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-2 text-gray-700 font-semibold">
+                          <span className="text-lg">🎯</span>
+                          Username
+                        </FormLabel>
+                        <FormControl>
+                          <div className="relative">
+                            <div className="absolute left-3 top-4 text-gray-500 font-semibold">@</div>
+                            <Input 
+                              placeholder="your-awesome-username" 
+                              {...field}
+                              className="pl-8 border-2 border-gray-200 focus:border-[#f20789] transition-colors duration-200 rounded-lg h-12"
+                              onChange={(e) => {
+                                field.onChange(e);
+                                checkUsername(e.target.value);
+                              }}
+                            />
+                            {isCheckingUsername && (
+                              <div className="absolute right-3 top-4">
+                                <div className="w-5 h-5 border-2 border-gray-300 border-t-[#f20789] rounded-full animate-spin" />
+                              </div>
+                            )}
+                            {!isCheckingUsername && usernameAvailable !== null && field.value.length >= 3 && (
+                              <div className="absolute right-3 top-4">
+                                {usernameAvailable ? (
+                                  <CheckCircle className="w-5 h-5 text-green-500" />
+                                ) : (
+                                  <AlertCircle className="w-5 h-5 text-red-500" />
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </FormControl>
+                        {usernameAvailable === false && (
+                          <p className="text-sm text-red-500 flex items-center gap-1">
+                            <span>❌</span> Username is already taken
+                          </p>
+                        )}
+                        {usernameAvailable === true && (
+                          <p className="text-sm text-green-500 flex items-center gap-1">
+                            <span>✅</span> Perfect! Username is available
+                          </p>
+                        )}
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.8 }}
+                >
+                  <Button 
+                    type="submit" 
+                    className="w-full h-14 text-lg font-semibold rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
+                    style={{ 
+                      backgroundColor: '#f20789',
+                      background: 'linear-gradient(135deg, #f20789 0%, #ff4081 100%)'
+                    }}
+                    disabled={signupMutation.isPending || usernameAvailable === false}
+                  >
+                    {signupMutation.isPending ? (
+                      <span className="flex items-center gap-3">
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        🚀 Creating your account...
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-2">
+                        🎉 Create My Account
+                      </span>
+                    )}
+                  </Button>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 1 }}
+                  className="text-center pt-4"
+                >
+                  <p className="text-sm text-gray-500">
+                    🔒 Your data is secure • 🤝 Join thousands of achievers
+                  </p>
+                </motion.div>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+      </motion.div>
     </div>
   );
 }

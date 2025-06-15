@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { TelegramProvider } from "@/hooks/use-telegram";
 import Home from "@/pages/Home";
 import Signup from "@/pages/Signup";
+import Congratulations from "@/pages/Congratulations";
 import UserType from "@/pages/UserType";
 import Interest from "@/pages/Interest";
 import ChallengeAssignment from "@/pages/ChallengeAssignment";
@@ -21,6 +22,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/signup" component={Signup} />
+      <Route path="/congratulations" component={Congratulations} />
       <Route path="/user-type" component={UserType} />
       <Route path="/interest" component={Interest} />
       <Route path="/challenge-assignment" component={ChallengeAssignment} />

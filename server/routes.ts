@@ -237,35 +237,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Send accountability partner invitation
   app.post("/api/accountability-partner/invite", async (req, res) => {
     try {
-      const { userId, partnerUsername, activityId } = req.body;
-      
-      const user = await storage.getUser(userId);
-      const activity = await storage.getActivity(activityId);
-      
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
-      }
-      
-      if (!activity) {
-        return res.status(404).json({ error: "Activity not found" });
-      }
-
-      const invitationId = `${userId}_${activityId}_${Date.now()}`;
+      const { partnerUsername, requesterUsername, requesterName, activityTitle, activityId, invitationId } = req.body;
       
       const result = await telegramBot.sendAccountabilityPartnerInvitation(
-        user.fullName || user.username,
-        user.username,
+        requesterName,
+        requesterUsername,
         partnerUsername,
-        activity.title,
+        activityTitle,
         invitationId
       );
-
-      if (result.success) {
-        // Store the invitation for tracking
-        await storage.updateUser(userId, {
-          accountabilityPartnerId: partnerUsername,
-        });
-      }
 
       res.json(result);
     } catch (error) {

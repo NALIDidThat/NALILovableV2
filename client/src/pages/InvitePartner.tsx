@@ -38,10 +38,16 @@ export default function InvitePartner() {
 
   const inviteByUsernameMutation = useMutation({
     mutationFn: async (partnerUsername: string) => {
+      const user = (userData as any)?.user;
+      const activity = (userActivity as any)?.activity;
+      
       return await apiRequest('POST', `/api/accountability-partner/invite`, {
-        userId,
         partnerUsername,
-        activityId: (userActivity as any)?.activityId
+        requesterUsername: user?.username,
+        requesterName: user?.fullName || user?.firstName || user?.username,
+        activityTitle: activity?.title || 'Personal Development',
+        activityId: activity?.id || 1,
+        invitationId: `${userId}_${Date.now()}`
       });
     },
     onSuccess: async (response: any) => {
@@ -218,6 +224,32 @@ export default function InvitePartner() {
                   )}
                 </Button>
               </div>
+              
+              {/* Show invite link if generated */}
+              {inviteLink && (
+                <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <h4 className="font-medium text-blue-900 mb-1">Share this invitation link:</h4>
+                      <p className="text-sm text-blue-700 break-all">{inviteLink}</p>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        navigator.clipboard.writeText(inviteLink);
+                        toast({ title: "Link copied!" });
+                      }}
+                      className="ml-2"
+                    >
+                      <Copy size={14} />
+                    </Button>
+                  </div>
+                  <p className="text-xs text-blue-600 mt-2">
+                    Send this link to @{username} on Telegram to invite them as your accountability partner
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
 

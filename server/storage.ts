@@ -52,6 +52,7 @@ export interface IStorage {
   getMilestonesByUserActivity(userActivityId: number): Promise<Milestone[]>;
   createMilestone(milestone: InsertMilestone): Promise<Milestone>;
   updateMilestone(id: number, updates: Partial<Milestone>): Promise<Milestone | undefined>;
+  getUserWeeklyProgress(userId: string): Promise<any>;
 
   // Partnership invitation operations
   createPartnershipInvitation(invitation: InsertPartnershipInvitation): Promise<PartnershipInvitation>;

@@ -200,8 +200,8 @@ export default function Dashboard() {
       <div className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200">
         <div className="flex items-center justify-around py-3">
           <button 
-            onClick={() => setLocation('/')}
-            className="flex flex-col items-center space-y-1 text-gray-400 hover:text-primary"
+            onClick={() => setLocation('/dashboard')}
+            className="flex flex-col items-center space-y-1 text-primary"
           >
             <Home size={24} />
             <span className="text-xs">Home</span>

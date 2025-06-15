@@ -1,6 +1,0 @@
-version: 2
-authtoken: 2wBonDIW2ZxfIvpgfwiZ8uybpf1_843yW1aZZbxjLSze7NRh7
-tunnels:
-  web:
-    addr: 3001
-    proto: http 

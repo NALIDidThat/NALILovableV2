@@ -21,6 +21,19 @@ import PartnerProfile from "@/pages/PartnerProfile";
 import Profile from "@/pages/Profile";
 import NotFound from "@/pages/not-found";
 
+// New comprehensive onboarding flow
+import Welcome from "@/pages/onboarding/Welcome";
+import OnboardingUserType from "@/pages/onboarding/UserType";
+import AgeRange from "@/pages/onboarding/AgeRange";
+import Location from "@/pages/onboarding/Location";
+import Goals from "@/pages/onboarding/Goals";
+import MotivationStyle from "@/pages/onboarding/MotivationStyle";
+import PreferredTime from "@/pages/onboarding/PreferredTime";
+import AvailableTime from "@/pages/onboarding/AvailableTime";
+import Experience from "@/pages/onboarding/Experience";
+import ChallengeLevel from "@/pages/onboarding/ChallengeLevel";
+import OnboardingComplete from "@/pages/onboarding/Complete";
+
 function Router() {
   return (
     <Switch>

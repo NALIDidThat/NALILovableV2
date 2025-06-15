@@ -1,63 +1,123 @@
-import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb, varchar, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Session storage table for Telegram authentication
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// Updated users table with Telegram integration
 export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
-  fullName: text("full_name").notNull(),
+  id: varchar("id").primaryKey().notNull(), // Telegram user ID as string
+  telegramId: varchar("telegram_id").unique().notNull(),
   username: text("username").notNull().unique(),
-  solanaWallet: text("solana_wallet").notNull(),
-  city: text("city").notNull(),
-  country: text("country").notNull(),
-  telegramUsername: text("telegram_username").notNull(),
-  userType: text("user_type", { enum: ["student", "professional"] }).notNull(),
-  interest: text("interest", { enum: ["personal", "career", "community"] }).notNull(),
+  fullName: text("full_name"),
+  email: text("email"),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  profileImageUrl: text("profile_image_url"),
+  userType: text("user_type", { enum: ["student", "teacher", "professional", "parent"] }).notNull(),
+  focusArea: text("focus_area"), // 'productivity' | 'habits' | 'learning' etc.
+  profileImage: text("profile_image"), // URL or emoji
+  accountabilityPartnerId: text("accountability_partner_id"), // Telegram username
+  hasCompletedOnboarding: boolean("has_completed_onboarding").default(false),
+  consentToShare: boolean("consent_to_share").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Activities table (core challenges/tasks)
+export const activities = pgTable("activities", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  focusArea: text("focus_area").notNull(), // matches user focus areas
+  totalMilestones: integer("total_milestones").notNull().default(3),
+  estimatedDuration: integer("estimated_duration").notNull(), // days
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// User activity tracking
+export const userActivity = pgTable("user_activity", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  activityId: integer("activity_id").references(() => activities.id).notNull(),
+  status: text("status", { enum: ["active", "completed", "paused"] }).default("active").notNull(),
+  milestoneCount: integer("milestone_count").default(0).notNull(),
+  startDate: timestamp("start_date").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"),
+});
+
+// Milestones for tracking progress
+export const milestones = pgTable("milestones", {
+  id: serial("id").primaryKey(),
+  userActivityId: integer("user_activity_id").references(() => userActivity.id).notNull(),
+  dayNumber: integer("day_number").notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  status: text("status", { enum: ["pending", "completed"] }).default("pending").notNull(),
+  completedAt: timestamp("completed_at"),
+});
+
+// Legacy tables for backward compatibility
 export const challenges = pgTable("challenges", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
   description: text("description").notNull(),
   interest: text("interest", { enum: ["personal", "career", "community"] }).notNull(),
-  milestones: jsonb("milestones").notNull(), // Array of milestone objects
-  duration: integer("duration").notNull(), // Duration in days
+  milestones: jsonb("milestones").notNull(),
+  duration: integer("duration").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const userChallenges = pgTable("user_challenges", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").references(() => users.id).notNull(),
+  userId: integer("user_id_legacy").notNull(),
   challengeId: integer("challenge_id").references(() => challenges.id).notNull(),
   startDate: timestamp("start_date").defaultNow().notNull(),
-  completedMilestones: jsonb("completed_milestones").default([]).notNull(), // Array of completed milestone IDs
+  completedMilestones: jsonb("completed_milestones").default([]).notNull(),
   partnerTelegramUsername: text("partner_telegram_username"),
   isCompleted: boolean("is_completed").default(false).notNull(),
   completedAt: timestamp("completed_at"),
 });
 
-export const milestones = pgTable("milestones", {
-  id: serial("id").primaryKey(),
-  challengeId: integer("challenge_id").references(() => challenges.id).notNull(),
-  title: text("title").notNull(),
-  description: text("description").notNull(),
-  dayOffset: integer("day_offset").notNull(), // Day relative to challenge start
-  order: integer("order").notNull(),
-});
-
 export const milestoneCompletions = pgTable("milestone_completions", {
   id: serial("id").primaryKey(),
   userChallengeId: integer("user_challenge_id").references(() => userChallenges.id).notNull(),
-  milestoneId: integer("milestone_id").references(() => milestones.id).notNull(),
+  milestoneId: integer("milestone_id").notNull(),
   completedAt: timestamp("completed_at").defaultNow().notNull(),
 });
 
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertActivitySchema = createInsertSchema(activities).omit({
   id: true,
   createdAt: true,
 });
 
+export const insertUserActivitySchema = createInsertSchema(userActivity).omit({
+  id: true,
+  startDate: true,
+  completedAt: true,
+});
+
+export const insertMilestoneSchema = createInsertSchema(milestones).omit({
+  id: true,
+  completedAt: true,
+});
+
+// Legacy schemas
 export const insertChallengeSchema = createInsertSchema(challenges).omit({
   id: true,
   createdAt: true,
@@ -71,10 +131,6 @@ export const insertUserChallengeSchema = createInsertSchema(userChallenges).omit
   completedAt: true,
 });
 
-export const insertMilestoneSchema = createInsertSchema(milestones).omit({
-  id: true,
-});
-
 export const insertMilestoneCompletionSchema = createInsertSchema(milestoneCompletions).omit({
   id: true,
   completedAt: true,
@@ -83,15 +139,23 @@ export const insertMilestoneCompletionSchema = createInsertSchema(milestoneCompl
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
+export type UpsertUser = typeof users.$inferInsert;
 
+export type Activity = typeof activities.$inferSelect;
+export type InsertActivity = z.infer<typeof insertActivitySchema>;
+
+export type UserActivity = typeof userActivity.$inferSelect;
+export type InsertUserActivity = z.infer<typeof insertUserActivitySchema>;
+
+export type Milestone = typeof milestones.$inferSelect;
+export type InsertMilestone = z.infer<typeof insertMilestoneSchema>;
+
+// Legacy types
 export type Challenge = typeof challenges.$inferSelect;
 export type InsertChallenge = z.infer<typeof insertChallengeSchema>;
 
 export type UserChallenge = typeof userChallenges.$inferSelect;
 export type InsertUserChallenge = z.infer<typeof insertUserChallengeSchema>;
-
-export type Milestone = typeof milestones.$inferSelect;
-export type InsertMilestone = z.infer<typeof insertMilestoneSchema>;
 
 export type MilestoneCompletion = typeof milestoneCompletions.$inferSelect;
 export type InsertMilestoneCompletion = z.infer<typeof insertMilestoneCompletionSchema>;

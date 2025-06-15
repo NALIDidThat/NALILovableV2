@@ -1,204 +1,233 @@
 import {
   users,
+  activities,
+  userActivity,
+  milestones,
   challenges,
   userChallenges,
-  milestones,
   milestoneCompletions,
   type User,
   type InsertUser,
+  type UpsertUser,
+  type Activity,
+  type InsertActivity,
+  type UserActivity,
+  type InsertUserActivity,
+  type Milestone,
+  type InsertMilestone,
   type Challenge,
   type InsertChallenge,
   type UserChallenge,
   type InsertUserChallenge,
-  type Milestone,
-  type InsertMilestone,
   type MilestoneCompletion,
   type InsertMilestoneCompletion,
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, and } from "drizzle-orm";
 
 export interface IStorage {
-  // User operations
-  getUser(id: number): Promise<User | undefined>;
+  // User operations for Telegram auth
+  getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  upsertUser(user: UpsertUser): Promise<User>;
   checkUsernameAvailability(username: string): Promise<boolean>;
+  updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
 
-  // Challenge operations
+  // Activity operations (new system)
+  getActivity(id: number): Promise<Activity | undefined>;
+  getActivitiesByFocusArea(focusArea: string): Promise<Activity[]>;
+  createActivity(activity: InsertActivity): Promise<Activity>;
+  getAllActivities(): Promise<Activity[]>;
+
+  // User activity operations
+  getUserActivity(userId: string): Promise<UserActivity | undefined>;
+  createUserActivity(userActivity: InsertUserActivity): Promise<UserActivity>;
+  updateUserActivity(id: number, updates: Partial<UserActivity>): Promise<UserActivity | undefined>;
+  getUserActivityWithDetails(userId: string): Promise<any>;
+
+  // Milestone operations (updated)
+  getMilestonesByUserActivity(userActivityId: number): Promise<Milestone[]>;
+  createMilestone(milestone: InsertMilestone): Promise<Milestone>;
+  updateMilestone(id: number, updates: Partial<Milestone>): Promise<Milestone | undefined>;
+
+  // Legacy challenge operations
   getChallenge(id: number): Promise<Challenge | undefined>;
   getChallengesByInterest(interest: string): Promise<Challenge[]>;
   createChallenge(challenge: InsertChallenge): Promise<Challenge>;
   getAllChallenges(): Promise<Challenge[]>;
-
-  // User challenge operations
   getUserChallenge(userId: number): Promise<UserChallenge | undefined>;
   createUserChallenge(userChallenge: InsertUserChallenge): Promise<UserChallenge>;
   updateUserChallenge(id: number, updates: Partial<UserChallenge>): Promise<UserChallenge | undefined>;
   getUserChallengeWithDetails(userId: number): Promise<any>;
-
-  // Milestone operations
   getMilestonesByChallenge(challengeId: number): Promise<Milestone[]>;
-  createMilestone(milestone: InsertMilestone): Promise<Milestone>;
   completeMilestone(completion: InsertMilestoneCompletion): Promise<MilestoneCompletion>;
   getMilestoneCompletions(userChallengeId: number): Promise<MilestoneCompletion[]>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private challenges: Map<number, Challenge>;
-  private userChallenges: Map<number, UserChallenge>;
-  private milestones: Map<number, Milestone>;
-  private milestoneCompletions: Map<number, MilestoneCompletion>;
-  private currentUserId: number;
-  private currentChallengeId: number;
-  private currentUserChallengeId: number;
-  private currentMilestoneId: number;
-  private currentMilestoneCompletionId: number;
-
-  constructor() {
-    this.users = new Map();
-    this.challenges = new Map();
-    this.userChallenges = new Map();
-    this.milestones = new Map();
-    this.milestoneCompletions = new Map();
-    this.currentUserId = 1;
-    this.currentChallengeId = 1;
-    this.currentUserChallengeId = 1;
-    this.currentMilestoneId = 1;
-    this.currentMilestoneCompletionId = 1;
-
-    this.initializeDefaultChallenges();
-  }
-
-  private initializeDefaultChallenges() {
-    // Personal Growth Challenge
-    const personalChallenge: Challenge = {
-      id: this.currentChallengeId++,
-      title: "30-Day Personal Growth Journey",
-      description: "Transform your mindset and build lasting habits for personal development",
-      interest: "personal",
-      milestones: [
-        { id: 1, title: "Set Your Foundation", description: "Define your core values and long-term vision", dayOffset: 1, order: 1 },
-        { id: 2, title: "Morning Routine", description: "Establish a consistent morning practice", dayOffset: 3, order: 2 },
-        { id: 3, title: "Mindful Reflection", description: "Practice daily journaling and self-awareness", dayOffset: 5, order: 3 },
-        { id: 4, title: "Community Connection", description: "Reach out and make a positive impact locally", dayOffset: 10, order: 4 },
-        { id: 5, title: "Achievement Celebration", description: "Reflect on growth and plan next steps", dayOffset: 15, order: 5 }
-      ],
-      duration: 30,
-      createdAt: new Date(),
-    };
-
-    // Career Development Challenge
-    const careerChallenge: Challenge = {
-      id: this.currentChallengeId++,
-      title: "Professional Skills Accelerator",
-      description: "Advance your career through targeted skill development and networking",
-      interest: "career",
-      milestones: [
-        { id: 1, title: "Skills Assessment", description: "Identify key areas for professional growth", dayOffset: 1, order: 1 },
-        { id: 2, title: "Learning Plan", description: "Create structured learning objectives", dayOffset: 3, order: 2 },
-        { id: 3, title: "Network Building", description: "Connect with industry professionals", dayOffset: 7, order: 3 },
-        { id: 4, title: "Project Application", description: "Apply new skills to real projects", dayOffset: 14, order: 4 },
-        { id: 5, title: "Career Milestone", description: "Achieve a significant professional goal", dayOffset: 21, order: 5 }
-      ],
-      duration: 30,
-      createdAt: new Date(),
-    };
-
-    // Community Impact Challenge
-    const communityChallenge: Challenge = {
-      id: this.currentChallengeId++,
-      title: "Local Impact Initiative",
-      description: "Make a meaningful difference in your local community",
-      interest: "community",
-      milestones: [
-        { id: 1, title: "Community Research", description: "Identify local needs and opportunities", dayOffset: 1, order: 1 },
-        { id: 2, title: "Action Planning", description: "Develop a concrete plan for impact", dayOffset: 3, order: 2 },
-        { id: 3, title: "First Action", description: "Take your first step toward community impact", dayOffset: 7, order: 3 },
-        { id: 4, title: "Collaboration", description: "Partner with local organizations", dayOffset: 14, order: 4 },
-        { id: 5, title: "Impact Measurement", description: "Measure and celebrate your contribution", dayOffset: 21, order: 5 }
-      ],
-      duration: 30,
-      createdAt: new Date(),
-    };
-
-    this.challenges.set(personalChallenge.id, personalChallenge);
-    this.challenges.set(careerChallenge.id, careerChallenge);
-    this.challenges.set(communityChallenge.id, communityChallenge);
-  }
-
-  async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+export class DatabaseStorage implements IStorage {
+  // User operations for Telegram auth
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(user => user.username === username);
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.currentUserId++;
-    const user: User = {
-      ...insertUser,
-      id,
-      createdAt: new Date(),
-    };
-    this.users.set(id, user);
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
     return user;
   }
 
   async checkUsernameAvailability(username: string): Promise<boolean> {
-    const existingUser = await this.getUserByUsername(username);
-    return !existingUser;
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return !user;
   }
 
+  async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user || undefined;
+  }
+
+  // Activity operations
+  async getActivity(id: number): Promise<Activity | undefined> {
+    const [activity] = await db.select().from(activities).where(eq(activities.id, id));
+    return activity || undefined;
+  }
+
+  async getActivitiesByFocusArea(focusArea: string): Promise<Activity[]> {
+    return await db.select().from(activities).where(eq(activities.focusArea, focusArea));
+  }
+
+  async createActivity(activityData: InsertActivity): Promise<Activity> {
+    const [activity] = await db.insert(activities).values(activityData).returning();
+    return activity;
+  }
+
+  async getAllActivities(): Promise<Activity[]> {
+    return await db.select().from(activities);
+  }
+
+  // User activity operations
+  async getUserActivity(userId: string): Promise<UserActivity | undefined> {
+    const [userActivityRecord] = await db
+      .select()
+      .from(userActivity)
+      .where(eq(userActivity.userId, userId));
+    return userActivityRecord || undefined;
+  }
+
+  async createUserActivity(userActivityData: InsertUserActivity): Promise<UserActivity> {
+    const [userActivityRecord] = await db
+      .insert(userActivity)
+      .values(userActivityData)
+      .returning();
+    return userActivityRecord;
+  }
+
+  async updateUserActivity(id: number, updates: Partial<UserActivity>): Promise<UserActivity | undefined> {
+    const [userActivityRecord] = await db
+      .update(userActivity)
+      .set(updates)
+      .where(eq(userActivity.id, id))
+      .returning();
+    return userActivityRecord || undefined;
+  }
+
+  async getUserActivityWithDetails(userId: string): Promise<any> {
+    const userActivityRecord = await this.getUserActivity(userId);
+    if (!userActivityRecord) return null;
+
+    const activity = await this.getActivity(userActivityRecord.activityId);
+    const milestonesList = await this.getMilestonesByUserActivity(userActivityRecord.id);
+
+    return {
+      ...userActivityRecord,
+      activity,
+      milestones: milestonesList,
+    };
+  }
+
+  // Milestone operations
+  async getMilestonesByUserActivity(userActivityId: number): Promise<Milestone[]> {
+    return await db
+      .select()
+      .from(milestones)
+      .where(eq(milestones.userActivityId, userActivityId));
+  }
+
+  async createMilestone(milestoneData: InsertMilestone): Promise<Milestone> {
+    const [milestone] = await db.insert(milestones).values(milestoneData).returning();
+    return milestone;
+  }
+
+  async updateMilestone(id: number, updates: Partial<Milestone>): Promise<Milestone | undefined> {
+    const [milestone] = await db
+      .update(milestones)
+      .set(updates)
+      .where(eq(milestones.id, id))
+      .returning();
+    return milestone || undefined;
+  }
+
+  // Legacy challenge operations for backward compatibility
   async getChallenge(id: number): Promise<Challenge | undefined> {
-    return this.challenges.get(id);
+    const [challenge] = await db.select().from(challenges).where(eq(challenges.id, id));
+    return challenge || undefined;
   }
 
   async getChallengesByInterest(interest: string): Promise<Challenge[]> {
-    return Array.from(this.challenges.values()).filter(challenge => challenge.interest === interest);
+    return await db.select().from(challenges).where(eq(challenges.interest, interest));
   }
 
-  async createChallenge(insertChallenge: InsertChallenge): Promise<Challenge> {
-    const id = this.currentChallengeId++;
-    const challenge: Challenge = {
-      ...insertChallenge,
-      id,
-      createdAt: new Date(),
-    };
-    this.challenges.set(id, challenge);
+  async createChallenge(challengeData: InsertChallenge): Promise<Challenge> {
+    const [challenge] = await db.insert(challenges).values(challengeData).returning();
     return challenge;
   }
 
   async getAllChallenges(): Promise<Challenge[]> {
-    return Array.from(this.challenges.values());
+    return await db.select().from(challenges);
   }
 
   async getUserChallenge(userId: number): Promise<UserChallenge | undefined> {
-    return Array.from(this.userChallenges.values()).find(uc => uc.userId === userId);
+    const [userChallenge] = await db
+      .select()
+      .from(userChallenges)
+      .where(eq(userChallenges.userId, userId));
+    return userChallenge || undefined;
   }
 
-  async createUserChallenge(insertUserChallenge: InsertUserChallenge): Promise<UserChallenge> {
-    const id = this.currentUserChallengeId++;
-    const userChallenge: UserChallenge = {
-      ...insertUserChallenge,
-      id,
-      startDate: new Date(),
-      completedMilestones: [],
-      isCompleted: false,
-      completedAt: null,
-      partnerTelegramUsername: insertUserChallenge.partnerTelegramUsername || null,
-    };
-    this.userChallenges.set(id, userChallenge);
+  async createUserChallenge(userChallengeData: InsertUserChallenge): Promise<UserChallenge> {
+    const [userChallenge] = await db
+      .insert(userChallenges)
+      .values(userChallengeData)
+      .returning();
     return userChallenge;
   }
 
   async updateUserChallenge(id: number, updates: Partial<UserChallenge>): Promise<UserChallenge | undefined> {
-    const userChallenge = this.userChallenges.get(id);
-    if (!userChallenge) return undefined;
-
-    const updated = { ...userChallenge, ...updates };
-    this.userChallenges.set(id, updated);
-    return updated;
+    const [userChallenge] = await db
+      .update(userChallenges)
+      .set(updates)
+      .where(eq(userChallenges.id, id))
+      .returning();
+    return userChallenge || undefined;
   }
 
   async getUserChallengeWithDetails(userId: number): Promise<any> {
@@ -216,33 +245,66 @@ export class MemStorage implements IStorage {
   }
 
   async getMilestonesByChallenge(challengeId: number): Promise<Milestone[]> {
-    return Array.from(this.milestones.values()).filter(m => m.challengeId === challengeId);
+    // This is now handled by getMilestonesByUserActivity for the new system
+    return [];
   }
 
-  async createMilestone(insertMilestone: InsertMilestone): Promise<Milestone> {
-    const id = this.currentMilestoneId++;
-    const milestone: Milestone = {
-      ...insertMilestone,
-      id,
-    };
-    this.milestones.set(id, milestone);
-    return milestone;
-  }
-
-  async completeMilestone(insertCompletion: InsertMilestoneCompletion): Promise<MilestoneCompletion> {
-    const id = this.currentMilestoneCompletionId++;
-    const completion: MilestoneCompletion = {
-      ...insertCompletion,
-      id,
-      completedAt: new Date(),
-    };
-    this.milestoneCompletions.set(id, completion);
+  async completeMilestone(completionData: InsertMilestoneCompletion): Promise<MilestoneCompletion> {
+    const [completion] = await db
+      .insert(milestoneCompletions)
+      .values(completionData)
+      .returning();
     return completion;
   }
 
   async getMilestoneCompletions(userChallengeId: number): Promise<MilestoneCompletion[]> {
-    return Array.from(this.milestoneCompletions.values()).filter(mc => mc.userChallengeId === userChallengeId);
+    return await db
+      .select()
+      .from(milestoneCompletions)
+      .where(eq(milestoneCompletions.userChallengeId, userChallengeId));
+  }
+
+  // Initialize default activities
+  async initializeDefaultActivities(): Promise<void> {
+    const defaultActivities = [
+      {
+        title: "Morning Routine Builder",
+        description: "Create and follow a simple morning routine for 3 days to build consistency",
+        focusArea: "productivity",
+        totalMilestones: 3,
+        estimatedDuration: 3,
+      },
+      {
+        title: "Daily Learning Challenge",
+        description: "Dedicate 30 minutes daily to learning something new for 5 days",
+        focusArea: "learning",
+        totalMilestones: 5,
+        estimatedDuration: 5,
+      },
+      {
+        title: "Habit Formation Sprint",
+        description: "Choose one small habit and practice it consistently for a week",
+        focusArea: "habits",
+        totalMilestones: 7,
+        estimatedDuration: 7,
+      },
+      {
+        title: "Community Impact Project",
+        description: "Plan and execute a small project to help your local community",
+        focusArea: "community",
+        totalMilestones: 4,
+        estimatedDuration: 14,
+      },
+    ];
+
+    for (const activity of defaultActivities) {
+      try {
+        await this.createActivity(activity);
+      } catch (error) {
+        // Activity might already exist, continue
+      }
+    }
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

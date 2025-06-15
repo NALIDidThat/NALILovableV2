@@ -1,0 +1,176 @@
+import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { Home, TrendingUp, Users, User } from "lucide-react";
+import MilestoneTimeline from "@/components/MilestoneTimeline";
+import ProgressCard from "@/components/ProgressCard";
+import { useLocation } from "wouter";
+import { useEffect } from "react";
+
+export default function Dashboard() {
+  const [, setLocation] = useLocation();
+
+  const userId = localStorage.getItem('nali_user_id');
+
+  useEffect(() => {
+    if (!userId) {
+      setLocation('/');
+    }
+  }, [userId, setLocation]);
+
+  const { data: userChallenge, isLoading } = useQuery({
+    queryKey: [`/api/user-challenges/user/${userId}`],
+    enabled: !!userId,
+  });
+
+  const { data: userData } = useQuery({
+    queryKey: [`/api/users/${userId}`],
+    enabled: !!userId,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!userChallenge) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <div className="text-center">
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">No Active Challenge</h2>
+          <p className="text-gray-600 mb-4">You don't have an active challenge yet.</p>
+          <button
+            onClick={() => setLocation('/')}
+            className="text-primary hover:underline"
+          >
+            Go back to home
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const user = userData?.user;
+  const challenge = userChallenge.challenge;
+  const completions = userChallenge.completions || [];
+  const milestones = challenge?.milestones || [];
+
+  // Calculate progress
+  const totalMilestones = milestones.length;
+  const completedMilestones = completions.length;
+  const progressPercentage = totalMilestones > 0 ? (completedMilestones / totalMilestones) * 100 : 0;
+
+  // Calculate days left (assuming 30-day challenge)
+  const startDate = new Date(userChallenge.startDate);
+  const endDate = new Date(startDate.getTime() + (challenge?.duration || 30) * 24 * 60 * 60 * 1000);
+  const today = new Date();
+  const daysLeft = Math.max(0, Math.ceil((endDate.getTime() - today.getTime()) / (24 * 60 * 60 * 1000)));
+
+  return (
+    <div className="min-h-screen pb-20">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="bg-gradient-to-r from-primary to-secondary p-6 text-white"
+      >
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h1 className="text-2xl font-bold">Welcome, {user?.fullName?.split(' ')[0] || 'User'}!</h1>
+            <p className="text-white/80">@{user?.username}</p>
+          </div>
+          <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+            <User className="text-white" size={24} />
+          </div>
+        </div>
+        
+        <div className="bg-white/10 rounded-2xl p-4">
+          <h3 className="font-semibold mb-2">Current Challenge</h3>
+          <p className="text-white/90 text-sm">{challenge?.title}</p>
+          <div className="mt-3 flex items-center space-x-2">
+            <div className="flex-1 bg-white/20 rounded-full h-2">
+              <div 
+                className="bg-white rounded-full h-2 transition-all duration-300" 
+                style={{ width: `${progressPercentage}%` }}
+              />
+            </div>
+            <span className="text-xs text-white/80">
+              {completedMilestones}/{totalMilestones} milestones
+            </span>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Milestone Timeline */}
+      <div className="p-6">
+        <h3 className="text-xl font-semibold text-gray-900 mb-6">Your Progress Timeline</h3>
+        <MilestoneTimeline 
+          milestones={milestones} 
+          completions={completions}
+          userChallengeId={userChallenge.id}
+          startDate={startDate}
+        />
+      </div>
+
+      {/* Stats Cards */}
+      <div className="px-6 pb-6">
+        <div className="grid grid-cols-2 gap-4">
+          <ProgressCard
+            value={`${Math.round(progressPercentage)}%`}
+            label="Progress"
+            color="blue"
+          />
+          <ProgressCard
+            value={daysLeft.toString()}
+            label="Days Left"
+            color="green"
+          />
+        </div>
+      </div>
+
+      {/* Partnership Status */}
+      {userChallenge.partnerTelegramUsername && (
+        <div className="px-6 pb-8">
+          <div className="bg-purple-50 border border-purple-200 rounded-xl p-4">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                <Users className="text-purple-600" size={20} />
+              </div>
+              <div className="flex-1">
+                <h4 className="font-semibold text-gray-900">Accountability Partner</h4>
+                <p className="text-sm text-gray-600">@{userChallenge.partnerTelegramUsername}</p>
+              </div>
+              <div className="text-green-500">
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bottom Navigation */}
+      <div className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200">
+        <div className="flex items-center justify-around py-3">
+          <button className="flex flex-col items-center space-y-1 text-primary">
+            <Home size={24} />
+            <span className="text-xs">Home</span>
+          </button>
+          <button className="flex flex-col items-center space-y-1 text-gray-400">
+            <TrendingUp size={24} />
+            <span className="text-xs">Progress</span>
+          </button>
+          <button className="flex flex-col items-center space-y-1 text-gray-400">
+            <Users size={24} />
+            <span className="text-xs">Community</span>
+          </button>
+          <button className="flex flex-col items-center space-y-1 text-gray-400">
+            <User size={24} />
+            <span className="text-xs">Profile</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

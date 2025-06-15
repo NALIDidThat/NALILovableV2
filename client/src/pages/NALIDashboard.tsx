@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import PersonalizedInsights from "@/components/PersonalizedInsights";
 
 // Activity icon mapping
 const getActivityIcon = (title: string) => {
@@ -160,9 +161,9 @@ export default function NALIDashboard() {
         <div className="border-b border-gray-200 flex overflow-x-auto bg-white">
           {[
             { id: "overview", label: "Overview" },
+            { id: "insights", label: "Insights" },
             { id: "experiences", label: "Experiences" },
-            { id: "accountability", label: "Partners" },
-            { id: "rewards", label: "Rewards" }
+            { id: "accountability", label: "Partners" }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -375,6 +376,17 @@ export default function NALIDashboard() {
             </div>
           )}
 
+          {activeTab === "insights" && user.onboardingComplete && (
+            <div className="space-y-6">
+              <PersonalizedInsights 
+                user={user}
+                userXP={userXP}
+                completedMilestones={completedMilestones}
+                totalMilestones={totalMilestones}
+              />
+            </div>
+          )}
+
           {activeTab === "accountability" && (
             <div className="space-y-6">
               <div className="text-center">
@@ -485,13 +497,13 @@ export default function NALIDashboard() {
               <span className="text-xs">Home</span>
             </button>
             <button 
-              onClick={() => setActiveTab('experiences')}
+              onClick={() => setActiveTab('insights')}
               className={`flex flex-col items-center space-y-1 ${
-                activeTab === 'experiences' ? 'text-[#FF0099]' : 'text-gray-400 hover:text-[#FF0099]'
+                activeTab === 'insights' ? 'text-[#FF0099]' : 'text-gray-400 hover:text-[#FF0099]'
               }`}
             >
               <TrendingUp size={24} />
-              <span className="text-xs">Experiences</span>
+              <span className="text-xs">Insights</span>
             </button>
             <button 
               onClick={() => setActiveTab('accountability')}

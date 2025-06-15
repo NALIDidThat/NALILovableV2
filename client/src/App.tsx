@@ -17,6 +17,7 @@ import Dashboard from "@/pages/Dashboard";
 import TestBot from "@/pages/TestBot";
 import TestInvitation from "@/pages/TestInvitation";
 import InvitationDemo from "@/pages/InvitationDemo";
+import PartnerProfile from "@/pages/PartnerProfile";
 import NotFound from "@/pages/not-found";
 
 function Router() {

@@ -304,6 +304,14 @@ Would you like to accept this partnership?`;
           consentToShare: true,
         });
 
+        // Create partnership record
+        await storage.createPartnership({
+          user1Id: requesterId,
+          user2Id: responderId,
+          activityId: parseInt(activityId) || 1,
+          status: 'active',
+        });
+
         // Get requester's weekly progress data
         const weeklyProgress = await storage.getUserWeeklyProgress(requesterId);
         

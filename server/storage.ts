@@ -29,7 +29,7 @@ import {
   type InsertPartnership,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, or } from "drizzle-orm";
 
 export interface IStorage {
   // User operations for Telegram auth
@@ -309,6 +309,76 @@ export class DatabaseStorage implements IStorage {
   async getUserPartnershipInvitations(userId: string): Promise<PartnershipInvitation[]> {
     return await db.select().from(partnershipInvitations)
       .where(eq(partnershipInvitations.requesterId, userId));
+  }
+
+  async createPartnership(partnershipData: InsertPartnership): Promise<Partnership> {
+    const [partnership] = await db.insert(partnerships)
+      .values(partnershipData)
+      .returning();
+    return partnership;
+  }
+
+  async getUserPartnership(userId: string): Promise<Partnership | undefined> {
+    const [partnership] = await db.select()
+      .from(partnerships)
+      .where(
+        and(
+          eq(partnerships.status, 'active'),
+          // User can be either user1 or user2 in the partnership
+          or(
+            eq(partnerships.user1Id, userId),
+            eq(partnerships.user2Id, userId)
+          )
+        )
+      );
+    return partnership || undefined;
+  }
+
+  async getPartnershipWithDetails(userId: string): Promise<any> {
+    const partnership = await this.getUserPartnership(userId);
+    if (!partnership) return null;
+
+    // Get the partner's ID (the other user in the partnership)
+    const partnerId = partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
+    
+    // Get partner details
+    const partner = await this.getUser(partnerId);
+    if (!partner) return null;
+
+    // Get partner's activity details
+    const partnerActivity = await this.getUserActivityWithDetails(partnerId);
+    
+    // Get partner's weekly progress
+    const partnerProgress = await this.getUserWeeklyProgress(partnerId);
+
+    return {
+      partnership,
+      partner,
+      partnerActivity,
+      partnerProgress,
+      connectedAt: partnership.connectedAt,
+      lastInteractionAt: partnership.lastInteractionAt
+    };
+  }
+
+  async updatePartnership(id: number, updates: Partial<Partnership>): Promise<Partnership | undefined> {
+    const [partnership] = await db.update(partnerships)
+      .set({ ...updates, lastInteractionAt: new Date() })
+      .where(eq(partnerships.id, id))
+      .returning();
+    return partnership || undefined;
+  }
+
+  async updateUserLastActivity(userId: string): Promise<void> {
+    await db.update(users)
+      .set({ lastActiveAt: new Date() })
+      .where(eq(users.id, userId));
+  }
+
+  async updateUserTelegramActivity(userId: string): Promise<void> {
+    await db.update(users)
+      .set({ lastTelegramMessageAt: new Date() })
+      .where(eq(users.id, userId));
   }
 
   async getUserWeeklyProgress(userId: string): Promise<any> {

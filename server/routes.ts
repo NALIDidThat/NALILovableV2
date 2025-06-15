@@ -386,6 +386,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Partnership routes
+  app.get("/api/partnerships/user/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const partnershipDetails = await storage.getPartnershipWithDetails(userId);
+      
+      if (!partnershipDetails) {
+        return res.status(404).json({ error: "No active partnership found" });
+      }
+      
+      res.json(partnershipDetails);
+    } catch (error) {
+      console.error("Get partnership error:", error);
+      res.status(500).json({ error: "Failed to get partnership details" });
+    }
+  });
+
+  app.post("/api/partnerships", async (req, res) => {
+    try {
+      const partnership = await storage.createPartnership(req.body);
+      res.json({ partnership });
+    } catch (error) {
+      console.error("Create partnership error:", error);
+      res.status(400).json({ error: "Failed to create partnership" });
+    }
+  });
+
+  app.patch("/api/partnerships/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const partnership = await storage.updatePartnership(id, req.body);
+      
+      if (!partnership) {
+        return res.status(404).json({ error: "Partnership not found" });
+      }
+      
+      res.json({ partnership });
+    } catch (error) {
+      console.error("Update partnership error:", error);
+      res.status(500).json({ error: "Failed to update partnership" });
+    }
+  });
+
   // Get bot information
   app.get("/api/telegram/bot-info", async (req, res) => {
     try {

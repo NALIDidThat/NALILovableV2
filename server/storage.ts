@@ -6,6 +6,7 @@ import {
   challenges,
   userChallenges,
   milestoneCompletions,
+  partnershipInvitations,
   type User,
   type InsertUser,
   type UpsertUser,
@@ -21,6 +22,8 @@ import {
   type InsertUserChallenge,
   type MilestoneCompletion,
   type InsertMilestoneCompletion,
+  type PartnershipInvitation,
+  type InsertPartnershipInvitation,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
@@ -269,6 +272,31 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(milestoneCompletions)
       .where(eq(milestoneCompletions.userChallengeId, userChallengeId));
+  }
+
+  // Partnership invitation operations
+  async createPartnershipInvitation(invitationData: InsertPartnershipInvitation): Promise<PartnershipInvitation> {
+    const [invitation] = await db.insert(partnershipInvitations).values(invitationData).returning();
+    return invitation;
+  }
+
+  async getPartnershipInvitation(invitationCode: string): Promise<PartnershipInvitation | undefined> {
+    const [invitation] = await db.select().from(partnershipInvitations).where(eq(partnershipInvitations.invitationCode, invitationCode));
+    return invitation || undefined;
+  }
+
+  async updatePartnershipInvitation(id: number, updates: Partial<PartnershipInvitation>): Promise<PartnershipInvitation | undefined> {
+    const [invitation] = await db
+      .update(partnershipInvitations)
+      .set({ ...updates, respondedAt: updates.status && updates.status !== 'pending' ? new Date() : undefined })
+      .where(eq(partnershipInvitations.id, id))
+      .returning();
+    return invitation || undefined;
+  }
+
+  async getUserPartnershipInvitations(userId: string): Promise<PartnershipInvitation[]> {
+    return await db.select().from(partnershipInvitations)
+      .where(eq(partnershipInvitations.requesterId, userId));
   }
 
   // Initialize default activities

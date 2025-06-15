@@ -12,6 +12,8 @@ import ChallengeAssignment from "@/pages/ChallengeAssignment";
 import AccountabilityPartner from "@/pages/AccountabilityPartner";
 import Dashboard from "@/pages/Dashboard";
 import TestBot from "@/pages/TestBot";
+import TestInvitation from "@/pages/TestInvitation";
+import InvitationDemo from "@/pages/InvitationDemo";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -25,6 +27,8 @@ function Router() {
       <Route path="/accountability-partner" component={AccountabilityPartner} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/test-bot" component={TestBot} />
+      <Route path="/test-invitation" component={TestInvitation} />
+      <Route path="/demo" component={InvitationDemo} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -271,15 +271,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/user-challenges/user/:userId", async (req, res) => {
     try {
       const userId = req.params.userId;
-      const userChallengeDetails = await storage.getUserChallengeWithDetails(userId);
-      if (!userChallengeDetails) {
-        return res.status(404).json({ error: "No active challenge found" });
+      // Use the new userActivity system instead of legacy userChallenges
+      const userActivityDetails = await storage.getUserActivityWithDetails(userId);
+      if (!userActivityDetails) {
+        return res.status(404).json({ error: "No active activity found" });
       }
 
-      res.json(userChallengeDetails);
+      res.json(userActivityDetails);
     } catch (error) {
-      console.error("Get user challenge error:", error);
-      res.status(500).json({ error: "Failed to get user challenge" });
+      console.error("Get user activity error:", error);
+      res.status(500).json({ error: "Failed to get user activity" });
     }
   });
 

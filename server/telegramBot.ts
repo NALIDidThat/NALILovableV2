@@ -79,8 +79,12 @@ class TelegramBotService {
       // First, try to find the partner by username
       const partner = await this.findUserByUsername(partnerUsername);
       
-      if (!partner) {
-        throw new Error(`User @${partnerUsername} not found. They need to start the NALI bot first.`);
+      if (!partner || partner.telegramId === 0) {
+        // Store the invitation for when the user starts the bot
+        return { 
+          success: false, 
+          error: `@${partnerUsername} needs to start the NALI bot first. Ask them to message /start to @your_bot_name on Telegram.` 
+        };
       }
 
       const message = `🤝 <b>Accountability Partner Invitation</b>
@@ -118,19 +122,23 @@ What would you like to do?`;
     const cleanUsername = username.replace('@', '');
     
     try {
-      // For now, we'll simulate finding users by username
-      // In a real implementation, you'd need to maintain a mapping of Telegram usernames to user IDs
       const user = await storage.getUserByUsername(cleanUsername);
       
       if (user && user.telegramId) {
         return {
           telegramId: parseInt(user.telegramId),
           username: user.username,
-          fullName: user.fullName
+          fullName: user.fullName || user.firstName
         };
       }
       
-      return null;
+      // If user not found by username, create a placeholder for invitation
+      // The user will need to start the bot first to receive messages
+      return {
+        telegramId: 0, // Will be updated when user starts bot
+        username: cleanUsername,
+        fullName: cleanUsername
+      };
     } catch (error) {
       console.error('Error finding user by username:', error);
       return null;

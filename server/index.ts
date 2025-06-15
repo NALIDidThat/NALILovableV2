@@ -1,6 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { setupTelegramWebhook } from "./webhookSetup";
 
 const app = express();
 app.use(express.json());
@@ -64,7 +65,18 @@ app.use((req, res, next) => {
     port,
     host: "0.0.0.0",
     reusePort: true,
-  }, () => {
+  }, async () => {
     log(`serving on port ${port}`);
+    
+    // Set up Telegram webhook after server starts
+    if (process.env.TELEGRAM_BOT_TOKEN) {
+      setTimeout(async () => {
+        try {
+          await setupTelegramWebhook();
+        } catch (error) {
+          console.error('Failed to set up webhook:', error);
+        }
+      }, 2000);
+    }
   });
 })();

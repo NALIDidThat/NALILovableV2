@@ -32,6 +32,22 @@ export const users = pgTable("users", {
   hasCompletedOnboarding: boolean("has_completed_onboarding").default(false),
   consentToShare: boolean("consent_to_share").default(false),
   interests: text("interests"), // JSON string of user interests
+  
+  // Enhanced onboarding fields
+  age: integer("age"),
+  location: text("location"),
+  occupation: text("occupation"),
+  learningStyle: text("learning_style"),
+  preferredTime: text("preferred_time"),
+  motivationFactors: text("motivation_factors"), // JSON string
+  primaryGoal: text("primary_goal"),
+  timeCommitment: text("time_commitment"),
+  personalityType: text("personality_type"),
+  socialPreference: text("social_preference"),
+  challengeLevel: text("challenge_level"),
+  reminderFrequency: text("reminder_frequency"),
+  onboardingComplete: boolean("onboarding_complete").default(false),
+  
   lastActiveAt: timestamp("last_active_at").defaultNow(),
   lastTelegramMessageAt: timestamp("last_telegram_message_at"),
   currentStreak: integer("current_streak").default(0),

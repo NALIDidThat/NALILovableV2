@@ -90,10 +90,10 @@ export default function NALIDashboard() {
   const nextLevelXP = userLevel * 200;
   const currentLevelProgress = userXP % 200;
 
-  // Check if user needs onboarding
-  const needsOnboarding = !user.username || !user.userType;
+  // Check if user needs comprehensive onboarding
+  const needsOnboarding = !user.onboardingComplete || !user.username;
   
-  // Show onboarding if user hasn't completed setup
+  // Show enhanced onboarding if user hasn't completed setup
   if (needsOnboarding && userId) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-50 flex items-center justify-center p-4">
@@ -104,23 +104,14 @@ export default function NALIDashboard() {
             </div>
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome to NALI</h1>
             <p className="text-gray-600 mb-6">
-              Let's get you started on your learning journey with personalized experiences and accountability partners.
+              Let's personalize your learning journey with insights tailored just for you.
             </p>
-            <div className="space-y-3">
-              <Button 
-                onClick={() => setLocation('/signup')}
-                className="w-full bg-[#FF0099] hover:bg-[#FF0099]/90 h-12"
-              >
-                Complete Your Profile
-              </Button>
-              <Button 
-                onClick={() => setLocation('/interest')}
-                variant="outline"
-                className="w-full h-12"
-              >
-                Set Your Interests
-              </Button>
-            </div>
+            <Button 
+              onClick={() => setLocation('/onboarding')}
+              className="w-full bg-[#FF0099] hover:bg-[#FF0099]/90 h-12"
+            >
+              Start Personalized Setup
+            </Button>
           </CardContent>
         </Card>
       </div>

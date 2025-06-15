@@ -37,12 +37,12 @@
   --card-foreground: hsl(0, 0%, 98%);
   --border: hsl(240, 3.7%, 15.9%);
   --input: hsl(240, 3.7%, 15.9%);
-  --primary: hsl(248, 84%, 67%);
-  --primary-foreground: hsl(211, 100%, 99%);
+  --primary: hsl(332, 91%, 50%);
+  --primary-foreground: hsl(0, 0%, 100%);
   --secondary: hsl(154, 69%, 45%);
   --secondary-foreground: hsl(0, 0%, 98%);
-  --accent: hsl(38, 92%, 50%);
-  --accent-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(332, 91%, 50%);
+  --accent-foreground: hsl(0, 0%, 100%);
   --destructive: hsl(0, 62.8%, 30.6%);
   --destructive-foreground: hsl(0, 0%, 98%);
   --ring: hsl(240, 4.9%, 83.9%);

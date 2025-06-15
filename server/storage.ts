@@ -7,6 +7,7 @@ import {
   userChallenges,
   milestoneCompletions,
   partnershipInvitations,
+  partnerships,
   type User,
   type InsertUser,
   type UpsertUser,
@@ -24,6 +25,8 @@ import {
   type InsertMilestoneCompletion,
   type PartnershipInvitation,
   type InsertPartnershipInvitation,
+  type Partnership,
+  type InsertPartnership,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
@@ -59,6 +62,14 @@ export interface IStorage {
   getPartnershipInvitation(invitationCode: string): Promise<PartnershipInvitation | undefined>;
   updatePartnershipInvitation(id: number, updates: Partial<PartnershipInvitation>): Promise<PartnershipInvitation | undefined>;
   getUserPartnershipInvitations(userId: string): Promise<PartnershipInvitation[]>;
+
+  // Partnership operations
+  createPartnership(partnership: InsertPartnership): Promise<Partnership>;
+  getUserPartnership(userId: string): Promise<Partnership | undefined>;
+  getPartnershipWithDetails(userId: string): Promise<any>;
+  updatePartnership(id: number, updates: Partial<Partnership>): Promise<Partnership | undefined>;
+  updateUserLastActivity(userId: string): Promise<void>;
+  updateUserTelegramActivity(userId: string): Promise<void>;
 
   // Legacy challenge operations
   getChallenge(id: number): Promise<Challenge | undefined>;

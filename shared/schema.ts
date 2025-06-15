@@ -31,6 +31,10 @@ export const users = pgTable("users", {
   accountabilityPartnerId: text("accountability_partner_id"), // Telegram username
   hasCompletedOnboarding: boolean("has_completed_onboarding").default(false),
   consentToShare: boolean("consent_to_share").default(false),
+  interests: text("interests"), // JSON string of user interests
+  lastActiveAt: timestamp("last_active_at").defaultNow(),
+  lastTelegramMessageAt: timestamp("last_telegram_message_at"),
+  currentStreak: integer("current_streak").default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -112,6 +116,18 @@ export const partnershipInvitations = pgTable("partnership_invitations", {
   expiresAt: timestamp("expires_at"),
 });
 
+// Active partnerships table
+export const partnerships = pgTable("partnerships", {
+  id: serial("id").primaryKey(),
+  user1Id: varchar("user1_id").references(() => users.id).notNull(),
+  user2Id: varchar("user2_id").references(() => users.id).notNull(),
+  activityId: integer("activity_id").references(() => activities.id).notNull(),
+  status: text("status", { enum: ["active", "paused", "completed", "cancelled"] }).notNull().default("active"),
+  connectedAt: timestamp("connected_at").defaultNow().notNull(),
+  lastInteractionAt: timestamp("last_interaction_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
@@ -159,6 +175,13 @@ export const insertPartnershipInvitationSchema = createInsertSchema(partnershipI
   respondedAt: true,
 });
 
+export const insertPartnershipSchema = createInsertSchema(partnerships).omit({
+  id: true,
+  createdAt: true,
+  connectedAt: true,
+  lastInteractionAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -185,3 +208,6 @@ export type InsertMilestoneCompletion = z.infer<typeof insertMilestoneCompletion
 
 export type PartnershipInvitation = typeof partnershipInvitations.$inferSelect;
 export type InsertPartnershipInvitation = z.infer<typeof insertPartnershipInvitationSchema>;
+
+export type Partnership = typeof partnerships.$inferSelect;
+export type InsertPartnership = z.infer<typeof insertPartnershipSchema>;

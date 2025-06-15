@@ -130,7 +130,7 @@ export default function UserType() {
     }
   };
 
-  const selectUserType = (type: 'student' | 'professional') => {
+  const selectUserType = (type: 'student' | 'teacher' | 'professional' | 'parent') => {
     triggerHapticFeedback('selection');
     localStorage.setItem('nali_user_type', type);
     setTimeout(() => setLocation('/interest'), 300);

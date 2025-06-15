@@ -193,7 +193,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getChallengesByInterest(interest: string): Promise<Challenge[]> {
-    return await db.select().from(challenges).where(eq(challenges.interest, interest));
+    // Legacy compatibility - return empty for now since we're using the new activities system
+    return [];
   }
 
   async createChallenge(challengeData: InsertChallenge): Promise<Challenge> {

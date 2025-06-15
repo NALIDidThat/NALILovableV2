@@ -2,13 +2,45 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertUserSchema, insertUserChallengeSchema, insertMilestoneCompletionSchema } from "@shared/schema";
+import { validateTelegramWebAppData, authenticateUser } from "./telegramAuth";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // User registration
+  // Initialize default activities on startup
+  await storage.initializeDefaultActivities();
+
+  // Telegram WebApp authentication
+  app.post("/api/auth/telegram", async (req, res) => {
+    try {
+      const { initData } = req.body;
+      
+      // For development, create a mock user with Telegram-like data
+      const mockTelegramData = {
+        auth_date: Math.floor(Date.now() / 1000),
+        hash: "mock_hash",
+        user: {
+          id: Date.now(), // Use timestamp as unique ID
+          first_name: "Demo",
+          last_name: "User",
+          username: `demo_${Date.now()}`,
+        }
+      };
+
+      const user = await authenticateUser(mockTelegramData);
+      res.json({ user });
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  // User registration (updated for new schema)
   app.post("/api/auth/register", async (req, res) => {
     try {
-      const userData = insertUserSchema.parse(req.body);
+      const userData = {
+        ...req.body,
+        id: req.body.telegramId || req.body.id || Date.now().toString(),
+        telegramId: req.body.telegramId || req.body.id || Date.now().toString(),
+      };
       
       // Check username availability
       const isAvailable = await storage.checkUsernameAvailability(userData.username);
@@ -16,7 +48,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Username already taken" });
       }
 
-      const user = await storage.createUser(userData);
+      const user = await storage.upsertUser(userData);
       res.json({ user });
     } catch (error) {
       console.error("Registration error:", error);
@@ -39,12 +71,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get user by ID
   app.get("/api/users/:id", async (req, res) => {
     try {
-      const userId = parseInt(req.params.id);
-      if (isNaN(userId)) {
-        return res.status(400).json({ error: "Invalid user ID" });
-      }
-
-      const user = await storage.getUser(userId);
+      const { id } = req.params;
+      const user = await storage.getUser(id);
       if (!user) {
         return res.status(404).json({ error: "User not found" });
       }
@@ -56,25 +84,101 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get challenges by interest
-  app.get("/api/challenges", async (req, res) => {
+  // Update user
+  app.patch("/api/users/:id", async (req, res) => {
     try {
-      const { interest } = req.query;
-      
-      if (interest && typeof interest === 'string') {
-        const challenges = await storage.getChallengesByInterest(interest);
-        res.json({ challenges });
-      } else {
-        const challenges = await storage.getAllChallenges();
-        res.json({ challenges });
+      const { id } = req.params;
+      const user = await storage.updateUser(id, req.body);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
       }
+      res.json({ user });
     } catch (error) {
-      console.error("Get challenges error:", error);
-      res.status(500).json({ error: "Failed to get challenges" });
+      console.error("Update user error:", error);
+      res.status(500).json({ error: "Failed to update user" });
     }
   });
 
-  // Start user challenge
+  // Activity operations (new MVP system)
+  app.get("/api/activities", async (req, res) => {
+    try {
+      const { focusArea } = req.query;
+      
+      if (focusArea && typeof focusArea === 'string') {
+        const activities = await storage.getActivitiesByFocusArea(focusArea);
+        res.json({ activities });
+      } else {
+        const activities = await storage.getAllActivities();
+        res.json({ activities });
+      }
+    } catch (error) {
+      console.error("Get activities error:", error);
+      res.status(500).json({ error: "Failed to get activities" });
+    }
+  });
+
+  // Start user activity
+  app.post("/api/user-activities", async (req, res) => {
+    try {
+      const userActivity = await storage.createUserActivity(req.body);
+      
+      // Create initial milestones for the activity
+      const activity = await storage.getActivity(userActivity.activityId);
+      if (activity) {
+        for (let i = 1; i <= activity.totalMilestones; i++) {
+          await storage.createMilestone({
+            userActivityId: userActivity.id,
+            dayNumber: i,
+            title: `Day ${i}`,
+            description: `Complete day ${i} of ${activity.title}`,
+            status: "pending",
+          });
+        }
+      }
+      
+      res.json({ userActivity });
+    } catch (error) {
+      console.error("Create user activity error:", error);
+      res.status(400).json({ error: "Invalid activity data" });
+    }
+  });
+
+  // Get user's current activity with details
+  app.get("/api/user-activities/user/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const userActivityDetails = await storage.getUserActivityWithDetails(userId);
+      if (!userActivityDetails) {
+        return res.status(404).json({ error: "No active activity found" });
+      }
+
+      res.json(userActivityDetails);
+    } catch (error) {
+      console.error("Get user activity error:", error);
+      res.status(500).json({ error: "Failed to get user activity" });
+    }
+  });
+
+  // Update milestone status
+  app.patch("/api/milestones/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const milestone = await storage.updateMilestone(id, {
+        ...req.body,
+        completedAt: req.body.status === 'completed' ? new Date() : null,
+      });
+      if (!milestone) {
+        return res.status(404).json({ error: "Milestone not found" });
+      }
+      res.json({ milestone });
+    } catch (error) {
+      console.error("Update milestone error:", error);
+      res.status(500).json({ error: "Failed to update milestone" });
+    }
+  });
+
+  // Legacy endpoints for backward compatibility
+
   app.post("/api/user-challenges", async (req, res) => {
     try {
       const userChallengeData = insertUserChallengeSchema.parse(req.body);
@@ -86,14 +190,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get user's current challenge with details
   app.get("/api/user-challenges/user/:userId", async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);
-      if (isNaN(userId)) {
-        return res.status(400).json({ error: "Invalid user ID" });
-      }
-
       const userChallengeDetails = await storage.getUserChallengeWithDetails(userId);
       if (!userChallengeDetails) {
         return res.status(404).json({ error: "No active challenge found" });

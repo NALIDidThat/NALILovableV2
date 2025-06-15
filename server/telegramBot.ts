@@ -1,0 +1,355 @@
+import { storage } from './storage';
+
+interface TelegramMessage {
+  message_id: number;
+  from: {
+    id: number;
+    first_name: string;
+    last_name?: string;
+    username?: string;
+  };
+  chat: {
+    id: number;
+    type: string;
+  };
+  text: string;
+  date: number;
+}
+
+interface TelegramCallbackQuery {
+  id: string;
+  from: {
+    id: number;
+    first_name: string;
+    username?: string;
+  };
+  message: TelegramMessage;
+  data: string;
+}
+
+interface TelegramUpdate {
+  update_id: number;
+  message?: TelegramMessage;
+  callback_query?: TelegramCallbackQuery;
+}
+
+class TelegramBotService {
+  private botToken: string;
+  private baseUrl: string;
+
+  constructor() {
+    this.botToken = process.env.TELEGRAM_BOT_TOKEN!;
+    this.baseUrl = `https://api.telegram.org/bot${this.botToken}`;
+  }
+
+  async sendMessage(chatId: number, text: string, replyMarkup?: any) {
+    try {
+      const response = await fetch(`${this.baseUrl}/sendMessage`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: text,
+          reply_markup: replyMarkup,
+          parse_mode: 'HTML',
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Telegram API error: ${response.status}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Failed to send Telegram message:', error);
+      throw error;
+    }
+  }
+
+  async sendAccountabilityPartnerInvitation(
+    requesterName: string,
+    requesterUsername: string,
+    partnerUsername: string,
+    activityTitle: string,
+    invitationId: string
+  ) {
+    try {
+      // First, try to find the partner by username
+      const partner = await this.findUserByUsername(partnerUsername);
+      
+      if (!partner) {
+        throw new Error(`User @${partnerUsername} not found. They need to start the NALI bot first.`);
+      }
+
+      const message = `🤝 <b>Accountability Partner Invitation</b>
+
+<b>${requesterName}</b> (@${requesterUsername}) wants you to be their accountability partner!
+
+<b>Activity:</b> ${activityTitle}
+
+As accountability partners, you'll:
+• Receive updates on each other's progress
+• Celebrate milestones together
+• Support each other's journey
+
+What would you like to do?`;
+
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: '✅ Accept', callback_data: `accept_${invitationId}` },
+            { text: '❌ Decline', callback_data: `decline_${invitationId}` }
+          ]
+        ]
+      };
+
+      await this.sendMessage(partner.telegramId, message, keyboard);
+      return { success: true, message: 'Invitation sent successfully!' };
+    } catch (error) {
+      console.error('Failed to send accountability partner invitation:', error);
+      return { success: false, error: error instanceof Error ? error.message : 'Unknown error occurred' };
+    }
+  }
+
+  async findUserByUsername(username: string) {
+    // Remove @ symbol if present
+    const cleanUsername = username.replace('@', '');
+    
+    try {
+      // For now, we'll simulate finding users by username
+      // In a real implementation, you'd need to maintain a mapping of Telegram usernames to user IDs
+      const user = await storage.getUserByUsername(cleanUsername);
+      
+      if (user && user.telegramId) {
+        return {
+          telegramId: parseInt(user.telegramId),
+          username: user.username,
+          fullName: user.fullName
+        };
+      }
+      
+      return null;
+    } catch (error) {
+      console.error('Error finding user by username:', error);
+      return null;
+    }
+  }
+
+  async handleWebhookUpdate(update: TelegramUpdate) {
+    try {
+      if (update.callback_query) {
+        await this.handleCallbackQuery(update.callback_query);
+      } else if (update.message) {
+        await this.handleMessage(update.message);
+      }
+    } catch (error) {
+      console.error('Error handling Telegram webhook update:', error);
+    }
+  }
+
+  private async handleCallbackQuery(callbackQuery: TelegramCallbackQuery) {
+    const { data, from, message } = callbackQuery;
+    
+    if (data.startsWith('accept_') || data.startsWith('decline_')) {
+      const action = data.startsWith('accept_') ? 'accept' : 'decline';
+      const invitationId = data.replace(`${action}_`, '');
+      
+      await this.handlePartnershipResponse(
+        from.id.toString(),
+        from.username || from.first_name,
+        invitationId,
+        action,
+        message.chat.id
+      );
+    }
+
+    // Answer the callback query to remove the loading state
+    await fetch(`${this.baseUrl}/answerCallbackQuery`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        callback_query_id: callbackQuery.id,
+      }),
+    });
+  }
+
+  private async handleMessage(message: TelegramMessage) {
+    const { from, text, chat } = message;
+    
+    if (text === '/start') {
+      await this.handleStartCommand(from, chat.id);
+    }
+  }
+
+  private async handleStartCommand(from: any, chatId: number) {
+    const welcomeMessage = `👋 Welcome to NALI!
+
+I'm your accountability companion. I'll help you:
+• Receive milestone notifications
+• Connect with accountability partners
+• Track your progress together
+
+To get started, visit the NALI app and complete your profile setup.`;
+
+    await this.sendMessage(chatId, welcomeMessage);
+    
+    // Store or update user's Telegram ID
+    try {
+      const telegramId = from.id.toString();
+      const username = from.username || `user_${from.id}`;
+      
+      await storage.upsertUser({
+        id: telegramId,
+        telegramId: telegramId,
+        username: username,
+        fullName: `${from.first_name} ${from.last_name || ''}`.trim(),
+        firstName: from.first_name,
+        lastName: from.last_name || null,
+        userType: 'student',
+        hasCompletedOnboarding: false,
+        consentToShare: false,
+      });
+    } catch (error) {
+      console.error('Error updating user from Telegram start command:', error);
+    }
+  }
+
+  private async handlePartnershipResponse(
+    responderId: string,
+    responderUsername: string,
+    invitationId: string,
+    action: 'accept' | 'decline',
+    chatId: number
+  ) {
+    try {
+      // Find the invitation details (you'd store this when creating the invitation)
+      // For now, we'll parse the invitation ID to get the requester info
+      const [requesterId, activityId] = invitationId.split('_');
+      
+      const requester = await storage.getUser(requesterId);
+      const responder = await storage.getUser(responderId);
+      
+      if (!requester || !responder) {
+        await this.sendMessage(chatId, '❌ Unable to process the invitation. Please try again.');
+        return;
+      }
+
+      if (action === 'accept') {
+        // Update both users with accountability partner information
+        await storage.updateUser(requesterId, {
+          accountabilityPartnerId: responderUsername,
+          consentToShare: true,
+        });
+        
+        await storage.updateUser(responderId, {
+          accountabilityPartnerId: requester.username,
+          consentToShare: true,
+        });
+
+        // Notify both users
+        await this.sendMessage(chatId, 
+          `🎉 Great! You're now accountability partners with ${requester.fullName || requester.username}!
+          
+You'll receive updates about each other's progress and can support each other's journey.`);
+
+        // Notify the requester
+        if (requester.telegramId) {
+          await this.sendMessage(parseInt(requester.telegramId), 
+            `🎉 Awesome! ${responder.fullName || responder.username} accepted your accountability partner invitation!
+            
+You're now connected and will receive updates about each other's progress.`);
+        }
+      } else {
+        // Notify the responder
+        await this.sendMessage(chatId, 
+          `You declined the accountability partner invitation from ${requester.fullName || requester.username}.`);
+
+        // Notify the requester
+        if (requester.telegramId) {
+          await this.sendMessage(parseInt(requester.telegramId), 
+            `${responder.fullName || responder.username} declined your accountability partner invitation. You can try inviting someone else!`);
+        }
+      }
+    } catch (error) {
+      console.error('Error handling partnership response:', error);
+      await this.sendMessage(chatId, '❌ An error occurred while processing your response. Please try again.');
+    }
+  }
+
+  async sendMilestoneNotification(
+    userId: string,
+    milestoneTitle: string,
+    activityTitle: string,
+    isCompletion: boolean = true
+  ) {
+    try {
+      const user = await storage.getUser(userId);
+      if (!user || !user.telegramId) return;
+
+      const message = isCompletion 
+        ? `🎉 <b>Milestone Completed!</b>
+
+<b>${milestoneTitle}</b>
+Activity: ${activityTitle}
+
+Great job staying on track! Keep up the momentum! 💪`
+        : `📅 <b>Milestone Reminder</b>
+
+<b>${milestoneTitle}</b>
+Activity: ${activityTitle}
+
+Don't forget to complete today's milestone! Your accountability partner is counting on you! 🤝`;
+
+      await this.sendMessage(parseInt(user.telegramId), message);
+
+      // Notify accountability partner if they exist
+      if (user.accountabilityPartnerId) {
+        const partner = await storage.getUserByUsername(user.accountabilityPartnerId);
+        if (partner && partner.telegramId) {
+          const partnerMessage = isCompletion
+            ? `🎉 Your accountability partner <b>${user.fullName || user.username}</b> just completed:
+
+<b>${milestoneTitle}</b>
+Activity: ${activityTitle}
+
+Send them some encouragement! 👏`
+            : `📢 Reminder: Your accountability partner <b>${user.fullName || user.username}</b> has a milestone due:
+
+<b>${milestoneTitle}</b>
+Activity: ${activityTitle}
+
+Maybe check in with them! 🤝`;
+
+          await this.sendMessage(parseInt(partner.telegramId), partnerMessage);
+        }
+      }
+    } catch (error) {
+      console.error('Error sending milestone notification:', error);
+    }
+  }
+
+  async setWebhook(webhookUrl: string) {
+    try {
+      const response = await fetch(`${this.baseUrl}/setWebhook`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          url: webhookUrl,
+        }),
+      });
+
+      return await response.json();
+    } catch (error) {
+      console.error('Failed to set webhook:', error);
+      throw error;
+    }
+  }
+}
+
+export const telegramBot = new TelegramBotService();

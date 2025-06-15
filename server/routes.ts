@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertUserSchema, insertUserChallengeSchema, insertMilestoneCompletionSchema } from "@shared/schema";
 import { validateTelegramWebAppData, authenticateUser } from "./telegramAuth";
+import { telegramBot } from "./telegramBot";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -170,10 +171,87 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!milestone) {
         return res.status(404).json({ error: "Milestone not found" });
       }
+
+      // Send Telegram notification if milestone is completed
+      if (req.body.status === 'completed' && milestone.userActivityId) {
+        const userActivity = await storage.getUserActivityWithDetails(req.body.userId || '');
+        if (userActivity && userActivity.activity) {
+          await telegramBot.sendMilestoneNotification(
+            userActivity.userId,
+            milestone.title,
+            userActivity.activity.title,
+            true
+          );
+        }
+      }
+
       res.json({ milestone });
     } catch (error) {
       console.error("Update milestone error:", error);
       res.status(500).json({ error: "Failed to update milestone" });
+    }
+  });
+
+  // Send accountability partner invitation
+  app.post("/api/accountability-partner/invite", async (req, res) => {
+    try {
+      const { userId, partnerUsername, activityId } = req.body;
+      
+      const user = await storage.getUser(userId);
+      const activity = await storage.getActivity(activityId);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      if (!activity) {
+        return res.status(404).json({ error: "Activity not found" });
+      }
+
+      const invitationId = `${userId}_${activityId}_${Date.now()}`;
+      
+      const result = await telegramBot.sendAccountabilityPartnerInvitation(
+        user.fullName || user.username,
+        user.username,
+        partnerUsername,
+        activity.title,
+        invitationId
+      );
+
+      if (result.success) {
+        // Store the invitation for tracking
+        await storage.updateUser(userId, {
+          accountabilityPartnerId: partnerUsername,
+        });
+      }
+
+      res.json(result);
+    } catch (error) {
+      console.error("Send invitation error:", error);
+      res.status(500).json({ error: "Failed to send invitation" });
+    }
+  });
+
+  // Telegram webhook endpoint
+  app.post("/api/telegram/webhook", async (req, res) => {
+    try {
+      await telegramBot.handleWebhookUpdate(req.body);
+      res.status(200).json({ ok: true });
+    } catch (error) {
+      console.error("Telegram webhook error:", error);
+      res.status(500).json({ error: "Webhook processing failed" });
+    }
+  });
+
+  // Set Telegram webhook
+  app.post("/api/telegram/set-webhook", async (req, res) => {
+    try {
+      const { webhookUrl } = req.body;
+      const result = await telegramBot.setWebhook(webhookUrl);
+      res.json(result);
+    } catch (error) {
+      console.error("Set webhook error:", error);
+      res.status(500).json({ error: "Failed to set webhook" });
     }
   });
 

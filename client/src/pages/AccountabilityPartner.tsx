@@ -44,6 +44,13 @@ export default function AccountabilityPartner() {
     },
   });
 
+  const invitePartnerMutation = useMutation({
+    mutationFn: async (inviteData: any) => {
+      const res = await apiRequest("POST", "/api/accountability-partner/invite", inviteData);
+      return await res.json();
+    },
+  });
+
   const handleBack = () => {
     triggerHapticFeedback('light');
     setLocation('/challenge-assignment');
@@ -64,9 +71,9 @@ export default function AccountabilityPartner() {
       // Get stored data
       const signupData = JSON.parse(localStorage.getItem('nali_signup_data') || '{}');
       const userType = localStorage.getItem('nali_user_type');
-      const interest = localStorage.getItem('nali_interest');
+      const focusArea = localStorage.getItem('nali_focus_area');
 
-      if (!signupData.fullName || !userType || !interest) {
+      if (!signupData.fullName || !userType || !focusArea) {
         toast({
           title: "Error",
           description: "Missing registration data. Please start over.",
@@ -76,50 +83,84 @@ export default function AccountabilityPartner() {
         return;
       }
 
-      // Create user
+      // Create user with Telegram ID
       const userData = {
         ...signupData,
         userType,
-        interest,
+        focusArea,
+        id: Date.now().toString(), // Generate unique ID
+        telegramId: Date.now().toString(),
       };
 
       const userResult = await createUserMutation.mutateAsync(userData);
       const user = userResult.user;
 
-      // Get challenge for the user's interest
-      const challengesRes = await apiRequest("GET", `/api/challenges?interest=${interest}`);
-      const challengesData = await challengesRes.json();
-      const challenge = challengesData.challenges[0];
+      // Get activities for the user's focus area
+      const activitiesRes = await apiRequest("GET", `/api/activities?focusArea=${focusArea}`);
+      const activitiesData = await activitiesRes.json();
+      const activity = activitiesData.activities[0];
 
-      if (!challenge) {
+      if (!activity) {
         toast({
           title: "Error",
-          description: "No challenge found for your interest.",
+          description: "No activity found for your focus area.",
           variant: "destructive",
         });
         return;
       }
 
-      // Create user challenge
-      const challengeData = {
+      // Create user activity
+      const activityData = {
         userId: user.id,
-        challengeId: challenge.id,
-        partnerTelegramUsername: partnerUsername || null,
+        activityId: activity.id,
       };
 
-      await createUserChallengeMutation.mutateAsync(challengeData);
+      const userActivityResult = await apiRequest("POST", "/api/user-activities", activityData);
+      const userActivityData = await userActivityResult.json();
 
-      // Store user ID for dashboard
+      // Store user and activity IDs for dashboard
       localStorage.setItem('nali_user_id', user.id.toString());
+      localStorage.setItem('nali_activity_id', activity.id.toString());
+
+      // Send Telegram invitation if partner username provided
+      if (partnerUsername) {
+        try {
+          const inviteResult = await invitePartnerMutation.mutateAsync({
+            userId: user.id,
+            partnerUsername: partnerUsername,
+            activityId: activity.id,
+          });
+
+          if (inviteResult.success) {
+            toast({
+              title: "Invitation Sent!",
+              description: "Your accountability partner will receive a Telegram message.",
+            });
+          } else {
+            toast({
+              title: "Unable to Send Invitation",
+              description: inviteResult.error || "Partner might not have the NALI bot yet.",
+              variant: "destructive",
+            });
+          }
+        } catch (error) {
+          console.error('Invite error:', error);
+          toast({
+            title: "Warning",
+            description: "Account created but invitation failed to send.",
+            variant: "destructive",
+          });
+        }
+      }
       
       // Clear temporary data
       localStorage.removeItem('nali_signup_data');
       localStorage.removeItem('nali_user_type');
-      localStorage.removeItem('nali_interest');
+      localStorage.removeItem('nali_focus_area');
 
       toast({
         title: "Success!",
-        description: "Your account has been created and challenge started.",
+        description: "Your account has been created and activity started.",
       });
 
       setLocation('/dashboard');
@@ -197,9 +238,11 @@ export default function AccountabilityPartner() {
             transition={{ delay: 0.3 }}
             className="p-4 bg-blue-50 rounded-xl"
           >
-            <h4 className="font-semibold text-gray-900 mb-2">Invitation Message Preview:</h4>
+            <h4 className="font-semibold text-gray-900 mb-2">They'll receive this invitation:</h4>
             <div className="bg-white p-3 rounded-lg text-sm text-gray-700 border-l-4 border-primary">
-              "👋 Hey! I just started a challenge on NALI Dot Fun and need you as my accountability partner. You'll get updates when I hit milestones. Let's win together!"
+              <div className="font-medium mb-1">🤝 Accountability Partner Invitation</div>
+              <div className="mb-2">You've been invited to be an accountability partner!</div>
+              <div className="text-xs text-gray-500">They can accept or decline directly in Telegram</div>
             </div>
           </motion.div>
 

@@ -255,6 +255,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate invitation link for direct sharing
+  app.post("/api/accountability-partner/generate-link", async (req, res) => {
+    try {
+      const { userId, activityId } = req.body;
+      
+      const user = await storage.getUser(userId);
+      const activity = await storage.getActivity(activityId || 1);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Create invitation data
+      const invitationData = {
+        requesterName: user.fullName || user.username || "Anonymous",
+        requesterId: userId,
+        activityId: activityId || 1,
+        activityTitle: activity?.title || "Daily Activity",
+        timestamp: Date.now()
+      };
+
+      // Encode invitation data for URL
+      const encodedData = Buffer.from(JSON.stringify(invitationData)).toString('base64url');
+      
+      // Generate shareable link
+      const botUsername = "NALIDotFun_AI_Bot";
+      const inviteLink = `https://t.me/${botUsername}?start=invite_${encodedData}`;
+
+      res.json({
+        success: true,
+        inviteLink,
+        message: "Share this link with your accountability partner",
+        instructions: "They can click this link to accept your partnership invitation directly in Telegram"
+      });
+    } catch (error) {
+      console.error("Link generation error:", error);
+      res.status(500).json({ error: "Failed to generate invitation link" });
+    }
+  });
+
   // Get bot information
   app.get("/api/telegram/bot-info", async (req, res) => {
     try {

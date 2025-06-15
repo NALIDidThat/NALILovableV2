@@ -197,12 +197,18 @@ What would you like to do?`;
   private async handleMessage(message: TelegramMessage) {
     const { from, text, chat } = message;
     
-    if (text === '/start') {
-      await this.handleStartCommand(from, chat.id);
+    if (text?.startsWith('/start')) {
+      await this.handleStartCommand(from, chat.id, text);
     }
   }
 
-  private async handleStartCommand(from: any, chatId: number) {
+  private async handleStartCommand(from: any, chatId: number, messageText?: string) {
+    // Check if this is an invitation link
+    if (messageText && messageText.includes(' ') && messageText.split(' ')[1]?.startsWith('invite_')) {
+      const inviteCode = messageText.split(' ')[1].replace('invite_', '');
+      return this.handleInvitationLink(from, chatId, inviteCode);
+    }
+
     const welcomeMessage = `👋 Welcome to NALI!
 
 I'm your accountability companion. I'll help you:
@@ -232,6 +238,37 @@ To get started, visit the NALI app and complete your profile setup.`;
       });
     } catch (error) {
       console.error('Error updating user from Telegram start command:', error);
+    }
+  }
+
+  private async handleInvitationLink(from: any, chatId: number, inviteCode: string) {
+    try {
+      // Decode invitation data
+      const invitationData = JSON.parse(Buffer.from(inviteCode, 'base64url').toString());
+      const { requesterName, requesterId, activityTitle, activityId } = invitationData;
+
+      const invitationMessage = `🤝 **Accountability Partner Invitation**
+
+**${requesterName}** wants you to be their accountability partner!
+
+📋 **Activity:** ${activityTitle}
+🎯 **Goal:** Support each other in staying consistent with this activity
+
+Would you like to accept this partnership?`;
+
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "✅ Accept Partnership", callback_data: `accept_${requesterId}_${activityId}` },
+            { text: "❌ Decline", callback_data: `decline_${requesterId}_${activityId}` }
+          ]
+        ]
+      };
+
+      await this.sendMessage(chatId, invitationMessage, keyboard);
+    } catch (error) {
+      console.error("Error handling invitation link:", error);
+      await this.sendMessage(chatId, "❌ Invalid invitation link. Please ask your partner to send a new invitation.");
     }
   }
 

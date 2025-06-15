@@ -18,6 +18,30 @@ export default function TestInvitation() {
     queryKey: ["/api/telegram/bot-info"],
   });
 
+  const generateLinkMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      const res = await apiRequest("POST", "/api/accountability-partner/generate-link", {
+        userId,
+        activityId: 1
+      });
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      setInvitationResult(data);
+      toast({
+        title: "Invitation Link Generated",
+        description: "Share this link with your accountability partner",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to generate invitation link",
+        variant: "destructive",
+      });
+    },
+  });
+
   const testInviteMutation = useMutation({
     mutationFn: async (username: string) => {
       // Generate unique test user data
@@ -211,15 +235,15 @@ export default function TestInvitation() {
                   <div className="space-y-2">
                     <div className="bg-white p-2 rounded border">
                       <div className="text-sm">
-                        <strong>Bot:</strong> {botInfo.botName} (@{botInfo.botUsername})
+                        <strong>Bot:</strong> {(botInfo as any).botName} (@{(botInfo as any).botUsername})
                       </div>
                       <div className="text-xs text-gray-500">
-                        Status: {botInfo.hasToken ? "✓ Active" : "❌ Not configured"}
+                        Status: {(botInfo as any).hasToken ? "✓ Active" : "❌ Not configured"}
                       </div>
                     </div>
-                    {botInfo.hasToken && (
+                    {(botInfo as any).hasToken && (
                       <a 
-                        href={botInfo.botUrl}
+                        href={(botInfo as any).botUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 text-sm"

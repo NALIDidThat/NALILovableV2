@@ -270,7 +270,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/user-challenges/user/:userId", async (req, res) => {
     try {
-      const userId = parseInt(req.params.userId);
+      const userId = req.params.userId;
       const userChallengeDetails = await storage.getUserChallengeWithDetails(userId);
       if (!userChallengeDetails) {
         return res.status(404).json({ error: "No active challenge found" });

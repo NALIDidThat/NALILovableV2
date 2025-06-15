@@ -55,10 +55,10 @@ export interface IStorage {
   getChallengesByInterest(interest: string): Promise<Challenge[]>;
   createChallenge(challenge: InsertChallenge): Promise<Challenge>;
   getAllChallenges(): Promise<Challenge[]>;
-  getUserChallenge(userId: number): Promise<UserChallenge | undefined>;
+  getUserChallenge(userId: string): Promise<UserChallenge | undefined>;
   createUserChallenge(userChallenge: InsertUserChallenge): Promise<UserChallenge>;
   updateUserChallenge(id: number, updates: Partial<UserChallenge>): Promise<UserChallenge | undefined>;
-  getUserChallengeWithDetails(userId: number): Promise<any>;
+  getUserChallengeWithDetails(userId: string): Promise<any>;
   getMilestonesByChallenge(challengeId: number): Promise<Milestone[]>;
   completeMilestone(completion: InsertMilestoneCompletion): Promise<MilestoneCompletion>;
   getMilestoneCompletions(userChallengeId: number): Promise<MilestoneCompletion[]>;
@@ -206,11 +206,11 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(challenges);
   }
 
-  async getUserChallenge(userId: number): Promise<UserChallenge | undefined> {
+  async getUserChallenge(userId: string): Promise<UserChallenge | undefined> {
     const [userChallenge] = await db
       .select()
       .from(userChallenges)
-      .where(eq(userChallenges.userId, userId));
+      .where(eq(userChallenges.userId, parseInt(userId)));
     return userChallenge || undefined;
   }
 
@@ -231,7 +231,7 @@ export class DatabaseStorage implements IStorage {
     return userChallenge || undefined;
   }
 
-  async getUserChallengeWithDetails(userId: number): Promise<any> {
+  async getUserChallengeWithDetails(userId: string): Promise<any> {
     const userChallenge = await this.getUserChallenge(userId);
     if (!userChallenge) return null;
 

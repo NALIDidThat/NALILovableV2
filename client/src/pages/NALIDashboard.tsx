@@ -390,7 +390,7 @@ export default function NALIDashboard() {
                       Connect with a peer to share your learning journey and stay accountable
                     </p>
                     <Button 
-                      onClick={() => setLocation('/invite-partner')}
+                      onClick={() => setLocation('/accountability-partner')}
                       className="bg-[#FF0099] hover:bg-[#FF0099]/90"
                     >
                       <Plus className="h-4 w-4 mr-2" />
@@ -449,7 +449,7 @@ export default function NALIDashboard() {
         <div className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200">
           <div className="flex items-center justify-around py-3">
             <button 
-              onClick={() => setLocation('/dashboard')}
+              onClick={() => setActiveTab('overview')}
               className={`flex flex-col items-center space-y-1 ${
                 activeTab === 'overview' ? 'text-[#FF0099]' : 'text-gray-400 hover:text-[#FF0099]'
               }`}

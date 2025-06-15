@@ -25,7 +25,7 @@ import NotFound from "@/pages/not-found";
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={NALIDashboard} />
       <Route path="/signup" component={Signup} />
       <Route path="/congratulations" component={Congratulations} />
       <Route path="/user-type" component={UserType} />

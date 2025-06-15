@@ -90,14 +90,14 @@ export default function Profile() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setLocation('/dashboard')}
+            onClick={() => setLocation('/')}
             className="mr-4 p-2"
           >
             <ArrowLeft size={20} />
           </Button>
           <div className="text-center flex-1">
             <h1 className="text-2xl font-bold text-gray-900">Profile</h1>
-            <p className="text-gray-600">Manage your account and preferences</p>
+            <p className="text-gray-600">Manage your NALI account</p>
           </div>
         </motion.div>
 

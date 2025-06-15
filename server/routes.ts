@@ -179,6 +179,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create user activity (alias for frontend compatibility)
   app.post("/api/user-activity", async (req, res) => {
     try {
+      // Ensure userId is included in the request body
+      if (!req.body.userId) {
+        return res.status(400).json({ error: "userId is required" });
+      }
+      
       const userActivity = await storage.createUserActivity(req.body);
       
       // Create initial milestones for the activity

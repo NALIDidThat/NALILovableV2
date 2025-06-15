@@ -39,13 +39,10 @@ export default function ActivityAssignment() {
 
   const assignActivityMutation = useMutation({
     mutationFn: async (activityId: number) => {
-      await apiRequest(`/api/user-activity`, {
-        method: 'POST',
-        body: JSON.stringify({
-          userId,
-          activityId,
-          status: 'active'
-        })
+      return await apiRequest('POST', `/api/user-activity`, {
+        userId,
+        activityId,
+        status: 'active'
       });
     },
     onSuccess: () => {

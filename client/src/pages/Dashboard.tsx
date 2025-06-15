@@ -17,8 +17,8 @@ export default function Dashboard() {
     }
   }, [userId, setLocation]);
 
-  const { data: userChallenge, isLoading } = useQuery({
-    queryKey: [`/api/user-challenges/user/${userId}`],
+  const { data: userActivity, isLoading } = useQuery({
+    queryKey: [`/api/user-activity/user/${userId}`],
     enabled: !!userId,
   });
 
@@ -35,22 +35,24 @@ export default function Dashboard() {
     );
   }
 
-  if (!userChallenge) {
+  if (!userActivity) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6">
         <div className="text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">No Active Challenge</h2>
-          <p className="text-gray-600 mb-4">You don't have an active challenge yet.</p>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">No Active Activity</h2>
+          <p className="text-gray-600 mb-4">You don't have an active activity yet.</p>
           <div className="space-y-2">
             <button
-              onClick={() => setLocation('/accountability-partner')}
-              className="block w-full bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90"
+              onClick={() => setLocation('/activity-assignment')}
+              className="block w-full text-white px-4 py-2 rounded-lg hover:opacity-90"
+              style={{ backgroundColor: '#f20789' }}
             >
-              Set Up Your Challenge
+              Choose Your Activity
             </button>
             <button
               onClick={() => setLocation('/')}
-              className="text-primary hover:underline"
+              className="hover:underline"
+              style={{ color: '#f20789' }}
             >
               Go back to home
             </button>
@@ -61,18 +63,19 @@ export default function Dashboard() {
   }
 
   const user = (userData as any)?.user || {};
-  const activity = (userChallenge as any)?.activity || {};
-  const completions = (userChallenge as any)?.completions || [];
-  const milestones = (userChallenge as any)?.milestones || [];
+  const activity = (userActivity as any)?.activity || {};
+  const completions = (userActivity as any)?.completions || [];
+  const milestones = (userActivity as any)?.milestones || [];
 
   // Calculate progress
   const totalMilestones = milestones.length;
   const completedMilestones = completions.length;
   const progressPercentage = totalMilestones > 0 ? (completedMilestones / totalMilestones) * 100 : 0;
 
-  // Calculate days left (assuming 30-day activity)
-  const startDate = new Date((userChallenge as any)?.startDate || Date.now());
-  const endDate = new Date(startDate.getTime() + 30 * 24 * 60 * 60 * 1000);
+  // Calculate days left based on activity duration
+  const startDate = new Date((userActivity as any)?.startDate || Date.now());
+  const activityDuration = activity?.estimatedDuration || 7; // default 7 days
+  const endDate = new Date(startDate.getTime() + activityDuration * 24 * 60 * 60 * 1000);
   const today = new Date();
   const daysLeft = Math.max(0, Math.ceil((endDate.getTime() - today.getTime()) / (24 * 60 * 60 * 1000)));
 
@@ -117,7 +120,7 @@ export default function Dashboard() {
         <MilestoneTimeline 
           milestones={milestones} 
           completions={completions}
-          userChallengeId={(userChallenge as any)?.id || 0}
+          userChallengeId={(userActivity as any)?.id || 0}
           startDate={startDate}
         />
       </div>

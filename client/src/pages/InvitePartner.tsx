@@ -36,7 +36,7 @@ export default function InvitePartner() {
       return await apiRequest('POST', `/api/accountability-partner/invite`, {
         userId,
         partnerUsername,
-        activityId: userActivity?.activityId
+        activityId: (userActivity as any)?.activityId
       });
     },
     onSuccess: () => {
@@ -59,7 +59,7 @@ export default function InvitePartner() {
     mutationFn: async () => {
       return await apiRequest('POST', `/api/accountability-partner/generate-link`, {
         userId,
-        activityId: userActivity?.activityId
+        activityId: (userActivity as any)?.activityId
       });
     },
     onSuccess: (data: any) => {
@@ -107,7 +107,7 @@ export default function InvitePartner() {
   };
 
   const user = (userData as any)?.user || {};
-  const activity = userActivity?.activity || {};
+  const activity = (userActivity as any)?.activity || {};
   const botUsername = (botInfo as any)?.botUsername;
 
   return (

@@ -141,9 +141,9 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Partnership Status */}
-      {(userActivity as any)?.partnerTelegramUsername && (
-        <div className="px-6 pb-8">
+      {/* Partnership Section */}
+      <div className="px-6 pb-8">
+        {(userActivity as any)?.partnerTelegramUsername ? (
           <div className="bg-purple-50 border border-purple-200 rounded-xl p-4">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
@@ -158,8 +158,25 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="text-center">
+            <div className="bg-gray-50 border-2 border-dashed border-gray-200 rounded-xl p-6 mb-4">
+              <Users className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+              <h4 className="font-semibold text-gray-900 mb-2">No Accountability Partner Yet</h4>
+              <p className="text-sm text-gray-600 mb-4">
+                Having a partner increases your success rate by 65%
+              </p>
+              <button
+                onClick={() => setLocation('/invite-partner')}
+                className="w-full text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
+                style={{ backgroundColor: '#f20789' }}
+              >
+                Invite Accountability Partner
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Bottom Navigation */}
       <div className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200">

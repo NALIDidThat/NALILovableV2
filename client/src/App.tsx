@@ -29,6 +29,7 @@ function Router() {
       <Route path="/interest" component={Interest} />
       <Route path="/challenge-assignment" component={ChallengeAssignment} />
       <Route path="/activity-assignment" component={ActivityAssignment} />
+      <Route path="/invite-partner" component={InvitePartner} />
       <Route path="/accountability-partner" component={AccountabilityPartner} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/test-bot" component={TestBot} />

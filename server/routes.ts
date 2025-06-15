@@ -274,6 +274,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate shareable invitation link
+  app.post("/api/accountability-partner/generate-link", async (req, res) => {
+    try {
+      const { userId, activityId } = req.body;
+      
+      const user = await storage.getUser(userId);
+      const activity = await storage.getActivity(activityId);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      if (!activity) {
+        return res.status(404).json({ error: "Activity not found" });
+      }
+
+      const invitationCode = `${userId}_${activityId}_${Date.now()}`;
+      const botUsername = process.env.TELEGRAM_BOT_TOKEN ? 'NALIDotFun_AI_Bot' : 'your_bot';
+      const inviteLink = `https://t.me/${botUsername}?start=invite_${invitationCode}`;
+
+      res.json({ 
+        inviteLink,
+        invitationCode,
+        activity: activity.title,
+        user: user.fullName || user.username
+      });
+    } catch (error) {
+      console.error("Generate link error:", error);
+      res.status(500).json({ error: "Failed to generate invitation link" });
+    }
+  });
+
   // Telegram webhook endpoint
   app.post("/api/telegram/webhook", async (req, res) => {
     try {

@@ -1,0 +1,75 @@
+🌟 App Concept Overview
+NALI Dot Fun’s MVP will launch with a laser-focused accountability tracking system designed to guide users through a single, meaningful personal or professional challenge. The goal: test how micro-goals and social nudges drive completion.
+
+This MVP distills NALI’s broader mission—gamified learning, local impact, social encouragement—into a simple but powerful experience.
+
+🔑 Core Features
+1. 🔐 User Signup + Onboarding
+Username Claiming: After a frictionless sign-up, users claim a custom handle (e.g. @naliwarrior).
+
+Onboarding Flow: Brief educational walkthrough (3-5 screens) introducing the concept of accountability tracking.
+
+Key concepts:
+
+“You only get one task, so finish it strong.”
+
+“Progress is public. That’s the point.”
+
+“You’re not alone—choose someone to cheer you on.”
+
+2. ✅ Activity/Challenge Activation
+After onboarding, the app automatically assigns 1 activity or challenge based on user-selected interests (e.g. "Personal Growth", "Career", or "Community").
+
+The activity is split into 3-5 milestones, spaced across a timeline (e.g. Day 1, Day 3, Day 5).
+
+3. 🧍‍♂️ Accountability Partner Selection
+Prompted during onboarding or before starting the challenge.
+
+Users are asked to input the Telegram username of a friend or contact who will act as their accountability partner.
+
+Option to send a Telegram invitation message:
+“👋 Hey! I just started a challenge on NALI Dot Fun and need you as my accountability partner. You’ll get updates when I hit milestones. Let’s win together!”
+
+4. 🔔 Telegram-Based Notifications
+Once paired, Telegram bot sends automated messages to both:
+
+Partner gets a notification every time the user completes a milestone.
+
+User receives encouragement nudges (e.g. “Only 1 day left to hit your next step!”).
+
+5. 📈 Vertical Timeline Tracker
+Users see a vertical, scrollable milestone tracker showing:
+
+✅ Completed steps (with time/date stamp)
+
+🔒 Locked upcoming steps
+
+📍 Today’s progress highlight
+
+Each step is marked as:
+
+“Complete” (Green tick)
+
+“Missed” (Red cross)
+
+“Pending” (Grey dot)
+
+🧠 Why It Matters
+This MVP focuses on behavioral activation—a proven psychological mechanism for change. It gives users:
+
+A structured journey (challenge)
+
+Social accountability (partner)
+
+Visual feedback (timeline)
+
+Timely nudges (Telegram bot)
+
+📊 Success Metrics
+% of users who finish all steps of their challenge
+
+% of users who invite an accountability partner
+
+User satisfaction feedback (via 1-question emoji survey at end)
+
+Engagement rate with Telegram messages

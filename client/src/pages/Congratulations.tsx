@@ -71,6 +71,7 @@ export default function Congratulations() {
           </motion.div>
         ))}
       </div>
+
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -116,7 +117,7 @@ export default function Congratulations() {
                 You've successfully claimed your username!
               </p>
               
-              <div className="from-emerald-100 to-teal-100 p-4 rounded-lg bg-[#f61489]">
+              <div className="bg-gradient-to-r from-emerald-100 to-teal-100 p-4 rounded-lg">
                 <p className="text-emerald-800 font-semibold">
                   Welcome to the NALI community!
                 </p>

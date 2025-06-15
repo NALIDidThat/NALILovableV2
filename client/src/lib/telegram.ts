@@ -1,4 +1,4 @@
-interface TelegramWebApp {
+export interface TelegramWebApp {
   ready(): void;
   close(): void;
   expand(): void;

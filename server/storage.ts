@@ -186,6 +186,7 @@ export class MemStorage implements IStorage {
       completedMilestones: [],
       isCompleted: false,
       completedAt: null,
+      partnerTelegramUsername: insertUserChallenge.partnerTelegramUsername || null,
     };
     this.userChallenges.set(id, userChallenge);
     return userChallenge;

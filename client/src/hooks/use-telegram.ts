@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { initTelegramWebApp, getTelegramWebApp, type TelegramWebApp } from '@/lib/telegram';
+import { createContext, useContext, useEffect, useState, ReactNode, createElement } from 'react';
+import { initTelegramWebApp, getTelegramWebApp, TelegramWebApp } from '@/lib/telegram';
 
 interface TelegramContextType {
   webApp: TelegramWebApp | null;
@@ -13,7 +13,7 @@ const TelegramContext = createContext<TelegramContextType>({
   isReady: false,
 });
 
-export const TelegramProvider = ({ children }: { children: React.ReactNode }) => {
+export function TelegramProvider({ children }: { children: ReactNode }) {
   const [webApp, setWebApp] = useState<TelegramWebApp | null>(null);
   const [user, setUser] = useState<any>(null);
   const [isReady, setIsReady] = useState(false);
@@ -30,12 +30,14 @@ export const TelegramProvider = ({ children }: { children: React.ReactNode }) =>
     }
   }, []);
 
-  return (
-    <TelegramContext.Provider value={{ webApp, user, isReady }}>
-      {children}
-    </TelegramContext.Provider>
+  const contextValue = { webApp, user, isReady };
+  
+  return createElement(
+    TelegramContext.Provider,
+    { value: contextValue },
+    children
   );
-};
+}
 
 export const useTelegram = () => {
   const context = useContext(TelegramContext);

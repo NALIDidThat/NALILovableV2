@@ -300,6 +300,88 @@ export class DatabaseStorage implements IStorage {
       .where(eq(partnershipInvitations.requesterId, userId));
   }
 
+  async getUserWeeklyProgress(userId: string): Promise<any> {
+    const userActivityResult = await this.getUserActivityWithDetails(userId);
+    if (!userActivityResult) {
+      return null;
+    }
+
+    // Get milestones for the user's activity
+    const milestonesResult = await db.select()
+      .from(milestones)
+      .where(eq(milestones.userActivityId, userActivityResult.id));
+
+    // Calculate dates for the past week
+    const now = new Date();
+    const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+    // Filter milestones completed in the past week
+    const weeklyCompletedMilestones = milestonesResult.filter(milestone => {
+      if (milestone.completedAt) {
+        const completedDate = new Date(milestone.completedAt);
+        return completedDate >= oneWeekAgo && completedDate <= now;
+      }
+      return false;
+    });
+
+    // Count total milestones vs completed
+    const totalMilestones = milestonesResult.length;
+    const completedMilestones = milestonesResult.filter(m => m.status === 'completed').length;
+    const weeklyCompletedCount = weeklyCompletedMilestones.length;
+
+    // Calculate streak (consecutive days with completed milestones)
+    let currentStreak = 0;
+    const sortedMilestones = milestonesResult
+      .filter(m => m.completedAt)
+      .sort((a, b) => new Date(b.completedAt!).getTime() - new Date(a.completedAt!).getTime());
+
+    if (sortedMilestones.length > 0) {
+      const today = new Date().toDateString();
+      const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toDateString();
+      
+      for (let i = 0; i < sortedMilestones.length; i++) {
+        const milestoneDate = new Date(sortedMilestones[i].completedAt!).toDateString();
+        if (i === 0 && (milestoneDate === today || milestoneDate === yesterday)) {
+          currentStreak++;
+        } else if (i > 0) {
+          const prevDate = new Date(sortedMilestones[i-1].completedAt!);
+          const currentDate = new Date(sortedMilestones[i].completedAt!);
+          const daysDiff = Math.floor((prevDate.getTime() - currentDate.getTime()) / (1000 * 60 * 60 * 24));
+          if (daysDiff === 1) {
+            currentStreak++;
+          } else {
+            break;
+          }
+        }
+      }
+    }
+
+    return {
+      user: {
+        name: userActivityResult.user?.fullName || userActivityResult.user?.username || 'Unknown User',
+        username: userActivityResult.user?.username
+      },
+      activity: {
+        title: userActivityResult.activity?.title || 'Unknown Activity',
+        description: userActivityResult.activity?.description
+      },
+      progress: {
+        totalMilestones,
+        completedMilestones,
+        completionPercentage: totalMilestones > 0 ? Math.round((completedMilestones / totalMilestones) * 100) : 0,
+        currentStreak,
+        weeklyCompletedCount,
+        weeklyMilestones: weeklyCompletedMilestones.map(m => ({
+          title: m.title,
+          completedAt: m.completedAt,
+          dayNumber: m.dayNumber
+        }))
+      },
+      startDate: userActivityResult.startDate,
+      lastActive: sortedMilestones.length > 0 ? sortedMilestones[0].completedAt : userActivityResult.startDate
+    };
+  }
+
   // Initialize default activities
   async initializeDefaultActivities(): Promise<void> {
     const defaultActivities = [

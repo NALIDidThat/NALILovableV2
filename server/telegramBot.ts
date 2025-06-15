@@ -304,18 +304,86 @@ Would you like to accept this partnership?`;
           consentToShare: true,
         });
 
-        // Notify both users
-        await this.sendMessage(chatId, 
-          `🎉 Great! You're now accountability partners with ${requester.fullName || requester.username}!
-          
-You'll receive updates about each other's progress and can support each other's journey.`);
+        // Get requester's weekly progress data
+        const weeklyProgress = await storage.getUserWeeklyProgress(requesterId);
+        
+        let progressMessage = `🎉 Great! You're now accountability partners with ${requester.fullName || requester.username}!
 
-        // Notify the requester
+Here's their progress from the past week:`;
+
+        if (weeklyProgress) {
+          const { user, activity, progress, startDate, lastActive } = weeklyProgress;
+          
+          progressMessage += `
+
+📊 <b>${activity.title}</b>
+👤 Partner: ${user.name}
+📅 Started: ${new Date(startDate).toLocaleDateString()}
+🎯 Progress: ${progress.completedMilestones}/${progress.totalMilestones} milestones (${progress.completionPercentage}%)
+🔥 Current streak: ${progress.currentStreak} days
+📈 This week: ${progress.weeklyCompletedCount} milestones completed`;
+
+          if (progress.weeklyMilestones.length > 0) {
+            progressMessage += `
+
+<b>Recent achievements:</b>`;
+            progress.weeklyMilestones.forEach(milestone => {
+              const date = new Date(milestone.completedAt).toLocaleDateString();
+              progressMessage += `\n• ${milestone.title} (${date})`;
+            });
+          }
+
+          progressMessage += `
+
+💪 Last active: ${new Date(lastActive).toLocaleDateString()}`;
+        } else {
+          progressMessage += `\n\n${requester.fullName || requester.username} hasn't started their activity yet, but you'll be notified when they begin making progress!`;
+        }
+
+        progressMessage += `\n\nYou'll receive updates about each other's progress and can support each other's journey.`;
+
+        await this.sendMessage(chatId, progressMessage);
+
+        // Notify the requester with responder's progress
         if (requester.telegramId) {
-          await this.sendMessage(parseInt(requester.telegramId), 
-            `🎉 Awesome! ${responder.fullName || responder.username} accepted your accountability partner invitation!
+          const responderProgress = await storage.getUserWeeklyProgress(responderId);
+          
+          let requesterMessage = `🎉 Awesome! ${responder.fullName || responder.username} accepted your accountability partner invitation!`;
+
+          if (responderProgress) {
+            const { user, activity, progress, startDate, lastActive } = responderProgress;
             
-You're now connected and will receive updates about each other's progress.`);
+            requesterMessage += `
+
+Here's their progress from the past week:
+
+📊 <b>${activity.title}</b>
+👤 Partner: ${user.name}
+📅 Started: ${new Date(startDate).toLocaleDateString()}
+🎯 Progress: ${progress.completedMilestones}/${progress.totalMilestones} milestones (${progress.completionPercentage}%)
+🔥 Current streak: ${progress.currentStreak} days
+📈 This week: ${progress.weeklyCompletedCount} milestones completed`;
+
+            if (progress.weeklyMilestones.length > 0) {
+              requesterMessage += `
+
+<b>Recent achievements:</b>`;
+              progress.weeklyMilestones.forEach(milestone => {
+                const date = new Date(milestone.completedAt).toLocaleDateString();
+                requesterMessage += `\n• ${milestone.title} (${date})`;
+              });
+            }
+
+            requesterMessage += `
+
+💪 Last active: ${new Date(lastActive).toLocaleDateString()}`;
+          } else {
+            requesterMessage += `\n\n${responder.fullName || responder.username} hasn't started their activity yet, but you'll be notified when they begin making progress!`;
+          }
+
+          requesterMessage += `\n\nYou're now connected and will receive updates about each other's progress.`;
+
+          await this.sendMessage(parseInt(requester.telegramId), requesterMessage);
         }
       } else {
         // Notify the responder

@@ -369,6 +369,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test endpoint for weekly progress
+  app.get("/api/test/weekly-progress/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const weeklyProgress = await storage.getUserWeeklyProgress(userId);
+      
+      if (!weeklyProgress) {
+        return res.status(404).json({ error: "No progress data found for user" });
+      }
+      
+      res.json({ weeklyProgress });
+    } catch (error) {
+      console.error("Get weekly progress error:", error);
+      res.status(500).json({ error: "Failed to get weekly progress" });
+    }
+  });
+
   // Get bot information
   app.get("/api/telegram/bot-info", async (req, res) => {
     try {

@@ -10,6 +10,7 @@ import Congratulations from "@/pages/Congratulations";
 import UserType from "@/pages/UserType";
 import Interest from "@/pages/Interest";
 import ChallengeAssignment from "@/pages/ChallengeAssignment";
+import ActivityAssignment from "@/pages/ActivityAssignment";
 import AccountabilityPartner from "@/pages/AccountabilityPartner";
 import Dashboard from "@/pages/Dashboard";
 import TestBot from "@/pages/TestBot";

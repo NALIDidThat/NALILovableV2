@@ -11,54 +11,34 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 
-// Mock NALI experiences data
-const experiences = [
-  {
-    id: 1,
-    title: "Digital Skills Workshop",
-    category: "Education",
-    location: "Chingford Library",
-    distance: "0.8 miles away",
-    description: "Learn essential digital skills from local tech experts. Perfect for beginners looking to improve their computer literacy.",
-    totalXp: 250,
-    duration: "4 weeks",
-    milestones: 5,
-    rating: 4.8,
-    icon: <School className="h-5 w-5" />,
-    color: "bg-blue-100 text-blue-600",
-    completedMilestones: 2,
-  },
-  {
-    id: 2,
-    title: "Local Business Internship",
-    category: "Business",
-    location: "Community Cafe",
-    distance: "1.2 miles away",
-    description: "Gain real-world experience working at a local cafe. Learn customer service, food preparation, and basic business operations.",
-    totalXp: 350,
-    duration: "6 weeks",
-    milestones: 6,
-    rating: 4.6,
-    icon: <Building className="h-5 w-5" />,
-    color: "bg-green-100 text-green-600",
-    completedMilestones: 0,
-  },
-  {
-    id: 3,
-    title: "Community Garden Project",
-    category: "Community",
-    location: "Chingford Community Center",
-    distance: "0.5 miles away",
-    description: "Help transform an unused space into a thriving community garden. Learn gardening skills while contributing to your neighborhood.",
-    totalXp: 300,
-    duration: "8 weeks",
-    milestones: 4,
-    rating: 4.9,
-    icon: <Users2 className="h-5 w-5" />,
-    color: "bg-amber-100 text-amber-600",
-    completedMilestones: 0,
+// Activity icon mapping
+const getActivityIcon = (title: string) => {
+  if (title.toLowerCase().includes('digital') || title.toLowerCase().includes('tech')) {
+    return <School className="h-5 w-5" />;
   }
-];
+  if (title.toLowerCase().includes('business') || title.toLowerCase().includes('work')) {
+    return <Building className="h-5 w-5" />;
+  }
+  if (title.toLowerCase().includes('community') || title.toLowerCase().includes('garden')) {
+    return <Users2 className="h-5 w-5" />;
+  }
+  return <Target className="h-5 w-5" />;
+};
+
+const getActivityColor = (focusArea: string) => {
+  switch (focusArea?.toLowerCase()) {
+    case 'education':
+      return "bg-blue-100 text-blue-600";
+    case 'business':
+      return "bg-green-100 text-green-600";
+    case 'health':
+      return "bg-red-100 text-red-600";
+    case 'productivity':
+      return "bg-purple-100 text-purple-600";
+    default:
+      return "bg-amber-100 text-amber-600";
+  }
+};
 
 export default function NALIDashboard() {
   const [, setLocation] = useLocation();
@@ -81,6 +61,11 @@ export default function NALIDashboard() {
     enabled: !!userId,
   });
 
+  const { data: activitiesData } = useQuery({
+    queryKey: ['/api/activities'],
+    enabled: !!userId,
+  });
+
   // Initialize Telegram WebApp
   useEffect(() => {
     if (typeof window !== "undefined" && window.Telegram && window.Telegram.WebApp) {
@@ -94,15 +79,55 @@ export default function NALIDashboard() {
   const milestones = (userActivity as any)?.milestones || [];
   const completions = (userActivity as any)?.completions || [];
   const partnership = (partnershipData as any)?.partner;
+  const activities = (activitiesData as any)?.activities || [];
 
   const totalMilestones = milestones.length;
   const completedMilestones = completions.length;
-  const userXP = 1250; // Mock XP based on progress
-  const userLevel = 5;
-  const nextLevelXP = 1000;
-  const currentLevelProgress = 750;
+  
+  // Calculate real XP based on completions
+  const userXP = completedMilestones * 50; // 50 XP per completed milestone
+  const userLevel = Math.floor(userXP / 200) + 1; // Level up every 200 XP
+  const nextLevelXP = userLevel * 200;
+  const currentLevelProgress = userXP % 200;
 
-  const handleExperienceClick = (id: number) => {
+  // Check if user needs onboarding
+  const needsOnboarding = !user.username || !user.userType;
+  
+  // Show onboarding if user hasn't completed setup
+  if (needsOnboarding && userId) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-50 flex items-center justify-center p-4">
+        <Card className="w-full max-w-md shadow-lg">
+          <CardContent className="p-8 text-center">
+            <div className="w-20 h-20 bg-[#FF0099] rounded-full flex items-center justify-center mx-auto mb-6">
+              <Zap className="h-10 w-10 text-white" />
+            </div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome to NALI</h1>
+            <p className="text-gray-600 mb-6">
+              Let's get you started on your learning journey with personalized experiences and accountability partners.
+            </p>
+            <div className="space-y-3">
+              <Button 
+                onClick={() => setLocation('/signup')}
+                className="w-full bg-[#FF0099] hover:bg-[#FF0099]/90 h-12"
+              >
+                Complete Your Profile
+              </Button>
+              <Button 
+                onClick={() => setLocation('/interest')}
+                variant="outline"
+                className="w-full h-12"
+              >
+                Set Your Interests
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const handleActivityClick = (id: number) => {
     setSelectedExperience(selectedExperience === id ? null : id);
     
     if (typeof window !== "undefined" && window.Telegram && window.Telegram.WebApp) {
@@ -166,55 +191,42 @@ export default function NALIDashboard() {
         <div className="p-4">
           {activeTab === "overview" && (
             <div className="space-y-6">
-              {/* Daily Challenges */}
-              <div>
-                <h2 className="text-lg font-medium mb-3 text-gray-900">Daily Challenges</h2>
-                <Card className="shadow-sm">
-                  <CardContent className="p-4 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center">
-                        <div className="bg-blue-100 p-2 rounded-lg mr-3">
-                          <Calendar className="h-5 w-5 text-blue-600" />
-                        </div>
-                        <div>
-                          <h3 className="font-medium text-gray-900">Attend Workshop</h3>
-                          <p className="text-sm text-gray-500">Check in at the Digital Skills workshop</p>
-                        </div>
-                      </div>
-                      <Badge className="bg-[#FF0099] hover:bg-[#FF0099]/90">+50 XP</Badge>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center">
-                        <div className="bg-green-100 p-2 rounded-lg mr-3">
-                          <Users className="h-5 w-5 text-green-600" />
-                        </div>
-                        <div>
-                          <h3 className="font-medium text-gray-900">Community Event</h3>
-                          <p className="text-sm text-gray-500">Participate in the local cleanup</p>
-                        </div>
-                      </div>
-                      <Badge className="bg-[#FF0099] hover:bg-[#FF0099]/90">+75 XP</Badge>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center">
-                        <div className="bg-amber-100 p-2 rounded-lg mr-3">
-                          <Trophy className="h-5 w-5 text-amber-600" />
-                        </div>
-                        <div>
-                          <h3 className="font-medium text-gray-900">Complete Quiz</h3>
-                          <p className="text-sm text-gray-500">Finish the financial literacy quiz</p>
-                        </div>
-                      </div>
-                      <Badge className="bg-[#FF0099] hover:bg-[#FF0099]/90">+30 XP</Badge>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
+              {/* Current Milestones */}
+              {milestones.length > 0 && (
+                <div>
+                  <h2 className="text-lg font-medium mb-3 text-gray-900">Today's Goals</h2>
+                  <Card className="shadow-sm">
+                    <CardContent className="p-4 space-y-4">
+                      {milestones.slice(0, 3).map((milestone: any, index: number) => {
+                        const isCompleted = completions.some((completion: any) => completion.milestoneId === milestone.id);
+                        return (
+                          <div key={milestone.id} className="flex items-center justify-between">
+                            <div className="flex items-center">
+                              <div className={`p-2 rounded-lg mr-3 ${isCompleted ? 'bg-green-100' : 'bg-blue-100'}`}>
+                                {isCompleted ? (
+                                  <CheckCircle className="h-5 w-5 text-green-600" />
+                                ) : (
+                                  <Target className="h-5 w-5 text-blue-600" />
+                                )}
+                              </div>
+                              <div>
+                                <h3 className="font-medium text-gray-900">{milestone.title}</h3>
+                                <p className="text-sm text-gray-500">{milestone.description}</p>
+                              </div>
+                            </div>
+                            <Badge className={isCompleted ? "bg-green-100 text-green-700" : "bg-[#FF0099] hover:bg-[#FF0099]/90"}>
+                              {isCompleted ? "Completed" : "+50 XP"}
+                            </Badge>
+                          </div>
+                        );
+                      })}
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
 
               {/* Current Progress */}
-              {activity.title && (
+              {activity.title ? (
                 <div>
                   <h2 className="text-lg font-medium mb-3 text-gray-900">Your Progress</h2>
                   <Card className="shadow-sm">
@@ -230,6 +242,27 @@ export default function NALIDashboard() {
                         className="h-2 mb-2" 
                       />
                       <p className="text-sm text-gray-600">{activity.description}</p>
+                    </CardContent>
+                  </Card>
+                </div>
+              ) : (
+                <div>
+                  <h2 className="text-lg font-medium mb-3 text-gray-900">Get Started</h2>
+                  <Card className="shadow-sm">
+                    <CardContent className="p-6 text-center">
+                      <div className="w-16 h-16 bg-[#FF0099]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <Target className="h-8 w-8 text-[#FF0099]" />
+                      </div>
+                      <h3 className="font-medium text-gray-900 mb-2">Choose Your First Activity</h3>
+                      <p className="text-sm text-gray-600 mb-4">
+                        Browse available activities and start your learning journey
+                      </p>
+                      <Button 
+                        onClick={() => setActiveTab('experiences')}
+                        className="bg-[#FF0099] hover:bg-[#FF0099]/90"
+                      >
+                        Browse Activities
+                      </Button>
                     </CardContent>
                   </Card>
                 </div>
@@ -277,74 +310,70 @@ export default function NALIDashboard() {
                 </Button>
               </div>
 
-              {experiences.map((experience) => (
-                <motion.div
-                  key={experience.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="cursor-pointer"
-                  onClick={() => handleExperienceClick(experience.id)}
-                >
-                  <Card className="shadow-sm hover:shadow-md transition-shadow">
-                    <CardContent className="p-4">
-                      <div className="flex items-start space-x-3">
-                        <div className={`p-2 rounded-lg ${experience.color}`}>
-                          {experience.icon}
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-start justify-between">
-                            <div>
-                              <h3 className="font-semibold text-gray-900">{experience.title}</h3>
-                              <p className="text-sm text-gray-600 flex items-center mt-1">
-                                <MapPin className="h-3 w-3 mr-1" />
-                                {experience.location} • {experience.distance}
-                              </p>
+              {activities.length === 0 ? (
+                <Card className="shadow-sm">
+                  <CardContent className="p-6 text-center">
+                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <School className="h-8 w-8 text-gray-400" />
+                    </div>
+                    <h3 className="font-medium text-gray-900 mb-2">No Activities Available</h3>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Activities will appear here once they're added to the system
+                    </p>
+                    <Button 
+                      onClick={() => setLocation('/interest')}
+                      className="bg-[#FF0099] hover:bg-[#FF0099]/90"
+                    >
+                      Set Up Your Interests
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : (
+                activities.map((activityItem: any) => (
+                  <motion.div
+                    key={activityItem.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="cursor-pointer"
+                    onClick={() => handleActivityClick(activityItem.id)}
+                  >
+                    <Card className="shadow-sm hover:shadow-md transition-shadow">
+                      <CardContent className="p-4">
+                        <div className="flex items-start space-x-3">
+                          <div className={`p-2 rounded-lg ${getActivityColor(activityItem.focusArea)}`}>
+                            {getActivityIcon(activityItem.title)}
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-start justify-between">
+                              <div>
+                                <h3 className="font-semibold text-gray-900">{activityItem.title}</h3>
+                                <p className="text-sm text-gray-600 mt-1">{activityItem.focusArea}</p>
+                              </div>
+                              <div className="text-right">
+                                <div className="bg-[#FF0099] text-white px-2 py-1 rounded-full text-xs font-medium">
+                                  +{activityItem.totalMilestones * 50} XP
+                                </div>
+                              </div>
                             </div>
-                            <div className="text-right">
-                              <div className="bg-[#FF0099] text-white px-2 py-1 rounded-full text-xs font-medium">
-                                +{experience.totalXp} XP
+                            
+                            <p className="text-sm text-gray-700 mt-2">{activityItem.description}</p>
+                            
+                            <div className="flex items-center justify-between mt-3">
+                              <div className="flex items-center space-x-4 text-sm text-gray-600">
+                                <span className="flex items-center">
+                                  <Target className="h-3 w-3 mr-1" />
+                                  {activityItem.totalMilestones} milestones
+                                </span>
                               </div>
-                              <div className="flex items-center mt-1">
-                                <Star className="h-3 w-3 text-yellow-400 fill-current" />
-                                <span className="text-xs text-gray-600 ml-1">{experience.rating}</span>
-                              </div>
+                              <Badge variant="secondary">{activityItem.focusArea}</Badge>
                             </div>
                           </div>
-                          
-                          <p className="text-sm text-gray-700 mt-2">{experience.description}</p>
-                          
-                          <div className="flex items-center justify-between mt-3">
-                            <div className="flex items-center space-x-4 text-sm text-gray-600">
-                              <span className="flex items-center">
-                                <Clock className="h-3 w-3 mr-1" />
-                                {experience.duration}
-                              </span>
-                              <span className="flex items-center">
-                                <Target className="h-3 w-3 mr-1" />
-                                {experience.completedMilestones}/{experience.milestones} milestones
-                              </span>
-                            </div>
-                            <Badge variant="secondary">{experience.category}</Badge>
-                          </div>
-
-                          {experience.completedMilestones > 0 && (
-                            <div className="mt-3">
-                              <div className="flex justify-between text-sm mb-1">
-                                <span>Progress</span>
-                                <span>{Math.round((experience.completedMilestones / experience.milestones) * 100)}%</span>
-                              </div>
-                              <Progress 
-                                value={(experience.completedMilestones / experience.milestones) * 100} 
-                                className="h-2" 
-                              />
-                            </div>
-                          )}
                         </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))
+              )}
             </div>
           )}
 

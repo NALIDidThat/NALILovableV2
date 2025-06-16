@@ -82,26 +82,26 @@ export default function Timeline({ entries, userXP, userLevel }: TimelineProps) 
     <div className="space-y-6">
       {/* Stats Header */}
       <div className="grid grid-cols-2 gap-4">
-        <Card className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white border-0">
+        <Card className="bg-white border border-gray-200">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-purple-100 text-sm">Total XP</p>
-                <p className="text-2xl font-bold">{userXP}</p>
+                <p className="text-gray-600 text-sm">Total XP</p>
+                <p className="text-2xl font-bold text-gray-900">{userXP}</p>
               </div>
-              <Trophy className="w-8 h-8 text-purple-200" />
+              <Trophy className="w-8 h-8 text-purple-600" />
             </div>
           </CardContent>
         </Card>
         
-        <Card className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white border-0">
+        <Card className="bg-white border border-gray-200">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-yellow-100 text-sm">Current Level</p>
-                <p className="text-2xl font-bold">{userLevel}</p>
+                <p className="text-gray-600 text-sm">Current Level</p>
+                <p className="text-2xl font-bold text-gray-900">{userLevel}</p>
               </div>
-              <Target className="w-8 h-8 text-yellow-200" />
+              <Target className="w-8 h-8 text-orange-600" />
             </div>
           </CardContent>
         </Card>

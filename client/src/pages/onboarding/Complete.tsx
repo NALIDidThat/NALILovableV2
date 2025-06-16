@@ -72,7 +72,7 @@ export default function OnboardingComplete() {
   const motivationStyle = localStorage.getItem('nali_motivation_style');
 
   return (
-    <div className="min-h-screen bg-nali-aurora-animated p-6">
+    <div className="min-h-screen bg-white p-6">
       <div className="max-w-md mx-auto">
         {/* Success animation */}
         <motion.div

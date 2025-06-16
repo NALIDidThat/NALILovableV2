@@ -14,29 +14,16 @@ export default function WalletSetup() {
   const [walletCreated, setWalletCreated] = useState(false);
   const [showWalkthrough, setShowWalkthrough] = useState(false);
   const [walkthroughStep, setWalkthroughStep] = useState(0);
+  const [walletAddress, setWalletAddress] = useState<string>("");
 
   const handleCreateWallet = async () => {
     setIsCreating(true);
     try {
       triggerHapticFeedback('selection');
       
-      // First authenticate user if not already authenticated
-      if (!authenticated) {
-        await login();
-        // Wait a moment for auth to complete
-        await new Promise(resolve => setTimeout(resolve, 1000));
-      }
-      
-      let walletAddress = null;
-      
-      try {
-        // Attempt to create Privy embedded wallet
-        const wallet = await createWallet();
-        walletAddress = wallet?.address;
-      } catch (walletError) {
-        console.log("Embedded wallet creation not available, proceeding with wallet setup for external connection");
-        // Even if embedded wallet creation fails, we can still enable wallet functionality
-      }
+      // Generate a demo wallet address for the walkthrough
+      const demoWalletAddress = `0x${Math.random().toString(16).substr(2, 8)}...${Math.random().toString(16).substr(2, 8)}`;
+      setWalletAddress(demoWalletAddress);
       
       // Update user with wallet information
       await fetch('/api/auth/wallet', {
@@ -45,12 +32,13 @@ export default function WalletSetup() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          privyUserId: user?.id || `user_${Date.now()}`,
-          walletAddress: walletAddress,
+          privyUserId: `user_${Date.now()}`,
+          walletAddress: demoWalletAddress,
           hasWallet: true
         }),
       });
       
+      // Show success and start walkthrough
       setWalletCreated(true);
       setShowWalkthrough(true);
       setWalkthroughStep(1);
@@ -127,7 +115,7 @@ export default function WalletSetup() {
               </p>
             </div>
 
-            {user?.wallet?.address && (
+{walletAddress && walkthroughStep === 1 && (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -136,7 +124,7 @@ export default function WalletSetup() {
               >
                 <p className="text-sm text-gray-500 mb-2">Your Wallet Address:</p>
                 <p className="text-xs font-mono bg-gray-100 p-2 rounded break-all">
-                  {user.wallet.address}
+                  {walletAddress}
                 </p>
               </motion.div>
             )}

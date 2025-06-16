@@ -102,7 +102,7 @@ export default function Profile() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-50">
+    <div className="min-h-screen bg-gray-50">
       <div className="p-4 sm:p-6 pb-20">
         {/* Header */}
         <motion.div

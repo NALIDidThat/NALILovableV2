@@ -44,6 +44,7 @@ export interface IStorage {
   getActivitiesByFocusArea(focusArea: string): Promise<Activity[]>;
   createActivity(activity: InsertActivity): Promise<Activity>;
   getAllActivities(): Promise<Activity[]>;
+  generatePersonalizedActivities(userId: string): Promise<Activity[]>;
 
   // User activity operations
   getUserActivity(userId: string): Promise<UserActivity | undefined>;
@@ -460,6 +461,228 @@ export class DatabaseStorage implements IStorage {
       },
       startDate: userActivityResult.startDate,
       lastActive: sortedMilestones.length > 0 ? sortedMilestones[0].completedAt : userActivityResult.startDate
+    };
+  }
+
+  // Generate personalized activities based on user profile
+  async generatePersonalizedActivities(userId: string): Promise<Activity[]> {
+    const user = await this.getUser(userId);
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const activities = [];
+    
+    // Activity 1: Primary Goal Focus
+    const primaryGoalActivity = this.createGoalBasedActivity(user);
+    activities.push(await this.createActivity(primaryGoalActivity));
+
+    // Activity 2: Skill Development 
+    const skillActivity = this.createSkillBasedActivity(user);
+    activities.push(await this.createActivity(skillActivity));
+
+    // Activity 3: Habit Formation
+    const habitActivity = this.createHabitBasedActivity(user);
+    activities.push(await this.createActivity(habitActivity));
+
+    return activities;
+  }
+
+  private createGoalBasedActivity(user: User): InsertActivity {
+    const primaryGoal = user.primaryGoals?.[0] || 'productivity';
+    const timeCommitment = user.availableTimePerDay || 30;
+    const level = user.challengeLevel || 'beginner';
+    
+    const goalActivities: Record<string, Record<string, any>> = {
+      'career_growth': {
+        beginner: {
+          title: "Professional Skills Foundation",
+          description: `Build essential professional skills with ${timeCommitment} minutes daily focus sessions`,
+          milestones: 5,
+          duration: 7
+        },
+        intermediate: {
+          title: "Leadership Development Track",
+          description: "Develop leadership capabilities through practical exercises and reflection",
+          milestones: 7,
+          duration: 14
+        },
+        advanced: {
+          title: "Industry Expertise Challenge",
+          description: "Deep dive into cutting-edge industry knowledge and trends",
+          milestones: 10,
+          duration: 21
+        }
+      },
+      'health_fitness': {
+        beginner: {
+          title: "Daily Movement Starter",
+          description: "Establish a sustainable daily movement routine that fits your schedule",
+          milestones: 7,
+          duration: 7
+        },
+        intermediate: {
+          title: "Fitness Habit Builder",
+          description: "Build consistent workout habits with progressive challenges",
+          milestones: 14,
+          duration: 21
+        },
+        advanced: {
+          title: "Athletic Performance Quest",
+          description: "Advanced training program to reach peak physical performance",
+          milestones: 21,
+          duration: 42
+        }
+      },
+      'learning': {
+        beginner: {
+          title: "Knowledge Discovery Journey",
+          description: "Explore new topics and build learning habits through bite-sized sessions",
+          milestones: 5,
+          duration: 10
+        },
+        intermediate: {
+          title: "Skill Mastery Challenge",
+          description: "Deep dive into a specific skill with structured learning path",
+          milestones: 12,
+          duration: 30
+        },
+        advanced: {
+          title: "Expertise Development Program",
+          description: "Advanced learning track to achieve subject matter expertise",
+          milestones: 20,
+          duration: 60
+        }
+      },
+      'productivity': {
+        beginner: {
+          title: "Productivity Foundations",
+          description: "Master basic productivity techniques and time management",
+          milestones: 6,
+          duration: 14
+        },
+        intermediate: {
+          title: "Efficiency Optimization",
+          description: "Advanced productivity systems for maximum effectiveness",
+          milestones: 10,
+          duration: 21
+        },
+        advanced: {
+          title: "Peak Performance Protocol",
+          description: "Elite-level productivity mastery for exceptional results",
+          milestones: 15,
+          duration: 30
+        }
+      }
+    };
+
+    const activity = goalActivities[primaryGoal]?.[level] || goalActivities['productivity']['beginner'];
+    
+    return {
+      title: activity.title,
+      description: activity.description,
+      focusArea: primaryGoal,
+      totalMilestones: activity.milestones,
+      estimatedDuration: activity.duration
+    };
+  }
+
+  private createSkillBasedActivity(user: User): InsertActivity {
+    const interests = user.interests || [];
+    const level = user.challengeLevel || 'beginner';
+    const timeCommitment = user.availableTimePerDay || 30;
+    
+    const skillActivities: Record<string, any> = {
+      'technology': {
+        title: "Tech Skills Accelerator",
+        description: "Master essential technology skills through hands-on projects",
+        focusArea: "learning",
+        milestones: 8,
+        duration: 16
+      },
+      'creative_arts': {
+        title: "Creative Expression Journey",
+        description: "Develop artistic skills and creative thinking abilities",
+        focusArea: "learning",
+        milestones: 10,
+        duration: 20
+      },
+      'communication': {
+        title: "Communication Mastery Path",
+        description: "Enhance verbal and written communication skills",
+        focusArea: "productivity",
+        milestones: 6,
+        duration: 12
+      },
+      'finance': {
+        title: "Financial Literacy Quest",
+        description: "Build strong financial management and investment knowledge",
+        focusArea: "learning",
+        milestones: 12,
+        duration: 24
+      },
+      'languages': {
+        title: "Language Learning Adventure",
+        description: "Systematic approach to acquiring new language skills",
+        focusArea: "learning",
+        milestones: 15,
+        duration: 30
+      }
+    };
+
+    const matchedSkill = interests.find(interest => interest in skillActivities) || 'communication';
+    const activity = skillActivities[matchedSkill];
+    
+    const duration = level === 'beginner' ? Math.ceil(activity.duration * 0.7) : 
+                    level === 'advanced' ? Math.ceil(activity.duration * 1.3) : activity.duration;
+    
+    return {
+      title: activity.title,
+      description: `${activity.description} - ${timeCommitment} min daily commitment`,
+      focusArea: activity.focusArea,
+      totalMilestones: activity.milestones,
+      estimatedDuration: duration
+    };
+  }
+
+  private createHabitBasedActivity(user: User): InsertActivity {
+    const motivationStyle = user.motivationStyle || 'self-driven';
+    const preferredTime = user.preferredTime || 'morning';
+    const level = user.challengeLevel || 'beginner';
+    
+    const habitActivities = {
+      'self-driven': {
+        title: "Personal Excellence Blueprint",
+        description: "Self-guided habit formation focusing on your unique growth areas",
+        focusArea: "habits"
+      },
+      'peer-support': {
+        title: "Community Accountability Challenge",
+        description: "Habit building with peer support and regular check-ins",
+        focusArea: "community"
+      },
+      'competition': {
+        title: "Habit Champions League",
+        description: "Competitive habit tracking with achievement milestones",
+        focusArea: "habits"
+      },
+      'rewards': {
+        title: "Milestone Rewards Journey",
+        description: "Habit formation with built-in reward system for achievements",
+        focusArea: "habits"
+      }
+    };
+
+    const activity = habitActivities[motivationStyle];
+    const milestones = level === 'beginner' ? 7 : level === 'intermediate' ? 14 : 21;
+    const duration = level === 'beginner' ? 14 : level === 'intermediate' ? 21 : 30;
+    
+    return {
+      title: activity.title,
+      description: `${activity.description} - Optimized for ${preferredTime} routine`,
+      focusArea: activity.focusArea,
+      totalMilestones: milestones,
+      estimatedDuration: duration
     };
   }
 

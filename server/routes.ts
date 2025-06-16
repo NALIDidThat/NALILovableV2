@@ -210,6 +210,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate personalized activities for a user
+  app.post("/api/users/:userId/generate-activities", async (req, res) => {
+    try {
+      const userId = req.params.userId;
+      const personalizedActivities = await storage.generatePersonalizedActivities(userId);
+      res.json({ 
+        activities: personalizedActivities,
+        message: "Personalized activities generated successfully" 
+      });
+    } catch (error) {
+      console.error("Generate personalized activities error:", error);
+      res.status(500).json({ error: "Failed to generate personalized activities" });
+    }
+  });
+
   // Start user activity
   app.post("/api/user-activities", async (req, res) => {
     try {

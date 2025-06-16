@@ -132,17 +132,17 @@ export default function Goals() {
               onClick={() => toggleGoal(goal.id)}
               className={`w-full p-4 rounded-xl border-2 text-left transition-all duration-200 hover:scale-105 ${
                 selectedGoals.includes(goal.id) 
-                  ? 'border-nali-primary bg-nali-primary/20 backdrop-blur-sm' 
-                  : 'border-white/30 bg-white/20 backdrop-blur-sm hover:border-nali-primary'
+                  ? 'border-nali-primary bg-nali-primary/10' 
+                  : 'border-gray-200 bg-gray-50 hover:border-nali-primary hover:bg-gray-100'
               }`}
             >
               <div className="flex items-center space-x-4">
-                <div className={`${selectedGoals.includes(goal.id) ? 'text-nali-primary' : 'text-white'}`}>
+                <div className={`${selectedGoals.includes(goal.id) ? 'text-nali-primary' : 'text-nali-secondary'}`}>
                   {goal.icon}
                 </div>
                 <div>
-                  <h3 className="font-semibold text-white">{goal.title}</h3>
-                  <p className="text-sm text-white/80">{goal.description}</p>
+                  <h3 className="font-semibold text-gray-900">{goal.title}</h3>
+                  <p className="text-sm text-gray-600">{goal.description}</p>
                 </div>
                 {selectedGoals.includes(goal.id) && (
                   <div className="ml-auto">
@@ -167,8 +167,8 @@ export default function Goals() {
             disabled={selectedGoals.length === 0}
             className={`w-full h-12 text-lg rounded-xl transition-all duration-200 font-bold shadow-lg ${
               selectedGoals.length > 0
-                ? 'bg-white text-nali-primary hover:bg-white/90'
-                : 'bg-white/30 text-white/50 cursor-not-allowed backdrop-blur-sm'
+                ? 'bg-nali-primary text-white hover:bg-nali-primary/90'
+                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
             }`}
           >
             Continue {selectedGoals.length > 0 && `(${selectedGoals.length} selected)`}

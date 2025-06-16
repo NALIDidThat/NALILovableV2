@@ -81,11 +81,11 @@ export default function OnboardingComplete() {
           transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
           className="text-center mb-8 mt-12"
         >
-          <CheckCircle className="text-nali-tertiary-light mx-auto mb-4 drop-shadow-lg" size={80} />
+          <CheckCircle className="text-nali-tertiary mx-auto mb-4" size={80} />
           <div className="flex items-center justify-center space-x-2 mb-4">
-            <Sparkles className="text-white" size={24} />
-            <h1 className="text-2xl font-bold text-white drop-shadow-lg">All Set!</h1>
-            <Sparkles className="text-white" size={24} />
+            <Sparkles className="text-nali-primary" size={24} />
+            <h1 className="text-2xl font-bold text-gray-900">All Set!</h1>
+            <Sparkles className="text-nali-primary" size={24} />
           </div>
         </motion.div>
 
@@ -94,29 +94,29 @@ export default function OnboardingComplete() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="bg-white/20 backdrop-blur-sm rounded-xl p-6 mb-8 border border-white/30"
+          className="bg-gray-50 rounded-xl p-6 mb-8 border border-gray-200"
         >
-          <h2 className="text-lg font-semibold text-white mb-4">Your Personalized Profile</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Your Personalized Profile</h2>
           
           <div className="space-y-3">
             {userType && (
               <div className="flex justify-between">
-                <span className="text-white/80">Role:</span>
-                <span className="font-medium capitalize text-white">{userType}</span>
+                <span className="text-gray-600">Role:</span>
+                <span className="font-medium capitalize text-gray-900">{userType}</span>
               </div>
             )}
             
             {selectedGoals.length > 0 && (
               <div className="flex justify-between">
-                <span className="text-white/80">Focus Areas:</span>
-                <span className="font-medium text-white">{selectedGoals.length} selected</span>
+                <span className="text-gray-600">Focus Areas:</span>
+                <span className="font-medium text-gray-900">{selectedGoals.length} selected</span>
               </div>
             )}
             
             {motivationStyle && (
               <div className="flex justify-between">
-                <span className="text-white/80">Motivation Style:</span>
-                <span className="font-medium capitalize text-white">{motivationStyle.replace('-', ' ')}</span>
+                <span className="text-gray-600">Motivation Style:</span>
+                <span className="font-medium capitalize text-gray-900">{motivationStyle.replace('-', ' ')}</span>
               </div>
             )}
           </div>
@@ -129,8 +129,8 @@ export default function OnboardingComplete() {
           transition={{ delay: 0.6 }}
           className="text-center mb-8"
         >
-          <h2 className="text-xl font-semibold text-white mb-2 drop-shadow-lg">What's Next?</h2>
-          <p className="text-white/80">
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">What's Next?</h2>
+          <p className="text-gray-600">
             We'll use your preferences to recommend the perfect activities and connect you with compatible accountability partners.
           </p>
         </motion.div>
@@ -144,12 +144,12 @@ export default function OnboardingComplete() {
           <Button 
             onClick={handleComplete}
             disabled={isSubmitting}
-            className="w-full h-12 text-lg bg-white text-nali-primary hover:bg-white/90 font-bold shadow-lg"
+            className="w-full h-12 text-lg bg-nali-primary text-white hover:bg-nali-primary/90 font-bold shadow-lg"
           >
             {isSubmitting ? 'Setting up your profile...' : 'Choose My First Activity'}
           </Button>
           
-          <p className="text-xs text-white/70 text-center mt-3">
+          <p className="text-xs text-gray-500 text-center mt-3">
             Your information helps us create the best experience for you
           </p>
         </motion.div>

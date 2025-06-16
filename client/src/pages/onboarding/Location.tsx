@@ -84,7 +84,7 @@ export default function Location() {
             placeholder="e.g., New York, NY or London, UK"
             value={locationInput}
             onChange={(e) => setLocationInput(e.target.value)}
-            className="w-full h-12 text-lg"
+            className="w-full h-12 text-lg bg-[#ffffff]"
           />
         </motion.div>
 

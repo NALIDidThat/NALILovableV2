@@ -88,24 +88,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Telegram WebApp authentication
   app.post("/api/auth/telegram", async (req, res) => {
     try {
-      const { initData } = req.body;
+      const { initData, user: telegramUser, selectedUsername, fullName } = req.body;
       
-      // For development, create a mock user with Telegram-like data
-      const mockTelegramData = {
-        auth_date: Math.floor(Date.now() / 1000),
-        hash: "mock_hash",
-        user: {
-          id: Date.now(), // Use timestamp as unique ID
-          first_name: "Demo",
-          last_name: "User",
-          username: `demo_${Date.now()}`,
-        }
-      };
+      if (!telegramUser || !telegramUser.id) {
+        return res.status(400).json({ error: "Invalid Telegram user data" });
+      }
 
-      const user = await authenticateUser(mockTelegramData);
-      res.json({ user });
+      // Check if user already exists by Telegram ID
+      let existingUser = await storage.getUserByTelegramId(telegramUser.id.toString());
+      
+      if (existingUser) {
+        // User exists, log them in
+        res.json({ user: existingUser, message: "Welcome back!" });
+        return;
+      }
+
+      // Check username availability
+      const username = selectedUsername || telegramUser.username || `user_${telegramUser.id}`;
+      const isUsernameAvailable = await storage.checkUsernameAvailability(username);
+      
+      if (!isUsernameAvailable) {
+        return res.status(400).json({ error: "Username already taken. Please choose a different one." });
+      }
+
+      // Create new user with Telegram data
+      const newUser = await storage.upsertUser({
+        id: `tg_${telegramUser.id}`,
+        telegramId: telegramUser.id.toString(),
+        username: username,
+        fullName: fullName || `${telegramUser.first_name} ${telegramUser.last_name || ''}`.trim(),
+        telegramUsername: telegramUser.username,
+        firstName: telegramUser.first_name,
+        lastName: telegramUser.last_name,
+        profileImageUrl: telegramUser.photo_url,
+        userType: 'student',
+        hasCompletedOnboarding: false,
+        onboardingStep: 0,
+        naliXP: 0,
+        level: 1
+      });
+
+      res.json({ user: newUser, message: "Account created successfully!" });
     } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      console.error("Telegram auth error:", error);
+      res.status(500).json({ error: error.message || "Telegram authentication failed" });
     }
   });
 

@@ -40,7 +40,7 @@ export default function ActivitySelection() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/user-activities'] });
-      setLocation('/dashboard');
+      setLocation('/journey-guide');
     },
   });
 

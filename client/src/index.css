@@ -30,13 +30,13 @@
   --nali-futurewater: linear-gradient(135deg, #04ADBF, #5FD9E7, #F20789);
   
   /* Shadcn Integration */
-  --background: hsl(0, 0%, 100%);
+  --background: hsl(0, 0%, 15%);
   --foreground: hsl(220, 16%, 4%);
-  --muted: hsl(208, 7%, 93%);
+  --muted: hsl(208, 7%, 20%);
   --muted-foreground: hsl(210, 6%, 44%);
-  --popover: hsl(0, 0%, 100%);
+  --popover: hsl(0, 0%, 15%);
   --popover-foreground: hsl(220, 16%, 4%);
-  --card: hsl(0, 0%, 100%);
+  --card: hsl(0, 0%, 15%);
   --card-foreground: hsl(220, 16%, 4%);
   --border: hsl(208, 7%, 87%);
   --input: hsl(208, 7%, 87%);
@@ -181,46 +181,4 @@
 
 .animate-bounce-gentle {
   animation: bounceGentle 1s ease-out;
-}
-
-/* Privy Modal Dark Mode Override */
-.dark [data-privy-modal] {
-  background-color: hsl(225, 20%, 12%) !important;
-  color: hsl(0, 0%, 98%) !important;
-}
-
-.dark [data-privy-modal] * {
-  background-color: hsl(225, 20%, 12%) !important;
-  color: hsl(0, 0%, 98%) !important;
-}
-
-.dark [data-privy-modal] button {
-  background-color: hsl(225, 15%, 20%) !important;
-  border-color: hsl(225, 15%, 30%) !important;
-}
-
-.dark [data-privy-modal] button:hover {
-  background-color: hsl(225, 15%, 25%) !important;
-}
-
-.dark [data-privy-modal] input {
-  background-color: hsl(225, 15%, 20%) !important;
-  border-color: hsl(225, 15%, 30%) !important;
-  color: hsl(0, 0%, 98%) !important;
-}
-
-/* Target Privy iframe content */
-.dark iframe[src*="privy"] {
-  filter: invert(1) hue-rotate(180deg) !important;
-}
-
-/* Target any Privy containers by class or attribute */
-.dark [class*="privy"] {
-  background-color: hsl(225, 20%, 12%) !important;
-  color: hsl(0, 0%, 98%) !important;
-}
-
-.dark [id*="privy"] {
-  background-color: hsl(225, 20%, 12%) !important;
-  color: hsl(0, 0%, 98%) !important;
 }

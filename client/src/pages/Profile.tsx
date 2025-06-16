@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { ArrowLeft, Edit, User, Calendar, Clock, Trophy, Target, Flame, Settings, LogOut, LogIn, Phone, Mail, MapPin, Wallet } from "lucide-react";
+import { ArrowLeft, Edit, User, Calendar, Clock, Trophy, Target, Flame, Settings, LogOut, LogIn, Phone, Mail, MapPin, Wallet, Menu, CheckCircle, Award, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,9 +10,11 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import BottomNavigation from "@/components/BottomNavigation";
+import Timeline from "@/components/Timeline";
 
 export default function Profile() {
   const [, setLocation] = useLocation();
+  const [activeTab, setActiveTab] = useState<'playlist' | 'achievements' | 'redeem' | 'claimed'>('playlist');
   const { toast } = useToast();
   const userId = localStorage.getItem('nali_user_id');
   const isLoggedIn = !!userId;
@@ -101,100 +104,232 @@ export default function Profile() {
     authMutation.mutate();
   };
 
+  // Sample timeline data for demonstration
+  const timelineEntries = [
+    {
+      id: '1',
+      date: '2024-05-09',
+      type: 'achievement' as const,
+      title: 'Claimed 250 Points on offer',
+      description: 'Successfully completed morning workout challenge',
+      points: 250,
+      status: 'completed' as const,
+      category: 'Fitness'
+    },
+    {
+      id: '2',
+      date: '2024-01-26',
+      type: 'achievement' as const,
+      title: 'Claimed 3000 Points on offer',
+      description: 'Reached monthly fitness milestone',
+      points: 3000,
+      status: 'completed' as const,
+      category: 'Achievement'
+    },
+    {
+      id: '3',
+      date: '2024-01-20',
+      type: 'milestone' as const,
+      title: 'Claimed 50 Points on offer',
+      description: 'Daily check-in completed',
+      points: 50,
+      status: 'completed' as const,
+      category: 'Daily'
+    },
+    {
+      id: '4',
+      date: '2023-12-28',
+      type: 'achievement' as const,
+      title: 'Claimed 250 Points on offer',
+      description: 'Week streak achievement unlocked',
+      points: 250,
+      status: 'completed' as const,
+      category: 'Streak'
+    }
+  ];
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="p-4 sm:p-6 pb-20">
+    <div className="min-h-screen bg-black text-white">
+      <div className="p-4 pb-20">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex items-center mb-6"
+          className="flex items-center justify-between mb-6"
         >
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setLocation('/dashboard')}
-            className="mr-4 p-2"
-          >
-            <ArrowLeft size={20} />
-          </Button>
-          <div className="text-center flex-1">
-            <h1 className="text-2xl font-bold text-gray-900">Profile</h1>
-            <p className="text-gray-600">Manage your account and preferences</p>
+          <div className="text-left">
+            <p className="text-gray-400 text-sm">9:41</p>
           </div>
-          
-          {/* Auth Controls */}
-          <div className="flex space-x-2">
-            {isLoggedIn ? (
-              <Button
-                onClick={handleLogout}
-                variant="outline"
-                size="sm"
-                disabled={authMutation.isPending}
-                className="text-red-600 border-red-200 hover:bg-red-50"
-              >
-                <LogOut size={16} className="mr-2" />
-                {authMutation.isPending ? 'Signing out...' : 'Sign Out'}
-              </Button>
-            ) : (
-              <Button
-                onClick={handleLogin}
-                variant="default"
-                size="sm"
-                className="bg-gradient-to-r from-pink-500 to-purple-500"
-              >
-                <LogIn size={16} className="mr-2" />
-                Sign In
-              </Button>
-            )}
+          <div className="flex items-center space-x-2">
+            <div className="flex space-x-1">
+              <div className="w-1 h-1 bg-white rounded-full"></div>
+              <div className="w-1 h-1 bg-white rounded-full"></div>
+              <div className="w-1 h-1 bg-gray-600 rounded-full"></div>
+            </div>
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
-              onClick={() => setLocation('/settings')}
+              className="text-white p-2"
             >
-              <Settings size={16} />
+              <Menu size={20} />
             </Button>
           </div>
         </motion.div>
 
-        {/* Profile Header Card */}
+        {/* Profile Header */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center mb-8"
+        >
+          <div className="relative mb-4">
+            <Avatar className="w-24 h-24 mx-auto border-4 border-blue-500">
+              <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-3xl font-bold">
+                {user.fullName?.charAt(0) || user.username?.charAt(0) || 'R'}
+              </AvatarFallback>
+            </Avatar>
+            <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+              <CheckCircle size={16} className="text-white" />
+            </div>
+          </div>
+          
+          <h1 className="text-2xl font-bold mb-1">
+            {user.fullName || user.username || 'Ralph Dibny'}
+          </h1>
+          
+          <div className="flex items-center justify-center space-x-8 mt-4">
+            <div className="text-center">
+              <p className="text-2xl font-bold">{user.level || '172'}</p>
+              <p className="text-gray-400 text-sm">Level</p>
+            </div>
+            <div className="text-center">
+              <div className="flex items-center">
+                <Trophy className="w-5 h-5 text-yellow-500 mr-1" />
+                <p className="text-2xl font-bold text-yellow-500">{user.naliXP || '7842'}</p>
+              </div>
+              <p className="text-gray-400 text-sm">NALI Points</p>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Tab Navigation */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
           className="mb-6"
         >
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-4 mb-4">
-                <Avatar className="w-20 h-20">
-                  <AvatarFallback className="bg-gradient-to-br from-pink-500 to-purple-600 text-white text-2xl font-bold">
-                    {user.fullName?.charAt(0) || user.username?.charAt(0) || 'U'}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1">
-                  <h2 className="text-2xl font-bold text-gray-900">{user.fullName || user.username}</h2>
-                  <p className="text-gray-600">@{user.username}</p>
-                  <div className="flex items-center space-x-2 mt-2">
-                    <Badge variant="secondary" className="text-xs">
-                      {user.userType || 'Student'}
-                    </Badge>
-                    {user.focusArea && (
-                      <Badge variant="outline" className="text-xs">
-                        {user.focusArea}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-                <Button variant="outline" size="sm">
-                  <Edit size={16} className="mr-2" />
-                  Edit
-                </Button>
-              </div>
+          <div className="flex bg-gray-900 rounded-lg p-1">
+            {[
+              { id: 'playlist', label: 'Playlist', active: activeTab === 'playlist' },
+              { id: 'achievements', label: 'Achievements', active: activeTab === 'achievements' },
+              { id: 'redeem', label: 'Redeem', active: activeTab === 'redeem' },
+              { id: 'claimed', label: 'Claimed', active: activeTab === 'claimed' }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id as any)}
+                className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-all ${
+                  tab.active 
+                    ? 'bg-white text-black' 
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </motion.div>
 
-              {/* Contact Info */}
-              <div className="grid grid-cols-1 gap-3 pt-4 border-t border-gray-200">
-                {user.phoneNumber && (
-                  <div className="flex items-center space-x-3 text-sm">
+        {/* Activity Cards Section for Playlist Tab */}
+        {activeTab === 'playlist' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="space-y-4 mb-6"
+          >
+            <div className="grid grid-cols-2 gap-4">
+              <Card className="bg-gradient-to-br from-blue-600 to-blue-800 border-0 text-white">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <h3 className="font-semibold">Morning</h3>
+                      <h3 className="font-semibold">Workout</h3>
+                      <p className="text-blue-100 text-sm mt-1">10 videos</p>
+                    </div>
+                    <div className="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                      <div className="w-0 h-0 border-l-[6px] border-l-white border-y-[4px] border-y-transparent ml-1"></div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gradient-to-br from-orange-500 to-yellow-600 border-0 text-white">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <h3 className="font-semibold">Gym</h3>
+                      <p className="text-orange-100 text-sm mt-1">5 videos</p>
+                    </div>
+                    <div className="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                      <div className="w-0 h-0 border-l-[6px] border-l-white border-y-[4px] border-y-transparent ml-1"></div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <Button 
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg"
+              onClick={() => setLocation('/activity-selection')}
+            >
+              + Create New Playlist
+            </Button>
+          </motion.div>
+        )}
+
+        {/* Timeline Section for other tabs */}
+        {activeTab === 'claimed' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <Timeline 
+              entries={timelineEntries} 
+              userXP={user.naliXP || 7842} 
+              userLevel={user.level || 172} 
+            />
+          </motion.div>
+        )}
+
+        {/* Placeholder content for other tabs */}
+        {(activeTab === 'achievements' || activeTab === 'redeem') && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="text-center py-12"
+          >
+            <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+              {activeTab === 'achievements' ? (
+                <Award className="w-8 h-8 text-gray-400" />
+              ) : (
+                <BarChart3 className="w-8 h-8 text-gray-400" />
+              )}
+            </div>
+            <h3 className="text-lg font-medium text-gray-300 mb-2">
+              {activeTab === 'achievements' ? 'Achievements' : 'Redeem Points'}
+            </h3>
+            <p className="text-gray-500">
+              {activeTab === 'achievements' 
+                ? 'Your earned achievements will appear here' 
+                : 'Redeem your NALI points for rewards'
+              }
+            </p>
+          </motion.div>
+        )}
                     <Phone size={16} className="text-gray-400" />
                     <span className="text-gray-700">{user.phoneNumber}</span>
                   </div>

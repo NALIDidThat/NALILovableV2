@@ -18,7 +18,7 @@ import TestBot from "@/pages/TestBot";
 import TestInvitation from "@/pages/TestInvitation";
 import InvitationDemo from "@/pages/InvitationDemo";
 import PartnerProfile from "@/pages/PartnerProfile";
-import Profile from "@/pages/Profile";
+import Profile from "@/pages/ProfileNew";
 import NotFound from "@/pages/not-found";
 
 // New comprehensive onboarding flow

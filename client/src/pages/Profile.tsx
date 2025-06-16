@@ -129,11 +129,11 @@ export default function Profile() {
                 onClick={handleLogout}
                 variant="outline"
                 size="sm"
-                disabled={logoutMutation.isPending}
+                disabled={authMutation.isPending}
                 className="text-red-600 border-red-200 hover:bg-red-50"
               >
                 <LogOut size={16} className="mr-2" />
-                {logoutMutation.isPending ? 'Signing out...' : 'Sign Out'}
+                {authMutation.isPending ? 'Signing out...' : 'Sign Out'}
               </Button>
             ) : (
               <Button
@@ -557,11 +557,11 @@ export default function Profile() {
           <Button 
             variant="outline"
             className="w-full h-12 justify-start text-red-600 border-red-200 hover:bg-red-50"
-            onClick={() => logoutMutation.mutate()}
-            disabled={logoutMutation.isPending}
+            onClick={() => authMutation.mutate()}
+            disabled={authMutation.isPending}
           >
             <LogOut size={16} className="mr-3" />
-            {logoutMutation.isPending ? 'Logging out...' : 'Logout'}
+            {authMutation.isPending ? 'Logging out...' : 'Logout'}
           </Button>
         </motion.div>
       </div>

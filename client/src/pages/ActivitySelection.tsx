@@ -153,7 +153,7 @@ export default function ActivitySelection() {
             disabled={generatePersonalizedMutation.isPending}
             className="w-full bg-nali-primary text-white hover:bg-nali-primary/90 rounded-lg py-2 font-medium transition-all duration-200"
           >
-            {generatePersonalizedMutation.isPending ? 'Creating Your Journey...' : 'Generate My Personal Journey'}
+            {generatePersonalizedMutation.isPending ? 'Creating Your Journey...' : 'Generate A Journey'}
           </Button>
         </motion.div>
 

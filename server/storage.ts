@@ -800,23 +800,24 @@ export class DatabaseStorage implements IStorage {
     const primaryGoal = user.primaryGoals?.[0] || 'productivity';
     const timeCommitment = user.availableTimePerDay || 30;
     const level = user.challengeLevel || 'beginner';
+    const timestamp = Date.now();
     
     const goalActivities: Record<string, Record<string, any>> = {
       'career_growth': {
         beginner: {
-          title: "Professional Skills Foundation",
+          title: `Professional Skills Foundation ${timestamp}`,
           description: `Build essential professional skills with ${timeCommitment} minutes daily focus sessions`,
           milestones: 5,
           duration: 7
         },
         intermediate: {
-          title: "Leadership Development Track",
+          title: `Leadership Development Track ${timestamp}`,
           description: "Develop leadership capabilities through practical exercises and reflection",
           milestones: 7,
           duration: 14
         },
         advanced: {
-          title: "Industry Expertise Challenge",
+          title: `Industry Expertise Challenge ${timestamp}`,
           description: "Deep dive into cutting-edge industry knowledge and trends",
           milestones: 10,
           duration: 21
@@ -824,19 +825,19 @@ export class DatabaseStorage implements IStorage {
       },
       'health_fitness': {
         beginner: {
-          title: "Daily Movement Starter",
+          title: `Daily Movement Starter ${timestamp}`,
           description: "Establish a sustainable daily movement routine that fits your schedule",
           milestones: 7,
           duration: 7
         },
         intermediate: {
-          title: "Fitness Habit Builder",
+          title: `Fitness Habit Builder ${timestamp}`,
           description: "Build consistent workout habits with progressive challenges",
           milestones: 14,
           duration: 21
         },
         advanced: {
-          title: "Athletic Performance Quest",
+          title: `Athletic Performance Quest ${timestamp}`,
           description: "Advanced training program to reach peak physical performance",
           milestones: 21,
           duration: 42
@@ -844,19 +845,19 @@ export class DatabaseStorage implements IStorage {
       },
       'learning': {
         beginner: {
-          title: "Knowledge Discovery Journey",
+          title: `Knowledge Discovery Journey ${timestamp}`,
           description: "Explore new topics and build learning habits through bite-sized sessions",
           milestones: 5,
           duration: 10
         },
         intermediate: {
-          title: "Skill Mastery Challenge",
+          title: `Skill Mastery Challenge ${timestamp}`,
           description: "Deep dive into a specific skill with structured learning path",
           milestones: 12,
           duration: 30
         },
         advanced: {
-          title: "Expertise Development Program",
+          title: `Expertise Development Program ${timestamp}`,
           description: "Advanced learning track to achieve subject matter expertise",
           milestones: 20,
           duration: 60
@@ -864,19 +865,19 @@ export class DatabaseStorage implements IStorage {
       },
       'productivity': {
         beginner: {
-          title: "Productivity Foundations",
+          title: `Productivity Foundations ${timestamp}`,
           description: "Master basic productivity techniques and time management",
           milestones: 6,
           duration: 14
         },
         intermediate: {
-          title: "Efficiency Optimization",
+          title: `Efficiency Optimization ${timestamp}`,
           description: "Advanced productivity systems for maximum effectiveness",
           milestones: 10,
           duration: 21
         },
         advanced: {
-          title: "Peak Performance Protocol",
+          title: `Peak Performance Protocol ${timestamp}`,
           description: "Elite-level productivity mastery for exceptional results",
           milestones: 15,
           duration: 30
@@ -899,38 +900,39 @@ export class DatabaseStorage implements IStorage {
     const interests = user.interests || [];
     const level = user.challengeLevel || 'beginner';
     const timeCommitment = user.availableTimePerDay || 30;
+    const timestamp = Date.now();
     
     const skillActivities: Record<string, any> = {
       'technology': {
-        title: "Tech Skills Accelerator",
+        title: `Tech Skills Accelerator ${timestamp}`,
         description: "Master essential technology skills through hands-on projects",
         focusArea: "learning",
         milestones: 8,
         duration: 16
       },
       'creative_arts': {
-        title: "Creative Expression Journey",
+        title: `Creative Expression Journey ${timestamp}`,
         description: "Develop artistic skills and creative thinking abilities",
         focusArea: "learning",
         milestones: 10,
         duration: 20
       },
       'communication': {
-        title: "Communication Mastery Path",
+        title: `Communication Mastery Path ${timestamp}`,
         description: "Enhance verbal and written communication skills",
         focusArea: "productivity",
         milestones: 6,
         duration: 12
       },
       'finance': {
-        title: "Financial Literacy Quest",
+        title: `Financial Literacy Quest ${timestamp}`,
         description: "Build strong financial management and investment knowledge",
         focusArea: "learning",
         milestones: 12,
         duration: 24
       },
       'languages': {
-        title: "Language Learning Adventure",
+        title: `Language Learning Adventure ${timestamp}`,
         description: "Systematic approach to acquiring new language skills",
         focusArea: "learning",
         milestones: 15,
@@ -957,25 +959,26 @@ export class DatabaseStorage implements IStorage {
     const motivationStyle = user.motivationStyle || 'self-driven';
     const preferredTime = user.preferredTime || 'morning';
     const level = user.challengeLevel || 'beginner';
+    const timestamp = Date.now();
     
     const habitActivities = {
       'self-driven': {
-        title: "Personal Excellence Blueprint",
+        title: `Personal Excellence Blueprint ${timestamp}`,
         description: "Self-guided habit formation focusing on your unique growth areas",
         focusArea: "habits"
       },
       'peer-support': {
-        title: "Community Accountability Challenge",
+        title: `Community Accountability Challenge ${timestamp}`,
         description: "Habit building with peer support and regular check-ins",
         focusArea: "community"
       },
       'competition': {
-        title: "Habit Champions League",
+        title: `Habit Champions League ${timestamp}`,
         description: "Competitive habit tracking with achievement milestones",
         focusArea: "habits"
       },
       'rewards': {
-        title: "Milestone Rewards Journey",
+        title: `Milestone Rewards Journey ${timestamp}`,
         description: "Habit formation with built-in reward system for achievements",
         focusArea: "habits"
       }

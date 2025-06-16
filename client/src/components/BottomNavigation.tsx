@@ -1,19 +1,20 @@
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
-import { Home, Target, Wallet, User } from "lucide-react";
+import { Home, Target, Wallet, User, Trophy, Calendar } from "lucide-react";
 import { triggerHapticFeedback } from "@/lib/telegram";
 
 interface NavItem {
   path: string;
   icon: React.ComponentType<any>;
   label: string;
+  badge?: number;
 }
 
 const navItems: NavItem[] = [
   { path: "/dashboard", icon: Home, label: "Home" },
-  { path: "/activity-selection", icon: Target, label: "Activities" },
-  { path: "/wallet", icon: Wallet, label: "Wallet" },
-  { path: "/profile", icon: User, label: "Profile" },
+  { path: "/activity-selection", icon: Target, label: "Journey" },
+  { path: "/profile", icon: User, label: "Progress" },
+  { path: "/wallet", icon: Wallet, label: "Rewards" },
 ];
 
 export default function BottomNavigation() {
@@ -27,8 +28,8 @@ export default function BottomNavigation() {
   const isActive = (path: string) => location === path;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50">
-      <div className="flex justify-around items-center py-2 px-4 max-w-md mx-auto">
+    <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-t border-gray-200/80 z-50 safe-area-inset-bottom">
+      <div className="flex justify-around items-center py-3 px-4 max-w-md mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.path);
@@ -37,40 +38,59 @@ export default function BottomNavigation() {
             <motion.button
               key={item.path}
               onClick={() => handleNavigation(item.path)}
-              className={`flex flex-col items-center justify-center p-2 rounded-lg min-w-[60px] transition-colors ${
+              className={`flex flex-col items-center justify-center p-3 rounded-2xl min-w-[64px] transition-all duration-300 relative ${
                 active 
-                  ? 'text-purple-600' 
-                  : 'text-gray-500 hover:text-gray-700'
+                  ? 'text-white' 
+                  : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100/50'
               }`}
-              whileTap={{ scale: 0.95 }}
+              whileTap={{ scale: 0.92 }}
             >
+              {active && (
+                <motion.div
+                  layoutId="activeBackground"
+                  className="absolute inset-0 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl shadow-lg"
+                  initial={false}
+                  transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                />
+              )}
+              
               <motion.div
+                className="relative z-10"
                 initial={false}
                 animate={{ 
                   scale: active ? 1.1 : 1,
-                  y: active ? -2 : 0
+                  y: active ? -1 : 0
                 }}
                 transition={{ type: "spring", stiffness: 400, damping: 17 }}
               >
                 <Icon 
-                  size={24} 
-                  className={active ? 'text-purple-600' : 'text-gray-500'} 
+                  size={22} 
+                  className={`transition-colors ${active ? 'text-white' : 'text-gray-500'}`}
+                  strokeWidth={active ? 2.5 : 2}
                 />
               </motion.div>
-              <span 
-                className={`text-xs mt-1 font-medium transition-colors ${
-                  active ? 'text-purple-600' : 'text-gray-500'
+              
+              <motion.span 
+                className={`text-xs mt-1.5 font-semibold transition-colors relative z-10 ${
+                  active ? 'text-white' : 'text-gray-500'
                 }`}
+                initial={false}
+                animate={{ 
+                  scale: active ? 1.05 : 1
+                }}
+                transition={{ type: "spring", stiffness: 400, damping: 17 }}
               >
                 {item.label}
-              </span>
-              {active && (
+              </motion.span>
+
+              {item.badge && item.badge > 0 && (
                 <motion.div
-                  layoutId="activeIndicator"
-                  className="absolute -top-1 w-8 h-1 bg-purple-600 rounded-full"
-                  initial={false}
-                  transition={{ type: "spring", stiffness: 400, damping: 17 }}
-                />
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center z-20"
+                >
+                  {item.badge > 99 ? '99+' : item.badge}
+                </motion.div>
               )}
             </motion.button>
           );

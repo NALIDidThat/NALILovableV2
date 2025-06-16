@@ -1,9 +1,9 @@
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { Home, TrendingUp, Users, User, Target, Calendar } from "lucide-react";
+import { Home, TrendingUp, Users, User, Target, Calendar, Bell, Settings } from "lucide-react";
 import MilestoneTimeline from "@/components/MilestoneTimeline";
 import ProgressCard from "@/components/ProgressCard";
-import BottomNavigation from "@/components/BottomNavigation";
+import PageHeader from "@/components/PageHeader";
 import { useLocation } from "wouter";
 import { useEffect } from "react";
 

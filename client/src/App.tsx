@@ -79,7 +79,7 @@ function Router() {
 
   return (
     <div className="relative">
-      <div className={shouldShowBottomNav ? 'pb-16' : ''}>
+      <div className={shouldShowBottomNav ? 'pb-20' : ''}>
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/signup" component={Signup} />

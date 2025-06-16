@@ -49,7 +49,7 @@ export default function MotivationStyle() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-50 p-6">
+    <div className="min-h-screen bg-white p-6">
       <div className="max-w-md mx-auto">
         {/* Header */}
         <motion.div

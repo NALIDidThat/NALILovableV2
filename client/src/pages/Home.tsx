@@ -194,6 +194,14 @@ export default function Home() {
         className="px-6 pb-8 pt-4"
       >
         <div className="max-w-md mx-auto space-y-4">
+          <Button
+            onClick={() => setLocation('/onboarding/welcome')}
+            variant="outline"
+            className="w-full bg-white/20 backdrop-blur-sm border-white/40 hover:bg-white/30 text-white font-medium py-3 rounded-xl transition-all duration-300"
+          >
+            Sign In Dude
+          </Button>
+          
           <Button 
             onClick={handleGetStarted}
             className="w-full bg-white text-gray-900 py-4 rounded-2xl font-bold text-lg transition-all duration-300 hover:bg-white/95 hover:shadow-xl active:scale-[0.98] h-14 shadow-lg border-0 relative overflow-hidden group"

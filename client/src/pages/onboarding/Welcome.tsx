@@ -35,28 +35,12 @@ export default function Welcome() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50/30 via-purple-50/20 to-blue-50/30 p-6">
       <div className="max-w-md mx-auto">
-        {/* Top navigation with Privy button */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex justify-end mb-4 mt-4"
-        >
-          <Button
-            onClick={handlePrivyAuth}
-            variant="outline"
-            size="sm"
-            className="bg-white/80 backdrop-blur-sm border-white/40 hover:bg-white/90 text-sm font-medium text-[#f20789]"
-          >
-            {authenticated ? `Sign Out (${user?.email?.address || 'User'})` : 'Sign In Dude'}
-          </Button>
-        </motion.div>
-
         {/* Progress indicator */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="flex justify-center mb-8 mt-4"
+          className="flex justify-center mb-8 mt-8"
         >
           <div className="flex space-x-2">
             <div className="w-8 h-2 bg-nali-primary rounded-full shadow-lg"></div>

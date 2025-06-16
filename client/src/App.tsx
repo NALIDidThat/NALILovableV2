@@ -19,6 +19,7 @@ import TestInvitation from "@/pages/TestInvitation";
 import InvitationDemo from "@/pages/InvitationDemo";
 import PartnerProfile from "@/pages/PartnerProfile";
 import Profile from "@/pages/ProfileNew";
+import ProfileTimeline from "@/pages/ProfileTimeline";
 import NotFound from "@/pages/not-found";
 
 // New comprehensive onboarding flow
@@ -81,6 +82,7 @@ function Router() {
       <Route path="/demo" component={InvitationDemo} />
       <Route path="/partner-profile" component={PartnerProfile} />
       <Route path="/profile" component={Profile} />
+      <Route path="/profile-timeline" component={ProfileTimeline} />
       <Route path="/wallet" component={Wallet} />
       <Route component={NotFound} />
     </Switch>

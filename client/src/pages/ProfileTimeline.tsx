@@ -257,14 +257,14 @@ export default function ProfileTimeline() {
             transition={{ delay: 0.3 }}
             className="text-center py-12"
           >
-            <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
               {activeTab === 'achievements' ? (
-                <Award className="w-8 h-8 text-gray-400" />
+                <Award className="w-8 h-8 text-gray-600" />
               ) : (
-                <BarChart3 className="w-8 h-8 text-gray-400" />
+                <BarChart3 className="w-8 h-8 text-gray-600" />
               )}
             </div>
-            <h3 className="text-lg font-medium text-gray-300 mb-2">
+            <h3 className="text-lg font-medium text-gray-700 mb-2">
               {activeTab === 'achievements' ? 'Achievements' : 'Redeem Points'}
             </h3>
             <p className="text-gray-500">

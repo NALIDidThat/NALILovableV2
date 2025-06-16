@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { ArrowLeft, Edit, User, Calendar, Clock, Trophy, Target, Flame, Settings, LogOut, Phone, Mail, MapPin } from "lucide-react";
+import { ArrowLeft, Edit, User, Calendar, Clock, Trophy, Target, Flame, Settings, LogOut, LogIn, Phone, Mail, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +13,7 @@ export default function Profile() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const userId = localStorage.getItem('nali_user_id');
+  const isLoggedIn = !!userId;
 
   const { data: userData, isLoading } = useQuery({
     queryKey: [`/api/users/${userId}`],
@@ -32,19 +33,7 @@ export default function Profile() {
     enabled: !!userId,
   });
 
-  const logoutMutation = useMutation({
-    mutationFn: async () => {
-      localStorage.removeItem('nali_user_id');
-      return Promise.resolve();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Logged Out",
-        description: "You have been successfully logged out.",
-      });
-      setLocation('/');
-    },
-  });
+
 
   if (isLoading) {
     return (
@@ -81,6 +70,36 @@ export default function Profile() {
     });
   };
 
+  const authMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest('POST', '/api/auth/logout');
+    },
+    onSuccess: () => {
+      localStorage.removeItem('nali_user_id');
+      queryClient.clear();
+      toast({
+        title: "Logged out successfully",
+        description: "You have been signed out of your account.",
+      });
+      setLocation('/');
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Logout failed",
+        description: "There was an error signing you out.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleLogin = () => {
+    setLocation('/auth');
+  };
+
+  const handleLogout = () => {
+    authMutation.mutate();
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-50">
       <div className="p-4 sm:p-6 pb-20">
@@ -101,6 +120,39 @@ export default function Profile() {
           <div className="text-center flex-1">
             <h1 className="text-2xl font-bold text-gray-900">Profile</h1>
             <p className="text-gray-600">Manage your account and preferences</p>
+          </div>
+          
+          {/* Auth Controls */}
+          <div className="flex space-x-2">
+            {isLoggedIn ? (
+              <Button
+                onClick={handleLogout}
+                variant="outline"
+                size="sm"
+                disabled={logoutMutation.isPending}
+                className="text-red-600 border-red-200 hover:bg-red-50"
+              >
+                <LogOut size={16} className="mr-2" />
+                {logoutMutation.isPending ? 'Signing out...' : 'Sign Out'}
+              </Button>
+            ) : (
+              <Button
+                onClick={handleLogin}
+                variant="default"
+                size="sm"
+                className="bg-gradient-to-r from-pink-500 to-purple-500"
+              >
+                <LogIn size={16} className="mr-2" />
+                Sign In
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setLocation('/settings')}
+            >
+              <Settings size={16} />
+            </Button>
           </div>
         </motion.div>
 

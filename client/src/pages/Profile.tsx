@@ -1,13 +1,14 @@
 import { motion } from "framer-motion";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { ArrowLeft, Edit, User, Calendar, Clock, Trophy, Target, Flame, Settings, LogOut, LogIn, Phone, Mail, MapPin } from "lucide-react";
+import { ArrowLeft, Edit, User, Calendar, Clock, Trophy, Target, Flame, Settings, LogOut, LogIn, Phone, Mail, MapPin, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import BottomNavigation from "@/components/BottomNavigation";
 
 export default function Profile() {
   const [, setLocation] = useLocation();
@@ -533,6 +534,47 @@ export default function Profile() {
           </motion.div>
         )}
 
+        {/* Wallet Access */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.9 }}
+          className="mb-6"
+        >
+          <Card className="bg-gradient-to-br from-purple-50 to-blue-50 border-purple-200">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg font-bold text-gray-900 flex items-center">
+                <Wallet className="w-5 h-5 mr-2 text-purple-600" />
+                Wallet & Rewards
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <div className="space-y-4">
+                <div className="bg-white rounded-lg p-4 border border-purple-200">
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <p className="text-sm text-gray-600">NALI Tokens</p>
+                      <p className="text-2xl font-bold text-gray-900">125</p>
+                    </div>
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-purple-500 to-blue-500 flex items-center justify-center">
+                      <Wallet size={24} className="text-white" />
+                    </div>
+                  </div>
+                  <div className="text-sm text-gray-600 mb-3">
+                    ≈ $12.50 USD
+                  </div>
+                  <Button
+                    onClick={() => setLocation('/wallet')}
+                    className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white"
+                  >
+                    Manage Wallet
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
         {/* Account Actions */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -565,6 +607,9 @@ export default function Profile() {
           </Button>
         </motion.div>
       </div>
+      
+      {/* Bottom Navigation */}
+      <BottomNavigation />
     </div>
   );
 }

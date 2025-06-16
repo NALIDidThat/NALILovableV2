@@ -26,14 +26,14 @@ import { triggerHapticFeedback } from "@/lib/telegram";
 
 export default function Wallet() {
   const [, setLocation] = useLocation();
-  const { user, authenticated, createWallet, exportWallet, wallets } = usePrivy();
+  const { user, authenticated, createWallet, exportWallet } = usePrivy();
   const { toast } = useToast();
   const [showPrivateKey, setShowPrivateKey] = useState(false);
   const [isCreatingWallet, setIsCreatingWallet] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'transactions' | 'rewards'>('overview');
 
-  const userWallet = wallets?.[0];
-  const walletAddress = userWallet?.address;
+  // Get wallet address from user object
+  const walletAddress = user?.wallet?.address;
 
   const copyToClipboard = async (text: string, type: 'address' | 'key') => {
     try {
@@ -75,8 +75,10 @@ export default function Wallet() {
   const handleExportWallet = async () => {
     try {
       triggerHapticFeedback('light');
-      const exported = await exportWallet({ walletAddress });
-      setShowPrivateKey(true);
+      if (walletAddress) {
+        const exported = await exportWallet({ address: walletAddress });
+        setShowPrivateKey(true);
+      }
     } catch (error) {
       toast({
         title: "Export failed",

@@ -191,6 +191,9 @@ export default function Dashboard() {
           </motion.div>
         </div>
       </div>
+      
+      {/* Bottom Navigation */}
+      <BottomNavigation />
     </div>
   );
 }

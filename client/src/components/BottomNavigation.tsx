@@ -5,7 +5,7 @@ import { triggerHapticFeedback } from "@/lib/telegram";
 
 interface NavItem {
   path: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
+  icon: React.ComponentType<any>;
   label: string;
 }
 

@@ -4,6 +4,7 @@ import { Target, Users, MessageCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { triggerHapticFeedback } from "@/lib/telegram";
 import { usePrivy } from "@privy-io/react-auth";
+import { useEffect } from "react";
 
 export default function Welcome() {
   const [, setLocation] = useLocation();
@@ -13,6 +14,14 @@ export default function Welcome() {
     triggerHapticFeedback('light');
     setLocation('/onboarding/user-type');
   };
+
+  // Redirect to onboarding when user signs in
+  useEffect(() => {
+    if (authenticated) {
+      triggerHapticFeedback('light');
+      setLocation('/onboarding/user-type');
+    }
+  }, [authenticated, setLocation]);
 
   const handlePrivyAuth = () => {
     triggerHapticFeedback('selection');
@@ -36,9 +45,9 @@ export default function Welcome() {
             onClick={handlePrivyAuth}
             variant="outline"
             size="sm"
-            className="bg-white/80 backdrop-blur-sm border-white/40 hover:bg-white/90 text-sm font-medium"
+            className="bg-white/80 backdrop-blur-sm border-white/40 hover:bg-white/90 text-sm font-medium text-[#f20789]"
           >
-            {authenticated ? `Sign Out (${user?.email?.address || 'User'})` : 'Sign In with Privy'}
+            {authenticated ? `Sign Out (${user?.email?.address || 'User'})` : 'Sign In Dude'}
           </Button>
         </motion.div>
 

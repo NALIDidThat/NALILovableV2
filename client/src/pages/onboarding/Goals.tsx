@@ -165,12 +165,11 @@ export default function Goals() {
           <button
             onClick={handleNext}
             disabled={selectedGoals.length === 0}
-            className={`w-full h-12 text-lg rounded-xl transition-all duration-200 ${
+            className={`w-full h-12 text-lg rounded-xl transition-all duration-200 font-bold shadow-lg ${
               selectedGoals.length > 0
-                ? 'text-white hover:opacity-90'
-                : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                ? 'bg-white text-nali-primary hover:bg-white/90'
+                : 'bg-white/30 text-white/50 cursor-not-allowed backdrop-blur-sm'
             }`}
-            style={{ backgroundColor: selectedGoals.length > 0 ? '#f20789' : undefined }}
           >
             Continue {selectedGoals.length > 0 && `(${selectedGoals.length} selected)`}
           </button>

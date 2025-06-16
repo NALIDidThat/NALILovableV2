@@ -68,6 +68,14 @@ app.use((req, res, next) => {
   }, async () => {
     log(`serving on port ${port}`);
     
+    // Initialize default activities
+    const { storage } = await import("./storage");
+    try {
+      await storage.initializeDefaultActivities();
+    } catch (error) {
+      console.error('Failed to initialize default activities:', error);
+    }
+    
     // Set up Telegram webhook after server starts
     if (process.env.TELEGRAM_BOT_TOKEN) {
       setTimeout(async () => {

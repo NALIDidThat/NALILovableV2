@@ -30,13 +30,13 @@
   --nali-futurewater: linear-gradient(135deg, #04ADBF, #5FD9E7, #F20789);
   
   /* Shadcn Integration */
-  --background: hsl(0, 0%, 100%);
+  --background: hsl(0, 0%, 15%);
   --foreground: hsl(220, 16%, 4%);
-  --muted: hsl(208, 7%, 93%);
+  --muted: hsl(208, 7%, 20%);
   --muted-foreground: hsl(210, 6%, 44%);
-  --popover: hsl(0, 0%, 100%);
+  --popover: hsl(0, 0%, 15%);
   --popover-foreground: hsl(220, 16%, 4%);
-  --card: hsl(0, 0%, 100%);
+  --card: hsl(0, 0%, 15%);
   --card-foreground: hsl(220, 16%, 4%);
   --border: hsl(208, 7%, 87%);
   --input: hsl(208, 7%, 87%);

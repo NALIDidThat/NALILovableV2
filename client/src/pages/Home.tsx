@@ -103,88 +103,129 @@ export default function Home() {
   }
 
   return (
-    <div className="p-6 flex flex-col justify-between min-h-screen" style={{ backgroundColor: '#f20789' }}>
-      <div className="flex-1 flex flex-col justify-center items-center text-center">
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#f20789' }}>
+      {/* Header Section */}
+      <div className="flex-1 flex flex-col justify-center items-center px-6 py-12">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 shadow-2xl"
+          transition={{ delay: 0.1, duration: 0.6 }}
+          className="max-w-md w-full bg-white/15 backdrop-blur-xl rounded-3xl p-8 border border-white/25 shadow-2xl"
         >
+          {/* Logo/Icon */}
           <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.5, type: "spring", delay: 0.2 }}
-            className="w-24 h-24 bg-white/20 backdrop-blur-sm rounded-3xl flex items-center justify-center mb-8 border border-white/30 shadow-lg mx-auto"
+            initial={{ scale: 0, rotate: -180 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ duration: 0.8, type: "spring", delay: 0.2 }}
+            className="w-20 h-20 bg-white/25 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-6 mx-auto border border-white/30 shadow-lg"
           >
-            <GraduationCap className="text-white text-4xl drop-shadow-lg" size={40} />
+            <GraduationCap className="text-white" size={36} />
           </motion.div>
           
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="text-3xl font-bold text-white mb-4 drop-shadow-lg"
-          >
-            Welcome to NALI
-          </motion.h1>
-          
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="text-lg text-white/90 mb-8 leading-relaxed drop-shadow-md"
-          >
-            Transform your learning journey through gamified social impact. Connect, grow, and make a difference in your local community.
-          </motion.p>
-          
+          {/* Main Heading */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
+            transition={{ delay: 0.4, duration: 0.6 }}
+            className="text-center mb-6"
+          >
+            <h1 className="text-4xl font-extrabold text-white mb-2 tracking-tight">
+              NALI
+            </h1>
+            <h2 className="text-xl font-semibold text-white/90 mb-3">
+              Your Growth Journey Starts Here
+            </h2>
+            <p className="text-base text-white/80 leading-relaxed font-medium">
+              Transform learning through gamified social impact and community accountability
+            </p>
+          </motion.div>
+          
+          {/* Feature Highlights */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6, duration: 0.6 }}
             className="space-y-4"
           >
-            <div className="flex items-center space-x-4">
-              <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30">
-                <Target className="text-white" size={20} />
+            <h3 className="text-lg font-bold text-white text-center mb-4">
+              What You'll Experience
+            </h3>
+            
+            <div className="space-y-3">
+              <div className="flex items-start space-x-3 p-3 bg-white/10 rounded-xl border border-white/20">
+                <div className="w-8 h-8 bg-white/25 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30 flex-shrink-0 mt-0.5">
+                  <Target className="text-white" size={16} />
+                </div>
+                <div className="text-left">
+                  <h4 className="font-semibold text-white text-sm">Meaningful Challenges</h4>
+                  <p className="text-white/75 text-xs">Set goals that create real impact</p>
+                </div>
               </div>
-              <span className="text-white/90">Set meaningful challenges</span>
-            </div>
-            <div className="flex items-center space-x-4">
-              <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30">
-                <Users className="text-white" size={20} />
+              
+              <div className="flex items-start space-x-3 p-3 bg-white/10 rounded-xl border border-white/20">
+                <div className="w-8 h-8 bg-white/25 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30 flex-shrink-0 mt-0.5">
+                  <Users className="text-white" size={16} />
+                </div>
+                <div className="text-left">
+                  <h4 className="font-semibold text-white text-sm">Community Support</h4>
+                  <p className="text-white/75 text-xs">Connect with accountability partners</p>
+                </div>
               </div>
-              <span className="text-white/90">Connect with accountability partners</span>
-            </div>
-            <div className="flex items-center space-x-4">
-              <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30">
-                <Trophy className="text-white" size={20} />
+              
+              <div className="flex items-start space-x-3 p-3 bg-white/10 rounded-xl border border-white/20">
+                <div className="w-8 h-8 bg-white/25 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30 flex-shrink-0 mt-0.5">
+                  <Trophy className="text-white" size={16} />
+                </div>
+                <div className="text-left">
+                  <h4 className="font-semibold text-white text-sm">Earn Rewards</h4>
+                  <p className="text-white/75 text-xs">Get recognized for community impact</p>
+                </div>
               </div>
-              <span className="text-white/90">Earn rewards for community impact</span>
             </div>
           </motion.div>
         </motion.div>
       </div>
       
+      {/* CTA Section */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5 }}
+        transition={{ delay: 0.8, duration: 0.6 }}
+        className="px-6 pb-8 pt-4"
       >
-        <Button 
-          onClick={handleGetStarted}
-          className="w-full bg-white text-nali-primary py-4 rounded-2xl font-bold text-lg transition-all duration-200 hover:bg-white/90 active:scale-95 h-14 shadow-lg"
-        >
-          Get Started
-        </Button>
-        
-        <div className="mt-4 flex justify-center text-sm">
-          <button
-            onClick={() => setLocation('/demo')}
-            className="text-white/70 hover:text-white underline"
+        <div className="max-w-md mx-auto space-y-4">
+          <Button 
+            onClick={handleGetStarted}
+            className="w-full bg-white text-gray-900 py-4 rounded-2xl font-bold text-lg transition-all duration-300 hover:bg-white/95 hover:shadow-xl active:scale-[0.98] h-14 shadow-lg border-0 relative overflow-hidden group"
           >
-            See How It Works
-          </button>
+            <span className="relative z-10">Get Started</span>
+            <div className="absolute inset-0 bg-gradient-to-r from-white to-gray-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          </Button>
+          
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1, duration: 0.6 }}
+            className="text-center"
+          >
+            <button
+              onClick={() => setLocation('/demo')}
+              className="text-white/80 hover:text-white text-sm font-medium underline underline-offset-2 decoration-white/60 hover:decoration-white transition-all duration-200"
+            >
+              See How It Works
+            </button>
+          </motion.div>
+          
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.2, duration: 0.6 }}
+            className="text-center pt-2"
+          >
+            <p className="text-white/60 text-xs">
+              Join thousands already transforming their growth journey
+            </p>
+          </motion.div>
         </div>
       </motion.div>
     </div>

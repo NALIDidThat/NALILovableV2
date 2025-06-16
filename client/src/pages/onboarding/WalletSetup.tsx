@@ -70,7 +70,7 @@ export default function WalletSetup() {
 
   const handleNextStep = () => {
     triggerHapticFeedback('light');
-    if (walkthroughStep < 3) {
+    if (walkthroughStep < 4) {
       setWalkthroughStep(walkthroughStep + 1);
     } else {
       setLocation('/onboarding/complete');
@@ -80,7 +80,7 @@ export default function WalletSetup() {
   const copyToClipboard = async (text: string, type: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      triggerHapticFeedback('success');
+      triggerHapticFeedback('selection');
     } catch (err) {
       console.error('Failed to copy:', err);
     }
@@ -133,17 +133,69 @@ export default function WalletSetup() {
               </p>
             </div>
 
-{walletAddress && walkthroughStep === 1 && (
+{walletAddress && walkthroughStep === 2 && (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.3 }}
                 className="bg-white rounded-xl p-4 shadow-lg"
               >
-                <p className="text-sm text-gray-500 mb-2">Your Wallet Address:</p>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-sm text-gray-500">Your Wallet Address:</p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => copyToClipboard(walletAddress, 'address')}
+                    className="h-6 w-6 p-0"
+                  >
+                    <Copy className="w-3 h-3" />
+                  </Button>
+                </div>
                 <p className="text-xs font-mono bg-gray-100 p-2 rounded break-all">
                   {walletAddress}
                 </p>
+              </motion.div>
+            )}
+
+            {privateKey && walkthroughStep === 3 && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.3 }}
+                className="bg-red-50 rounded-xl p-4 shadow-lg border-2 border-red-200"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center space-x-2">
+                    <AlertTriangle className="w-4 h-4 text-red-500" />
+                    <p className="text-sm font-semibold text-red-700">Private Key:</p>
+                  </div>
+                  <div className="flex space-x-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowPrivateKey(!showPrivateKey)}
+                      className="h-6 w-6 p-0"
+                    >
+                      {showPrivateKey ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => copyToClipboard(privateKey, 'private key')}
+                      className="h-6 w-6 p-0"
+                    >
+                      <Copy className="w-3 h-3" />
+                    </Button>
+                  </div>
+                </div>
+                <div className="text-xs font-mono bg-white p-2 rounded border break-all">
+                  {showPrivateKey ? privateKey : '•'.repeat(66)}
+                </div>
+                <div className="mt-3 p-2 bg-yellow-50 rounded border border-yellow-200">
+                  <p className="text-xs text-yellow-800 font-medium">
+                    ⚠️ SECURITY WARNING: Save this private key safely. Use it to import your wallet into Phantom, MetaMask, or other wallet apps. Never share it with anyone!
+                  </p>
+                </div>
               </motion.div>
             )}
           </motion.div>
@@ -153,7 +205,7 @@ export default function WalletSetup() {
               onClick={handleNextStep}
               className="w-full h-14 text-lg font-semibold bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white rounded-xl shadow-lg transition-all duration-300 hover:shadow-xl"
             >
-              {walkthroughStep < 3 ? (
+              {walkthroughStep < 4 ? (
                 <span className="flex items-center justify-center">
                   Continue <ArrowRight className="ml-2 w-5 h-5" />
                 </span>

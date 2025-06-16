@@ -116,7 +116,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           fullName: "Demo User",
           firstName: "Demo",
           lastName: "User",
-          userType: "professional"
+          userType: "professional" as const
         };
         user = await storage.upsertUser(demoUserData);
       }
@@ -144,7 +144,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           fullName: "Demo User",
           firstName: "Demo",
           lastName: "User",
-          userType: "professional"
+          userType: "professional" as const
         };
         user = await storage.upsertUser(demoUserData);
       }

@@ -15,12 +15,29 @@ export default function WalletSetup() {
     setIsCreating(true);
     try {
       triggerHapticFeedback('selection');
+      
+      // Authenticate with Privy if not already authenticated
       if (!authenticated) {
         await login();
       }
       
+      // Create wallet if user doesn't have one
       if (!user?.wallet) {
         await createWallet();
+      }
+      
+      // Update user record with wallet information
+      if (user?.id && user?.wallet?.address) {
+        await fetch('/api/auth/wallet', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            privyUserId: user.id,
+            walletAddress: user.wallet.address
+          }),
+        });
       }
       
       setLocation('/onboarding/complete');
@@ -123,7 +140,7 @@ export default function WalletSetup() {
 
           <div className="flex justify-between pt-8">
             <Button
-              onClick={onBack}
+              onClick={handleBack}
               variant="ghost"
               className="text-gray-400 hover:text-gray-600 transition-colors"
             >

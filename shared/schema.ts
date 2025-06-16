@@ -60,6 +60,12 @@ export const users = pgTable("users", {
   lastTelegramMessageAt: timestamp("last_telegram_message_at"),
   currentStreak: integer("current_streak").default(0),
   
+  // Wallet information
+  privyUserId: text("privy_user_id"), // Privy user ID
+  walletAddress: text("wallet_address"), // Ethereum wallet address
+  hasWallet: boolean("has_wallet").default(false),
+  walletCreatedAt: timestamp("wallet_created_at"),
+  
   // Timestamps
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

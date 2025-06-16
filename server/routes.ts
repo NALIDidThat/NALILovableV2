@@ -137,6 +137,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update user wallet information
+  app.patch("/api/auth/wallet", async (req, res) => {
+    try {
+      const { privyUserId, walletAddress } = req.body;
+      const userId = req.headers['user-id'] || "demo_user_id";
+      
+      const updates = {
+        privyUserId,
+        walletAddress,
+        hasWallet: true,
+        walletCreatedAt: new Date()
+      };
+      
+      const user = await storage.updateUser(userId.toString(), updates);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      res.json({ user });
+    } catch (error) {
+      console.error("Wallet update error:", error);
+      res.status(500).json({ error: "Failed to update wallet" });
+    }
+  });
+
   // Activity operations (new MVP system)
   app.get("/api/activities", async (req, res) => {
     try {

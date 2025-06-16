@@ -33,6 +33,7 @@ import AvailableTime from "@/pages/onboarding/AvailableTime";
 import Experience from "@/pages/onboarding/Experience";
 import ChallengeLevel from "@/pages/onboarding/ChallengeLevel";
 import OnboardingComplete from "@/pages/onboarding/Complete";
+import ActivitySelection from "@/pages/ActivitySelection";
 
 function Router() {
   return (

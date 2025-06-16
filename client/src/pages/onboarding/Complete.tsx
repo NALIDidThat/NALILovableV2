@@ -49,7 +49,7 @@ export default function OnboardingComplete() {
       keysToRemove.forEach(key => localStorage.removeItem(key));
       
       triggerHapticFeedback('selection');
-      setLocation('/activity-assignment');
+      setLocation('/activity-selection');
     },
     onError: (error) => {
       console.error('Profile update failed:', error);

@@ -86,8 +86,8 @@ export default function OnboardingUserType() {
           transition={{ delay: 0.1 }}
           className="text-center mb-8"
         >
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">What best describes you?</h2>
-          <p className="text-gray-600">This helps us personalize your experience</p>
+          <h2 className="text-xl font-semibold text-white mb-2 drop-shadow-lg">What best describes you?</h2>
+          <p className="text-white/80">This helps us personalize your experience</p>
         </motion.div>
 
         {/* Options */}
@@ -104,15 +104,15 @@ export default function OnboardingUserType() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 * (index + 3) }}
               onClick={() => selectUserType(type.id as any)}
-              className={`w-full p-4 rounded-xl border-2 text-left transition-all duration-200 hover:scale-105 ${type.color}`}
+              className="w-full p-4 rounded-xl border-2 border-white/30 bg-white/20 backdrop-blur-sm text-left transition-all duration-200 hover:scale-105 hover:bg-white/30"
             >
               <div className="flex items-center space-x-4">
-                <div className="text-gray-700">
+                <div className="text-white">
                   {type.icon}
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900">{type.title}</h3>
-                  <p className="text-sm text-gray-600">{type.description}</p>
+                  <h3 className="font-semibold text-white">{type.title}</h3>
+                  <p className="text-sm text-white/80">{type.description}</p>
                 </div>
               </div>
             </motion.button>

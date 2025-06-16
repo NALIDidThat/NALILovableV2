@@ -76,7 +76,7 @@ export default function Goals() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-50 p-6">
+    <div className="min-h-screen bg-nali-futurewater bg-cover bg-center p-6">
       <div className="max-w-md mx-auto">
         {/* Header */}
         <motion.div
@@ -84,10 +84,10 @@ export default function Goals() {
           animate={{ opacity: 1, x: 0 }}
           className="flex items-center mb-8"
         >
-          <button onClick={handleBack} className="p-2 -ml-2 rounded-lg">
-            <ArrowLeft className="text-gray-600" size={24} />
+          <button onClick={handleBack} className="p-2 -ml-2 rounded-lg hover:bg-white/20">
+            <ArrowLeft className="text-white" size={24} />
           </button>
-          <h1 className="text-2xl font-bold text-gray-900 ml-4">Your Goals</h1>
+          <h1 className="text-2xl font-bold text-white ml-4 drop-shadow-lg">Your Goals</h1>
         </motion.div>
 
         {/* Progress indicator */}
@@ -97,11 +97,11 @@ export default function Goals() {
           className="flex justify-center mb-8"
         >
           <div className="flex space-x-2">
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-            <div className="w-8 h-2 bg-primary rounded-full"></div>
+            <div className="w-8 h-2 bg-white/30 rounded-full"></div>
+            <div className="w-8 h-2 bg-white/30 rounded-full"></div>
+            <div className="w-8 h-2 bg-white/30 rounded-full"></div>
+            <div className="w-8 h-2 bg-white/30 rounded-full"></div>
+            <div className="w-8 h-2 bg-nali-secondary-light rounded-full shadow-lg"></div>
           </div>
         </motion.div>
 
@@ -112,8 +112,8 @@ export default function Goals() {
           transition={{ delay: 0.1 }}
           className="text-center mb-8"
         >
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">What are your main goals?</h2>
-          <p className="text-gray-600">Select all that apply - we'll personalize your experience</p>
+          <h2 className="text-xl font-semibold text-white mb-2 drop-shadow-lg">What are your main goals?</h2>
+          <p className="text-white/80">Select all that apply - we'll personalize your experience</p>
         </motion.div>
 
         {/* Options */}
@@ -132,21 +132,21 @@ export default function Goals() {
               onClick={() => toggleGoal(goal.id)}
               className={`w-full p-4 rounded-xl border-2 text-left transition-all duration-200 hover:scale-105 ${
                 selectedGoals.includes(goal.id) 
-                  ? 'border-primary bg-primary/10' 
-                  : `${goal.color} hover:border-primary`
+                  ? 'border-nali-primary bg-nali-primary/20 backdrop-blur-sm' 
+                  : 'border-white/30 bg-white/20 backdrop-blur-sm hover:border-nali-primary'
               }`}
             >
               <div className="flex items-center space-x-4">
-                <div className={`${selectedGoals.includes(goal.id) ? 'text-primary' : 'text-gray-700'}`}>
+                <div className={`${selectedGoals.includes(goal.id) ? 'text-nali-primary' : 'text-white'}`}>
                   {goal.icon}
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900">{goal.title}</h3>
-                  <p className="text-sm text-gray-600">{goal.description}</p>
+                  <h3 className="font-semibold text-white">{goal.title}</h3>
+                  <p className="text-sm text-white/80">{goal.description}</p>
                 </div>
                 {selectedGoals.includes(goal.id) && (
                   <div className="ml-auto">
-                    <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                    <div className="w-6 h-6 bg-nali-primary rounded-full flex items-center justify-center shadow-lg">
                       <span className="text-white text-sm">✓</span>
                     </div>
                   </div>

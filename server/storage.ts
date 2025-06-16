@@ -1177,7 +1177,7 @@ export class DatabaseStorage implements IStorage {
     const insights = {
       streakAnalysis: `Current streak: ${user.currentStreak} days`,
       completionRate: weeklyProgress.completionRate || 0,
-      recommendations: []
+      recommendations: [] as string[]
     };
 
     if (weeklyProgress.completionRate < 50) {

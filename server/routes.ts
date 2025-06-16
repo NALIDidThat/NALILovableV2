@@ -10,6 +10,81 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Initialize default activities on startup
   await storage.initializeDefaultActivities();
 
+  // Authentication routes
+  app.post('/api/auth/login', async (req, res) => {
+    try {
+      const { username, email, phone, password } = req.body;
+      
+      let user;
+      if (username) {
+        user = await storage.getUserByUsername(username);
+      } else if (email) {
+        user = await storage.getUserByEmail(email);
+      } else if (phone) {
+        user = await storage.getUserByPhone(phone);
+      }
+      
+      if (!user) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+      
+      // In a real app, you'd verify the password hash here
+      // For demo purposes, we'll allow any password
+      
+      res.json({ user, message: "Login successful" });
+    } catch (error) {
+      console.error("Login error:", error);
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
+
+  app.post('/api/auth/signup', async (req, res) => {
+    try {
+      const { username, email, phone, password, fullName, method } = req.body;
+      
+      // Check if user already exists
+      if (username && await storage.getUserByUsername(username)) {
+        return res.status(400).json({ message: "Username already exists" });
+      }
+      
+      if (email && await storage.getUserByEmail(email)) {
+        return res.status(400).json({ message: "Email already exists" });
+      }
+      
+      if (phone && await storage.getUserByPhone(phone)) {
+        return res.status(400).json({ message: "Phone number already exists" });
+      }
+      
+      // Create new user
+      const newUser = await storage.upsertUser({
+        id: `user_${Date.now()}`,
+        telegramId: `user_${Date.now()}`,
+        username: username || `user_${Date.now()}`,
+        fullName: fullName || username,
+        email: email || null,
+        phoneNumber: phone || null,
+        userType: 'student',
+        hasCompletedOnboarding: false,
+        onboardingStep: 0
+      });
+      
+      res.json({ user: newUser, message: "Account created successfully" });
+    } catch (error) {
+      console.error("Signup error:", error);
+      res.status(500).json({ message: "Signup failed" });
+    }
+  });
+
+  app.post('/api/auth/logout', async (req, res) => {
+    try {
+      // In a real app, you'd invalidate the session/token here
+      res.json({ message: "Logout successful" });
+    } catch (error) {
+      console.error("Logout error:", error);
+      res.status(500).json({ message: "Logout failed" });
+    }
+  });
+
   // Telegram WebApp authentication
   app.post("/api/auth/telegram", async (req, res) => {
     try {

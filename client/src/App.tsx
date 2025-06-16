@@ -36,6 +36,7 @@ import WalletSetup from "@/pages/onboarding/WalletSetup";
 import OnboardingComplete from "@/pages/onboarding/Complete";
 import ActivitySelection from "@/pages/ActivitySelection";
 import JourneyGuide from "@/pages/JourneyGuide";
+import Auth from "@/pages/Auth";
 
 function Router() {
   return (
@@ -61,6 +62,9 @@ function Router() {
       {/* Activity Selection */}
       <Route path="/activity-selection" component={ActivitySelection} />
       <Route path="/journey-guide" component={JourneyGuide} />
+      
+      {/* Authentication */}
+      <Route path="/auth" component={Auth} />
       
       {/* Legacy onboarding flow */}
       <Route path="/user-type" component={UserType} />

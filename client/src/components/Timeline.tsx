@@ -143,9 +143,7 @@ export default function Timeline({ entries, userXP, userLevel }: TimelineProps) 
                   {year}
                 </h3>
                 
-                <div className="space-y-4 relative">
-                  {/* Timeline Line */}
-                  <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-200"></div>
+                <div className="space-y-4">
                   
                   {yearEntries
                     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
@@ -173,15 +171,8 @@ export default function Timeline({ entries, userXP, userLevel }: TimelineProps) 
                             </div>
                           </div>
 
-                          {/* Timeline Icon */}
-                          <div className="absolute left-6 transform -translate-x-1/2 mt-4">
-                            <div className={`w-8 h-8 rounded-full bg-gradient-to-r ${typeColors[entry.type]} flex items-center justify-center shadow-lg`}>
-                              <Icon size={16} className="text-white" />
-                            </div>
-                          </div>
-
                           {/* Content Card */}
-                          <Card className="flex-1 ml-6 bg-white border border-gray-200 hover:shadow-md transition-shadow">
+                          <Card className="flex-1 bg-white border border-gray-200 hover:shadow-md transition-shadow">
                             <CardContent className="p-4">
                               <div className="flex items-start justify-between mb-2">
                                 <div>

@@ -13,7 +13,7 @@ export default function Welcome() {
   };
 
   return (
-    <div className="min-h-screen bg-white p-6">
+    <div className="min-h-screen bg-gradient-to-br from-pink-50/30 via-purple-50/20 to-blue-50/30 p-6">
       <div className="max-w-md mx-auto">
         {/* Progress indicator */}
         <motion.div
@@ -53,7 +53,7 @@ export default function Welcome() {
           transition={{ delay: 0.4 }}
           className="space-y-4 mb-8"
         >
-          <div className="flex items-center space-x-4 bg-gray-50 rounded-xl p-4 border border-gray-200">
+          <div className="flex items-center space-x-4 bg-white/70 backdrop-blur-sm rounded-xl p-4 border border-white/40 shadow-sm">
             <Target className="text-nali-tertiary flex-shrink-0" size={24} />
             <div>
               <h3 className="font-semibold text-gray-900">Personalized Goals</h3>
@@ -61,7 +61,7 @@ export default function Welcome() {
             </div>
           </div>
           
-          <div className="flex items-center space-x-4 bg-gray-50 rounded-xl p-4 border border-gray-200">
+          <div className="flex items-center space-x-4 bg-white/70 backdrop-blur-sm rounded-xl p-4 border border-white/40 shadow-sm">
             <Users className="text-nali-secondary flex-shrink-0" size={24} />
             <div>
               <h3 className="font-semibold text-gray-900">Accountability Partners</h3>
@@ -69,7 +69,7 @@ export default function Welcome() {
             </div>
           </div>
           
-          <div className="flex items-center space-x-4 bg-gray-50 rounded-xl p-4 border border-gray-200">
+          <div className="flex items-center space-x-4 bg-white/70 backdrop-blur-sm rounded-xl p-4 border border-white/40 shadow-sm">
             <MessageCircle className="text-nali-primary flex-shrink-0" size={24} />
             <div>
               <h3 className="font-semibold text-gray-900">Real-time Updates</h3>

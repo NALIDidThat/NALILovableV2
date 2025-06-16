@@ -103,15 +103,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Update user profile (for onboarding completion)
   app.patch("/api/auth/update-profile", async (req, res) => {
     try {
-      // For demo purposes, use a mock user ID. In production, this would come from session/auth
       const userId = req.headers['user-id'] || "demo_user_id";
       const updates = req.body;
       
-      const user = await storage.updateUser(userId.toString(), updates);
+      // Ensure demo user exists
+      let user = await storage.getUser(userId.toString());
       if (!user) {
-        return res.status(404).json({ error: "User not found" });
+        const demoUserData = {
+          id: userId.toString(),
+          telegramId: userId.toString(),
+          username: `demo_${Date.now()}`,
+          fullName: "Demo User",
+          firstName: "Demo",
+          lastName: "User"
+        };
+        user = await storage.upsertUser(demoUserData);
       }
       
+      user = await storage.updateUser(userId.toString(), updates);
       res.json({ user });
     } catch (error) {
       console.error("Update profile error:", error);
@@ -122,12 +131,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get current user (for authentication)
   app.get("/api/auth/me", async (req, res) => {
     try {
-      // For demo purposes, return a mock user. In production, this would use session data
       const userId = req.headers['user-id'] || "demo_user_id";
-      const user = await storage.getUser(userId.toString());
       
+      // Ensure demo user exists
+      let user = await storage.getUser(userId.toString());
       if (!user) {
-        return res.status(404).json({ error: "User not found" });
+        const demoUserData = {
+          id: userId.toString(),
+          telegramId: userId.toString(),
+          username: `demo_${Date.now()}`,
+          fullName: "Demo User",
+          firstName: "Demo",
+          lastName: "User"
+        };
+        user = await storage.upsertUser(demoUserData);
       }
       
       res.json({ user });
@@ -143,6 +160,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { privyUserId, walletAddress } = req.body;
       const userId = req.headers['user-id'] || "demo_user_id";
       
+      // Ensure demo user exists
+      let user = await storage.getUser(userId.toString());
+      if (!user) {
+        const demoUserData = {
+          id: userId.toString(),
+          telegramId: userId.toString(),
+          username: `demo_${Date.now()}`,
+          fullName: "Demo User",
+          firstName: "Demo",
+          lastName: "User"
+        };
+        user = await storage.upsertUser(demoUserData);
+      }
+      
       const updates = {
         privyUserId,
         walletAddress,
@@ -150,11 +181,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         walletCreatedAt: new Date()
       };
       
-      const user = await storage.updateUser(userId.toString(), updates);
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
-      }
-      
+      user = await storage.updateUser(userId.toString(), updates);
       res.json({ user });
     } catch (error) {
       console.error("Wallet update error:", error);

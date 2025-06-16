@@ -32,6 +32,7 @@ import PreferredTime from "@/pages/onboarding/PreferredTime";
 import AvailableTime from "@/pages/onboarding/AvailableTime";
 import Experience from "@/pages/onboarding/Experience";
 import ChallengeLevel from "@/pages/onboarding/ChallengeLevel";
+import WalletSetup from "@/pages/onboarding/WalletSetup";
 import OnboardingComplete from "@/pages/onboarding/Complete";
 import ActivitySelection from "@/pages/ActivitySelection";
 
@@ -53,6 +54,7 @@ function Router() {
       <Route path="/onboarding/available-time" component={AvailableTime} />
       <Route path="/onboarding/experience" component={Experience} />
       <Route path="/onboarding/challenge-level" component={ChallengeLevel} />
+      <Route path="/onboarding/wallet-setup" component={WalletSetup} />
       <Route path="/onboarding/complete" component={OnboardingComplete} />
       
       {/* Activity Selection */}

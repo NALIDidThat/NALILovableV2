@@ -14,7 +14,7 @@ export default function ChallengeLevel() {
   const selectChallengeLevel = (level: string) => {
     triggerHapticFeedback('selection');
     localStorage.setItem('nali_challenge_level', level);
-    setLocation('/onboarding/complete');
+    setLocation('/onboarding/wallet-setup');
   };
 
   const challengeLevels = [

@@ -37,6 +37,7 @@ import OnboardingComplete from "@/pages/onboarding/Complete";
 import ActivitySelection from "@/pages/ActivitySelection";
 import JourneyGuide from "@/pages/JourneyGuide";
 import Auth from "@/pages/Auth";
+import Wallet from "@/pages/Wallet";
 
 function Router() {
   return (
@@ -80,6 +81,7 @@ function Router() {
       <Route path="/demo" component={InvitationDemo} />
       <Route path="/partner-profile" component={PartnerProfile} />
       <Route path="/profile" component={Profile} />
+      <Route path="/wallet" component={Wallet} />
       <Route component={NotFound} />
     </Switch>
   );

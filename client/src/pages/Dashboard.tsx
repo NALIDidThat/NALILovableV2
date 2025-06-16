@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Home, TrendingUp, Users, User, Target, Calendar } from "lucide-react";
 import MilestoneTimeline from "@/components/MilestoneTimeline";
 import ProgressCard from "@/components/ProgressCard";
+import BottomNavigation from "@/components/BottomNavigation";
 import { useLocation } from "wouter";
 import { useEffect } from "react";
 

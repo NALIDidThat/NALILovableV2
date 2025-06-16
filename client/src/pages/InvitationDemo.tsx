@@ -89,7 +89,7 @@ export default function InvitationDemo() {
           {steps.map((step, index) => (
             <Card 
               key={index} 
-              className={`transition-all duration-300 ${
+              className={`bg-white transition-all duration-300 ${
                 currentStep === index ? 'ring-2 ring-blue-500 shadow-lg' : ''
               }`}
             >
@@ -141,17 +141,17 @@ export default function InvitationDemo() {
 
         <div className="mt-6 space-y-3">
           <Button 
-            onClick={() => setLocation('/test-invitation')}
+            onClick={() => setLocation('/accountability-partner')}
             className="w-full bg-blue-500 hover:bg-blue-600 text-sm sm:text-base py-3"
           >
-            Test Real Invitation Flow
+            Set Up Accountability Partner
           </Button>
           <Button 
-            onClick={() => setLocation('/accountability-partner')}
+            onClick={() => setLocation('/')}
             variant="outline"
-            className="w-full text-sm sm:text-base py-3"
+            className="w-full text-sm sm:text-base py-3 bg-white"
           >
-            Go to Accountability Partner Setup
+            Back to Home
           </Button>
         </div>
       </motion.div>

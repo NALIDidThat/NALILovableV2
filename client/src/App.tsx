@@ -55,6 +55,9 @@ function Router() {
       <Route path="/onboarding/challenge-level" component={ChallengeLevel} />
       <Route path="/onboarding/complete" component={OnboardingComplete} />
       
+      {/* Activity Selection */}
+      <Route path="/activity-selection" component={ActivitySelection} />
+      
       {/* Legacy onboarding flow */}
       <Route path="/user-type" component={UserType} />
       <Route path="/interest" component={Interest} />

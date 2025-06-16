@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { Home, TrendingUp, Users, User } from "lucide-react";
+import { Home, TrendingUp, Users, User, Target, Calendar } from "lucide-react";
 import MilestoneTimeline from "@/components/MilestoneTimeline";
 import ProgressCard from "@/components/ProgressCard";
 import { useLocation } from "wouter";
@@ -20,6 +20,18 @@ export default function Dashboard() {
   const { data: userActivity, isLoading } = useQuery({
     queryKey: [`/api/user-activity/user/${userId}`],
     enabled: !!userId,
+    queryFn: async () => {
+      const res = await fetch(`/api/user-activity/user/${userId}`, {
+        credentials: 'include'
+      });
+      if (!res.ok) {
+        if (res.status === 404) {
+          return null;
+        }
+        throw new Error('Failed to fetch user activity');
+      }
+      return res.json();
+    },
   });
 
   const { data: userData } = useQuery({
@@ -27,15 +39,10 @@ export default function Dashboard() {
     enabled: !!userId,
   });
 
-  const { data: partnershipData } = useQuery({
-    queryKey: [`/api/partnerships/user/${userId}`],
-    enabled: !!userId,
-  });
-
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-nali-primary"></div>
       </div>
     );
   }
@@ -45,188 +52,142 @@ export default function Dashboard() {
       <div className="min-h-screen flex items-center justify-center p-6">
         <div className="text-center">
           <h2 className="text-xl font-semibold text-gray-900 mb-2">No Active Activity</h2>
-          <p className="text-gray-600 mb-4">You don't have an active activity yet.</p>
-          <div className="space-y-2">
-            <button
-              onClick={() => setLocation('/activity-assignment')}
-              className="block w-full text-white px-4 py-2 rounded-lg hover:opacity-90"
-              style={{ backgroundColor: '#f20789' }}
-            >
-              Choose Your Activity
-            </button>
-            <button
-              onClick={() => setLocation('/')}
-              className="hover:underline"
-              style={{ color: '#f20789' }}
-            >
-              Go back to home
-            </button>
-          </div>
+          <p className="text-gray-600 mb-4">Choose your first activity to get started.</p>
+          <button
+            onClick={() => setLocation('/activity-selection')}
+            className="bg-nali-primary text-white px-6 py-3 rounded-xl font-semibold hover:bg-nali-primary/90 transition-colors"
+          >
+            Choose Activity
+          </button>
         </div>
       </div>
     );
   }
 
-  const user = (userData as any)?.user || {};
-  const activity = (userActivity as any)?.activity || {};
-  const completions = (userActivity as any)?.completions || [];
-  const milestones = (userActivity as any)?.milestones || [];
-
-  // Calculate progress
-  const totalMilestones = milestones.length;
-  const completedMilestones = completions.length;
-  const progressPercentage = totalMilestones > 0 ? (completedMilestones / totalMilestones) * 100 : 0;
-
-  // Calculate days left based on activity duration
-  const startDate = new Date((userActivity as any)?.startDate || Date.now());
-  const activityDuration = activity?.estimatedDuration || 7; // default 7 days
-  const endDate = new Date(startDate.getTime() + activityDuration * 24 * 60 * 60 * 1000);
-  const today = new Date();
-  const daysLeft = Math.max(0, Math.ceil((endDate.getTime() - today.getTime()) / (24 * 60 * 60 * 1000)));
-
   return (
-    <div className="min-h-screen pb-20">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-primary to-secondary p-6 text-white"
-      >
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h1 className="text-2xl font-bold">Welcome, {user?.fullName?.split(' ')[0] || 'User'}!</h1>
-            <p className="text-white/80">@{user?.username}</p>
-          </div>
-          <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
-            <User className="text-white" size={24} />
-          </div>
-        </div>
-        
-        <div className="bg-white/10 rounded-2xl p-4">
-          <h3 className="font-semibold mb-2">Current Challenge</h3>
-          <p className="text-white/90 text-sm">{activity?.title || 'Daily Activity'}</p>
-          <div className="mt-3 flex items-center space-x-2">
-            <div className="flex-1 bg-white/20 rounded-full h-2">
-              <div 
-                className="bg-white rounded-full h-2 transition-all duration-300" 
-                style={{ width: `${progressPercentage}%` }}
-              />
-            </div>
-            <span className="text-xs text-white/80">
-              {completedMilestones}/{totalMilestones} milestones
-            </span>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Milestone Timeline */}
-      <div className="p-6">
-        <h3 className="text-xl font-semibold text-gray-900 mb-6">Your Progress Timeline</h3>
-        <MilestoneTimeline 
-          milestones={milestones} 
-          completions={completions}
-          userChallengeId={(userActivity as any)?.id || 0}
-          startDate={startDate}
-        />
-      </div>
-
-      {/* Stats Cards */}
-      <div className="px-6 pb-6">
-        <div className="grid grid-cols-2 gap-4">
-          <ProgressCard
-            value={`${Math.round(progressPercentage)}%`}
-            label="Progress"
-            color="blue"
-          />
-          <ProgressCard
-            value={daysLeft.toString()}
-            label="Days Left"
-            color="green"
-          />
-        </div>
-      </div>
-
-      {/* Partnership Section */}
-      <div className="px-6 pb-8">
-        {(partnershipData as any)?.partner ? (
+    <div className="min-h-screen bg-white">
+      {/* Activity Overview Header */}
+      <div className="bg-gradient-to-r from-nali-primary to-nali-secondary text-white p-6">
+        <div className="max-w-md mx-auto">
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-xl p-4 cursor-pointer hover:shadow-md transition-shadow"
-            onClick={() => setLocation('/partner-profile')}
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center mb-6"
           >
-            <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold">
-                {(partnershipData as any).partner.fullName?.charAt(0) || (partnershipData as any).partner.username?.charAt(0) || 'P'}
-              </div>
-              <div className="flex-1">
-                <h4 className="font-semibold text-gray-900">Accountability Partner</h4>
-                <p className="text-sm text-gray-600">
-                  {(partnershipData as any).partner.fullName || `@${(partnershipData as any).partner.username}`}
-                </p>
-                <div className="flex items-center space-x-2 mt-1">
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                  <span className="text-xs text-green-600">Connected</span>
-                </div>
-              </div>
-              <div className="text-gray-400">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </div>
+            <h1 className="text-2xl font-bold mb-2">{userActivity?.activity?.title}</h1>
+            <p className="text-white/90 text-sm">{userActivity?.activity?.description}</p>
+          </motion.div>
+
+          {/* Progress Overview */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="bg-white/20 backdrop-blur-sm rounded-xl p-4 mb-4"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-sm font-medium">Progress</span>
+              <span className="text-sm">{userActivity?.progress?.completedMilestones} / {userActivity?.progress?.totalMilestones}</span>
+            </div>
+            <div className="w-full bg-white/20 rounded-full h-2 mb-3">
+              <div 
+                className="bg-white rounded-full h-2 transition-all duration-500"
+                style={{ width: `${userActivity?.progress?.completionPercentage || 0}%` }}
+              ></div>
+            </div>
+            <div className="flex justify-between text-xs text-white/80">
+              <span>Started {new Date(userActivity?.startDate).toLocaleDateString()}</span>
+              <span>{userActivity?.progress?.completionPercentage || 0}% Complete</span>
             </div>
           </motion.div>
-        ) : (
-          <div className="text-center">
-            <div className="bg-gray-50 border-2 border-dashed border-gray-200 rounded-xl p-6 mb-4">
-              <Users className="w-12 h-12 mx-auto mb-3 text-gray-400" />
-              <h4 className="font-semibold text-gray-900 mb-2">No Accountability Partner Yet</h4>
-              <p className="text-sm text-gray-600 mb-4">
-                Having a partner increases your success rate by 65%
-              </p>
-              <button
-                onClick={() => setLocation('/invite-partner')}
-                className="w-full text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
-                style={{ backgroundColor: '#f20789' }}
-              >
-                Invite Accountability Partner
-              </button>
+
+          {/* Quick Stats */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="grid grid-cols-2 gap-3"
+          >
+            <div className="bg-white/20 backdrop-blur-sm rounded-lg p-3 text-center">
+              <div className="text-lg font-bold">{userActivity?.progress?.currentStreak || 0}</div>
+              <div className="text-xs text-white/80">Day Streak</div>
             </div>
-          </div>
-        )}
+            <div className="bg-white/20 backdrop-blur-sm rounded-lg p-3 text-center">
+              <div className="text-lg font-bold">{userActivity?.progress?.weeklyCompletedCount || 0}</div>
+              <div className="text-xs text-white/80">This Week</div>
+            </div>
+          </motion.div>
+        </div>
       </div>
 
-      {/* Bottom Navigation */}
-      <div className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200">
-        <div className="flex items-center justify-around py-3">
-          <button 
-            onClick={() => setLocation('/dashboard')}
-            className="flex flex-col items-center space-y-1 text-primary"
+      {/* Main Dashboard Content */}
+      <div className="p-6">
+        <div className="max-w-md mx-auto">
+          {/* Progress Cards */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="grid grid-cols-2 gap-4 mb-6"
           >
-            <Home size={24} />
-            <span className="text-xs">Home</span>
-          </button>
-          <button 
-            onClick={() => setLocation('/demo')}
-            className="flex flex-col items-center space-y-1 text-gray-400 hover:text-primary"
+            <ProgressCard 
+              value={userActivity?.progress?.completionPercentage?.toString() + '%' || '0%'}
+              label="Completed"
+              color="blue"
+            />
+            <ProgressCard 
+              value={userActivity?.progress?.currentStreak?.toString() || '0'}
+              label="Streak"
+              color="green"
+            />
+          </motion.div>
+
+          {/* Current Activity Status */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="bg-gray-50 rounded-xl p-4 mb-6"
           >
-            <TrendingUp size={24} />
-            <span className="text-xs">Demo</span>
-          </button>
-          <button 
-            onClick={() => setLocation('/test-invitation')}
-            className="flex flex-col items-center space-y-1 text-gray-400 hover:text-primary"
+            <div className="flex items-center space-x-3 mb-3">
+              <Target className="text-nali-primary" size={24} />
+              <div>
+                <h3 className="font-semibold text-gray-900">Today's Focus</h3>
+                <p className="text-sm text-gray-600">Keep building your momentum</p>
+              </div>
+            </div>
+            
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-gray-600">Next milestone</span>
+              <span className="text-sm font-medium text-nali-primary">
+                Day {(userActivity?.progress?.completedMilestones || 0) + 1}
+              </span>
+            </div>
+          </motion.div>
+
+          {/* Action Buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6 }}
+            className="space-y-3"
           >
-            <Users size={24} />
-            <span className="text-xs">Test</span>
-          </button>
-          <button 
-            onClick={() => setLocation('/profile')}
-            className="flex flex-col items-center space-y-1 text-gray-400 hover:text-primary"
-          >
-            <User size={24} />
-            <span className="text-xs">Profile</span>
-          </button>
+            <button
+              onClick={() => setLocation('/activity-assignment')}
+              className="w-full bg-nali-primary text-white p-4 rounded-xl font-semibold hover:bg-nali-primary/90 transition-colors flex items-center justify-center space-x-2"
+            >
+              <Calendar size={20} />
+              <span>View Activity Details</span>
+            </button>
+            
+            <button
+              onClick={() => setLocation('/profile')}
+              className="w-full border border-gray-200 text-gray-700 p-4 rounded-xl font-semibold hover:bg-gray-50 transition-colors flex items-center justify-center space-x-2"
+            >
+              <User size={20} />
+              <span>View Profile</span>
+            </button>
+          </motion.div>
         </div>
       </div>
     </div>

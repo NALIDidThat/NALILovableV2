@@ -171,18 +171,12 @@ export default function Home() {
           Get Started
         </Button>
         
-        <div className="mt-4 flex justify-center space-x-6 text-sm">
+        <div className="mt-4 flex justify-center text-sm">
           <button
             onClick={() => setLocation('/demo')}
             className="text-white/70 hover:text-white underline"
           >
             See How It Works
-          </button>
-          <button
-            onClick={() => setLocation('/test-invitation')}
-            className="text-white/70 hover:text-white underline"
-          >
-            Test Invitations
           </button>
         </div>
       </motion.div>

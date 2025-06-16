@@ -28,6 +28,17 @@ export default function ActivitySelection() {
     },
   });
 
+  const generatePersonalizedMutation = useMutation({
+    mutationFn: async () => {
+      const userId = localStorage.getItem('user_id') || 'demo_user_id';
+      const res = await apiRequest('POST', `/api/users/${userId}/generate-activities`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/activities'] });
+    },
+  });
+
   const startActivityMutation = useMutation({
     mutationFn: async (activityId: number) => {
       const res = await apiRequest('POST', '/api/user-activity', { activityId });
@@ -54,6 +65,11 @@ export default function ActivitySelection() {
       triggerHapticFeedback('impact');
       startActivityMutation.mutate(selectedActivity);
     }
+  };
+
+  const handleGeneratePersonalized = () => {
+    triggerHapticFeedback('medium');
+    generatePersonalizedMutation.mutate();
   };
 
   const getActivityIcon = (focusArea: string) => {
@@ -111,10 +127,34 @@ export default function ActivitySelection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="text-center mb-8"
+          className="text-center mb-6"
         >
           <h2 className="text-xl font-semibold text-gray-900 mb-2">Start Your Journey</h2>
           <p className="text-gray-600">Select an activity that aligns with your goals. You can always add more later!</p>
+        </motion.div>
+
+        {/* Personalized Activities Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="bg-gradient-to-r from-nali-primary/10 to-nali-secondary/10 rounded-xl p-4 mb-6"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h3 className="font-semibold text-gray-900 mb-1">Personalized for You</h3>
+              <p className="text-sm text-gray-600">Custom activities based on your profile and goals</p>
+            </div>
+            <Target className="text-nali-primary" size={24} />
+          </div>
+          
+          <Button
+            onClick={handleGeneratePersonalized}
+            disabled={generatePersonalizedMutation.isPending}
+            className="w-full bg-nali-primary text-white hover:bg-nali-primary/90 rounded-lg py-2 font-medium transition-all duration-200"
+          >
+            {generatePersonalizedMutation.isPending ? 'Creating Your Journey...' : 'Generate My Personal Journey'}
+          </Button>
         </motion.div>
 
         {/* Activities Grid */}

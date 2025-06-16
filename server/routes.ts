@@ -228,19 +228,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Start user activity
   app.post("/api/user-activities", async (req, res) => {
     try {
+      const { userId, activityId } = req.body;
       const userActivity = await storage.createUserActivity(req.body);
       
-      // Create initial milestones for the activity
+      // Create detailed milestones for the activity
       const activity = await storage.getActivity(userActivity.activityId);
-      if (activity) {
-        for (let i = 1; i <= activity.totalMilestones; i++) {
-          await storage.createMilestone({
-            userActivityId: userActivity.id,
-            dayNumber: i,
-            title: `Day ${i}`,
-            description: `Complete day ${i} of ${activity.title}`,
-            status: "pending",
-          });
+      const user = await storage.getUser(userId);
+      
+      if (activity && user) {
+        // Check if this is a personalized activity based on title patterns
+        const isPersonalized = activity.title.includes("Foundations") || 
+                              activity.title.includes("Mastery") || 
+                              activity.title.includes("Blueprint") ||
+                              activity.title.includes("Journey") ||
+                              activity.title.includes("Challenge");
+        
+        if (isPersonalized) {
+          // Generate detailed personalized milestones
+          let activityType = 'goal_based';
+          if (activity.title.includes("Communication") || activity.title.includes("Tech")) {
+            activityType = 'skill_based';
+          } else if (activity.title.includes("Blueprint") || activity.title.includes("Habit")) {
+            activityType = 'habit_based';
+          }
+          
+          await storage.generatePersonalizedMilestones(userActivity.id, activityType, user);
+        } else {
+          // Create generic milestones for standard activities
+          for (let i = 1; i <= activity.totalMilestones; i++) {
+            await storage.createMilestone({
+              userActivityId: userActivity.id,
+              dayNumber: i,
+              title: `Day ${i}`,
+              description: `Complete day ${i} of ${activity.title}`,
+              status: "pending",
+            });
+          }
         }
       }
       

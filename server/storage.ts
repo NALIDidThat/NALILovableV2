@@ -45,6 +45,7 @@ export interface IStorage {
   createActivity(activity: InsertActivity): Promise<Activity>;
   getAllActivities(): Promise<Activity[]>;
   generatePersonalizedActivities(userId: string): Promise<Activity[]>;
+  generatePersonalizedMilestones(userActivityId: number, activityType: string, user: User): Promise<Milestone[]>;
 
   // User activity operations
   getUserActivity(userId: string): Promise<UserActivity | undefined>;
@@ -475,17 +476,324 @@ export class DatabaseStorage implements IStorage {
     
     // Activity 1: Primary Goal Focus
     const primaryGoalActivity = this.createGoalBasedActivity(user);
-    activities.push(await this.createActivity(primaryGoalActivity));
+    const goalActivity = await this.createActivity(primaryGoalActivity);
+    activities.push(goalActivity);
 
     // Activity 2: Skill Development 
     const skillActivity = this.createSkillBasedActivity(user);
-    activities.push(await this.createActivity(skillActivity));
+    const skillActvty = await this.createActivity(skillActivity);
+    activities.push(skillActvty);
 
     // Activity 3: Habit Formation
     const habitActivity = this.createHabitBasedActivity(user);
-    activities.push(await this.createActivity(habitActivity));
+    const habitActvty = await this.createActivity(habitActivity);
+    activities.push(habitActvty);
 
     return activities;
+  }
+
+  // Generate detailed milestones for personalized activities
+  async generatePersonalizedMilestones(userActivityId: number, activityType: string, user: User): Promise<Milestone[]> {
+    const milestones = [];
+    const level = user.challengeLevel || 'beginner';
+    const preferredTime = user.preferredTime || 'morning';
+    
+    switch (activityType) {
+      case 'goal_based':
+        milestones.push(...this.createGoalBasedMilestones(userActivityId, user.primaryGoals?.[0] || 'productivity', level));
+        break;
+      case 'skill_based':
+        milestones.push(...this.createSkillBasedMilestones(userActivityId, user.interests?.[0] || 'communication', level));
+        break;
+      case 'habit_based':
+        milestones.push(...this.createHabitBasedMilestones(userActivityId, user.motivationStyle || 'self-driven', level, preferredTime));
+        break;
+    }
+
+    const createdMilestones = [];
+    for (const milestone of milestones) {
+      createdMilestones.push(await this.createMilestone(milestone));
+    }
+
+    return createdMilestones;
+  }
+
+  private createGoalBasedMilestones(userActivityId: number, primaryGoal: string, level: string): InsertMilestone[] {
+    const goalMilestones: Record<string, Record<string, InsertMilestone[]>> = {
+      'career_growth': {
+        beginner: [
+          {
+            userActivityId,
+            dayNumber: 1,
+            title: "Skills Assessment",
+            description: "Complete a comprehensive skills assessment and identify 3 key areas for improvement",
+            status: "pending"
+          },
+          {
+            userActivityId,
+            dayNumber: 2,
+            title: "Learning Plan Creation",
+            description: "Research and create a structured 30-day learning plan for your priority skill",
+            status: "pending"
+          },
+          {
+            userActivityId,
+            dayNumber: 3,
+            title: "Network Building",
+            description: "Connect with 2 professionals in your field and schedule informational interviews",
+            status: "pending"
+          },
+          {
+            userActivityId,
+            dayNumber: 4,
+            title: "Skill Practice Session",
+            description: "Complete first 60-minute focused practice session on your priority skill",
+            status: "pending"
+          },
+          {
+            userActivityId,
+            dayNumber: 5,
+            title: "Progress Review",
+            description: "Document learnings and adjust your development plan based on initial progress",
+            status: "pending"
+          }
+        ],
+        intermediate: [
+          {
+            userActivityId,
+            dayNumber: 1,
+            title: "Leadership Style Assessment",
+            description: "Complete leadership assessment and identify your natural leadership style",
+            status: "pending"
+          },
+          {
+            userActivityId,
+            dayNumber: 3,
+            title: "Team Project Initiative",
+            description: "Propose and lead a small team project or improvement initiative",
+            status: "pending"
+          },
+          {
+            userActivityId,
+            dayNumber: 7,
+            title: "Mentorship Connection",
+            description: "Establish a mentorship relationship with a senior leader in your organization",
+            status: "pending"
+          },
+          {
+            userActivityId,
+            dayNumber: 10,
+            title: "Public Speaking Practice",
+            description: "Deliver a presentation to your team or join a speaking group like Toastmasters",
+            status: "pending"
+          },
+          {
+            userActivityId,
+            dayNumber: 14,
+            title: "Leadership Reflection",
+            description: "Complete comprehensive reflection on leadership growth and set next goals",
+            status: "pending"
+          }
+        ]
+      },
+      'health_fitness': {
+        beginner: [
+          {
+            userActivityId,
+            dayNumber: 1,
+            title: "Movement Baseline",
+            description: "Track current activity levels and establish baseline fitness measurements",
+            status: "pending"
+          },
+          {
+            userActivityId,
+            dayNumber: 2,
+            title: "Daily Walk Routine",
+            description: "Complete a 20-minute walk and establish preferred time and route",
+            status: "pending"
+          },
+          {
+            userActivityId,
+            dayNumber: 3,
+            title: "Strength Foundation",
+            description: "Learn and practice 5 basic bodyweight exercises (push-ups, squats, planks)",
+            status: "pending"
+          },
+          {
+            userActivityId,
+            dayNumber: 5,
+            title: "Nutrition Planning",
+            description: "Plan and prepare one healthy meal, focusing on whole foods and proper portions",
+            status: "pending"
+          },
+          {
+            userActivityId,
+            dayNumber: 7,
+            title: "Weekly Assessment",
+            description: "Review progress, measure improvements, and plan next week's activities",
+            status: "pending"
+          }
+        ]
+      },
+      'productivity': {
+        beginner: [
+          {
+            userActivityId,
+            dayNumber: 1,
+            title: "Time Audit",
+            description: "Track how you spend time for one full day and identify improvement opportunities",
+            status: "pending"
+          },
+          {
+            userActivityId,
+            dayNumber: 2,
+            title: "Priority Matrix",
+            description: "Learn and apply the Eisenhower Matrix to categorize and prioritize your tasks",
+            status: "pending"
+          },
+          {
+            userActivityId,
+            dayNumber: 4,
+            title: "Digital Organization",
+            description: "Organize your digital workspace: clean email inbox, organize files, optimize tools",
+            status: "pending"
+          },
+          {
+            userActivityId,
+            dayNumber: 6,
+            title: "Deep Work Session",
+            description: "Complete a 90-minute focused work session without distractions",
+            status: "pending"
+          }
+        ]
+      }
+    };
+
+    return goalMilestones[primaryGoal]?.[level] || goalMilestones['productivity']['beginner'];
+  }
+
+  private createSkillBasedMilestones(userActivityId: number, interest: string, level: string): InsertMilestone[] {
+    const skillMilestones: Record<string, InsertMilestone[]> = {
+      'technology': [
+        {
+          userActivityId,
+          dayNumber: 1,
+          title: "Technology Landscape Review",
+          description: "Research current trends in your technology area and identify learning priorities",
+          status: "pending"
+        },
+        {
+          userActivityId,
+          dayNumber: 3,
+          title: "Hands-on Project Start",
+          description: "Begin a practical project to apply new technology skills",
+          status: "pending"
+        },
+        {
+          userActivityId,
+          dayNumber: 7,
+          title: "Community Engagement",
+          description: "Join a tech community, forum, or attend a meetup related to your interest",
+          status: "pending"
+        },
+        {
+          userActivityId,
+          dayNumber: 14,
+          title: "Project Completion",
+          description: "Complete and document your technology project, share learnings",
+          status: "pending"
+        }
+      ],
+      'communication': [
+        {
+          userActivityId,
+          dayNumber: 1,
+          title: "Communication Style Assessment",
+          description: "Assess your current communication strengths and identify improvement areas",
+          status: "pending"
+        },
+        {
+          userActivityId,
+          dayNumber: 3,
+          title: "Active Listening Practice",
+          description: "Practice active listening techniques in 3 different conversations",
+          status: "pending"
+        },
+        {
+          userActivityId,
+          dayNumber: 6,
+          title: "Written Communication",
+          description: "Write a clear, concise document or email using professional communication principles",
+          status: "pending"
+        }
+      ]
+    };
+
+    return skillMilestones[interest] || skillMilestones['communication'];
+  }
+
+  private createHabitBasedMilestones(userActivityId: number, motivationStyle: string, level: string, preferredTime: string): InsertMilestone[] {
+    const baseMilestones = [
+      {
+        userActivityId,
+        dayNumber: 1,
+        title: "Habit Selection & Planning",
+        description: `Choose one keystone habit to focus on and plan implementation for ${preferredTime}`,
+        status: "pending" as const
+      },
+      {
+        userActivityId,
+        dayNumber: 2,
+        title: "Environment Design",
+        description: "Modify your environment to make the new habit easier and remove obstacles",
+        status: "pending" as const
+      },
+      {
+        userActivityId,
+        dayNumber: 4,
+        title: "Habit Stacking",
+        description: "Link your new habit to an existing routine using the habit stacking method",
+        status: "pending" as const
+      },
+      {
+        userActivityId,
+        dayNumber: 7,
+        title: "Week 1 Reflection",
+        description: "Reflect on progress, identify challenges, and adjust approach as needed",
+        status: "pending" as const
+      }
+    ];
+
+    if (motivationStyle === 'peer-support') {
+      baseMilestones.push({
+        userActivityId,
+        dayNumber: 3,
+        title: "Accountability Partner Setup",
+        description: "Connect with an accountability partner and establish check-in schedule",
+        status: "pending" as const
+      });
+    }
+
+    if (level === 'advanced') {
+      baseMilestones.push(
+        {
+          userActivityId,
+          dayNumber: 14,
+          title: "Habit Automation",
+          description: "Implement systems to automate or streamline your habit execution",
+          status: "pending" as const
+        },
+        {
+          userActivityId,
+          dayNumber: 21,
+          title: "Habit Mastery Review",
+          description: "Assess habit integration and plan for long-term sustainability",
+          status: "pending" as const
+        }
+      );
+    }
+
+    return baseMilestones;
   }
 
   private createGoalBasedActivity(user: User): InsertActivity {

@@ -3,7 +3,7 @@ import { usePrivy } from "@privy-io/react-auth";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Wallet, Shield, Zap, Check, ArrowRight } from "lucide-react";
+import { Wallet, Shield, Zap, Check, ArrowRight, Eye, EyeOff, Copy, AlertTriangle } from "lucide-react";
 import { triggerHapticFeedback } from "@/lib/telegram";
 import { motion } from "framer-motion";
 
@@ -15,15 +15,19 @@ export default function WalletSetup() {
   const [showWalkthrough, setShowWalkthrough] = useState(false);
   const [walkthroughStep, setWalkthroughStep] = useState(0);
   const [walletAddress, setWalletAddress] = useState<string>("");
+  const [privateKey, setPrivateKey] = useState<string>("");
+  const [showPrivateKey, setShowPrivateKey] = useState(false);
 
   const handleCreateWallet = async () => {
     setIsCreating(true);
     try {
       triggerHapticFeedback('selection');
       
-      // Generate a demo wallet address for the walkthrough
+      // Generate a demo wallet address and private key for the walkthrough
       const demoWalletAddress = `0x${Math.random().toString(16).substr(2, 8)}...${Math.random().toString(16).substr(2, 8)}`;
+      const demoPrivateKey = `0x${Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('')}`;
       setWalletAddress(demoWalletAddress);
+      setPrivateKey(demoPrivateKey);
       
       // Update user with wallet information
       await fetch('/api/auth/wallet', {
@@ -73,6 +77,15 @@ export default function WalletSetup() {
     }
   };
 
+  const copyToClipboard = async (text: string, type: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      triggerHapticFeedback('success');
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
+
   const walkthroughSteps = [
     {
       title: "Wallet Created Successfully!",
@@ -80,14 +93,19 @@ export default function WalletSetup() {
       icon: <Check className="w-12 h-12 text-green-500" />
     },
     {
-      title: "Earn Rewards",
-      description: "Complete challenges and milestones to earn tokens. Your wallet automatically tracks your achievements.",
-      icon: <Zap className="w-12 h-12 text-yellow-500" />
+      title: "Your Wallet Address",
+      description: "This is your public wallet address. Share this to receive tokens and rewards.",
+      icon: <Wallet className="w-12 h-12 text-blue-500" />
     },
     {
-      title: "Secure & Private",
-      description: "Your wallet is protected by industry-standard encryption. Only you control your funds and data.",
-      icon: <Shield className="w-12 h-12 text-blue-500" />
+      title: "Private Key - Keep Secure!",
+      description: "CRITICAL: Save this private key to import your wallet into Phantom or other apps. Never share this with anyone!",
+      icon: <AlertTriangle className="w-12 h-12 text-red-500" />
+    },
+    {
+      title: "Ready to Go!",
+      description: "Your wallet setup is complete. Start your first challenge to begin earning rewards!",
+      icon: <ArrowRight className="w-12 h-12 text-green-500" />
     }
   ];
 

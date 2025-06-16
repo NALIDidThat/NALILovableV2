@@ -164,42 +164,63 @@ export default function ActivitySelection() {
           transition={{ delay: 0.2 }}
           className="space-y-4 mb-8"
         >
-          {Array.isArray(activities) && activities.map((activity: Activity, index: number) => (
-            <motion.button
-              key={activity.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 * (index + 3) }}
-              onClick={() => handleSelectActivity(activity.id)}
-              className={`w-full p-4 rounded-xl border-2 text-left transition-all duration-200 hover:scale-105 ${
-                selectedActivity === activity.id
-                  ? 'border-nali-primary bg-nali-primary/10'
-                  : 'border-gray-200 bg-gray-50 hover:border-nali-primary hover:bg-gray-100'
-              }`}
-            >
-              <div className="flex items-start space-x-4">
-                <div className={`${selectedActivity === activity.id ? 'text-nali-primary' : getActivityColor(activity.focusArea)} flex-shrink-0 mt-1`}>
-                  {getActivityIcon(activity.focusArea)}
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-semibold text-gray-900 mb-1">{activity.title}</h3>
-                  <p className="text-sm text-gray-600 mb-2">{activity.description}</p>
-                  <div className="flex items-center justify-between text-xs text-gray-500">
-                    <span>{activity.totalMilestones} milestones</span>
-                    <span>{activity.estimatedDuration} days</span>
-                    <span className="capitalize bg-gray-100 px-2 py-1 rounded-full">{activity.focusArea}</span>
-                  </div>
-                </div>
-                {selectedActivity === activity.id && (
-                  <div className="flex-shrink-0">
-                    <div className="w-6 h-6 bg-nali-primary rounded-full flex items-center justify-center">
-                      <span className="text-white text-sm">✓</span>
+{Array.isArray(activities) && activities.map((activity: Activity, index: number) => {
+            const isPersonalized = activity.title.includes("Foundations") || 
+                                  activity.title.includes("Mastery") || 
+                                  activity.title.includes("Blueprint") ||
+                                  activity.title.includes("Journey") ||
+                                  activity.title.includes("Challenge");
+            
+            return (
+              <motion.button
+                key={activity.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 * (index + 3) }}
+                onClick={() => handleSelectActivity(activity.id)}
+                className={`w-full p-4 rounded-xl border-2 text-left transition-all duration-200 hover:scale-105 relative ${
+                  selectedActivity === activity.id
+                    ? 'border-nali-primary bg-nali-primary/10'
+                    : 'border-gray-200 bg-gray-50 hover:border-nali-primary hover:bg-gray-100'
+                }`}
+              >
+                {isPersonalized && (
+                  <div className="absolute top-2 right-2">
+                    <div className="bg-gradient-to-r from-nali-primary to-nali-secondary text-white text-xs px-2 py-1 rounded-full font-medium">
+                      Personalized
                     </div>
                   </div>
                 )}
-              </div>
-            </motion.button>
-          ))}
+                
+                <div className="flex items-start space-x-4">
+                  <div className={`${selectedActivity === activity.id ? 'text-nali-primary' : getActivityColor(activity.focusArea)} flex-shrink-0 mt-1`}>
+                    {getActivityIcon(activity.focusArea)}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-gray-900 mb-1 pr-16">{activity.title}</h3>
+                    <p className="text-sm text-gray-600 mb-2">{activity.description}</p>
+                    <div className="flex items-center justify-between text-xs text-gray-500">
+                      <span>{activity.totalMilestones} milestones</span>
+                      <span>{activity.estimatedDuration} days</span>
+                      <span className="capitalize bg-gray-100 px-2 py-1 rounded-full">{activity.focusArea}</span>
+                    </div>
+                    {isPersonalized && (
+                      <div className="mt-2 text-xs text-nali-primary font-medium">
+                        ✨ Tailored to your goals and preferences
+                      </div>
+                    )}
+                  </div>
+                  {selectedActivity === activity.id && (
+                    <div className="flex-shrink-0">
+                      <div className="w-6 h-6 bg-nali-primary rounded-full flex items-center justify-center">
+                        <span className="text-white text-sm">✓</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </motion.button>
+            );
+          })}
         </motion.div>
 
         {/* Start Activity Button */}

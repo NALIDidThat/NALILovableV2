@@ -162,6 +162,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get user by ID or Telegram ID
+  app.get("/api/users/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Try to get user by ID first
+      let user = await storage.getUser(id);
+      
+      // If not found, try by Telegram ID
+      if (!user) {
+        user = await storage.getUserByTelegramId(id);
+      }
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      res.json(user);
+    } catch (error) {
+      console.error("Get user error:", error);
+      res.status(500).json({ error: "Failed to get user" });
+    }
+  });
+
   // Telegram WebApp authentication
   app.post("/api/auth/telegram", async (req, res) => {
     try {

@@ -17,6 +17,7 @@ export default function Home() {
   // Check if user exists
   const { data: existingUser, isLoading: checkingUser } = useQuery({
     queryKey: ['/api/users', telegramUser?.id],
+    queryFn: () => fetch(`/api/users/${telegramUser?.id}`).then(res => res.ok ? res.json() : null),
     enabled: !!telegramUser?.id && isReady,
     retry: false,
   });
@@ -68,7 +69,8 @@ export default function Home() {
     triggerHapticFeedback('light');
     if (existingUser || userRegistered) {
       // User exists, check if they completed onboarding
-      if (existingUser?.userType && existingUser?.focusArea) {
+      const user = existingUser || userRegistered;
+      if (user && typeof user === 'object' && 'userType' in user && 'focusArea' in user && user.userType && user.focusArea) {
         setLocation('/dashboard');
       } else {
         setLocation('/onboarding/welcome');

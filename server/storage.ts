@@ -76,6 +76,9 @@ export interface IStorage {
   updateUserLastActivity(userId: string): Promise<void>;
   updateUserTelegramActivity(userId: string): Promise<void>;
 
+  // Personalization and insights
+  generatePersonalizedInsights(userId: string): Promise<any>;
+
   // Legacy challenge operations
   getChallenge(id: number): Promise<Challenge | undefined>;
   getChallengesByInterest(interest: string): Promise<Challenge[]>;
@@ -1055,6 +1058,161 @@ export class DatabaseStorage implements IStorage {
         // Activity might already exist, continue
       }
     }
+  }
+
+  async generatePersonalizedInsights(userId: string): Promise<any> {
+    try {
+      const user = await this.getUser(userId);
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      // Get user's current activity progress
+      const userActivity = await this.getUserActivity(userId);
+      const weeklyProgress = await this.getUserWeeklyProgress(userId);
+      
+      const insights = {
+        personalProfile: this.generatePersonalProfile(user),
+        recommendedActions: this.generateRecommendedActions(user),
+        optimizationTips: this.generateOptimizationTips(user),
+        progressInsights: this.generateProgressInsights(user, weeklyProgress),
+        nextSteps: this.generateNextSteps(user, userActivity)
+      };
+
+      return insights;
+    } catch (error) {
+      console.error('Error generating personalized insights:', error);
+      throw error;
+    }
+  }
+
+  private generatePersonalProfile(user: any) {
+    const profile = {
+      userType: user.userType,
+      ageRange: user.ageRange,
+      location: user.location,
+      motivationStyle: user.motivationStyle,
+      preferredTime: user.preferredTime,
+      challengeLevel: user.challengeLevel,
+      availableTimePerDay: user.availableTimePerDay,
+      primaryGoals: user.primaryGoals
+    };
+
+    const insights = [];
+    
+    if (user.motivationStyle === 'peer-support') {
+      insights.push("You thrive with community support and accountability partners");
+    }
+    
+    if (user.preferredTime === 'morning') {
+      insights.push("Morning activities align well with your natural energy patterns");
+    }
+    
+    if (user.challengeLevel === 'beginner') {
+      insights.push("Starting with foundational activities will build confidence");
+    }
+
+    return { profile, insights };
+  }
+
+  private generateRecommendedActions(user: any) {
+    const actions = [];
+    
+    if (!user.accountabilityPartnerId) {
+      actions.push({
+        type: 'partnership',
+        title: 'Find an Accountability Partner',
+        description: 'Connect with someone who shares similar goals',
+        priority: 'high'
+      });
+    }
+
+    if (user.availableTimePerDay < 30) {
+      actions.push({
+        type: 'time-management',
+        title: 'Optimize Your Schedule',
+        description: 'Consider micro-habits that fit your busy lifestyle',
+        priority: 'medium'
+      });
+    }
+
+    if (user.primaryGoals?.includes('productivity')) {
+      actions.push({
+        type: 'productivity',
+        title: 'Start with Time Blocking',
+        description: 'Begin organizing your day with focused work sessions',
+        priority: 'high'
+      });
+    }
+
+    return actions;
+  }
+
+  private generateOptimizationTips(user: any) {
+    const tips = [];
+    
+    if (user.motivationStyle === 'competition') {
+      tips.push("Set up friendly competitions with peers to boost motivation");
+    }
+    
+    if (user.preferredTime === 'evening') {
+      tips.push("Use evening reflection time to plan tomorrow's priorities");
+    }
+    
+    if (user.challengeLevel === 'advanced') {
+      tips.push("Challenge yourself with complex, multi-step goals");
+    }
+
+    return tips;
+  }
+
+  private generateProgressInsights(user: any, weeklyProgress: any) {
+    if (!weeklyProgress) {
+      return {
+        message: "Start your first activity to see progress insights",
+        recommendations: ["Choose an activity that aligns with your primary goals"]
+      };
+    }
+
+    const insights = {
+      streakAnalysis: `Current streak: ${user.currentStreak} days`,
+      completionRate: weeklyProgress.completionRate || 0,
+      recommendations: []
+    };
+
+    if (weeklyProgress.completionRate < 50) {
+      insights.recommendations.push("Consider reducing activity complexity to build consistency");
+    }
+
+    return insights;
+  }
+
+  private generateNextSteps(user: any, userActivity: any) {
+    const steps = [];
+    
+    if (!userActivity) {
+      steps.push({
+        step: 1,
+        action: "Select Your First Activity",
+        description: "Choose an activity that matches your goals and experience level"
+      });
+    } else {
+      steps.push({
+        step: 1,
+        action: "Continue Current Activity",
+        description: "Focus on completing today's milestone"
+      });
+    }
+
+    if (!user.accountabilityPartnerId) {
+      steps.push({
+        step: 2,
+        action: "Invite an Accountability Partner",
+        description: "Share your journey with someone who can support your progress"
+      });
+    }
+
+    return steps;
   }
 }
 

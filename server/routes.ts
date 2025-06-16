@@ -323,7 +323,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         user = await storage.upsertUser(demoUserData);
       }
       
-      user = await storage.updateUser(userId.toString(), updates);
+      // Check if onboarding is being completed
+      const requiredFields = ['userType', 'ageRange', 'location', 'primaryGoals', 'motivationStyle', 'preferredTime', 'challengeLevel'];
+      const hasAllRequiredFields = requiredFields.every(field => updates[field]);
+      
+      if (hasAllRequiredFields && !user.hasCompletedOnboarding) {
+        updates.hasCompletedOnboarding = true;
+        updates.onboardingStep = 100;
+        
+        // Update the user first
+        user = await storage.updateUser(userId.toString(), updates);
+        
+        // Generate personalized activities based on onboarding data
+        try {
+          await storage.generatePersonalizedActivities(userId.toString());
+          console.log(`Generated personalized activities for user ${userId}`);
+        } catch (activityError) {
+          console.error('Error generating personalized activities:', activityError);
+          // Don't fail the profile update if activity generation fails
+        }
+      } else {
+        user = await storage.updateUser(userId.toString(), updates);
+      }
+      
       res.json({ user });
     } catch (error) {
       console.error("Update profile error:", error);
@@ -695,6 +717,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Get weekly progress error:", error);
       res.status(500).json({ error: "Failed to get weekly progress" });
+    }
+  });
+
+  // Generate personalized activities for user
+  app.post("/api/users/:userId/generate-activities", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const activities = await storage.generatePersonalizedActivities(userId);
+      res.json({ activities });
+    } catch (error) {
+      console.error("Generate activities error:", error);
+      res.status(500).json({ error: "Failed to generate activities" });
+    }
+  });
+
+  // Get personalized insights and recommendations
+  app.get("/api/users/:userId/insights", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      const insights = await storage.generatePersonalizedInsights(userId);
+      res.json(insights);
+    } catch (error) {
+      console.error("Get insights error:", error);
+      res.status(500).json({ error: "Failed to get insights" });
     }
   });
 

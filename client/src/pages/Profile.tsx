@@ -20,8 +20,11 @@ export default function Profile() {
   });
 
   const { data: userActivity } = useQuery({
-    queryKey: [`/api/user-activity/user/${userId}`],
-    enabled: !!userId,
+    queryKey: [`/api/user-activities/user/demo_user_id`],
+    queryFn: async () => {
+      const res = await apiRequest('GET', '/api/user-activities/user/demo_user_id');
+      return res.json();
+    },
   });
 
   const { data: partnershipData } = useQuery({
@@ -227,10 +230,10 @@ export default function Profile() {
                       <h4 className="text-xs font-semibold text-gray-700 mb-2">Next Milestone:</h4>
                       <div className="bg-gray-50 rounded-lg p-3">
                         <p className="text-sm font-medium text-gray-900 mb-1">
-                          {milestones.find(m => !completions.find(c => c.milestoneId === m.id))?.title || milestones[0]?.title}
+                          {milestones.find((m: any) => !completions.find((c: any) => c.milestoneId === m.id))?.title || milestones[0]?.title}
                         </p>
                         <p className="text-xs text-gray-600">
-                          Day {milestones.find(m => !completions.find(c => c.milestoneId === m.id))?.dayNumber || milestones[0]?.dayNumber}
+                          Day {milestones.find((m: any) => !completions.find((c: any) => c.milestoneId === m.id))?.dayNumber || milestones[0]?.dayNumber}
                         </p>
                       </div>
                     </div>
@@ -246,6 +249,101 @@ export default function Profile() {
                   >
                     Start Your Journey
                   </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* User Dashboard Information */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="mb-6"
+        >
+          <Card className="bg-gradient-to-br from-indigo-50 to-blue-50 border-indigo-200">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg font-bold text-gray-900 flex items-center">
+                <User className="w-5 h-5 mr-2 text-indigo-600" />
+                Account Overview
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <div className="grid grid-cols-2 gap-4">
+                {/* NALI XP Card */}
+                <div className="bg-white rounded-lg p-4 border border-indigo-200">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 flex items-center justify-center">
+                        <Trophy size={16} className="text-white" />
+                      </div>
+                      <span className="text-sm font-medium text-gray-700">NALI XP</span>
+                    </div>
+                    <span className="text-xs text-gray-500">Level {user.level || 1}</span>
+                  </div>
+                  <p className="text-2xl font-bold text-gray-900">{user.naliXP || 0}</p>
+                  <div className="mt-2">
+                    <div className="w-full bg-gray-200 rounded-full h-1.5">
+                      <div 
+                        className="bg-gradient-to-r from-purple-500 to-indigo-500 h-1.5 rounded-full"
+                        style={{ width: `${((user.naliXP || 0) % 100)}%` }}
+                      ></div>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-1">{100 - ((user.naliXP || 0) % 100)} XP to next level</p>
+                  </div>
+                </div>
+
+                {/* Telegram Info Card */}
+                <div className="bg-white rounded-lg p-4 border border-indigo-200">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 flex items-center justify-center">
+                      <Phone size={16} className="text-white" />
+                    </div>
+                    <span className="text-sm font-medium text-gray-700">Telegram</span>
+                  </div>
+                  <p className="text-lg font-semibold text-gray-900">
+                    @{user.telegramUsername || user.username}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    ID: {user.telegramId || 'Connected'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Additional Profile Info */}
+              <div className="mt-4 pt-4 border-t border-indigo-200">
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span className="text-gray-600">Age Range:</span>
+                    <p className="font-medium text-gray-900">{user.ageRange || 'Not specified'}</p>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">Location:</span>
+                    <p className="font-medium text-gray-900">{user.location || 'Not specified'}</p>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">Challenge Level:</span>
+                    <p className="font-medium text-gray-900 capitalize">{user.challengeLevel || 'Beginner'}</p>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">Motivation Style:</span>
+                    <p className="font-medium text-gray-900 capitalize">{user.motivationStyle?.replace('-', ' ') || 'Self-driven'}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Goals Display */}
+              {user.primaryGoals && user.primaryGoals.length > 0 && (
+                <div className="mt-4 pt-4 border-t border-indigo-200">
+                  <span className="text-sm text-gray-600 mb-2 block">Primary Goals:</span>
+                  <div className="flex flex-wrap gap-2">
+                    {user.primaryGoals.map((goal: string, index: number) => (
+                      <Badge key={index} variant="secondary" className="text-xs bg-indigo-100 text-indigo-800">
+                        {goal}
+                      </Badge>
+                    ))}
+                  </div>
                 </div>
               )}
             </CardContent>

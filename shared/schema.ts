@@ -60,6 +60,11 @@ export const users = pgTable("users", {
   lastTelegramMessageAt: timestamp("last_telegram_message_at"),
   currentStreak: integer("current_streak").default(0),
   
+  // NALI XP and rewards system
+  naliXP: integer("nali_xp").default(0),
+  totalEarnings: integer("total_earnings").default(0),
+  level: integer("level").default(1),
+  
   // Wallet information
   privyUserId: text("privy_user_id"), // Privy user ID
   walletAddress: text("wallet_address"), // Ethereum wallet address

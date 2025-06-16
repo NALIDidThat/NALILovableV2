@@ -142,7 +142,7 @@ export default function Insights() {
         </motion.div>
 
         {/* Recommended Actions */}
-        {insights?.recommendedActions && insights.recommendedActions.length > 0 && (
+        {(insights as any)?.recommendedActions && (insights as any).recommendedActions.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

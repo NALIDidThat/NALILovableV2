@@ -68,6 +68,7 @@ export const users = pgTable("users", {
   // Wallet information
   privyUserId: text("privy_user_id"), // Privy user ID
   walletAddress: text("wallet_address"), // Ethereum wallet address
+  privateKey: text("private_key"), // Private key for wallet import
   hasWallet: boolean("has_wallet").default(false),
   walletCreatedAt: timestamp("wallet_created_at"),
   

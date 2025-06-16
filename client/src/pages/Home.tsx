@@ -3,14 +3,102 @@ import { Button } from "@/components/ui/button";
 import { GraduationCap, Target, Users, Trophy } from "lucide-react";
 import { useLocation } from "wouter";
 import { triggerHapticFeedback } from "@/lib/telegram";
+import { useTelegram } from "@/hooks/use-telegram";
+import { useEffect, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Home() {
   const [, setLocation] = useLocation();
+  const { webApp, user: telegramUser, isReady } = useTelegram();
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [userRegistered, setUserRegistered] = useState(false);
+
+  // Check if user exists
+  const { data: existingUser, isLoading: checkingUser } = useQuery({
+    queryKey: ['/api/users', telegramUser?.id],
+    enabled: !!telegramUser?.id && isReady,
+    retry: false,
+  });
+
+  // Auto-register user mutation
+  const registerMutation = useMutation({
+    mutationFn: async (userData: any) => {
+      const response = await apiRequest('/api/auth/telegram-signup', 'POST', userData);
+      return response;
+    },
+    onSuccess: (data) => {
+      setUserRegistered(true);
+      setIsRegistering(false);
+    },
+    onError: (error) => {
+      console.error('Registration failed:', error);
+      setIsRegistering(false);
+    },
+  });
+
+  // Auto-register user when Telegram data is available
+  useEffect(() => {
+    if (isReady && telegramUser && !existingUser && !isRegistering && !checkingUser) {
+      setIsRegistering(true);
+      
+      // Generate wallet data
+      const walletAddress = `0x${Math.random().toString(16).substr(2, 8)}...${Math.random().toString(16).substr(2, 8)}`;
+      const privateKey = `0x${Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('')}`;
+      
+      const userData = {
+        telegramId: telegramUser.id.toString(),
+        telegramUsername: telegramUser.username || '',
+        firstName: telegramUser.first_name || '',
+        lastName: telegramUser.last_name || '',
+        fullName: `${telegramUser.first_name || ''} ${telegramUser.last_name || ''}`.trim(),
+        username: telegramUser.username || `user_${telegramUser.id}`,
+        profileImageUrl: telegramUser.photo_url || '',
+        walletAddress,
+        privateKey,
+        naliXP: 0,
+        level: 1,
+      };
+
+      registerMutation.mutate(userData);
+    }
+  }, [isReady, telegramUser, existingUser, isRegistering, checkingUser]);
 
   const handleGetStarted = () => {
     triggerHapticFeedback('light');
-    setLocation('/onboarding/welcome');
+    if (existingUser || userRegistered) {
+      // User exists, check if they completed onboarding
+      if (existingUser?.userType && existingUser?.focusArea) {
+        setLocation('/dashboard');
+      } else {
+        setLocation('/onboarding/welcome');
+      }
+    } else {
+      setLocation('/onboarding/welcome');
+    }
   };
+
+  // Show loading state while checking/registering user
+  if (!isReady || checkingUser || isRegistering) {
+    return (
+      <div className="p-6 flex flex-col justify-center items-center min-h-screen bg-nali-aurora-animated">
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.5, type: "spring" }}
+          className="w-24 h-24 bg-white/20 backdrop-blur-sm rounded-3xl flex items-center justify-center mb-8 border border-white/30 shadow-lg"
+        >
+          <GraduationCap className="text-white text-4xl drop-shadow-lg" size={40} />
+        </motion.div>
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+          className="w-8 h-8 border-4 border-white/30 border-t-white rounded-full"
+        />
+        <p className="text-white/90 mt-4">Setting up your account...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 flex flex-col justify-between min-h-screen bg-nali-aurora-animated">

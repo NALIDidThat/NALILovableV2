@@ -85,6 +85,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Telegram automatic signup
+  app.post('/api/auth/telegram-signup', async (req, res) => {
+    try {
+      const { 
+        telegramId, 
+        telegramUsername, 
+        firstName, 
+        lastName, 
+        fullName, 
+        username, 
+        profileImageUrl,
+        walletAddress,
+        privateKey,
+        naliXP,
+        level
+      } = req.body;
+      
+      if (!telegramId) {
+        return res.status(400).json({ message: "Telegram ID is required" });
+      }
+
+      // Check if user already exists by Telegram ID
+      let existingUser = await storage.getUserByTelegramId(telegramId);
+      
+      if (existingUser) {
+        return res.json({ user: existingUser, message: "User already exists" });
+      }
+
+      // Check username availability
+      const finalUsername = username || `user_${telegramId}`;
+      const isUsernameAvailable = await storage.checkUsernameAvailability(finalUsername);
+      
+      if (!isUsernameAvailable) {
+        // Generate a unique username if taken
+        const uniqueUsername = `user_${telegramId}_${Date.now()}`;
+        
+        const newUser = await storage.upsertUser({
+          id: `tg_${telegramId}`,
+          telegramId: telegramId,
+          username: uniqueUsername,
+          fullName: fullName || `${firstName} ${lastName}`.trim(),
+          telegramUsername: telegramUsername,
+          firstName: firstName,
+          lastName: lastName,
+          profileImageUrl: profileImageUrl,
+          walletAddress: walletAddress,
+          privateKey: privateKey,
+          naliXP: naliXP || 0,
+          level: level || 1,
+        });
+
+        return res.json({ user: newUser, message: "Account created successfully" });
+      }
+
+      // Create new user with provided data
+      const newUser = await storage.upsertUser({
+        id: `tg_${telegramId}`,
+        telegramId: telegramId,
+        username: finalUsername,
+        fullName: fullName || `${firstName} ${lastName}`.trim(),
+        telegramUsername: telegramUsername,
+        firstName: firstName,
+        lastName: lastName,
+        profileImageUrl: profileImageUrl,
+        walletAddress: walletAddress,
+        privateKey: privateKey,
+        naliXP: naliXP || 0,
+        level: level || 1,
+      });
+
+      res.json({ user: newUser, message: "Account created successfully" });
+    } catch (error) {
+      console.error("Telegram signup error:", error);
+      res.status(500).json({ message: "Signup failed" });
+    }
+  });
+
   // Telegram WebApp authentication
   app.post("/api/auth/telegram", async (req, res) => {
     try {

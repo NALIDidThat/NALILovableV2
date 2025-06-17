@@ -20,7 +20,6 @@ import {
   Wifi
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import PageHeader from '@/components/PageHeader';
 import BottomNavigation from '@/components/BottomNavigation';
 
 interface LocalNode {
@@ -214,16 +213,7 @@ export default function LocalNode() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <PageHeader 
-        title="Local Node"
-        rightAction={
-          <Button variant="ghost" size="sm">
-            <Search size={20} className="text-gray-600" />
-          </Button>
-        }
-      />
-
-      <div className="px-6 pb-20">
+      <div className="px-6 pt-4 pb-20">
         {/* Connected Node Status */}
         {connectedNode && (
           <motion.div

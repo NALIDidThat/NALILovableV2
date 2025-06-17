@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import PageHeader from "@/components/PageHeader";
+
 import { triggerHapticFeedback } from "@/lib/telegram";
 
 export default function Insights() {
@@ -51,11 +51,6 @@ export default function Insights() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-white">
-        <PageHeader 
-          title="Your Insights" 
-          showBack={true}
-          backPath="/profile"
-        />
         <div className="p-6 flex justify-center items-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
         </div>
@@ -65,13 +60,6 @@ export default function Insights() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <PageHeader 
-        title="Your Insights" 
-        subtitle="Personalized recommendations based on your profile"
-        showBack={true}
-        backPath="/profile"
-      />
-      
       <div className="p-6 space-y-6 max-w-4xl mx-auto">
         {/* Personal Profile Summary */}
         <motion.div

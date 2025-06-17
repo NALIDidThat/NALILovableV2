@@ -71,9 +71,10 @@ export default function AuthPage() {
 
   // Auto-authenticate with Telegram if user exists
   useEffect(() => {
-    if (existingUser?.user && existingUser.user.hasCompletedOnboarding) {
+    const user = (existingUser as any)?.user;
+    if (user && user.hasCompletedOnboarding) {
       setLocation('/dashboard');
-    } else if (existingUser?.user && !existingUser.user.hasCompletedOnboarding) {
+    } else if (user && !user.hasCompletedOnboarding) {
       setLocation('/onboarding/profile-setup');
     }
   }, [existingUser, setLocation]);

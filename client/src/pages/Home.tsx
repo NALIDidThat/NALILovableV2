@@ -33,9 +33,9 @@ export default function Home() {
     onSuccess: (data) => {
       setUserRegistered(true);
       setIsRegistering(false);
-      // Redirect newly registered user to quick start onboarding
+      // Redirect newly registered user to welcome onboarding
       triggerHapticFeedback('light');
-      setLocation('/onboarding/quick-start');
+      setLocation('/onboarding/welcome');
     },
     onError: (error) => {
       console.error('Registration failed:', error);

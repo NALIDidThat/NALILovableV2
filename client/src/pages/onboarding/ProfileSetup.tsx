@@ -54,7 +54,7 @@ export default function ProfileSetup() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
-      triggerHapticFeedback('success');
+      triggerHapticFeedback('impact');
       setLocation('/profile');
     },
   });

@@ -33,7 +33,8 @@ export const users = pgTable("users", {
   accountabilityPartnerId: text("accountability_partner_id"), // Telegram username
   
   // Demographics
-  ageRange: text("age_range", { enum: ["18-24", "25-34", "35-44", "45-54", "55+"] }),
+  ageRange: text("age_range", { enum: ["13-17", "18-24", "25-34", "35-44", "45-54", "55-64", "65+"] }),
+  referredBy: text("referred_by"),
   location: text("location"), // City/Country
   timezone: text("timezone"),
   occupation: text("occupation"),

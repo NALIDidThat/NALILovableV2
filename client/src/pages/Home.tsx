@@ -224,30 +224,8 @@ export default function Home() {
             <div className="absolute inset-0 bg-gradient-to-r from-white to-gray-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           </Button>
           
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1, duration: 0.6 }}
-            className="text-center"
-          >
-            <button
-              onClick={() => setLocation('/demo')}
-              className="text-white/80 hover:text-white text-sm font-medium underline underline-offset-2 decoration-white/60 hover:decoration-white transition-all duration-200"
-            >
-              See How It Works
-            </button>
-          </motion.div>
-          
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.2, duration: 0.6 }}
-            className="text-center pt-2"
-          >
-            <p className="text-white/60 text-xs">
-              Join thousands already transforming their growth journey
-            </p>
-          </motion.div>
+
+
         </div>
       </motion.div>
     </div>

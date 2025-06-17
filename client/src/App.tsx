@@ -44,6 +44,7 @@ import LocalNode from "@/pages/LocalNode";
 import JourneyGuide from "@/pages/JourneyGuide";
 import Auth from "@/pages/Auth";
 import Wallet from "@/pages/Wallet";
+import Achievements from "@/pages/Achievements";
 
 function Router() {
   const [location] = useLocation();
@@ -154,6 +155,7 @@ function Router() {
           <Route path="/profile" component={Profile} />
           <Route path="/profile-timeline" component={ProfileTimeline} />
           <Route path="/insights" component={Insights} />
+          <Route path="/achievements" component={Achievements} />
           <Route path="/wallet" component={Wallet} />
           <Route component={NotFound} />
         </Switch>

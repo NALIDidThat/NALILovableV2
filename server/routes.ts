@@ -836,6 +836,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Achievement routes
+  app.get("/api/achievements", async (req, res) => {
+    try {
+      const achievements = await storage.getAllAchievements();
+      res.json({ achievements });
+    } catch (error) {
+      console.error("Get achievements error:", error);
+      res.status(500).json({ error: "Failed to get achievements" });
+    }
+  });
+
+  app.get("/api/users/:userId/achievements", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const userAchievements = await storage.getUserAchievements(userId);
+      res.json({ userAchievements });
+    } catch (error) {
+      console.error("Get user achievements error:", error);
+      res.status(500).json({ error: "Failed to get user achievements" });
+    }
+  });
+
+  app.get("/api/users/:userId/achievements/unclaimed", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const unclaimedAchievements = await storage.getUserUnclaimedAchievements(userId);
+      res.json({ unclaimedAchievements });
+    } catch (error) {
+      console.error("Get unclaimed achievements error:", error);
+      res.status(500).json({ error: "Failed to get unclaimed achievements" });
+    }
+  });
+
+  app.post("/api/achievements/:userAchievementId/claim", async (req, res) => {
+    try {
+      const { userAchievementId } = req.params;
+      const claimedAchievement = await storage.claimAchievement(parseInt(userAchievementId));
+      
+      if (!claimedAchievement) {
+        return res.status(404).json({ error: "Achievement not found or already claimed" });
+      }
+      
+      res.json({ achievement: claimedAchievement, message: "Achievement claimed successfully" });
+    } catch (error) {
+      console.error("Claim achievement error:", error);
+      res.status(500).json({ error: "Failed to claim achievement" });
+    }
+  });
+
   // Legacy endpoints for backward compatibility
 
   app.post("/api/user-challenges", async (req, res) => {

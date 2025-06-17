@@ -109,6 +109,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Create new user with wallet
       const newUser = await storage.upsertUser({
+        id: `user_${Date.now()}`,
+        telegramId: '',
         username: `user_${walletAddress.slice(-8)}`,
         fullName: `User ${walletAddress.slice(0, 6)}`,
         walletAddress,

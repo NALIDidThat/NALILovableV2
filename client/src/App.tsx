@@ -7,6 +7,7 @@ import { TelegramProvider } from "@/hooks/use-telegram";
 import BottomNavigation from "@/components/BottomNavigation";
 import AppHeader from "@/components/AppHeader";
 import { useEffect, useState } from "react";
+import { useTelegram } from "@/hooks/use-telegram";
 import Home from "@/pages/Home";
 import Signup from "@/pages/Signup";
 import Congratulations from "@/pages/Congratulations";
@@ -49,14 +50,16 @@ import Achievements from "@/pages/Achievements";
 function Router() {
   const [location] = useLocation();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const { user: telegramUser, isReady } = useTelegram();
 
   useEffect(() => {
-    // Check if user is authenticated by looking for stored user ID
+    // Check if user is authenticated by looking for stored user ID or Telegram user
     const userId = localStorage.getItem('nali_user_id');
-    setIsAuthenticated(!!userId);
-  }, [location]);
+    const hasTelegramUser = isReady && telegramUser;
+    setIsAuthenticated(!!(userId || hasTelegramUser));
+  }, [location, telegramUser, isReady]);
 
-  // Routes that should not show bottom navigation
+  // Routes that should not show navigation (only initial onboarding and auth pages)
   const noNavRoutes = [
     '/',
     '/signup',
@@ -72,14 +75,10 @@ function Router() {
     '/onboarding/experience',
     '/onboarding/challenge-level',
     '/onboarding/wallet-setup',
-    '/onboarding/complete',
-    '/user-type',
-    '/interest',
-    '/challenge-assignment',
-    '/congratulations'
+    '/onboarding/complete'
   ];
 
-  // Routes that should not show header
+  // Routes that should not show header (same as no nav routes)
   const noHeaderRoutes = [
     '/',
     '/signup',
@@ -95,11 +94,7 @@ function Router() {
     '/onboarding/experience',
     '/onboarding/challenge-level',
     '/onboarding/wallet-setup',
-    '/onboarding/complete',
-    '/user-type',
-    '/interest',
-    '/challenge-assignment',
-    '/congratulations'
+    '/onboarding/complete'
   ];
 
   const shouldShowBottomNav = isAuthenticated && !noNavRoutes.includes(location);

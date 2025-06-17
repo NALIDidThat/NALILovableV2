@@ -33,6 +33,9 @@ export default function Home() {
     onSuccess: (data) => {
       setUserRegistered(true);
       setIsRegistering(false);
+      // Redirect newly registered user to profile page
+      triggerHapticFeedback('light');
+      setLocation('/profile');
     },
     onError: (error) => {
       console.error('Registration failed:', error);
@@ -40,9 +43,17 @@ export default function Home() {
     },
   });
 
-  // Auto-register user when Telegram data is available
+  // Handle user routing based on Telegram authentication and existing user status
   useEffect(() => {
-    if (isReady && telegramUser && !existingUser && !isRegistering && !checkingUser) {
+    if (isReady && telegramUser && !isRegistering && !checkingUser) {
+      if (existingUser) {
+        // User exists, redirect to profile page
+        triggerHapticFeedback('light');
+        setLocation('/profile');
+        return;
+      }
+      
+      // User doesn't exist, auto-register them
       setIsRegistering(true);
       
       // Generate wallet data

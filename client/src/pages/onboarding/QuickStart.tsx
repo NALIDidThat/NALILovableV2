@@ -171,7 +171,7 @@ export default function QuickStart() {
                   }`}
                   onClick={() => handleStyleSelect(style.id)}
                 >
-                  <CardContent className="p-4">
+                  <CardContent className="p-4 bg-[#ffffff]">
                     <div className="flex items-center justify-between">
                       <div>
                         <h3 className="font-medium text-gray-900">{style.label}</h3>

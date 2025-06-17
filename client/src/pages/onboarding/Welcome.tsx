@@ -153,7 +153,7 @@ export default function Welcome() {
           ))}
         </motion.div>
 
-        {/* CTA */}
+        {/* CTA Options */}
         <motion.div
           initial={{ opacity: 0, y: 20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -162,7 +162,31 @@ export default function Welcome() {
             duration: 0.3,
             ease: "easeOut"
           }}
+          className="space-y-3"
         >
+          {/* Quick Start Option */}
+          <motion.div
+            whileHover={{ 
+              scale: 1.01,
+              transition: { duration: 0.1 }
+            }}
+            whileTap={{ 
+              scale: 0.99,
+              transition: { duration: 0.05 }
+            }}
+          >
+            <Button 
+              onClick={() => {
+                triggerHapticFeedback('light');
+                setLocation('/onboarding/quick-start');
+              }}
+              className="w-full h-12 text-lg bg-nali-primary text-white hover:bg-nali-primary/90 font-bold shadow-lg transition-all duration-200"
+            >
+              Quick Start (30 seconds)
+            </Button>
+          </motion.div>
+
+          {/* Detailed Setup Option */}
           <motion.div
             whileHover={{ 
               scale: 1.01,
@@ -175,18 +199,20 @@ export default function Welcome() {
           >
             <Button 
               onClick={handleStart}
-              className="w-full h-12 text-lg bg-nali-primary text-white hover:bg-nali-primary/90 font-bold shadow-lg transition-all duration-200"
+              variant="outline"
+              className="w-full h-12 text-lg border-2 border-nali-primary text-nali-primary hover:bg-nali-primary hover:text-white font-bold transition-all duration-200"
             >
-              Let's Get Started
+              Detailed Setup (3 minutes)
             </Button>
           </motion.div>
+
           <motion.p 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.7, duration: 0.25 }}
-            className="text-xs text-gray-500 text-center mt-3"
+            className="text-xs text-gray-500 text-center"
           >
-            Takes 2-3 minutes to personalize your experience
+            Both options can be customized later in your profile
           </motion.p>
         </motion.div>
       </div>

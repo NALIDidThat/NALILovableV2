@@ -17,7 +17,7 @@ import ChallengeAssignment from "@/pages/ChallengeAssignment";
 import ActivityAssignment from "@/pages/ActivityAssignment";
 import InvitePartner from "@/pages/InvitePartner";
 import AccountabilityPartner from "@/pages/AccountabilityPartner";
-import Dashboard from "@/pages/Dashboard";
+import Dashboard from "@/pages/DashboardNew";
 import TestBot from "@/pages/TestBot";
 import InvitationDemo from "@/pages/InvitationDemo";
 import PartnerProfile from "@/pages/PartnerProfile";
@@ -85,6 +85,7 @@ function Router() {
     '/',
     '/signup',
     '/auth',
+    '/onboarding/quick-start',
     '/onboarding/welcome',
     '/onboarding/user-type',
     '/onboarding/age-range',

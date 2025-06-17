@@ -193,27 +193,13 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white px-6 pt-6 pb-4">
-        <div className="flex items-center justify-between mb-6">
-          <Button variant="ghost" size="sm" className="p-2">
-            <Settings size={24} className="text-gray-800" />
-          </Button>
-          <div className="w-12 h-12 rounded-full overflow-hidden">
-            <img 
-              src="https://images.unsplash.com/photo-1494790108755-2616b612b786?w=48&h=48&fit=crop&crop=face" 
-              alt="Profile"
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
-
-        {/* Search Bar */}
+      {/* Search Bar */}
+      <div className="bg-white px-6 pt-4 pb-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="relative mb-6"
+          className="relative"
         >
           <div className="relative">
             <input

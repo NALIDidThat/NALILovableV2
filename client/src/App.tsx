@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { TelegramProvider } from "@/hooks/use-telegram";
 import BottomNavigation from "@/components/BottomNavigation";
+import AppHeader from "@/components/AppHeader";
 import { useEffect, useState } from "react";
 import Home from "@/pages/Home";
 import Signup from "@/pages/Signup";
@@ -77,10 +78,37 @@ function Router() {
     '/congratulations'
   ];
 
+  // Routes that should not show header
+  const noHeaderRoutes = [
+    '/',
+    '/signup',
+    '/auth',
+    '/onboarding/welcome',
+    '/onboarding/user-type',
+    '/onboarding/age-range',
+    '/onboarding/location',
+    '/onboarding/goals',
+    '/onboarding/motivation-style',
+    '/onboarding/preferred-time',
+    '/onboarding/available-time',
+    '/onboarding/experience',
+    '/onboarding/challenge-level',
+    '/onboarding/wallet-setup',
+    '/onboarding/complete',
+    '/user-type',
+    '/interest',
+    '/challenge-assignment',
+    '/congratulations'
+  ];
+
   const shouldShowBottomNav = isAuthenticated && !noNavRoutes.includes(location);
+  const shouldShowHeader = isAuthenticated && !noHeaderRoutes.includes(location);
 
   return (
     <div className="relative">
+      {/* Global Header */}
+      {shouldShowHeader && <AppHeader />}
+      
       <div className={shouldShowBottomNav ? 'pb-20' : ''}>
         <Switch>
           <Route path="/" component={Home} />

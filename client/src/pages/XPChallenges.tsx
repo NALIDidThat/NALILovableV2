@@ -17,7 +17,6 @@ import {
   Heart
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import PageHeader from '@/components/PageHeader';
 import BottomNavigation from '@/components/BottomNavigation';
 
 interface Challenge {
@@ -153,16 +152,7 @@ export default function XPChallenges() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <PageHeader 
-        title="XP Challenges"
-        rightAction={
-          <Button variant="ghost" size="sm">
-            <Filter size={20} className="text-gray-600" />
-          </Button>
-        }
-      />
-
-      <div className="px-6 pb-20">
+      <div className="px-6 pt-4 pb-20">
         {/* Categories Filter */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

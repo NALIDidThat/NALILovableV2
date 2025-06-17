@@ -230,26 +230,26 @@ export default function LocalNode() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="bg-gradient-to-r from-nali-primary to-nali-secondary rounded-xl p-6 mb-6 text-white"
+            className="bg-green-600 rounded-xl p-6 mb-6 text-white shadow-lg"
           >
             <div className="flex items-center space-x-2 mb-3">
-              <CheckCircle size={20} />
-              <h2 className="text-lg font-bold">Connected Node</h2>
+              <CheckCircle size={20} className="text-white" />
+              <h2 className="text-lg font-bold text-white">Connected Node</h2>
             </div>
             
             <div className="flex items-center space-x-3 mb-4">
               {getNodeIcon(connectedNode.type)}
               <div>
-                <h3 className="font-semibold">{connectedNode.name}</h3>
-                <p className="text-white/90 text-sm">{connectedNode.address}</p>
+                <h3 className="font-semibold text-white">{connectedNode.name}</h3>
+                <p className="text-green-100 text-sm">{connectedNode.address}</p>
               </div>
             </div>
 
             {connectedNode.nextEvent && (
-              <div className="bg-white/20 rounded-lg p-3">
-                <p className="text-sm font-medium mb-1">Next Event</p>
-                <p className="text-white/90 text-sm">{connectedNode.nextEvent.title}</p>
-                <p className="text-white/80 text-xs">{connectedNode.nextEvent.time} • {connectedNode.nextEvent.participants} joined</p>
+              <div className="bg-white/20 rounded-lg p-3 backdrop-blur-sm">
+                <p className="text-sm font-medium mb-1 text-white">Next Event</p>
+                <p className="text-green-100 text-sm">{connectedNode.nextEvent.title}</p>
+                <p className="text-green-200 text-xs">{connectedNode.nextEvent.time} • {connectedNode.nextEvent.participants} joined</p>
               </div>
             )}
           </motion.div>

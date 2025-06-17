@@ -136,18 +136,45 @@ export class DatabaseStorage implements IStorage {
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
-    const [user] = await db
-      .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          ...userData,
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
-    return user;
+    try {
+      const [user] = await db
+        .insert(users)
+        .values(userData)
+        .onConflictDoUpdate({
+          target: users.telegramId,
+          set: {
+            firstName: userData.firstName,
+            lastName: userData.lastName,
+            username: userData.username,
+            email: userData.email,
+            phoneNumber: userData.phoneNumber,
+            updatedAt: new Date(),
+          },
+        })
+        .returning();
+      return user;
+    } catch (error) {
+      // If there's still a conflict, try to find existing user and update
+      if (userData.telegramId) {
+        const existingUser = await this.getUserByTelegramId(userData.telegramId);
+        if (existingUser) {
+          const [updatedUser] = await db
+            .update(users)
+            .set({
+              firstName: userData.firstName,
+              lastName: userData.lastName,
+              username: userData.username,
+              email: userData.email,
+              phoneNumber: userData.phoneNumber,
+              updatedAt: new Date(),
+            })
+            .where(eq(users.telegramId, userData.telegramId))
+            .returning();
+          return updatedUser;
+        }
+      }
+      throw error;
+    }
   }
 
   async checkUsernameAvailability(username: string): Promise<boolean> {
@@ -992,34 +1019,41 @@ export class DatabaseStorage implements IStorage {
   }
 
   private createHabitBasedActivity(user: User): InsertActivity {
-    const motivationStyle = user.motivationStyle || 'self-driven';
+    const rawMotivationStyle = user.motivationStyle || 'supportive';
     const preferredTime = user.preferredTime || 'morning';
     const level = user.challengeLevel || 'beginner';
     const timestamp = Date.now();
     
     const habitActivities = {
-      'self-driven': {
+      'supportive': {
         title: `Personal Excellence Blueprint ${timestamp}`,
         description: "Self-guided habit formation focusing on your unique growth areas",
         focusArea: "habits"
       },
-      'peer-support': {
-        title: `Community Accountability Challenge ${timestamp}`,
-        description: "Habit building with peer support and regular check-ins",
-        focusArea: "community"
-      },
-      'competition': {
+      'competitive': {
         title: `Habit Champions League ${timestamp}`,
         description: "Competitive habit tracking with achievement milestones",
         focusArea: "habits"
       },
-      'rewards': {
-        title: `Milestone Rewards Journey ${timestamp}`,
-        description: "Habit formation with built-in reward system for achievements",
+      'structured': {
+        title: `Systematic Habit Builder ${timestamp}`,
+        description: "Structured approach to habit formation with clear plans and tracking",
         focusArea: "habits"
       }
     };
 
+    // Map motivation styles to valid keys
+    const motivationMap: Record<string, keyof typeof habitActivities> = {
+      'supportive': 'supportive',
+      'competitive': 'competitive',
+      'structured': 'structured',
+      'self-driven': 'supportive',
+      'peer-support': 'supportive',
+      'competition': 'competitive',
+      'rewards': 'structured'
+    };
+
+    const motivationStyle = motivationMap[rawMotivationStyle] || 'supportive';
     const activity = habitActivities[motivationStyle];
     const milestones = level === 'beginner' ? 7 : level === 'intermediate' ? 14 : 21;
     const duration = level === 'beginner' ? 14 : level === 'intermediate' ? 21 : 30;

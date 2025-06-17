@@ -671,43 +671,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Generate invitation link for direct sharing
-  app.post("/api/accountability-partner/generate-link", async (req, res) => {
+  // Complete milestone endpoint
+  app.post("/api/milestones/:id/complete", async (req, res) => {
     try {
-      const { userId, activityId } = req.body;
+      const id = parseInt(req.params.id);
+      const { userId } = req.body;
       
-      const user = await storage.getUser(userId);
-      const activity = await storage.getActivity(activityId || 1);
+      const milestone = await storage.updateMilestone(id, {
+        status: 'completed',
+        completedAt: new Date(),
+      });
       
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
+      if (!milestone) {
+        return res.status(404).json({ error: "Milestone not found" });
       }
 
-      // Create invitation data
-      const invitationData = {
-        requesterName: user.fullName || user.username || "Anonymous",
-        requesterId: userId,
-        activityId: activityId || 1,
-        activityTitle: activity?.title || "Daily Activity",
-        timestamp: Date.now()
-      };
+      // Award XP for milestone completion
+      const user = await storage.getUser(userId);
+      if (user) {
+        await storage.updateUser(userId, {
+          xpPoints: (user.xpPoints || 0) + 50,
+          streakCount: (user.streakCount || 0) + 1,
+        });
+      }
 
-      // Encode invitation data for URL
-      const encodedData = Buffer.from(JSON.stringify(invitationData)).toString('base64url');
-      
-      // Generate shareable link
-      const botUsername = "NALIDotFun_AI_Bot";
-      const inviteLink = `https://t.me/${botUsername}?start=invite_${encodedData}`;
+      // Send Telegram notification
+      const userActivity = await storage.getUserActivityWithDetails(userId);
+      if (userActivity && userActivity.activity) {
+        await telegramBot.sendMilestoneNotification(
+          userId,
+          milestone.title,
+          userActivity.activity.title,
+          true
+        );
+      }
 
-      res.json({
-        success: true,
-        inviteLink,
-        message: "Share this link with your accountability partner",
-        instructions: "They can click this link to accept your partnership invitation directly in Telegram"
-      });
+      res.json({ milestone, xpAwarded: 50 });
     } catch (error) {
-      console.error("Link generation error:", error);
-      res.status(500).json({ error: "Failed to generate invitation link" });
+      console.error("Complete milestone error:", error);
+      res.status(500).json({ error: "Failed to complete milestone" });
     }
   });
 

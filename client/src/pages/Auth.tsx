@@ -1,90 +1,124 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { ArrowLeft, Phone, Mail, User } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { ArrowLeft, Wallet, Zap } from "lucide-react";
 import { useLocation } from "wouter";
 import { triggerHapticFeedback } from "@/lib/telegram";
-import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+
+declare global {
+  interface Window {
+    solana?: any;
+    backpack?: any;
+  }
+}
+
+interface WalletAdapter {
+  publicKey: { toString(): string } | null;
+  connected: boolean;
+  connect(): Promise<void>;
+  disconnect(): Promise<void>;
+}
 
 export default function Auth() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [authMode, setAuthMode] = useState<'credentials' | 'password'>('credentials');
-  const [loginMethod, setLoginMethod] = useState<'email' | 'phone' | 'username'>('email');
-  const [formData, setFormData] = useState({
-    username: '',
-    email: '',
-    phone: '',
-    password: '',
-    fullName: ''
+  const [isConnecting, setIsConnecting] = useState(false);
+  const [connectedWallet, setConnectedWallet] = useState<string | null>(null);
+
+  // Check for existing user profile after wallet connection
+  const { data: existingUser, refetch: checkUser } = useQuery({
+    queryKey: ['/api/user/profile'],
+    enabled: false,
   });
 
-  const authMutation = useMutation({
-    mutationFn: async (data: any) => {
-      if (authMode === 'credentials') {
-        // For credentials mode, try to create account or verify credentials
-        const res = await apiRequest('POST', '/api/auth/signup', data);
-        return res.json();
-      } else {
-        // For password mode, login with existing credentials
-        const res = await apiRequest('POST', '/api/auth/login', data);
-        return res.json();
-      }
+  const walletAuthMutation = useMutation({
+    mutationFn: async (walletData: { walletAddress: string; walletType: string }) => {
+      const res = await apiRequest('POST', '/api/auth/wallet', walletData);
+      return res.json();
     },
     onSuccess: (data) => {
-      if (data.user) {
-        localStorage.setItem('nali_user_id', data.user.id);
-        queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+      localStorage.setItem('nali_user_id', data.user.id);
+      localStorage.setItem('nali_wallet_address', data.user.walletAddress);
+      queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+      
+      if (data.isNewUser || !data.user.onboardingCompleted) {
         toast({
-          title: authMode === 'credentials' ? "Account ready!" : "Welcome back!",
-          description: authMode === 'credentials' ? "Your account has been set up successfully." : "You have been successfully logged in.",
+          title: "Welcome to NALI!",
+          description: "Let's set up your profile.",
+        });
+        setLocation('/onboarding/welcome');
+      } else {
+        toast({
+          title: "Welcome back!",
+          description: "Redirecting to your dashboard.",
         });
         setLocation('/dashboard');
       }
     },
     onError: (error: any) => {
       toast({
-        title: "Authentication failed",
-        description: error.message || "Please check your credentials and try again.",
+        title: "Connection failed",
+        description: error.message || "Failed to connect wallet. Please try again.",
         variant: "destructive",
       });
+      setIsConnecting(false);
+      setConnectedWallet(null);
     },
   });
 
-  const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
-
-  const handleSubmit = () => {
+  const connectWallet = async (walletType: 'phantom' | 'backpack') => {
     triggerHapticFeedback('impact', 'medium');
+    setIsConnecting(true);
     
-    if (authMode === 'credentials') {
-      // Handle credentials-based signup/login
-      const credentialData: any = {
-        fullName: formData.fullName || 'User'
-      };
+    try {
+      let wallet: WalletAdapter;
       
-      if (loginMethod === 'email') credentialData.email = formData.email;
-      if (loginMethod === 'phone') credentialData.phone = formData.phone;
-      if (loginMethod === 'username') credentialData.username = formData.username;
+      if (walletType === 'phantom') {
+        if (!window.solana?.isPhantom) {
+          toast({
+            title: "Phantom not found",
+            description: "Please install Phantom wallet to continue.",
+            variant: "destructive",
+          });
+          setIsConnecting(false);
+          return;
+        }
+        wallet = window.solana;
+      } else {
+        if (!window.backpack) {
+          toast({
+            title: "Backpack not found", 
+            description: "Please install Backpack wallet to continue.",
+            variant: "destructive",
+          });
+          setIsConnecting(false);
+          return;
+        }
+        wallet = window.backpack;
+      }
+
+      await wallet.connect();
       
-      authMutation.mutate(credentialData);
-    } else {
-      // Handle password-based login
-      const loginData: any = {
-        password: formData.password
-      };
-      
-      if (formData.username) loginData.username = formData.username;
-      if (formData.email) loginData.email = formData.email;
-      if (formData.phone) loginData.phone = formData.phone;
-      
-      authMutation.mutate(loginData);
+      if (wallet.publicKey) {
+        const walletAddress = wallet.publicKey.toString();
+        setConnectedWallet(walletAddress);
+        
+        walletAuthMutation.mutate({
+          walletAddress,
+          walletType
+        });
+      }
+    } catch (error: any) {
+      toast({
+        title: "Connection failed",
+        description: error.message || "Failed to connect wallet.",
+        variant: "destructive",
+      });
+      setIsConnecting(false);
     }
   };
 
@@ -107,182 +141,84 @@ export default function Auth() {
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Sign In</h1>
-              <p className="text-gray-600">Welcome to NALI</p>
+              <h1 className="text-2xl font-bold text-gray-900">Connect Wallet</h1>
+              <p className="text-gray-600">Secure login with your crypto wallet</p>
             </div>
           </div>
 
           <Card className="bg-white border border-gray-200">
             <CardContent className="p-6 space-y-6">
-              {/* Tab Navigation */}
-              <div className="flex bg-gray-100 rounded-lg p-1">
-                <button
-                  onClick={() => setAuthMode('credentials')}
-                  className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-all ${
-                    authMode === 'credentials' 
-                      ? 'bg-white text-gray-900 shadow-sm' 
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  Quick Access
-                </button>
-                <button
-                  onClick={() => setAuthMode('password')}
-                  className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-all ${
-                    authMode === 'password' 
-                      ? 'bg-white text-gray-900 shadow-sm' 
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  Password Login
-                </button>
-              </div>
-
-              {/* Credentials Tab */}
-              {authMode === 'credentials' && (
+              {connectedWallet ? (
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="space-y-4"
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="text-center space-y-4"
                 >
-                  {/* Login Method Selection */}
-                  <div className="grid grid-cols-3 gap-2 mb-4">
-                    <Button
-                      onClick={() => setLoginMethod('email')}
-                      variant={loginMethod === 'email' ? 'default' : 'outline'}
-                      size="sm"
-                      className={loginMethod !== 'email' ? 'bg-[#ffffff]' : ''}
-                    >
-                      <Mail className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      onClick={() => setLoginMethod('phone')}
-                      variant={loginMethod === 'phone' ? 'default' : 'outline'}
-                      size="sm"
-                      className={loginMethod !== 'phone' ? 'bg-[#ffffff]' : ''}
-                    >
-                      <Phone className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      onClick={() => setLoginMethod('username')}
-                      variant={loginMethod === 'username' ? 'default' : 'outline'}
-                      size="sm"
-                      className={loginMethod !== 'username' ? 'bg-[#ffffff]' : ''}
-                    >
-                      <User className="w-4 h-4" />
-                    </Button>
+                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+                    <Zap className="w-8 h-8 text-green-600" />
                   </div>
-
-                  {/* Full Name Field */}
-                  <div className="space-y-2">
-                    <Label htmlFor="fullName">Full Name (optional)</Label>
-                    <Input
-                      id="fullName"
-                      placeholder="Enter your full name"
-                      value={formData.fullName}
-                      onChange={(e) => handleInputChange('fullName', e.target.value)}
-                    />
+                  <div>
+                    <h3 className="font-semibold text-gray-900">Wallet Connected</h3>
+                    <p className="text-sm text-gray-600 mt-1">
+                      {connectedWallet.slice(0, 6)}...{connectedWallet.slice(-4)}
+                    </p>
                   </div>
-
-                  {/* Dynamic Field Based on Login Method */}
-                  {loginMethod === 'email' && (
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Email</Label>
-                      <Input
-                        id="email"
-                        type="email"
-                        placeholder="Enter your email"
-                        value={formData.email}
-                        onChange={(e) => handleInputChange('email', e.target.value)}
-                      />
-                    </div>
-                  )}
-
-                  {loginMethod === 'phone' && (
-                    <div className="space-y-2">
-                      <Label htmlFor="phone">Phone Number</Label>
-                      <Input
-                        id="phone"
-                        type="tel"
-                        placeholder="Enter your phone number"
-                        value={formData.phone}
-                        onChange={(e) => handleInputChange('phone', e.target.value)}
-                      />
-                    </div>
-                  )}
-
-                  {loginMethod === 'username' && (
-                    <div className="space-y-2">
-                      <Label htmlFor="username">Username</Label>
-                      <Input
-                        id="username"
-                        placeholder="Enter your username"
-                        value={formData.username}
-                        onChange={(e) => handleInputChange('username', e.target.value)}
-                      />
+                  {walletAuthMutation.isPending && (
+                    <div className="flex items-center justify-center space-x-2 text-blue-600">
+                      <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                      <span className="text-sm">Setting up your account...</span>
                     </div>
                   )}
                 </motion.div>
-              )}
-
-              {/* Password Tab */}
-              {authMode === 'password' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="space-y-4"
-                >
-                  {/* Username/Email/Phone Field */}
-                  <div className="space-y-2">
-                    <Label htmlFor="identifier">Username, Email, or Phone</Label>
-                    <Input
-                      id="identifier"
-                      placeholder="Enter your username, email, or phone"
-                      value={formData.username || formData.email || formData.phone}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        if (value.includes('@')) {
-                          handleInputChange('email', value);
-                          handleInputChange('username', '');
-                          handleInputChange('phone', '');
-                        } else if (/^\d+$/.test(value)) {
-                          handleInputChange('phone', value);
-                          handleInputChange('username', '');
-                          handleInputChange('email', '');
-                        } else {
-                          handleInputChange('username', value);
-                          handleInputChange('email', '');
-                          handleInputChange('phone', '');
-                        }
-                      }}
-                    />
+              ) : (
+                <div className="space-y-4">
+                  <div className="text-center mb-6">
+                    <Wallet className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                    <h3 className="font-semibold text-gray-900 mb-2">Choose Your Wallet</h3>
+                    <p className="text-sm text-gray-600">
+                      Connect your wallet to access your personalized NALI experience
+                    </p>
                   </div>
 
-                  {/* Password Field */}
-                  <div className="space-y-2">
-                    <Label htmlFor="password">Password</Label>
-                    <Input
-                      id="password"
-                      type="password"
-                      placeholder="Enter your password"
-                      value={formData.password}
-                      onChange={(e) => handleInputChange('password', e.target.value)}
+                  {/* Phantom Wallet Button */}
+                  <Button
+                    onClick={() => connectWallet('phantom')}
+                    disabled={isConnecting}
+                    className="w-full h-14 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white rounded-xl flex items-center justify-center space-x-3"
+                  >
+                    <img 
+                      src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTI1LjYgMTZDMjUuNiAxOS40IDI0LjMgMjIuNiAyMS45IDI0LjlDMTkuNiAyNy4zIDE2LjQgMjguNSAxMyAyOC41QzkuNiAyOC41IDYuNCAyNy4yIDQuMSAyNC45QzEuNyAyMi42IDAuNSAxOS40IDAuNSAxNkMwLjUgMTIuNiAxLjcgOS40IDQuMSA3LjFDNi40IDQuNyA5LjYgMy41IDEzIDMuNUMxNi40IDMuNSAxOS42IDQuOCAyMS45IDcuMUMyNC4zIDkuNCAyNS42IDEyLjYgMjUuNiAxNloiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhclwpIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXIiIHgxPSIxMyIgeTE9IjMuNSIgeDI9IjEzIiB5Mj0iMjguNSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjOUE0M0ZGIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzVBMzJBNiIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+Cjwvc3ZnPgo="
+                      alt="Phantom"
+                      className="w-6 h-6"
                     />
-                  </div>
-                </motion.div>
-              )}
+                    <span className="font-medium">
+                      {isConnecting ? 'Connecting...' : 'Connect with Phantom'}
+                    </span>
+                  </Button>
 
-              {/* Submit Button */}
-              <Button
-                onClick={handleSubmit}
-                disabled={authMutation.isPending}
-                className="w-full h-12 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white"
-              >
-                {authMutation.isPending 
-                  ? (authMode === 'credentials' ? 'Setting up...' : 'Signing in...')
-                  : (authMode === 'credentials' ? 'Get Started' : 'Sign In')
-                }
-              </Button>
+                  {/* Backpack Wallet Button */}
+                  <Button
+                    onClick={() => connectWallet('backpack')}
+                    disabled={isConnecting}
+                    className="w-full h-14 bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white rounded-xl flex items-center justify-center space-x-3"
+                  >
+                    <img 
+                      src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTI1LjYgMTZDMjUuNiAxOS40IDI0LjMgMjIuNiAyMS45IDI0LjlDMTkuNiAyNy4zIDE2LjQgMjguNSAxMyAyOC41QzkuNiAyOC41IDYuNCAyNy4yIDQuMSAyNC45QzEuNyAyMi42IDAuNSAxOS40IDAuNSAxNkMwLjUgMTIuNiAxLjcgOS40IDQuMSA3LjFDNi40IDQuNyA5LjYgMy41IDEzIDMuNUMxNi40IDMuNSAxOS42IDQuOCAyMS45IDcuMUMyNC4zIDkuNCAyNS42IDEyLjYgMjUuNiAxNloiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhclwpIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXIiIHgxPSIxMyIgeTE9IjMuNSIgeDI9IjEzIiB5Mj0iMjguNSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRkY4QTAwIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0VGNEExMCIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+Cjwvc3ZnPgo="
+                      alt="Backpack"
+                      className="w-6 h-6"
+                    />
+                    <span className="font-medium">
+                      {isConnecting ? 'Connecting...' : 'Connect with Backpack'}
+                    </span>
+                  </Button>
+
+                  <div className="text-center">
+                    <p className="text-xs text-gray-500">
+                      New to crypto wallets? <a href="#" className="text-blue-600 hover:underline">Learn more</a>
+                    </p>
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
         </motion.div>

@@ -85,6 +85,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Wallet authentication route
+  app.post('/api/auth/wallet', async (req, res) => {
+    try {
+      const { walletAddress, walletType } = req.body;
+      
+      if (!walletAddress || !walletType) {
+        return res.status(400).json({ message: "Wallet address and type are required" });
+      }
+
+      // Check if user already exists with this wallet address
+      let existingUser = await storage.getUserByWalletAddress(walletAddress);
+      
+      if (existingUser) {
+        // Update last activity for existing user
+        await storage.updateUserLastActivity(existingUser.id);
+        return res.json({ 
+          user: existingUser, 
+          isNewUser: false,
+          message: "Welcome back!" 
+        });
+      }
+
+      // Create new user with wallet
+      const newUser = await storage.upsertUser({
+        username: `user_${walletAddress.slice(-8)}`,
+        fullName: `User ${walletAddress.slice(0, 6)}`,
+        walletAddress,
+        walletType: walletType as "phantom" | "backpack",
+        hasWallet: true,
+        walletCreatedAt: new Date(),
+        hasCompletedOnboarding: false,
+        onboardingStep: 0
+      });
+
+      res.json({ 
+        user: newUser, 
+        isNewUser: true,
+        message: "Account created successfully" 
+      });
+    } catch (error) {
+      console.error("Wallet authentication error:", error);
+      res.status(500).json({ message: "Authentication failed" });
+    }
+  });
+
   // Telegram automatic signup
   app.post('/api/auth/telegram-signup', async (req, res) => {
     try {

@@ -82,7 +82,7 @@ export default function QuickStart() {
   const canProceed = selectedGoals.length > 0 && selectedStyle;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50/30 via-purple-50/20 to-pink-50/30 p-6">
+    <div className="min-h-screen bg-white p-6">
       <div className="max-w-md mx-auto">
         {/* Progress indicator */}
         <motion.div

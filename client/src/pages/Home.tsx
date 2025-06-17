@@ -80,30 +80,15 @@ export default function Home() {
 
   // Handle Privy authentication state changes
   useEffect(() => {
-    if (authenticated && privyUser && (existingUser || userRegistered)) {
+    if (authenticated && privyUser) {
       triggerHapticFeedback('light');
-      const user = existingUser || userRegistered;
-      if (user && typeof user === 'object' && 'hasCompletedOnboarding' in user && user.hasCompletedOnboarding) {
-        setLocation('/dashboard');
-      } else {
-        setLocation('/onboarding/welcome');
-      }
+      setLocation('/profile');
     }
-  }, [authenticated, privyUser, existingUser, userRegistered, setLocation]);
+  }, [authenticated, privyUser, setLocation]);
 
   const handleGetStarted = () => {
     triggerHapticFeedback('light');
-    if (existingUser || userRegistered) {
-      // User exists, check if they completed onboarding
-      const user = existingUser || userRegistered;
-      if (user && typeof user === 'object' && 'hasCompletedOnboarding' in user && user.hasCompletedOnboarding) {
-        setLocation('/dashboard');
-      } else {
-        setLocation('/onboarding/welcome');
-      }
-    } else {
-      setLocation('/onboarding/welcome');
-    }
+    setLocation('/onboarding/welcome');
   };
 
   // Show loading state while checking/registering user

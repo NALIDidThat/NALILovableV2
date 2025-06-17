@@ -1,29 +1,26 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Target, Users, MessageCircle } from "lucide-react";
+import { MessageCircle, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
 import { triggerHapticFeedback } from "@/lib/telegram";
 import { usePrivy } from "@privy-io/react-auth";
 import { useEffect } from "react";
+import { useTelegram } from "@/hooks/use-telegram";
 
 export default function Welcome() {
   const [, setLocation] = useLocation();
   const { login, authenticated, user, logout } = usePrivy();
+  const { user: telegramUser, isReady } = useTelegram();
 
-  const handleStart = () => {
-    triggerHapticFeedback('light');
-    setLocation('/onboarding/user-type');
-  };
-
-  // Redirect to onboarding when user signs in
+  // Redirect to profile when user signs in via any method
   useEffect(() => {
-    if (authenticated) {
+    if (authenticated || (isReady && telegramUser)) {
       triggerHapticFeedback('light');
-      setLocation('/onboarding/user-type');
+      setLocation('/profile');
     }
-  }, [authenticated, setLocation]);
+  }, [authenticated, telegramUser, isReady, setLocation]);
 
-  const handlePrivyAuth = () => {
+  const handleTelegramLogin = () => {
     triggerHapticFeedback('selection');
     if (authenticated) {
       logout();

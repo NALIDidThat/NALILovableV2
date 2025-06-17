@@ -26,15 +26,8 @@ import ProfileTimeline from "@/pages/ProfileTimeline";
 import Insights from "@/pages/Insights";
 import NotFound from "@/pages/not-found";
 
-// New streamlined onboarding flow
+// Simple onboarding flow
 import Welcome from "@/pages/onboarding/Welcome";
-import Introduction1 from "@/pages/onboarding/Introduction1";
-import Introduction2 from "@/pages/onboarding/Introduction2";
-import Introduction3 from "@/pages/onboarding/Introduction3";
-import Introduction4 from "@/pages/onboarding/Introduction4";
-import Introduction5 from "@/pages/onboarding/Introduction5";
-import AuthPage from "@/pages/onboarding/AuthPage";
-import ProfileSetup from "@/pages/onboarding/ProfileSetup";
 import ActivitySelection from "@/pages/ActivitySelection";
 import XPChallenges from "@/pages/XPChallenges";
 import LocalNode from "@/pages/LocalNode";
@@ -110,15 +103,8 @@ function Router() {
           <Route path="/signup" component={Signup} />
           <Route path="/congratulations" component={Congratulations} />
           
-          {/* New streamlined onboarding flow */}
+          {/* Simple onboarding flow */}
           <Route path="/onboarding/welcome" component={Welcome} />
-          <Route path="/onboarding/introduction-1" component={Introduction1} />
-          <Route path="/onboarding/introduction-2" component={Introduction2} />
-          <Route path="/onboarding/introduction-3" component={Introduction3} />
-          <Route path="/onboarding/introduction-4" component={Introduction4} />
-          <Route path="/onboarding/introduction-5" component={Introduction5} />
-          <Route path="/onboarding/auth" component={AuthPage} />
-          <Route path="/onboarding/profile-setup" component={ProfileSetup} />
           
           {/* Activity Selection */}
           <Route path="/activity-selection" component={ActivitySelection} />

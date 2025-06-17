@@ -39,6 +39,7 @@ import WalletSetup from "@/pages/onboarding/WalletSetup";
 import OnboardingComplete from "@/pages/onboarding/Complete";
 import ActivitySelection from "@/pages/ActivitySelection";
 import XPChallenges from "@/pages/XPChallenges";
+import LocalNode from "@/pages/LocalNode";
 import JourneyGuide from "@/pages/JourneyGuide";
 import Auth from "@/pages/Auth";
 import Wallet from "@/pages/Wallet";
@@ -102,6 +103,8 @@ function Router() {
           
           {/* Activity Selection */}
           <Route path="/activity-selection" component={ActivitySelection} />
+          <Route path="/xp-challenges" component={XPChallenges} />
+          <Route path="/local-node" component={LocalNode} />
           <Route path="/journey-guide" component={JourneyGuide} />
           
           {/* Authentication */}

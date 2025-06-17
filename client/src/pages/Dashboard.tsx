@@ -360,11 +360,42 @@ export default function Dashboard() {
           </div>
         </motion.div>
 
-        {/* Quick Actions */}
+        {/* NALI AI Assistant */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.7, duration: 0.4 }}
+          className="bg-white rounded-xl p-6 mb-6 border shadow-sm"
+        >
+          <div className="flex items-center space-x-2 mb-4">
+            <Zap className="text-nali-primary" size={20} />
+            <h2 className="text-lg font-semibold text-gray-900">Ask NALI AI</h2>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg p-4 mb-4">
+            <p className="text-sm text-gray-700 italic">
+              "Based on your {userType} profile and recent activity, I recommend focusing on consistency over intensity. Your 5-day streak shows great momentum!"
+            </p>
+          </div>
+
+          <div className="flex space-x-2">
+            <Button variant="outline" size="sm" className="flex-1">
+              Daily Tips
+            </Button>
+            <Button variant="outline" size="sm" className="flex-1">
+              Goal Planning
+            </Button>
+            <Button size="sm" className="bg-nali-primary text-white">
+              Chat with AI
+            </Button>
+          </div>
+        </motion.div>
+
+        {/* Quick Actions */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8, duration: 0.4 }}
           className="grid grid-cols-2 gap-4"
         >
           <Button variant="outline" className="h-auto p-4 flex flex-col space-y-2">
@@ -373,8 +404,8 @@ export default function Dashboard() {
           </Button>
 
           <Button variant="outline" className="h-auto p-4 flex flex-col space-y-2">
-            <Zap size={24} className="text-nali-secondary" />
-            <span className="text-sm font-medium">Ask NALI AI</span>
+            <Users size={24} className="text-nali-secondary" />
+            <span className="text-sm font-medium">Find Partner</span>
           </Button>
         </motion.div>
       </div>

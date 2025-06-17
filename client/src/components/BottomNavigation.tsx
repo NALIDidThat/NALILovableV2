@@ -12,8 +12,8 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { path: "/dashboard", icon: Home, label: "Dashboard" },
-  { path: "/activity-selection", icon: Zap, label: "XP Challenges" },
-  { path: "/profile", icon: MapPin, label: "Local Node" },
+  { path: "/xp-challenges", icon: Zap, label: "XP Challenges" },
+  { path: "/local-node", icon: MapPin, label: "Local Node" },
   { path: "/insights", icon: Trophy, label: "Achievements" },
 ];
 

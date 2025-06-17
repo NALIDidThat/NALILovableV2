@@ -4,6 +4,7 @@ import { GraduationCap, Target, Users, Trophy } from "lucide-react";
 import { useLocation } from "wouter";
 import { triggerHapticFeedback } from "@/lib/telegram";
 import { useTelegram } from "@/hooks/use-telegram";
+import { usePrivy } from "@privy-io/react-auth";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -11,6 +12,7 @@ import { apiRequest } from "@/lib/queryClient";
 export default function Home() {
   const [, setLocation] = useLocation();
   const { webApp, user: telegramUser, isReady } = useTelegram();
+  const { login, authenticated, user: privyUser } = usePrivy();
   const [isRegistering, setIsRegistering] = useState(false);
   const [userRegistered, setUserRegistered] = useState(false);
 
@@ -64,6 +66,14 @@ export default function Home() {
       registerMutation.mutate(userData);
     }
   }, [isReady, telegramUser, existingUser, isRegistering, checkingUser]);
+
+  // Handle Privy authentication state changes
+  useEffect(() => {
+    if (authenticated && privyUser) {
+      triggerHapticFeedback('light');
+      setLocation('/onboarding/welcome');
+    }
+  }, [authenticated, privyUser, setLocation]);
 
   const handleGetStarted = () => {
     triggerHapticFeedback('light');
@@ -194,13 +204,17 @@ export default function Home() {
         className="px-6 pb-8 pt-4"
       >
         <div className="max-w-md mx-auto space-y-4">
-          <Button
-            onClick={() => setLocation('/onboarding/welcome')}
-            variant="outline"
-            className="w-full bg-white/20 backdrop-blur-sm border-white/40 hover:bg-white/30 text-white font-medium py-3 rounded-xl transition-all duration-300"
-          >
-            Sign In Dude
-          </Button>
+          <div className="text-center">
+            <button
+              onClick={() => {
+                triggerHapticFeedback('light');
+                login();
+              }}
+              className="text-white/90 hover:text-white text-sm font-medium underline underline-offset-2 decoration-white/60 hover:decoration-white transition-all duration-200"
+            >
+              {authenticated ? 'Signed in' : 'Sign In or Sign Up'}
+            </button>
+          </div>
           
           <Button 
             onClick={handleGetStarted}

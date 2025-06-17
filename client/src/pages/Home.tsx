@@ -33,9 +33,9 @@ export default function Home() {
     onSuccess: (data) => {
       setUserRegistered(true);
       setIsRegistering(false);
-      // Redirect newly registered user to profile page
+      // Redirect newly registered user to quick start onboarding
       triggerHapticFeedback('light');
-      setLocation('/profile');
+      setLocation('/onboarding/quick-start');
     },
     onError: (error) => {
       console.error('Registration failed:', error);
@@ -47,9 +47,9 @@ export default function Home() {
   useEffect(() => {
     if (isReady && telegramUser && !isRegistering && !checkingUser) {
       if (existingUser) {
-        // User exists, redirect to profile page
+        // User exists, redirect to dashboard
         triggerHapticFeedback('light');
-        setLocation('/profile');
+        setLocation('/dashboard');
         return;
       }
       

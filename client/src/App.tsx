@@ -28,6 +28,7 @@ import NotFound from "@/pages/not-found";
 
 // New comprehensive onboarding flow
 import Welcome from "@/pages/onboarding/Welcome";
+import QuickStart from "@/pages/onboarding/QuickStart";
 import OnboardingUserType from "@/pages/onboarding/UserType";
 import AgeRange from "@/pages/onboarding/AgeRange";
 import Location from "@/pages/onboarding/Location";
@@ -64,6 +65,7 @@ function Router() {
     '/',
     '/signup',
     '/auth',
+    '/onboarding/quick-start',
     '/onboarding/welcome',
     '/onboarding/user-type',
     '/onboarding/age-range',
@@ -112,6 +114,7 @@ function Router() {
           <Route path="/congratulations" component={Congratulations} />
           
           {/* New comprehensive onboarding flow */}
+          <Route path="/onboarding/quick-start" component={QuickStart} />
           <Route path="/onboarding/welcome" component={Welcome} />
           <Route path="/onboarding/user-type" component={OnboardingUserType} />
           <Route path="/onboarding/age-range" component={AgeRange} />

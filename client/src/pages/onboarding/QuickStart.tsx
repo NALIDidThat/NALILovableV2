@@ -32,7 +32,7 @@ export default function QuickStart() {
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await apiRequest('/api/auth/update-profile', 'PATCH', data);
+      const response = await apiRequest('PATCH', '/api/auth/update-profile', data);
       return response;
     },
     onSuccess: () => {

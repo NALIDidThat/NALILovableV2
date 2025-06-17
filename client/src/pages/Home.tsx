@@ -27,7 +27,7 @@ export default function Home() {
   // Auto-register user mutation
   const registerMutation = useMutation({
     mutationFn: async (userData: any) => {
-      const response = await apiRequest('/api/auth/telegram-signup', 'POST', userData);
+      const response = await apiRequest('POST', '/api/auth/telegram-signup', userData);
       return response;
     },
     onSuccess: (data) => {

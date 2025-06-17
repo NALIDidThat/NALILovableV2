@@ -209,7 +209,7 @@ export default function QuickStart() {
                   Your Personalized Experience
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-6 pt-0 bg-[#ffffff]">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-gray-600">Focus Areas:</span>

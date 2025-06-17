@@ -200,23 +200,23 @@ export default function XPChallenges() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1, duration: 0.3 }}
-            className="bg-gradient-to-r from-nali-primary to-nali-secondary rounded-xl p-6 mb-6 text-white"
+            className="bg-blue-600 rounded-xl p-6 mb-6 text-white shadow-lg"
           >
             <div className="flex items-center space-x-2 mb-3">
-              <Zap size={20} />
-              <h2 className="text-lg font-bold">Active Challenge</h2>
+              <Zap size={20} className="text-white" />
+              <h2 className="text-lg font-bold text-white">Active Challenge</h2>
             </div>
             
             {(() => {
               const activeChallenge = challenges.find(c => c.isActive);
               return activeChallenge ? (
                 <div>
-                  <h3 className="font-semibold mb-2">{activeChallenge.title}</h3>
-                  <p className="text-white/90 text-sm mb-4">{activeChallenge.description}</p>
+                  <h3 className="font-semibold mb-2 text-white">{activeChallenge.title}</h3>
+                  <p className="text-blue-100 text-sm mb-4">{activeChallenge.description}</p>
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-4 text-sm">
+                    <div className="flex items-center space-x-4 text-sm text-white">
                       <span className="flex items-center space-x-1">
-                        <Star size={14} />
+                        <Star size={14} className="text-yellow-300" />
                         <span>{activeChallenge.xpReward} XP</span>
                       </span>
                       <span className="flex items-center space-x-1">
@@ -224,7 +224,7 @@ export default function XPChallenges() {
                         <span>{activeChallenge.estimatedTime}</span>
                       </span>
                     </div>
-                    <Button variant="secondary" size="sm">
+                    <Button variant="secondary" size="sm" className="bg-white text-blue-600 hover:bg-blue-50">
                       Continue
                     </Button>
                   </div>

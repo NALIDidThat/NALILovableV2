@@ -26,10 +26,12 @@ import { apiRequest, queryClient } from '@/lib/queryClient';
 interface UserData {
   id: string;
   firstName?: string;
-  xpPoints: number;
+  naliXP: number;
+  currentStreak: number;
   hasCompletedOnboarding: boolean;
   primaryGoals?: string[];
   motivationStyle?: string;
+  level: number;
 }
 
 interface UserProgress {
@@ -108,8 +110,8 @@ export default function DashboardNew() {
   };
 
   const unclaimedAchievements = achievements?.filter(a => !a.claimed) || [];
-  const currentLevel = progressData?.level || 1;
-  const currentXP = progressData?.currentXP || userData?.xpPoints || 0;
+  const currentLevel = progressData?.level || userData?.level || 1;
+  const currentXP = progressData?.currentXP || userData?.naliXP || 0;
   const nextLevelXP = progressData?.nextLevelXP || 100;
   const progressPercentage = (currentXP / nextLevelXP) * 100;
 

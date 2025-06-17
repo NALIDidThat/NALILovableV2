@@ -47,6 +47,7 @@ import JourneyGuide from "@/pages/JourneyGuide";
 import Auth from "@/pages/Auth";
 import Wallet from "@/pages/Wallet";
 import Achievements from "@/pages/Achievements";
+import MilestoneTracker from "@/pages/MilestoneTracker";
 
 function Router() {
   const [location] = useLocation();

@@ -690,8 +690,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.getUser(userId);
       if (user) {
         await storage.updateUser(userId, {
-          xpPoints: (user.xpPoints || 0) + 50,
-          streakCount: (user.streakCount || 0) + 1,
+          naliXP: (user.naliXP || 0) + 50,
+          currentStreak: (user.currentStreak || 0) + 1,
         });
       }
 

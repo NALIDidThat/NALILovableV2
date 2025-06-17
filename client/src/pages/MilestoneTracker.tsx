@@ -39,6 +39,13 @@ interface UserActivity {
   startedAt: Date;
 }
 
+interface UserData {
+  user: {
+    id: string;
+    firstName?: string;
+  };
+}
+
 export default function MilestoneTracker() {
   const [, setLocation] = useLocation();
   
@@ -46,22 +53,24 @@ export default function MilestoneTracker() {
     queryKey: ['/api/auth/me'],
   });
 
+  const userId = (userData as any)?.user?.id;
+
   const { data: userActivity, isLoading } = useQuery({
-    queryKey: ['/api/user-activities/user', userData?.user?.id],
-    enabled: !!userData?.user?.id,
+    queryKey: ['/api/user-activities/user', userId],
+    enabled: !!userId,
   });
 
   const completeMilestoneMutation = useMutation({
     mutationFn: async (milestoneId: number) => {
       const response = await apiRequest('POST', `/api/milestones/${milestoneId}/complete`, {
-        userId: userData?.user?.id
+        userId: userId
       });
       return response.json();
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['/api/user-activities/user', userData?.user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['/api/user-activities/user', userId] });
       queryClient.invalidateQueries({ queryKey: ['/api/user/progress'] });
-      triggerHapticFeedback('success');
+      triggerHapticFeedback('impact');
     },
   });
 
@@ -96,8 +105,8 @@ export default function MilestoneTracker() {
     );
   }
 
-  const completedMilestones = userActivity.milestones?.filter(m => m.status === 'completed').length || 0;
-  const totalMilestones = userActivity.activity.totalMilestones;
+  const completedMilestones = (userActivity as any)?.milestones?.filter((m: any) => m.status === 'completed').length || 0;
+  const totalMilestones = (userActivity as any)?.activity?.totalMilestones || 0;
   const progressPercentage = (completedMilestones / totalMilestones) * 100;
 
   return (
@@ -124,8 +133,8 @@ export default function MilestoneTracker() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h1 className="text-xl font-bold mb-2">{userActivity.activity.title}</h1>
-                  <p className="text-white/90 text-sm">{userActivity.activity.description}</p>
+                  <h1 className="text-xl font-bold mb-2">{(userActivity as any)?.activity?.title}</h1>
+                  <p className="text-white/90 text-sm">{(userActivity as any)?.activity?.description}</p>
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-bold">{completedMilestones}/{totalMilestones}</div>
@@ -149,7 +158,7 @@ export default function MilestoneTracker() {
         >
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Daily Milestones</h2>
           
-          {userActivity.milestones?.map((milestone, index) => (
+          {((userActivity as any)?.milestones || []).map((milestone: any, index: number) => (
             <motion.div
               key={milestone.id}
               initial={{ opacity: 0, x: -20 }}

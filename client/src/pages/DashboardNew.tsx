@@ -239,6 +239,20 @@ export default function DashboardNew() {
               className="cursor-pointer hover:shadow-md transition-shadow"
               onClick={() => {
                 triggerHapticFeedback('light');
+                setLocation('/milestones');
+              }}
+            >
+              <CardContent className="p-4 text-center">
+                <TrendingUp className="mx-auto mb-2 text-green-600" size={32} />
+                <h3 className="font-medium text-gray-900">Track Progress</h3>
+                <p className="text-xs text-gray-600">View milestones</p>
+              </CardContent>
+            </Card>
+
+            <Card 
+              className="cursor-pointer hover:shadow-md transition-shadow"
+              onClick={() => {
+                triggerHapticFeedback('light');
                 setLocation('/invite-partner');
               }}
             >
@@ -246,6 +260,20 @@ export default function DashboardNew() {
                 <Users className="mx-auto mb-2 text-nali-secondary" size={32} />
                 <h3 className="font-medium text-gray-900">Find Partner</h3>
                 <p className="text-xs text-gray-600">Get accountability</p>
+              </CardContent>
+            </Card>
+
+            <Card 
+              className="cursor-pointer hover:shadow-md transition-shadow"
+              onClick={() => {
+                triggerHapticFeedback('light');
+                setLocation('/achievements');
+              }}
+            >
+              <CardContent className="p-4 text-center">
+                <Star className="mx-auto mb-2 text-yellow-600" size={32} />
+                <h3 className="font-medium text-gray-900">Achievements</h3>
+                <p className="text-xs text-gray-600">View rewards</p>
               </CardContent>
             </Card>
           </div>

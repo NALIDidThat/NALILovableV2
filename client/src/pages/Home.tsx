@@ -142,9 +142,7 @@ export default function Home() {
             <h1 className="text-4xl font-extrabold text-white mb-2 tracking-tight">
               NALI
             </h1>
-            <h2 className="text-xl font-semibold text-white/90 mb-3">
-              Your Growth Journey Starts Here
-            </h2>
+            <h2 className="text-xl font-semibold text-white/90 mb-3">Your Journey Starts Here...</h2>
             <p className="text-base text-white/80 leading-relaxed font-medium">
               Transform learning through gamified social impact and community accountability
             </p>
@@ -195,7 +193,6 @@ export default function Home() {
           </motion.div>
         </motion.div>
       </div>
-      
       {/* CTA Section */}
       <motion.div
         initial={{ opacity: 0, y: 30 }}

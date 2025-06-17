@@ -332,10 +332,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Check if onboarding is being completed
-      const requiredFields = ['userType', 'ageRange', 'location', 'primaryGoals', 'motivationStyle', 'preferredTime', 'challengeLevel'];
+      const requiredFields = ['firstName', 'lastName', 'email', 'ageRange'];
       const hasAllRequiredFields = requiredFields.every(field => updates[field]);
       
-      if (hasAllRequiredFields && !user.hasCompletedOnboarding) {
+      if (updates.hasCompletedOnboarding || (hasAllRequiredFields && !user.hasCompletedOnboarding)) {
         updates.hasCompletedOnboarding = true;
         updates.onboardingStep = 100;
         

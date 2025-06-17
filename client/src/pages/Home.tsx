@@ -80,18 +80,23 @@ export default function Home() {
 
   // Handle Privy authentication state changes
   useEffect(() => {
-    if (authenticated && privyUser) {
+    if (authenticated && privyUser && (existingUser || userRegistered)) {
       triggerHapticFeedback('light');
-      setLocation('/onboarding/welcome');
+      const user = existingUser || userRegistered;
+      if (user && typeof user === 'object' && 'hasCompletedOnboarding' in user && user.hasCompletedOnboarding) {
+        setLocation('/dashboard');
+      } else {
+        setLocation('/onboarding/welcome');
+      }
     }
-  }, [authenticated, privyUser, setLocation]);
+  }, [authenticated, privyUser, existingUser, userRegistered, setLocation]);
 
   const handleGetStarted = () => {
     triggerHapticFeedback('light');
     if (existingUser || userRegistered) {
       // User exists, check if they completed onboarding
       const user = existingUser || userRegistered;
-      if (user && typeof user === 'object' && 'userType' in user && 'focusArea' in user && user.userType && user.focusArea) {
+      if (user && typeof user === 'object' && 'hasCompletedOnboarding' in user && user.hasCompletedOnboarding) {
         setLocation('/dashboard');
       } else {
         setLocation('/onboarding/welcome');

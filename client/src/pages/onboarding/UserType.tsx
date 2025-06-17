@@ -20,32 +20,32 @@ export default function OnboardingUserType() {
 
   const userTypes = [
     {
-      id: 'student',
-      title: 'Student',
-      description: 'Learning and growing academically',
-      icon: <GraduationCap size={32} />,
-      color: 'bg-blue-50 border-blue-200'
-    },
-    {
-      id: 'professional',
-      title: 'Professional',
-      description: 'Working and advancing my career',
-      icon: <Briefcase size={32} />,
-      color: 'bg-green-50 border-green-200'
-    },
-    {
       id: 'teacher',
-      title: 'Educator',
-      description: 'Teaching and mentoring others',
+      title: 'Teacher/Educator',
+      description: 'Engaging students and tracking class progress with AI insights',
       icon: <BookOpen size={32} />,
       color: 'bg-purple-50 border-purple-200'
     },
     {
       id: 'parent',
       title: 'Parent/Guardian',
-      description: 'Raising and supporting family',
+      description: 'Setting family goals and celebrating milestones together',
       icon: <Users size={32} />,
       color: 'bg-orange-50 border-orange-200'
+    },
+    {
+      id: 'professional',
+      title: 'Professional',
+      description: 'Career growth and accountability with local networking',
+      icon: <Briefcase size={32} />,
+      color: 'bg-green-50 border-green-200'
+    },
+    {
+      id: 'student',
+      title: 'Student',
+      description: 'Learning and earning XP through educational challenges',
+      icon: <GraduationCap size={32} />,
+      color: 'bg-blue-50 border-blue-200'
     }
   ];
 

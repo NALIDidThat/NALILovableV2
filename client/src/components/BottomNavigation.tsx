@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
-import { Home, Target, Wallet, User, Trophy, Calendar } from "lucide-react";
+import { Home, Zap, MapPin, Trophy, User } from "lucide-react";
 import { triggerHapticFeedback } from "@/lib/telegram";
 
 interface NavItem {
@@ -11,10 +11,10 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { path: "/dashboard", icon: Home, label: "Home" },
-  { path: "/activity-selection", icon: Target, label: "Journey" },
-  { path: "/profile", icon: User, label: "Progress" },
-  { path: "/wallet", icon: Wallet, label: "Rewards" },
+  { path: "/dashboard", icon: Home, label: "Dashboard" },
+  { path: "/activity-selection", icon: Zap, label: "XP Challenges" },
+  { path: "/profile", icon: MapPin, label: "Local Node" },
+  { path: "/insights", icon: Trophy, label: "Achievements" },
 ];
 
 export default function BottomNavigation() {

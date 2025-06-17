@@ -49,7 +49,7 @@ export default function OnboardingComplete() {
       keysToRemove.forEach(key => localStorage.removeItem(key));
       
       triggerHapticFeedback('selection');
-      setLocation('/activity-selection');
+      setLocation('/dashboard');
     },
     onError: (error) => {
       console.error('Profile update failed:', error);
@@ -249,7 +249,7 @@ export default function OnboardingComplete() {
               disabled={isSubmitting}
               className="w-full h-12 text-lg bg-nali-primary text-white hover:bg-nali-primary/90 font-bold shadow-lg transition-all duration-200 hover:shadow-xl"
             >
-              {isSubmitting ? 'Setting up your profile...' : 'Choose My First Activity'}
+              {isSubmitting ? 'Setting up your profile...' : 'Enter NALI Dashboard'}
             </Button>
           </motion.div>
           

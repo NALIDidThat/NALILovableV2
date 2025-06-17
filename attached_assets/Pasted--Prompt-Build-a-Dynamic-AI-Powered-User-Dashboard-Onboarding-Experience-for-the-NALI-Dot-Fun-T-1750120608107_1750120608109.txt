@@ -1,0 +1,150 @@
+🧠 Prompt: Build a Dynamic, AI-Powered User Dashboard & Onboarding Experience for the NALI Dot Fun Telegram Mini-App
+💡 Overview
+We are building a personalised profile dashboard and onboarding flow for the NALI Dot Fun ecosystem—designed for teachers, professionals, and parents. This Telegram mini-app should feel like a friendly AI-powered assistant that learns from your input and makes smart suggestions based on goals, location, XP levels, node activity, and life context.
+
+The design should prioritise:
+
+Instant clarity of purpose
+
+Minimalist, vertical-first navigation
+
+Gamified engagement
+
+Context-aware AI prompts
+
+Progress-tracking and XP rewards
+
+Local community node integration
+
+🧭 Features to Include:
+👋 Onboarding Flow (Segmented Per Role)
+Role Selection:
+
+Teacher / Parent / Professional
+
+Basic Setup:
+
+Name, Telegram Handle
+
+Location (postcode or school/community centre)
+
+Connect to nearest verified node (school/library/community hub)
+
+Interests (Education, Career Growth, Mental Health, Local Events, Parent-Child Activities, etc.)
+
+AI Agent Activation:
+
+“Meet NALI AI” intro (mini-carousel or chat-style walkthrough)
+
+Ask: “What’s one goal you want to achieve this month?” (input stored for tracking)
+
+XP Introduction:
+
+Visual bar: "Complete activities to earn XP and unlock local perks"
+
+Explain: XP = access to spaces, NFTs, community rewards
+
+🧑‍💻 User Profile Page Structure
+Each role gets a personalised Profile Dashboard with core sections:
+
+🏠 Home/Profile Page [AI-Driven Dashboard]
+Welcome message + Today’s AI suggestion
+
+“Hey [Name], based on your activity, here’s a suggested challenge for today…”
+
+"You've unlocked 20 XP this week—keep it up! 🔥"
+
+Current Goal Progress (slider/timeline)
+
+XP Progress & Upcoming Perk
+
+Latest Node Activity Feed (Local)
+
+Quick Actions:
+
+🔁 Switch role
+
+🎯 Add new goal
+
+🧠 Ask NALI AI a question
+
+📍 Update local node
+
+🎓 For Teachers
+“My Classes” section – connect students, assign XP challenges
+
+“Recommended Activities” – AI suggests ways to boost student engagement
+
+“Teacher Tools” – upload class goals, track impact via XP
+
+“Student Shoutouts” – AI auto-highlights top student progress
+
+👨‍👩‍👧 For Parents
+“Family Goals” – set activities with your child (e.g., read together, explore science, visit a library)
+
+“NALI’s Parent Tips” – AI sends weekly parenting tips based on your preferences (e.g., communication, behaviour, routine)
+
+“Celebrate Milestones” – AI suggests when to send a "congrats" badge or parent-child achievement NFT
+
+💼 For Professionals
+“Career Tracker” – set and track job/career/life goals
+
+“Suggested Growth Tasks” – AI recommends learning paths, local events, or networking opportunities
+
+“Professional Challenges” – link accountability partner, log daily habits
+
+🤖 AI Assistant Behaviour
+Your embedded NALI A.I. should:
+
+Make context-aware suggestions based on user progress, local node activity, or time of day.
+
+“It’s Sunday—great time to prep for the week. Want to set 1 goal now?”
+
+Track tone and consistency over time. If a user often interacts late at night, recommend low-effort habits.
+
+Celebrate wins and gently nudge during inactivity:
+
+“🎉 You’ve stayed consistent for 3 days—want to claim your NFT badge?”
+
+“Hey, I noticed it’s been a while—ready to jump back in?”
+
+🧩 Navigation Flow (Minimal, Intuitive)
+Main Menu Tabs (Telegram mini-app):
+
+🏠 Dashboard
+
+📚 XP Challenges
+
+🌍 Local Node
+
+🎖️ Achievements
+
+⚙️ Settings / Switch Role
+
+All AI suggestions appear in dashboard and XP tab, not as standalone chat.
+
+Progress visuals (XP bar, goal streaks) use emojis, color badges, and subtle animations.
+
+🌱 Personalisation Logic for AI Suggestions
+AI should suggest based on:
+
+🎯 Goal categories selected during onboarding
+
+📍 User’s connected node (school/community center)
+
+📅 Time since last login
+
+⚡ XP activity level (low = beginner nudge, high = advanced tip)
+
+📊 Milestone streaks (celebrate every 3, 7, 14-day effort)
+
+🛠 Developer/Builder Notes
+Telegram mini-app must:
+
+Store user data securely via Telegram's user ID
+
+Use local storage/session to retain choices
+
+Sync with backend for XP/NFT/Node activity
+
+Enable one-click AI feedback loop (like “👎” or “more like this” on AI suggestions)

@@ -38,6 +38,7 @@ import ChallengeLevel from "@/pages/onboarding/ChallengeLevel";
 import WalletSetup from "@/pages/onboarding/WalletSetup";
 import OnboardingComplete from "@/pages/onboarding/Complete";
 import ActivitySelection from "@/pages/ActivitySelection";
+import XPChallenges from "@/pages/XPChallenges";
 import JourneyGuide from "@/pages/JourneyGuide";
 import Auth from "@/pages/Auth";
 import Wallet from "@/pages/Wallet";

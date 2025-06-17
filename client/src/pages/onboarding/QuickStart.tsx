@@ -136,7 +136,7 @@ export default function QuickStart() {
                   }`}
                   onClick={() => handleGoalToggle(goal.id)}
                 >
-                  <CardContent className="p-4 text-center">
+                  <CardContent className="p-4 text-center bg-[#ffffff]">
                     <goal.icon className="mx-auto mb-2 text-gray-700" size={24} />
                     <p className="text-sm font-medium text-gray-900">{goal.label}</p>
                   </CardContent>

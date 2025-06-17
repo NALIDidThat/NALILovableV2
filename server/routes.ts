@@ -155,6 +155,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         level: level || 1,
       });
 
+      // Award the "Complete Onboarding" achievement (ID 1) to new users
+      try {
+        await storage.awardAchievement(newUser.id, 1);
+      } catch (error) {
+        console.error("Failed to award onboarding achievement:", error);
+        // Don't fail the signup if achievement award fails
+      }
+
       res.json({ user: newUser, message: "Account created successfully" });
     } catch (error) {
       console.error("Telegram signup error:", error);

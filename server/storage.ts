@@ -8,6 +8,8 @@ import {
   milestoneCompletions,
   partnershipInvitations,
   partnerships,
+  achievements,
+  userAchievements,
   type User,
   type InsertUser,
   type UpsertUser,
@@ -27,6 +29,10 @@ import {
   type InsertPartnershipInvitation,
   type Partnership,
   type InsertPartnership,
+  type Achievement,
+  type InsertAchievement,
+  type UserAchievement,
+  type InsertUserAchievement,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, or } from "drizzle-orm";
@@ -75,6 +81,15 @@ export interface IStorage {
   updatePartnership(id: number, updates: Partial<Partnership>): Promise<Partnership | undefined>;
   updateUserLastActivity(userId: string): Promise<void>;
   updateUserTelegramActivity(userId: string): Promise<void>;
+
+  // Achievement operations
+  getAchievement(id: number): Promise<Achievement | undefined>;
+  getAllAchievements(): Promise<Achievement[]>;
+  createAchievement(achievement: InsertAchievement): Promise<Achievement>;
+  getUserAchievements(userId: string): Promise<UserAchievement[]>;
+  getUserUnclaimedAchievements(userId: string): Promise<UserAchievement[]>;
+  awardAchievement(userId: string, achievementId: number): Promise<UserAchievement>;
+  claimAchievement(userAchievementId: number): Promise<UserAchievement | undefined>;
 
   // Personalization and insights
   generatePersonalizedInsights(userId: string): Promise<any>;
@@ -1058,6 +1073,61 @@ export class DatabaseStorage implements IStorage {
         // Activity might already exist, continue
       }
     }
+  }
+
+  // Achievement operations
+  async getAchievement(id: number): Promise<Achievement | undefined> {
+    const [achievement] = await db.select().from(achievements).where(eq(achievements.id, id));
+    return achievement || undefined;
+  }
+
+  async getAllAchievements(): Promise<Achievement[]> {
+    return await db.select().from(achievements).where(eq(achievements.isActive, true));
+  }
+
+  async createAchievement(achievementData: InsertAchievement): Promise<Achievement> {
+    const [achievement] = await db.insert(achievements).values(achievementData).returning();
+    return achievement;
+  }
+
+  async getUserAchievements(userId: string): Promise<UserAchievement[]> {
+    return await db.select().from(userAchievements).where(eq(userAchievements.userId, userId));
+  }
+
+  async getUserUnclaimedAchievements(userId: string): Promise<UserAchievement[]> {
+    return await db.select().from(userAchievements)
+      .where(and(eq(userAchievements.userId, userId), eq(userAchievements.claimed, false)));
+  }
+
+  async awardAchievement(userId: string, achievementId: number): Promise<UserAchievement> {
+    const [userAchievement] = await db.insert(userAchievements)
+      .values({ userId, achievementId, claimed: false })
+      .returning();
+    return userAchievement;
+  }
+
+  async claimAchievement(userAchievementId: number): Promise<UserAchievement | undefined> {
+    const [userAchievement] = await db.update(userAchievements)
+      .set({ claimed: true, claimedAt: new Date() })
+      .where(eq(userAchievements.id, userAchievementId))
+      .returning();
+    
+    if (userAchievement) {
+      // Get the achievement details to know how much XP to award
+      const achievement = await this.getAchievement(userAchievement.achievementId);
+      if (achievement) {
+        // Get current user XP and update it
+        const user = await this.getUser(userAchievement.userId);
+        if (user) {
+          const newXP = (user.naliXP || 0) + achievement.xpReward;
+          await db.update(users)
+            .set({ naliXP: newXP })
+            .where(eq(users.id, userAchievement.userId));
+        }
+      }
+    }
+    
+    return userAchievement || undefined;
   }
 
   async generatePersonalizedInsights(userId: string): Promise<any> {

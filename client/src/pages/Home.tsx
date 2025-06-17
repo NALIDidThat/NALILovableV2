@@ -143,9 +143,7 @@ export default function Home() {
               NALI
             </h1>
             <h2 className="text-xl font-semibold text-white/90 mb-3">Your Journey Starts Here...</h2>
-            <p className="text-base text-white/80 leading-relaxed font-medium">
-              Transform learning through gamified social impact and community accountability
-            </p>
+            <p className="text-base text-white/80 leading-relaxed font-medium">The World's First Educational App/Ecosystem, Built For Social Impact</p>
           </motion.div>
           
           {/* Feature Highlights */}

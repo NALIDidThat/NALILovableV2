@@ -192,55 +192,36 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Custom Header */}
-      <div className="px-6 pt-6 pb-4">
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white px-6 pt-6 pb-4">
         <div className="flex items-center justify-between mb-6">
-          <div>
-            <p className="text-gray-500 text-sm">Hello,</p>
-            <h1 className="text-xl font-semibold text-gray-900">{userName}</h1>
-          </div>
-          <div className="flex items-center space-x-3">
-            <Button variant="ghost" size="sm" className="p-2">
-              <Settings size={20} className="text-gray-600" />
-            </Button>
-            <Button variant="ghost" size="sm" className="p-2">
-              <Bell size={20} className="text-gray-600" />
-            </Button>
-            <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
-              {getRoleIcon(userType)}
-            </div>
+          <Button variant="ghost" size="sm" className="p-2">
+            <Settings size={24} className="text-gray-800" />
+          </Button>
+          <div className="w-12 h-12 rounded-full overflow-hidden">
+            <img 
+              src="https://images.unsplash.com/photo-1494790108755-2616b612b786?w=48&h=48&fit=crop&crop=face" 
+              alt="Profile"
+              className="w-full h-full object-cover"
+            />
           </div>
         </div>
-
-        {/* Hero Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="mb-8"
-        >
-          <div className="flex items-center space-x-2 mb-2">
-            <h2 className="text-2xl text-gray-600">Let's Achieve</h2>
-            <GraduationCap className="text-nali-primary" size={28} />
-          </div>
-          <h2 className="text-2xl font-bold text-gray-900">Something Great</h2>
-        </motion.div>
 
         {/* Search Bar */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1, duration: 0.4 }}
+          transition={{ duration: 0.4 }}
           className="relative mb-6"
         >
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
             <input
               type="text"
-              placeholder="Search for goals or activities"
-              className="w-full pl-10 pr-4 py-3 bg-gray-50 rounded-xl border-none focus:outline-none focus:ring-2 focus:ring-nali-primary/20"
+              placeholder="Search a course..."
+              className="w-full pl-4 pr-12 py-4 bg-gray-50 rounded-2xl border-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-gray-600"
             />
+            <Search className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
           </div>
         </motion.div>
       </div>
@@ -250,14 +231,19 @@ export default function Dashboard() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.4 }}
-          className="mb-6"
+          transition={{ delay: 0.1, duration: 0.4 }}
+          className="mb-8"
         >
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Focus Areas</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-bold text-gray-900">Categories</h3>
+            <Button variant="ghost" size="sm" className="text-blue-500 font-medium">
+              See all
+            </Button>
+          </div>
           <div className="flex space-x-3 overflow-x-auto pb-2">
             {[
               { name: 'Learning', active: true },
-              { name: 'Career Growth', active: false },
+              { name: 'Career', active: false },
               { name: 'Wellness', active: false },
               { name: 'Social', active: false }
             ].map((category, index) => (
@@ -265,11 +251,11 @@ export default function Dashboard() {
                 key={category.name}
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 + index * 0.05, duration: 0.3 }}
+                transition={{ delay: 0.2 + index * 0.05, duration: 0.3 }}
                 className={`px-6 py-3 rounded-full whitespace-nowrap font-medium transition-all duration-200 ${
                   category.active
-                    ? 'bg-gray-900 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    ? 'bg-blue-600 text-white shadow-lg'
+                    : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
                 }`}
               >
                 {category.name}
@@ -278,147 +264,134 @@ export default function Dashboard() {
           </div>
         </motion.div>
 
-        {/* Featured Activity */}
+        {/* Trending Activities */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.4 }}
-          className="mb-6"
+          transition={{ delay: 0.3, duration: 0.4 }}
+          className="mb-8"
         >
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">Recommended Activities</h3>
-            <Button variant="ghost" size="sm" className="text-gray-500">
-              See All
+            <h3 className="text-xl font-bold text-gray-900">Trending Activities</h3>
+            <Button variant="ghost" size="sm" className="text-blue-500 font-medium">
+              See all
             </Button>
           </div>
 
-          <div className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
-            <div className="flex items-start space-x-4">
-              <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl flex items-center justify-center">
-                <BookOpen className="text-blue-600" size={32} />
-              </div>
-              <div className="flex-1">
-                <h4 className="font-semibold text-gray-900 mb-1">
-                  {userType === 'teacher' ? 'Student Engagement Workshop' : 
-                   userType === 'parent' ? 'Family Learning Time' :
-                   userType === 'professional' ? 'Leadership Development' : 
-                   'Study Skills Mastery'}
-                </h4>
-                <p className="text-sm text-gray-600 mb-2">
-                  By NALI AI Coach
-                </p>
-                <div className="flex items-center space-x-3 mb-3">
-                  <div className="flex items-center space-x-1">
-                    <Star className="text-yellow-400 fill-current" size={14} />
-                    <span className="text-sm text-gray-600">4.8</span>
-                  </div>
-                  <span className="flex items-center space-x-1 text-sm text-nali-secondary">
-                    <Zap size={14} />
-                    <span>50 XP</span>
-                  </span>
-                </div>
-                <Button size="sm" className="bg-gray-900 text-white hover:bg-gray-800">
-                  Start Now
-                </Button>
-              </div>
-            </div>
+          <div className="flex space-x-4 overflow-x-auto pb-2">
+            {[
+              { icon: '📚', color: 'bg-orange-100', name: 'Study Focus' },
+              { icon: '💼', color: 'bg-red-100', name: 'Career Skills' },
+              { icon: '🎯', color: 'bg-blue-100', name: 'Goal Setting' },
+              { icon: '💡', color: 'bg-yellow-100', name: 'Innovation' },
+              { icon: '🤝', color: 'bg-green-100', name: 'Teamwork' }
+            ].map((item, index) => (
+              <motion.div
+                key={item.name}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.4 + index * 0.1, duration: 0.3 }}
+                className={`flex-shrink-0 w-16 h-16 ${item.color} rounded-2xl flex items-center justify-center cursor-pointer hover:scale-105 transition-transform duration-200`}
+              >
+                <span className="text-2xl">{item.icon}</span>
+              </motion.div>
+            ))}
           </div>
         </motion.div>
 
-        {/* Your Schedule */}
+        {/* Featured Activities */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5, duration: 0.4 }}
-          className="mb-6"
+          className="mb-8"
         >
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Your Schedule</h3>
-          <p className="text-sm text-gray-500 mb-4">Next sessions</p>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-bold text-gray-900">Featured Activities</h3>
+            <Button variant="ghost" size="sm" className="text-blue-500 font-medium">
+              See all
+            </Button>
+          </div>
 
-          <div className="space-y-3">
-            <div className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
-              <div className="flex items-center justify-between">
-                <div className="flex-1">
-                  <h4 className="font-semibold text-gray-900 mb-1">
-                    {userType === 'teacher' ? 'Classroom Management' : 
-                     userType === 'parent' ? 'Family Reading Time' :
-                     userType === 'professional' ? 'Leadership Skills' : 
-                     'Study Techniques'}
-                  </h4>
-                  <p className="text-sm text-gray-600 mb-2">
-                    {userType === 'teacher' ? 'Chapter 4: Student Engagement' : 
-                     userType === 'parent' ? 'Building Reading Habits' :
-                     userType === 'professional' ? 'Team Communication' : 
-                     'Chapter 3: Memory Techniques'}
-                  </p>
-                  <div className="flex items-center space-x-3">
-                    <span className="text-sm text-gray-500">Today 3:00 PM</span>
-                    <div className="flex items-center space-x-1">
-                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                      <span className="text-sm text-gray-500">Available</span>
-                    </div>
-                  </div>
+          <div className="grid grid-cols-2 gap-4">
+            {[
+              {
+                title: userType === 'teacher' ? 'Student Engagement' : 
+                       userType === 'parent' ? 'Family Time' :
+                       userType === 'professional' ? 'Leadership Skills' : 
+                       'Study Mastery',
+                subtitle: userType === 'teacher' ? 'Classroom' : 
+                          userType === 'parent' ? 'Parenting' :
+                          userType === 'professional' ? 'Management' : 
+                          'Learning',
+                price: '$49.50',
+                icon: '📚',
+                color: 'bg-orange-100'
+              },
+              {
+                title: 'Goal Achievement',
+                subtitle: 'In 30 Days',
+                price: '$59.50', 
+                icon: '🎯',
+                color: 'bg-blue-100'
+              }
+            ].map((course, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.6 + index * 0.1, duration: 0.3 }}
+                className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100"
+              >
+                <div className={`w-12 h-12 ${course.color} rounded-xl flex items-center justify-center mb-3`}>
+                  <span className="text-xl">{course.icon}</span>
                 </div>
-                <div className="w-12 h-12 bg-gray-900 rounded-xl flex items-center justify-center">
-                  <BookOpen className="text-white" size={20} />
+                <h4 className="font-bold text-gray-900 mb-1 text-sm">{course.title}</h4>
+                <p className="text-gray-500 text-xs mb-4">{course.subtitle}</p>
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-gray-900">{course.price}</span>
+                  <Button variant="ghost" size="sm" className="p-1">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-gray-400">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </Button>
                 </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
-              <div className="flex items-center justify-between">
-                <div className="flex-1">
-                  <h4 className="font-semibold text-gray-900 mb-1">Accountability Check-in</h4>
-                  <p className="text-sm text-gray-600 mb-2">Weekly progress review with partner</p>
-                  <div className="flex items-center space-x-3">
-                    <span className="text-sm text-gray-500">Tomorrow 6:00 PM</span>
-                    <div className="flex items-center space-x-1">
-                      <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                      <span className="text-sm text-gray-500">Scheduled</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                  <Users className="text-blue-600" size={20} />
-                </div>
-              </div>
-            </div>
+              </motion.div>
+            ))}
           </div>
         </motion.div>
 
-        {/* Progress Overview */}
+        {/* Current Progress */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.4 }}
-          className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-xl p-6 mb-6 text-white"
+          transition={{ delay: 0.7, duration: 0.4 }}
+          className="mb-8"
         >
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold">Progress This Week</h3>
-            <Award className="text-yellow-400" size={24} />
-          </div>
+          <h3 className="text-xl font-bold text-gray-900 mb-4">Your Progress</h3>
           
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <p className="text-2xl font-bold">{mockProgress.weeklyXP}</p>
-              <p className="text-gray-300 text-sm">XP Earned</p>
+          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h4 className="font-bold text-gray-900">Level {mockProgress.level}</h4>
+                <p className="text-gray-500 text-sm">Keep going to reach Level {mockProgress.level + 1}</p>
+              </div>
+              <div className="text-right">
+                <p className="font-bold text-blue-600">{mockProgress.currentXP} XP</p>
+                <p className="text-gray-500 text-sm">{mockProgress.nextMilestone - mockProgress.currentXP} XP to next level</p>
+              </div>
             </div>
-            <div>
-              <p className="text-2xl font-bold">{mockProgress.streak}</p>
-              <p className="text-gray-300 text-sm">Day Streak</p>
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <div className="flex justify-between text-sm mb-2">
-              <span>Level {mockProgress.level} Progress</span>
-              <span>{mockProgress.currentXP}/{mockProgress.nextMilestone}</span>
-            </div>
-            <div className="bg-gray-700 rounded-full h-2">
+            
+            <div className="w-full bg-gray-200 rounded-full h-3 mb-4">
               <div 
-                className="bg-gradient-to-r from-yellow-400 to-orange-400 h-2 rounded-full"
+                className="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full transition-all duration-500"
                 style={{ width: `${(mockProgress.currentXP / mockProgress.nextMilestone) * 100}%` }}
               />
+            </div>
+            
+            <div className="flex justify-between text-sm text-gray-500">
+              <span>{mockProgress.streak} day streak</span>
+              <span>{mockProgress.weeklyXP} XP this week</span>
             </div>
           </div>
         </motion.div>

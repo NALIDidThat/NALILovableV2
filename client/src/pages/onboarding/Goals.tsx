@@ -80,76 +80,166 @@ export default function Goals() {
       <div className="max-w-md mx-auto">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, x: -20 }}
+          initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
+          transition={{ 
+            duration: 0.6,
+            type: "spring",
+            stiffness: 120,
+            damping: 20
+          }}
           className="flex items-center mb-8"
         >
-          <button onClick={handleBack} className="p-2 -ml-2 rounded-lg hover:bg-gray-100">
+          <motion.button 
+            onClick={handleBack} 
+            className="p-2 -ml-2 rounded-lg hover:bg-gray-100 transition-colors duration-200"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
             <ArrowLeft className="text-gray-600" size={24} />
-          </button>
-          <h1 className="text-2xl font-bold text-gray-900 ml-4">Your Goals</h1>
+          </motion.button>
+          <motion.h1 
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
+            className="text-2xl font-bold text-gray-900 ml-4"
+          >
+            Your Goals
+          </motion.h1>
         </motion.div>
 
         {/* Progress indicator */}
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: -30 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ 
+            delay: 0.1, 
+            duration: 0.6,
+            type: "spring",
+            stiffness: 100,
+            damping: 20
+          }}
           className="flex justify-center mb-8"
         >
           <div className="flex space-x-2">
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-            <div className="w-8 h-2 bg-gray-200 rounded-full"></div>
-            <div className="w-8 h-2 bg-nali-secondary rounded-full shadow-lg"></div>
+            {[0, 1, 2, 3, 4].map((index) => (
+              <motion.div
+                key={index}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ 
+                  delay: 0.3 + index * 0.08, 
+                  duration: 0.5,
+                  ease: "easeOut"
+                }}
+                className={`w-8 h-2 rounded-full ${
+                  index === 4 ? 'bg-nali-secondary shadow-lg' : 'bg-gray-200'
+                }`}
+              />
+            ))}
           </div>
         </motion.div>
 
         {/* Question */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
+          initial={{ opacity: 0, y: 30, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ 
+            delay: 0.4, 
+            duration: 0.6,
+            type: "spring",
+            stiffness: 120,
+            damping: 25
+          }}
           className="text-center mb-8"
         >
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">What are your main goals?</h2>
-          <p className="text-gray-600">Select all that apply - we'll personalize your experience</p>
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6, duration: 0.5 }}
+            className="text-xl font-semibold text-gray-900 mb-2"
+          >
+            What are your main goals?
+          </motion.h2>
+          <motion.p 
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8, duration: 0.5 }}
+            className="text-gray-600"
+          >
+            Select all that apply - we'll personalize your experience
+          </motion.p>
         </motion.div>
 
         {/* Options */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1, duration: 0.5 }}
           className="space-y-3 mb-8"
         >
           {goals.map((goal, index) => (
             <motion.button
               key={goal.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 * (index + 3) }}
+              initial={{ opacity: 0, x: -50, scale: 0.9 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{ 
+                delay: 1.1 + index * 0.1, 
+                duration: 0.6,
+                type: "spring",
+                stiffness: 120,
+                damping: 20
+              }}
+              whileHover={{ 
+                scale: 1.02, 
+                y: -3,
+                boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
+                transition: { duration: 0.2 }
+              }}
+              whileTap={{ 
+                scale: 0.98,
+                transition: { duration: 0.1 }
+              }}
               onClick={() => toggleGoal(goal.id)}
-              className={`w-full p-4 rounded-xl border-2 text-left transition-all duration-200 hover:scale-105 ${
+              className={`w-full p-4 rounded-xl border-2 text-left transition-all duration-300 ${
                 selectedGoals.includes(goal.id) 
-                  ? 'border-nali-primary bg-nali-primary/10' 
-                  : 'border-gray-200 bg-gray-50 hover:border-nali-primary hover:bg-gray-100'
+                  ? 'border-nali-primary bg-nali-primary/10 shadow-lg' 
+                  : 'border-gray-200 bg-white hover:border-nali-primary hover:bg-gray-50 shadow-sm'
               }`}
             >
               <div className="flex items-center space-x-4">
-                <div className={`${selectedGoals.includes(goal.id) ? 'text-nali-primary' : 'text-nali-secondary'}`}>
+                <motion.div 
+                  className={`${selectedGoals.includes(goal.id) ? 'text-nali-primary' : 'text-nali-secondary'}`}
+                  initial={{ scale: 0, rotate: -90 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ 
+                    delay: 1.2 + index * 0.1, 
+                    duration: 0.5,
+                    type: "spring",
+                    stiffness: 150
+                  }}
+                >
                   {goal.icon}
-                </div>
-                <div>
+                </motion.div>
+                <div className="flex-1">
                   <h3 className="font-semibold text-gray-900">{goal.title}</h3>
                   <p className="text-sm text-gray-600">{goal.description}</p>
                 </div>
                 {selectedGoals.includes(goal.id) && (
-                  <div className="ml-auto">
+                  <motion.div 
+                    className="ml-auto"
+                    initial={{ scale: 0, rotate: -180 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ 
+                      duration: 0.4,
+                      type: "spring",
+                      stiffness: 200
+                    }}
+                  >
                     <div className="w-6 h-6 bg-nali-primary rounded-full flex items-center justify-center shadow-lg">
                       <span className="text-white text-sm">✓</span>
                     </div>
-                  </div>
+                  </motion.div>
                 )}
               </div>
             </motion.button>
@@ -158,21 +248,35 @@ export default function Goals() {
 
         {/* Continue button */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8 }}
+          initial={{ opacity: 0, y: 30, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ 
+            delay: 1.8, 
+            duration: 0.7,
+            type: "spring",
+            stiffness: 100,
+            damping: 20
+          }}
         >
-          <button
+          <motion.button
             onClick={handleNext}
             disabled={selectedGoals.length === 0}
-            className={`w-full h-12 text-lg rounded-xl transition-all duration-200 font-bold shadow-lg ${
+            whileHover={selectedGoals.length > 0 ? { 
+              scale: 1.02,
+              transition: { duration: 0.2 }
+            } : {}}
+            whileTap={selectedGoals.length > 0 ? { 
+              scale: 0.98,
+              transition: { duration: 0.1 }
+            } : {}}
+            className={`w-full h-12 text-lg rounded-xl transition-all duration-300 font-bold shadow-lg ${
               selectedGoals.length > 0
-                ? 'bg-nali-primary text-white hover:bg-nali-primary/90'
+                ? 'bg-nali-primary text-white hover:bg-nali-primary/90 hover:shadow-xl'
                 : 'bg-gray-300 text-gray-500 cursor-not-allowed'
             }`}
           >
             Continue {selectedGoals.length > 0 && `(${selectedGoals.length} selected)`}
-          </button>
+          </motion.button>
         </motion.div>
       </div>
     </div>

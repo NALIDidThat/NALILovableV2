@@ -81,7 +81,8 @@ export default function DashboardNew() {
   // Claim achievement mutation
   const claimMutation = useMutation({
     mutationFn: async (achievementId: number) => {
-      return apiRequest('POST', `/api/achievements/${achievementId}/claim`);
+      const response = await apiRequest('POST', `/api/achievements/${achievementId}/claim`);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/users', userData?.id, 'achievements'] });

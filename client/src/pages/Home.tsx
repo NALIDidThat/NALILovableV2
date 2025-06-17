@@ -28,7 +28,7 @@ export default function Home() {
   const registerMutation = useMutation({
     mutationFn: async (userData: any) => {
       const response = await apiRequest('POST', '/api/auth/telegram-signup', userData);
-      return response;
+      return response.json();
     },
     onSuccess: (data) => {
       setUserRegistered(true);

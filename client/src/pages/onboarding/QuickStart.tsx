@@ -33,7 +33,7 @@ export default function QuickStart() {
   const updateProfileMutation = useMutation({
     mutationFn: async (data: any) => {
       const response = await apiRequest('PATCH', '/api/auth/update-profile', data);
-      return response;
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
@@ -203,7 +203,7 @@ export default function QuickStart() {
             className="mb-8"
           >
             <Card className="bg-gradient-to-r from-nali-primary/10 to-nali-secondary/10 border-nali-primary/20">
-              <CardHeader className="pb-3">
+              <CardHeader className="flex flex-col space-y-1.5 p-6 pb-3 bg-[#ffffff]">
                 <CardTitle className="text-lg flex items-center">
                   <Sparkles className="mr-2 text-nali-primary" size={20} />
                   Your Personalized Experience

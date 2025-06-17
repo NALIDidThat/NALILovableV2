@@ -37,14 +37,12 @@ export default function Welcome() {
       <div className="max-w-md mx-auto">
         {/* Progress indicator */}
         <motion.div
-          initial={{ opacity: 0, y: -30 }}
+          initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ 
-            delay: 0.1, 
-            duration: 0.8, 
-            type: "spring", 
-            stiffness: 100, 
-            damping: 20 
+            delay: 0.05, 
+            duration: 0.4, 
+            ease: "easeOut"
           }}
           className="flex justify-center mb-8 mt-8"
         >
@@ -55,8 +53,8 @@ export default function Welcome() {
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ 
-                  delay: 0.2 + index * 0.1, 
-                  duration: 0.6,
+                  delay: 0.1 + index * 0.05, 
+                  duration: 0.3,
                   ease: "easeOut"
                 }}
                 className={`w-8 h-2 rounded-full shadow-lg ${
@@ -69,43 +67,39 @@ export default function Welcome() {
 
         {/* Welcome content */}
         <motion.div
-          initial={{ opacity: 0, y: 40, scale: 0.95 }}
+          initial={{ opacity: 0, y: 20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ 
-            delay: 0.3, 
-            duration: 0.8, 
-            type: "spring",
-            stiffness: 120,
-            damping: 25
+            delay: 0.15, 
+            duration: 0.4, 
+            ease: "easeOut"
           }}
           className="text-center mb-8"
         >
           <motion.div 
             className="mb-6"
-            initial={{ scale: 0, rotate: -180 }}
+            initial={{ scale: 0, rotate: -90 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ 
-              delay: 0.5, 
-              duration: 1,
-              type: "spring",
-              stiffness: 100,
-              damping: 15
+              delay: 0.2, 
+              duration: 0.5,
+              ease: "easeOut"
             }}
           >
             <Target className="text-nali-primary mx-auto mb-4" size={60} />
           </motion.div>
           <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 0.6, ease: "easeOut" }}
+            transition={{ delay: 0.25, duration: 0.3, ease: "easeOut" }}
             className="text-3xl font-bold text-gray-900 mb-4"
           >
             Welcome to NALI
           </motion.h1>
           <motion.p 
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.9, duration: 0.6, ease: "easeOut" }}
+            transition={{ delay: 0.3, duration: 0.3, ease: "easeOut" }}
             className="text-gray-600 text-lg leading-relaxed"
           >
             Your personal accountability platform that helps you achieve goals through community support and meaningful connections.
@@ -116,7 +110,7 @@ export default function Welcome() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.1, duration: 0.6 }}
+          transition={{ delay: 0.35, duration: 0.3 }}
           className="space-y-4 mb-8"
         >
           {[
@@ -126,19 +120,17 @@ export default function Welcome() {
           ].map((feature, index) => (
             <motion.div
               key={index}
-              initial={{ opacity: 0, x: -30, scale: 0.95 }}
+              initial={{ opacity: 0, x: -20, scale: 0.98 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               transition={{ 
-                delay: 1.2 + index * 0.15, 
-                duration: 0.7,
-                type: "spring",
-                stiffness: 120,
-                damping: 20
+                delay: 0.4 + index * 0.08, 
+                duration: 0.3,
+                ease: "easeOut"
               }}
               whileHover={{ 
                 scale: 1.02, 
                 y: -2,
-                transition: { duration: 0.2 }
+                transition: { duration: 0.15 }
               }}
               className="flex items-center space-x-4 bg-white/70 backdrop-blur-sm rounded-xl p-4 border border-white/40 shadow-sm cursor-pointer"
             >
@@ -146,10 +138,9 @@ export default function Welcome() {
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ 
-                  delay: 1.3 + index * 0.15, 
-                  duration: 0.5,
-                  type: "spring",
-                  stiffness: 150
+                  delay: 0.42 + index * 0.08, 
+                  duration: 0.25,
+                  ease: "easeOut"
                 }}
               >
                 <feature.icon className={`${feature.color} flex-shrink-0`} size={24} />
@@ -164,29 +155,27 @@ export default function Welcome() {
 
         {/* CTA */}
         <motion.div
-          initial={{ opacity: 0, y: 30, scale: 0.9 }}
+          initial={{ opacity: 0, y: 20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ 
-            delay: 1.8, 
-            duration: 0.7,
-            type: "spring",
-            stiffness: 100,
-            damping: 20
+            delay: 0.65, 
+            duration: 0.3,
+            ease: "easeOut"
           }}
         >
           <motion.div
             whileHover={{ 
-              scale: 1.02,
-              transition: { duration: 0.2 }
+              scale: 1.01,
+              transition: { duration: 0.1 }
             }}
             whileTap={{ 
-              scale: 0.98,
-              transition: { duration: 0.1 }
+              scale: 0.99,
+              transition: { duration: 0.05 }
             }}
           >
             <Button 
               onClick={handleStart}
-              className="w-full h-12 text-lg bg-nali-primary text-white hover:bg-nali-primary/90 font-bold shadow-lg transition-all duration-300"
+              className="w-full h-12 text-lg bg-nali-primary text-white hover:bg-nali-primary/90 font-bold shadow-lg transition-all duration-200"
             >
               Let's Get Started
             </Button>
@@ -194,7 +183,7 @@ export default function Welcome() {
           <motion.p 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 2, duration: 0.5 }}
+            transition={{ delay: 0.7, duration: 0.25 }}
             className="text-xs text-gray-500 text-center mt-3"
           >
             Takes 2-3 minutes to personalize your experience

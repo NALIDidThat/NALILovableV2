@@ -54,28 +54,26 @@ export default function OnboardingUserType() {
       <div className="max-w-md mx-auto">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, x: -30 }}
+          initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ 
-            duration: 0.6,
-            type: "spring",
-            stiffness: 120,
-            damping: 20
+            duration: 0.3,
+            ease: "easeOut"
           }}
           className="flex items-center mb-8"
         >
           <motion.button 
             onClick={handleBack} 
-            className="p-2 -ml-2 rounded-lg hover:bg-gray-100 transition-colors duration-200"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+            className="p-2 -ml-2 rounded-lg hover:bg-gray-100 transition-colors duration-150"
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
           >
             <ArrowLeft className="text-gray-600" size={24} />
           </motion.button>
           <motion.h1 
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 15 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
+            transition={{ delay: 0.1, duration: 0.25 }}
             className="text-2xl font-bold text-gray-900 ml-4"
           >
             About You
@@ -84,14 +82,12 @@ export default function OnboardingUserType() {
 
         {/* Progress indicator */}
         <motion.div
-          initial={{ opacity: 0, y: -30 }}
+          initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ 
-            delay: 0.1, 
-            duration: 0.6,
-            type: "spring",
-            stiffness: 100,
-            damping: 20
+            delay: 0.05, 
+            duration: 0.3,
+            ease: "easeOut"
           }}
           className="flex justify-center mb-8"
         >
@@ -102,8 +98,8 @@ export default function OnboardingUserType() {
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ 
-                  delay: 0.3 + index * 0.08, 
-                  duration: 0.5,
+                  delay: 0.15 + index * 0.04, 
+                  duration: 0.25,
                   ease: "easeOut"
                 }}
                 className={`w-8 h-2 rounded-full ${
@@ -116,29 +112,27 @@ export default function OnboardingUserType() {
 
         {/* Question */}
         <motion.div
-          initial={{ opacity: 0, y: 30, scale: 0.95 }}
+          initial={{ opacity: 0, y: 20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ 
-            delay: 0.4, 
-            duration: 0.6,
-            type: "spring",
-            stiffness: 120,
-            damping: 25
+            delay: 0.2, 
+            duration: 0.3,
+            ease: "easeOut"
           }}
           className="text-center mb-8"
         >
           <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 0.5 }}
+            transition={{ delay: 0.25, duration: 0.25 }}
             className="text-xl font-semibold text-gray-900 mb-2"
           >
             What best describes you?
           </motion.h2>
           <motion.p 
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8, duration: 0.5 }}
+            transition={{ delay: 0.3, duration: 0.25 }}
             className="text-gray-600"
           >
             This helps us personalize your experience
@@ -149,44 +143,41 @@ export default function OnboardingUserType() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1, duration: 0.5 }}
+          transition={{ delay: 0.35, duration: 0.25 }}
           className="space-y-4"
         >
           {userTypes.map((type, index) => (
             <motion.button
               key={type.id}
-              initial={{ opacity: 0, x: -50, scale: 0.9 }}
+              initial={{ opacity: 0, x: -30, scale: 0.98 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               transition={{ 
-                delay: 1.1 + index * 0.1, 
-                duration: 0.6,
-                type: "spring",
-                stiffness: 120,
-                damping: 20
+                delay: 0.4 + index * 0.06, 
+                duration: 0.3,
+                ease: "easeOut"
               }}
               whileHover={{ 
-                scale: 1.02, 
-                y: -3,
-                boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
-                transition: { duration: 0.2 }
+                scale: 1.01, 
+                y: -2,
+                boxShadow: "0 8px 20px rgba(0,0,0,0.08)",
+                transition: { duration: 0.15 }
               }}
               whileTap={{ 
-                scale: 0.98,
-                transition: { duration: 0.1 }
+                scale: 0.99,
+                transition: { duration: 0.05 }
               }}
               onClick={() => selectUserType(type.id as any)}
-              className="w-full p-4 rounded-xl border-2 border-gray-200 bg-white text-left transition-all duration-300 hover:bg-gray-50 hover:border-nali-primary shadow-sm"
+              className="w-full p-4 rounded-xl border-2 border-gray-200 bg-white text-left transition-all duration-200 hover:bg-gray-50 hover:border-nali-primary shadow-sm"
             >
               <div className="flex items-center space-x-4">
                 <motion.div 
                   className="text-nali-primary"
-                  initial={{ scale: 0, rotate: -90 }}
+                  initial={{ scale: 0, rotate: -45 }}
                   animate={{ scale: 1, rotate: 0 }}
                   transition={{ 
-                    delay: 1.2 + index * 0.1, 
-                    duration: 0.5,
-                    type: "spring",
-                    stiffness: 150
+                    delay: 0.42 + index * 0.06, 
+                    duration: 0.25,
+                    ease: "easeOut"
                   }}
                 >
                   {type.icon}

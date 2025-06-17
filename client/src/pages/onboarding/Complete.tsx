@@ -76,26 +76,22 @@ export default function OnboardingComplete() {
       <div className="max-w-md mx-auto">
         {/* Success animation */}
         <motion.div
-          initial={{ scale: 0, opacity: 0 }}
+          initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ 
-            delay: 0.2, 
-            type: "spring", 
-            stiffness: 150,
-            damping: 20,
-            duration: 0.8 
+            delay: 0.1, 
+            duration: 0.4,
+            ease: "easeOut"
           }}
           className="text-center mb-8 mt-12"
         >
           <motion.div
-            initial={{ scale: 0, rotate: -180 }}
+            initial={{ scale: 0, rotate: -90 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ 
-              delay: 0.4, 
-              type: "spring", 
-              stiffness: 200,
-              damping: 15,
-              duration: 1
+              delay: 0.2, 
+              duration: 0.4,
+              ease: "easeOut"
             }}
           >
             <CheckCircle className="text-nali-tertiary mx-auto mb-4" size={80} />
@@ -103,36 +99,36 @@ export default function OnboardingComplete() {
           
           <motion.div 
             className="flex items-center justify-center space-x-2 mb-4"
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8, duration: 0.6 }}
+            transition={{ delay: 0.3, duration: 0.3 }}
           >
             <motion.div
-              animate={{ rotate: [0, 15, -15, 0] }}
+              animate={{ rotate: [0, 10, -10, 0] }}
               transition={{ 
-                delay: 1.2,
-                duration: 1,
+                delay: 0.6,
+                duration: 0.8,
                 repeat: Infinity,
-                repeatDelay: 2
+                repeatDelay: 3
               }}
             >
               <Sparkles className="text-nali-primary" size={24} />
             </motion.div>
             <motion.h1 
-              initial={{ opacity: 0, scale: 0.8 }}
+              initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 1, duration: 0.5 }}
+              transition={{ delay: 0.4, duration: 0.3 }}
               className="text-2xl font-bold text-gray-900"
             >
               All Set!
             </motion.h1>
             <motion.div
-              animate={{ rotate: [0, -15, 15, 0] }}
+              animate={{ rotate: [0, -10, 10, 0] }}
               transition={{ 
-                delay: 1.4,
-                duration: 1,
+                delay: 0.8,
+                duration: 0.8,
                 repeat: Infinity,
-                repeatDelay: 2
+                repeatDelay: 3
               }}
             >
               <Sparkles className="text-nali-primary" size={24} />
@@ -142,21 +138,19 @@ export default function OnboardingComplete() {
 
         {/* Personalized summary */}
         <motion.div
-          initial={{ opacity: 0, y: 40, scale: 0.95 }}
+          initial={{ opacity: 0, y: 20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ 
-            delay: 1.2, 
-            duration: 0.7,
-            type: "spring",
-            stiffness: 120,
-            damping: 25
+            delay: 0.5, 
+            duration: 0.3,
+            ease: "easeOut"
           }}
           className="bg-gradient-to-br from-gray-50 to-gray-100/50 rounded-xl p-6 mb-8 border border-gray-200 shadow-sm"
         >
           <motion.h2 
-            initial={{ opacity: 0, x: -20 }}
+            initial={{ opacity: 0, x: -15 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 1.4, duration: 0.5 }}
+            transition={{ delay: 0.6, duration: 0.25 }}
             className="text-lg font-semibold text-gray-900 mb-4"
           >
             Your Personalized Profile
@@ -166,9 +160,9 @@ export default function OnboardingComplete() {
             {userType && (
               <motion.div 
                 className="flex justify-between"
-                initial={{ opacity: 0, x: -30 }}
+                initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 1.5, duration: 0.5 }}
+                transition={{ delay: 0.65, duration: 0.25 }}
               >
                 <span className="text-gray-600">Role:</span>
                 <span className="font-medium capitalize text-gray-900">{userType}</span>
@@ -178,9 +172,9 @@ export default function OnboardingComplete() {
             {selectedGoals.length > 0 && (
               <motion.div 
                 className="flex justify-between"
-                initial={{ opacity: 0, x: -30 }}
+                initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 1.6, duration: 0.5 }}
+                transition={{ delay: 0.7, duration: 0.25 }}
               >
                 <span className="text-gray-600">Focus Areas:</span>
                 <span className="font-medium text-gray-900">{selectedGoals.length} selected</span>
@@ -190,9 +184,9 @@ export default function OnboardingComplete() {
             {motivationStyle && (
               <motion.div 
                 className="flex justify-between"
-                initial={{ opacity: 0, x: -30 }}
+                initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 1.7, duration: 0.5 }}
+                transition={{ delay: 0.75, duration: 0.25 }}
               >
                 <span className="text-gray-600">Motivation Style:</span>
                 <span className="font-medium capitalize text-gray-900">{motivationStyle.replace('-', ' ')}</span>
@@ -203,29 +197,27 @@ export default function OnboardingComplete() {
 
         {/* What's next */}
         <motion.div
-          initial={{ opacity: 0, y: 30, scale: 0.95 }}
+          initial={{ opacity: 0, y: 20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ 
-            delay: 1.8, 
-            duration: 0.6,
-            type: "spring",
-            stiffness: 120,
-            damping: 25
+            delay: 0.8, 
+            duration: 0.3,
+            ease: "easeOut"
           }}
           className="text-center mb-8"
         >
           <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 2, duration: 0.5 }}
+            transition={{ delay: 0.85, duration: 0.25 }}
             className="text-xl font-semibold text-gray-900 mb-2"
           >
             What's Next?
           </motion.h2>
           <motion.p 
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 2.2, duration: 0.5 }}
+            transition={{ delay: 0.9, duration: 0.25 }}
             className="text-gray-600"
           >
             We'll use your preferences to recommend the perfect activities and connect you with compatible accountability partners.
@@ -234,30 +226,28 @@ export default function OnboardingComplete() {
 
         {/* Action button */}
         <motion.div
-          initial={{ opacity: 0, y: 40, scale: 0.9 }}
+          initial={{ opacity: 0, y: 20, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ 
-            delay: 2.4, 
-            duration: 0.7,
-            type: "spring",
-            stiffness: 100,
-            damping: 20
+            delay: 0.95, 
+            duration: 0.3,
+            ease: "easeOut"
           }}
         >
           <motion.div
             whileHover={{ 
-              scale: 1.02,
-              transition: { duration: 0.2 }
+              scale: 1.01,
+              transition: { duration: 0.15 }
             }}
             whileTap={{ 
-              scale: 0.98,
-              transition: { duration: 0.1 }
+              scale: 0.99,
+              transition: { duration: 0.05 }
             }}
           >
             <Button 
               onClick={handleComplete}
               disabled={isSubmitting}
-              className="w-full h-12 text-lg bg-nali-primary text-white hover:bg-nali-primary/90 font-bold shadow-lg transition-all duration-300 hover:shadow-xl"
+              className="w-full h-12 text-lg bg-nali-primary text-white hover:bg-nali-primary/90 font-bold shadow-lg transition-all duration-200 hover:shadow-xl"
             >
               {isSubmitting ? 'Setting up your profile...' : 'Choose My First Activity'}
             </Button>
@@ -266,7 +256,7 @@ export default function OnboardingComplete() {
           <motion.p 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 2.6, duration: 0.5 }}
+            transition={{ delay: 1, duration: 0.25 }}
             className="text-xs text-gray-500 text-center mt-3"
           >
             Your information helps us create the best experience for you

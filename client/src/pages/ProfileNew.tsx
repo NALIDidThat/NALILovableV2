@@ -159,6 +159,14 @@ export default function Profile() {
               variant="ghost"
               size="sm"
               className="text-gray-700 p-2"
+              onClick={() => setLocation('/achievements')}
+            >
+              <Trophy size={20} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-gray-700 p-2"
               onClick={() => setLocation('/insights')}
             >
               <Brain size={20} />

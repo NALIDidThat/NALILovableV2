@@ -186,7 +186,7 @@ export default function Home() {
                 </div>
                 <div className="text-left">
                   <h4 className="font-semibold text-white text-sm">Earn Rewards</h4>
-                  <p className="text-white/75 text-xs">Get recognized for community impact</p>
+                  <p className="text-white/75 text-xs">Get recognized for the impact you create</p>
                 </div>
               </div>
             </div>

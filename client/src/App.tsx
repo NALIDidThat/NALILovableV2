@@ -26,20 +26,15 @@ import ProfileTimeline from "@/pages/ProfileTimeline";
 import Insights from "@/pages/Insights";
 import NotFound from "@/pages/not-found";
 
-// New comprehensive onboarding flow
+// New streamlined onboarding flow
 import Welcome from "@/pages/onboarding/Welcome";
-import QuickStart from "@/pages/onboarding/QuickStart";
-import OnboardingUserType from "@/pages/onboarding/UserType";
-import AgeRange from "@/pages/onboarding/AgeRange";
-import Location from "@/pages/onboarding/Location";
-import Goals from "@/pages/onboarding/Goals";
-import MotivationStyle from "@/pages/onboarding/MotivationStyle";
-import PreferredTime from "@/pages/onboarding/PreferredTime";
-import AvailableTime from "@/pages/onboarding/AvailableTime";
-import Experience from "@/pages/onboarding/Experience";
-import ChallengeLevel from "@/pages/onboarding/ChallengeLevel";
-import WalletSetup from "@/pages/onboarding/WalletSetup";
-import OnboardingComplete from "@/pages/onboarding/Complete";
+import Introduction1 from "@/pages/onboarding/Introduction1";
+import Introduction2 from "@/pages/onboarding/Introduction2";
+import Introduction3 from "@/pages/onboarding/Introduction3";
+import Introduction4 from "@/pages/onboarding/Introduction4";
+import Introduction5 from "@/pages/onboarding/Introduction5";
+import AuthPage from "@/pages/onboarding/AuthPage";
+import ProfileSetup from "@/pages/onboarding/ProfileSetup";
 import ActivitySelection from "@/pages/ActivitySelection";
 import XPChallenges from "@/pages/XPChallenges";
 import LocalNode from "@/pages/LocalNode";
@@ -115,20 +110,15 @@ function Router() {
           <Route path="/signup" component={Signup} />
           <Route path="/congratulations" component={Congratulations} />
           
-          {/* New comprehensive onboarding flow */}
-          <Route path="/onboarding/quick-start" component={QuickStart} />
+          {/* New streamlined onboarding flow */}
           <Route path="/onboarding/welcome" component={Welcome} />
-          <Route path="/onboarding/user-type" component={OnboardingUserType} />
-          <Route path="/onboarding/age-range" component={AgeRange} />
-          <Route path="/onboarding/location" component={Location} />
-          <Route path="/onboarding/goals" component={Goals} />
-          <Route path="/onboarding/motivation-style" component={MotivationStyle} />
-          <Route path="/onboarding/preferred-time" component={PreferredTime} />
-          <Route path="/onboarding/available-time" component={AvailableTime} />
-          <Route path="/onboarding/experience" component={Experience} />
-          <Route path="/onboarding/challenge-level" component={ChallengeLevel} />
-          <Route path="/onboarding/wallet-setup" component={WalletSetup} />
-          <Route path="/onboarding/complete" component={OnboardingComplete} />
+          <Route path="/onboarding/introduction-1" component={Introduction1} />
+          <Route path="/onboarding/introduction-2" component={Introduction2} />
+          <Route path="/onboarding/introduction-3" component={Introduction3} />
+          <Route path="/onboarding/introduction-4" component={Introduction4} />
+          <Route path="/onboarding/introduction-5" component={Introduction5} />
+          <Route path="/onboarding/auth" component={AuthPage} />
+          <Route path="/onboarding/profile-setup" component={ProfileSetup} />
           
           {/* Activity Selection */}
           <Route path="/activity-selection" component={ActivitySelection} />

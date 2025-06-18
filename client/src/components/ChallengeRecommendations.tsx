@@ -262,7 +262,7 @@ export default function ChallengeRecommendations() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+              <div className="flex items-center justify-between pt-4 border-t border-gray-100">
                 <Button
                   onClick={() => setExpandedCard(expandedCard === rec.id ? null : rec.id)}
                   variant="ghost"

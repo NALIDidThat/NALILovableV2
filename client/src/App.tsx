@@ -24,6 +24,7 @@ import PartnerProfile from "@/pages/PartnerProfile";
 import Profile from "@/pages/ProfileNew";
 import ProfileTimeline from "@/pages/ProfileTimeline";
 import Insights from "@/pages/Insights";
+import Explore from "@/pages/Explore";
 import NotFound from "@/pages/not-found";
 
 // Simple onboarding flow

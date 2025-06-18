@@ -70,6 +70,7 @@ export interface IStorage {
   getUserActivityWithDetails(userId: string): Promise<any>;
 
   // Milestone operations (updated)
+  getMilestone(id: number): Promise<Milestone | undefined>;
   getMilestonesByUserActivity(userActivityId: number): Promise<Milestone[]>;
   createMilestone(milestone: InsertMilestone): Promise<Milestone>;
   updateMilestone(id: number, updates: Partial<Milestone>): Promise<Milestone | undefined>;
@@ -267,6 +268,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Milestone operations
+  async getMilestone(id: number): Promise<Milestone | undefined> {
+    const result = await db.select().from(milestones).where(eq(milestones.id, id)).limit(1);
+    return result[0];
+  }
+
   async getMilestonesByUserActivity(userActivityId: number): Promise<Milestone[]> {
     return await db
       .select()
@@ -573,12 +579,10 @@ export class DatabaseStorage implements IStorage {
         for (const genMilestone of genActivity.milestones) {
           const milestoneData: InsertMilestone = {
             userActivityId: 0, // Will be set when user starts activity
-            activityId: savedActivity.id,
+            dayNumber: genMilestone.orderIndex,
             title: genMilestone.title,
             description: genMilestone.description,
-            orderIndex: genMilestone.orderIndex,
-            xpReward: genMilestone.xpReward,
-            isCompleted: false
+            status: "pending"
           };
 
           await db.insert(milestones).values(milestoneData);

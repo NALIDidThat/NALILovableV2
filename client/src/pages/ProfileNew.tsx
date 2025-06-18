@@ -338,7 +338,7 @@ export default function Profile() {
                 <Trophy className="w-5 h-5 text-yellow-600 mr-1" />
                 <p className="text-2xl font-bold text-yellow-600">{user.naliXP || '0'}</p>
               </div>
-              <p className="text-gray-600 text-sm">NALI Points</p>
+              <p className="text-gray-600 text-sm">NALI XP</p>
             </div>
           </div>
         </motion.div>

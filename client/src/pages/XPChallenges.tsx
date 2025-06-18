@@ -350,7 +350,7 @@ export default function XPChallenges() {
                     </span>
                   </div>
                 </div>
-                <Button size="sm" variant="outline" className="border-purple-600 text-purple-600 hover:bg-purple-50">
+                <Button size="sm" variant="outline" className="border-[#f20789] text-[#f20789] hover:bg-[#f20789] hover:text-white">
                   Join
                 </Button>
               </div>
@@ -385,7 +385,7 @@ export default function XPChallenges() {
                     </span>
                   </div>
                 </div>
-                <Button size="sm" variant="outline" className="border-purple-600 text-purple-600 hover:bg-purple-50">
+                <Button size="sm" variant="outline" className="border-[#f20789] text-[#f20789] hover:bg-[#f20789] hover:text-white">
                   Join
                 </Button>
               </div>
@@ -420,7 +420,7 @@ export default function XPChallenges() {
                     </span>
                   </div>
                 </div>
-                <Button size="sm" variant="outline" className="border-purple-600 text-purple-600 hover:bg-purple-50">
+                <Button size="sm" variant="outline" className="border-[#f20789] text-[#f20789] hover:bg-[#f20789] hover:text-white">
                   Join
                 </Button>
               </div>

@@ -91,6 +91,15 @@ export interface IStorage {
   awardAchievement(userId: string, achievementId: number): Promise<UserAchievement>;
   claimAchievement(userAchievementId: number): Promise<UserAchievement | undefined>;
 
+  // Challenge recommendation operations
+  generateChallengeRecommendations(userId: string): Promise<ChallengeRecommendation[]>;
+  getChallengeRecommendations(userId: string): Promise<ChallengeRecommendation[]>;
+  updateRecommendationStatus(recommendationId: number, status: string, userId: string): Promise<ChallengeRecommendation | undefined>;
+  
+  // User preference operations
+  getUserPreferences(userId: string): Promise<UserPreference[]>;
+  updateUserPreference(userId: string, preferenceType: string, preferenceValue: string, weight?: number): Promise<UserPreference>;
+  
   // Personalization and insights
   generatePersonalizedInsights(userId: string): Promise<any>;
 

@@ -384,7 +384,7 @@ export default function Profile() {
               {/* Recently Completed Experiences */}
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Experiences</h3>
               
-              <Card className="border border-gray-200 hover:shadow-md transition-shadow">
+              <Card className="bg-white border border-gray-200 hover:shadow-md transition-shadow">
                 <CardContent className="p-4">
                   <div className="flex items-center space-x-4">
                     <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
@@ -405,7 +405,7 @@ export default function Profile() {
                 </CardContent>
               </Card>
 
-              <Card className="border border-gray-200 hover:shadow-md transition-shadow">
+              <Card className="bg-white border border-gray-200 hover:shadow-md transition-shadow">
                 <CardContent className="p-4">
                   <div className="flex items-center space-x-4">
                     <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
@@ -426,7 +426,7 @@ export default function Profile() {
                 </CardContent>
               </Card>
 
-              <Card className="border border-gray-200 hover:shadow-md transition-shadow">
+              <Card className="bg-white border border-gray-200 hover:shadow-md transition-shadow">
                 <CardContent className="p-4">
                   <div className="flex items-center space-x-4">
                     <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
@@ -447,7 +447,7 @@ export default function Profile() {
                 </CardContent>
               </Card>
 
-              <Card className="border border-gray-200 hover:shadow-md transition-shadow">
+              <Card className="bg-white border border-gray-200 hover:shadow-md transition-shadow">
                 <CardContent className="p-4">
                   <div className="flex items-center space-x-4">
                     <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">

@@ -190,6 +190,29 @@ export const userAchievements = pgTable("user_achievements", {
   claimedAt: timestamp("claimed_at"),
 });
 
+// Challenge recommendations tracking
+export const challengeRecommendations = pgTable("challenge_recommendations", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  activityId: integer("activity_id").references(() => activities.id).notNull(),
+  recommendationScore: integer("recommendation_score").notNull(), // 0-100 confidence score
+  recommendationReasons: text("recommendation_reasons").array(), // Why it was recommended
+  status: text("status", { enum: ["pending", "accepted", "declined", "completed"] }).default("pending").notNull(),
+  presentedAt: timestamp("presented_at").defaultNow().notNull(),
+  respondedAt: timestamp("responded_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// User preference tracking for better recommendations
+export const userPreferences = pgTable("user_preferences", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  preferenceType: text("preference_type").notNull(), // "challenge_category", "difficulty", "duration", etc.
+  preferenceValue: text("preference_value").notNull(),
+  weight: integer("weight").default(1).notNull(), // Importance weight
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
@@ -255,6 +278,17 @@ export const insertUserAchievementSchema = createInsertSchema(userAchievements).
   claimedAt: true,
 });
 
+export const insertChallengeRecommendationSchema = createInsertSchema(challengeRecommendations).omit({
+  id: true,
+  presentedAt: true,
+  createdAt: true,
+});
+
+export const insertUserPreferenceSchema = createInsertSchema(userPreferences).omit({
+  id: true,
+  updatedAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -290,3 +324,9 @@ export type InsertAchievement = z.infer<typeof insertAchievementSchema>;
 
 export type UserAchievement = typeof userAchievements.$inferSelect;
 export type InsertUserAchievement = z.infer<typeof insertUserAchievementSchema>;
+
+export type ChallengeRecommendation = typeof challengeRecommendations.$inferSelect;
+export type InsertChallengeRecommendation = z.infer<typeof insertChallengeRecommendationSchema>;
+
+export type UserPreference = typeof userPreferences.$inferSelect;
+export type InsertUserPreference = z.infer<typeof insertUserPreferenceSchema>;

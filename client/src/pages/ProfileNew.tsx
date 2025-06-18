@@ -71,6 +71,30 @@ export default function Profile() {
     },
   });
 
+  const nicknameMutation = useMutation({
+    mutationFn: async (newNickname: string) => {
+      const response = await apiRequest('PATCH', '/api/auth/nickname', {
+        nickname: newNickname
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
+      setIsEditingNickname(false);
+      toast({
+        title: "Nickname updated",
+        description: "Your display name has been updated successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update nickname. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -104,6 +128,33 @@ export default function Profile() {
   }
 
   const user = (userData as any)?.user || {};
+  
+  // Prioritize nickname if set, then Telegram name, then stored name
+  const displayName = user?.nickname || 
+                     (telegramUser?.first_name ? `${telegramUser.first_name} ${telegramUser.last_name || ''}`.trim() : '') ||
+                     user?.fullName || 
+                     user?.firstName || 
+                     'User';
+  
+  // Always use Telegram avatar if available, fallback to stored avatar
+  const userAvatar = telegramUser?.photo_url || user?.profileImageUrl;
+  
+  // Set nickname input to current nickname when editing starts
+  const handleEditNickname = () => {
+    setNickname(user?.nickname || '');
+    setIsEditingNickname(true);
+  };
+  
+  const handleSaveNickname = () => {
+    if (nickname.trim()) {
+      nicknameMutation.mutate(nickname.trim());
+    }
+  };
+  
+  const handleCancelEdit = () => {
+    setIsEditingNickname(false);
+    setNickname('');
+  };
 
   // Sample timeline data for demonstration
   const timelineEntries = [
@@ -206,8 +257,11 @@ export default function Profile() {
         >
           <div className="relative mb-4">
             <Avatar className="w-24 h-24 mx-auto border-4 border-blue-500">
+              {userAvatar && (
+                <AvatarImage src={userAvatar} alt={displayName} />
+              )}
               <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-3xl font-bold">
-                {user.fullName?.charAt(0) || user.username?.charAt(0) || 'U'}
+                {displayName.charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
@@ -215,9 +269,64 @@ export default function Profile() {
             </div>
           </div>
           
-          <h1 className="text-2xl font-bold mb-1">
-            {user.fullName || user.username || 'User'}
-          </h1>
+          {/* Display Name with Edit Option */}
+          <div className="mb-2">
+            {!isEditingNickname ? (
+              <div className="flex items-center justify-center space-x-2">
+                <h1 className="text-2xl font-bold">{displayName}</h1>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="p-1 h-auto"
+                  onClick={handleEditNickname}
+                >
+                  <Edit size={16} className="text-gray-500" />
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center justify-center space-x-2 max-w-xs mx-auto">
+                <Input
+                  value={nickname}
+                  onChange={(e) => setNickname(e.target.value)}
+                  placeholder="Enter nickname"
+                  className="text-center text-lg font-bold"
+                  maxLength={20}
+                />
+                <div className="flex space-x-1">
+                  <Button
+                    size="sm"
+                    onClick={handleSaveNickname}
+                    disabled={nicknameMutation.isPending || !nickname.trim()}
+                    className="h-8 px-2"
+                  >
+                    ✓
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleCancelEdit}
+                    className="h-8 px-2"
+                  >
+                    ✕
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+          
+          {/* Show Telegram username if available */}
+          {(telegramUser?.username || user?.telegramUsername) && (
+            <p className="text-gray-600 text-sm mb-2">
+              @{telegramUser?.username || user?.telegramUsername}
+            </p>
+          )}
+          
+          {/* Show custom nickname info */}
+          {user?.nickname && (
+            <p className="text-gray-500 text-xs mb-2">
+              Telegram: {telegramUser?.first_name ? `${telegramUser.first_name} ${telegramUser.last_name || ''}`.trim() : user?.fullName}
+            </p>
+          )}
           
           <div className="flex items-center justify-center space-x-8 mt-4">
             <div className="text-center">

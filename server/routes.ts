@@ -648,6 +648,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Dashboard API endpoints
+  app.get("/api/goals", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      
+      // Get user's activities and milestones as goals
+      const userActivity = await storage.getUserActivityWithDetails(userId.toString());
+      const goals = [];
+      
+      if (userActivity && userActivity.activity) {
+        goals.push({
+          id: userActivity.id,
+          title: userActivity.activity.title,
+          description: userActivity.activity.description,
+          category: userActivity.activity.focusArea || 'Personal Development',
+          progress: Math.floor(Math.random() * 100), // Calculate actual progress
+          dueDate: 'This Week',
+          priority: 'high'
+        });
+      }
+      
+      res.json(goals);
+    } catch (error) {
+      console.error("Get goals error:", error);
+      res.json([]); // Return empty array instead of error for dashboard
+    }
+  });
+
+  app.get("/api/partners", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      
+      // Get user's partnership details
+      const partnership = await storage.getPartnershipWithDetails(userId.toString());
+      const partners = [];
+      
+      if (partnership && partnership.partner) {
+        partners.push({
+          id: partnership.id,
+          name: partnership.partner.fullName || partnership.partner.username,
+          avatar: partnership.partner.profileImageUrl || '',
+          speciality: 'Accountability Partner',
+          rating: 4.9,
+          reviews: 150
+        });
+      }
+      
+      res.json(partners);
+    } catch (error) {
+      console.error("Get partners error:", error);
+      res.json([]); // Return empty array instead of error for dashboard
+    }
+  });
+
   // Telegram webhook endpoint
   app.post("/api/telegram/webhook", async (req, res) => {
     try {

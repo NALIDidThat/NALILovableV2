@@ -12,11 +12,11 @@ export default function Welcome() {
   const { login, authenticated, user, logout } = usePrivy();
   const { user: telegramUser, isReady } = useTelegram();
 
-  // Redirect to profile when user signs in via any method
+  // Redirect to dashboard when user signs in via any method
   useEffect(() => {
     if (authenticated || (isReady && telegramUser)) {
       triggerHapticFeedback('light');
-      setLocation('/profile');
+      setLocation('/dashboard');
     }
   }, [authenticated, telegramUser, isReady, setLocation]);
 

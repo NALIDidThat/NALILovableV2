@@ -82,7 +82,7 @@ export default function Home() {
   useEffect(() => {
     if (authenticated && privyUser) {
       triggerHapticFeedback('light');
-      setLocation('/profile');
+      setLocation('/dashboard');
     }
   }, [authenticated, privyUser, setLocation]);
 

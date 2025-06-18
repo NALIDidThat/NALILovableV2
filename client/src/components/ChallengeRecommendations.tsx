@@ -202,11 +202,11 @@ export default function ChallengeRecommendations() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow"
+              className="border border-gray-200 rounded-lg p-8 hover:shadow-md transition-shadow"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <div className="flex items-center space-x-3 mb-3">
+                  <div className="flex items-center space-x-3 mb-4">
                     <h4 className="font-semibold text-gray-900">{rec.activity.title}</h4>
                     <Badge 
                       className={getDifficultyColor(rec.activity.estimatedDuration, rec.activity.totalMilestones)}
@@ -219,11 +219,11 @@ export default function ChallengeRecommendations() {
                     </div>
                   </div>
                   
-                  <p className="text-gray-600 text-sm mb-4 line-clamp-2 leading-relaxed">
+                  <p className="text-gray-600 text-sm mb-5 line-clamp-2 leading-relaxed">
                     {rec.activity.description}
                   </p>
                   
-                  <div className="flex items-center space-x-6 mb-4">
+                  <div className="flex items-center space-x-6 mb-5">
                     <div className="flex items-center text-gray-500 text-sm">
                       <Clock className="w-4 h-4 mr-1" />
                       {rec.activity.estimatedDuration} days
@@ -242,7 +242,7 @@ export default function ChallengeRecommendations() {
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="mb-4"
+                      className="mb-5"
                     >
                       <div className="bg-purple-50 rounded-lg p-4">
                         <h5 className="text-sm font-medium text-purple-900 mb-3">
@@ -262,7 +262,7 @@ export default function ChallengeRecommendations() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+              <div className="flex items-center justify-between pt-5 border-t border-gray-100">
                 <Button
                   onClick={() => setExpandedCard(expandedCard === rec.id ? null : rec.id)}
                   variant="ghost"
@@ -287,7 +287,8 @@ export default function ChallengeRecommendations() {
                     onClick={() => handleResponse(rec.id, 'accepted')}
                     disabled={respondMutation.isPending}
                     size="sm"
-                    className="bg-purple-600 hover:bg-purple-700 text-white"
+                    style={{ backgroundColor: '#f20789' }}
+                    className="hover:opacity-90 text-white"
                   >
                     <CheckCircle className="w-4 h-4 mr-1" />
                     Start Challenge

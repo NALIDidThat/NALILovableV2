@@ -43,7 +43,7 @@ export default function Welcome() {
             <Sparkles className="text-nali-primary" size={32} />
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            Welcome to <span className="text-nali-primary">NALI</span>
+            Welcome to <span className="text-nali-primary"> NALI</span>
           </h1>
           <p className="text-gray-600 text-lg leading-relaxed">
             Your AI-powered accountability partner for personal growth

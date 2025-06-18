@@ -107,7 +107,7 @@ export default function Explore() {
 
           <TabsContent value="browse" className="space-y-6">
             {/* Filters */}
-            <Card>
+            <Card className="bg-white">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Filter className="h-5 w-5" />
@@ -185,7 +185,7 @@ export default function Explore() {
             {isLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {[...Array(6)].map((_, i) => (
-                  <Card key={i} className="animate-pulse">
+                  <Card key={i} className="animate-pulse bg-white">
                     <CardHeader>
                       <div className="h-4 bg-gray-200 rounded w-3/4"></div>
                       <div className="h-3 bg-gray-200 rounded w-1/2"></div>
@@ -205,7 +205,7 @@ export default function Explore() {
                   const durationBadge = getDurationBadge(activity.estimatedDuration);
                   
                   return (
-                    <Card key={activity.id} className="hover:shadow-lg transition-shadow">
+                    <Card key={activity.id} className="hover:shadow-lg transition-shadow bg-white">
                       <CardHeader>
                         <div className="flex items-start justify-between">
                           <div className="flex items-center gap-2">
@@ -256,7 +256,7 @@ export default function Explore() {
           </TabsContent>
 
           <TabsContent value="create" className="space-y-6">
-            <Card>
+            <Card className="bg-white">
               <CardHeader>
                 <CardTitle>Create Custom Journey</CardTitle>
                 <CardDescription>
@@ -274,7 +274,7 @@ export default function Explore() {
                       { theme: 'Creative Thinking', duration: 21, difficulty: 'intermediate' },
                       { theme: 'Leadership Skills', duration: 30, difficulty: 'advanced' }
                     ].map((template, index) => (
-                      <Card key={index} className="cursor-pointer hover:bg-gray-50 transition-colors">
+                      <Card key={index} className="cursor-pointer hover:bg-gray-50 transition-colors bg-white">
                         <CardContent className="p-4">
                           <h4 className="font-medium">{template.theme}</h4>
                           <div className="flex items-center gap-2 text-sm text-gray-600 mt-1">
@@ -300,7 +300,7 @@ export default function Explore() {
                   {/* Generated Journey Preview */}
                   <div className="md:col-span-2">
                     {generateJourneyMutation.data && generateJourneyMutation.data.journey ? (
-                      <Card>
+                      <Card className="bg-white">
                         <CardHeader>
                           <CardTitle className="flex items-center gap-2">
                             <Sparkles className="h-5 w-5 text-pink-600" />

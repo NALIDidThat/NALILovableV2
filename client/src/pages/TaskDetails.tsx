@@ -140,7 +140,7 @@ export default function TaskDetails() {
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center space-x-2">
                         <Clock size={14} className="text-purple-600" />
-                        <span className="text-sm font-medium text-purple-600">
+                        <span className="text-sm font-medium text-[#f20789]">
                           {task.time}
                         </span>
                       </div>

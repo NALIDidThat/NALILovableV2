@@ -126,10 +126,10 @@ export default function Explore() {
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <div>
+                  <div className="bg-white p-3 rounded-lg">
                     <label className="text-sm font-medium mb-2 block">Category</label>
                     <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                      <SelectTrigger>
+                      <SelectTrigger className="bg-white">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -141,10 +141,10 @@ export default function Explore() {
                     </Select>
                   </div>
 
-                  <div>
+                  <div className="bg-white p-3 rounded-lg">
                     <label className="text-sm font-medium mb-2 block">Difficulty</label>
                     <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
-                      <SelectTrigger>
+                      <SelectTrigger className="bg-white">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -156,10 +156,10 @@ export default function Explore() {
                     </Select>
                   </div>
 
-                  <div>
+                  <div className="bg-white p-3 rounded-lg">
                     <label className="text-sm font-medium mb-2 block">Duration</label>
                     <Select value={selectedDuration} onValueChange={setSelectedDuration}>
-                      <SelectTrigger>
+                      <SelectTrigger className="bg-white">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

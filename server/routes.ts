@@ -858,6 +858,151 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI-generated content endpoints for freely accessible journeys and experiences
+  app.post("/api/ai/generate-activities", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      const { focusArea, count = 3 } = req.body;
+      
+      const user = await storage.getUser(userId.toString());
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Override focus area if provided
+      if (focusArea) {
+        user.focusArea = focusArea;
+      }
+
+      const activities = await storage.generatePersonalizedActivities(userId.toString());
+      
+      res.json({
+        activities,
+        message: `Generated ${activities.length} AI-powered activities`
+      });
+    } catch (error) {
+      console.error("Generate AI activities error:", error);
+      res.status(500).json({ error: "Failed to generate activities" });
+    }
+  });
+
+  app.post("/api/ai/generate-journey", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      const { theme, duration = 14, difficulty = "intermediate" } = req.body;
+      
+      const user = await storage.getUser(userId.toString());
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Create a custom user profile for journey generation
+      const journeyUser = {
+        ...user,
+        focusArea: theme || user.focusArea,
+        challengeLevel: difficulty,
+        availableTimePerDay: duration === 7 ? 15 : duration === 21 ? 45 : 30
+      };
+
+      const activities = await storage.generatePersonalizedActivities(userId.toString());
+      
+      res.json({
+        journey: {
+          title: `${theme || 'Personal Growth'} Journey`,
+          description: `A ${duration}-day personalized journey focused on ${theme || 'personal development'}`,
+          duration,
+          difficulty,
+          activities,
+          totalActivities: activities.length
+        },
+        message: "AI-generated journey created successfully"
+      });
+    } catch (error) {
+      console.error("Generate journey error:", error);
+      res.status(500).json({ error: "Failed to generate journey" });
+    }
+  });
+
+  app.get("/api/ai/explore-activities", async (req, res) => {
+    try {
+      const { category = "all", difficulty = "all", duration = "all" } = req.query;
+      
+      // Generate diverse activities for exploration
+      const sampleUser = {
+        id: "sample",
+        focusArea: category === "all" ? "productivity" : category.toString(),
+        challengeLevel: difficulty === "all" ? "intermediate" : difficulty.toString(),
+        interests: ["growth", "learning", "development"],
+        primaryGoals: ["self-improvement"],
+        level: 2,
+        availableTimePerDay: 30
+      } as any;
+
+      const activities = await storage.generatePersonalizedActivities("demo_user_id");
+      
+      // Apply filters if specified
+      let filteredActivities = activities;
+      
+      if (category !== "all") {
+        filteredActivities = filteredActivities.filter(activity => 
+          activity.focusArea === category
+        );
+      }
+      
+      if (duration !== "all") {
+        const durationFilter = parseInt(duration.toString());
+        filteredActivities = filteredActivities.filter(activity => 
+          activity.estimatedDuration <= durationFilter
+        );
+      }
+
+      res.json({
+        activities: filteredActivities,
+        filters: { category, difficulty, duration },
+        totalCount: filteredActivities.length,
+        message: "Explore freely accessible AI-generated activities"
+      });
+    } catch (error) {
+      console.error("Explore activities error:", error);
+      res.status(500).json({ error: "Failed to fetch activities" });
+    }
+  });
+
+  app.post("/api/ai/daily-tasks", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      const { milestoneId, dayNumber = 1 } = req.body;
+      
+      if (!milestoneId) {
+        return res.status(400).json({ error: "Milestone ID is required" });
+      }
+
+      const user = await storage.getUser(userId.toString());
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      const milestone = await storage.getMilestone(milestoneId);
+      if (!milestone) {
+        return res.status(404).json({ error: "Milestone not found" });
+      }
+
+      // Import AI content generator directly
+      const { aiContentGenerator } = await import('./aiContentGenerator');
+      const tasks = await aiContentGenerator.generateDailyTasks(milestone, user, dayNumber);
+      
+      res.json({
+        tasks,
+        milestone: milestone.title,
+        dayNumber,
+        message: `Generated ${tasks.length} daily tasks`
+      });
+    } catch (error) {
+      console.error("Generate daily tasks error:", error);
+      res.status(500).json({ error: "Failed to generate daily tasks" });
+    }
+  });
+
   // Telegram webhook endpoint
   app.post("/api/telegram/webhook", async (req, res) => {
     try {

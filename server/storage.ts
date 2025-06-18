@@ -42,6 +42,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, or, notInArray, desc } from "drizzle-orm";
+import { aiContentGenerator } from './aiContentGenerator';
 
 export interface IStorage {
   // User operations for authentication
@@ -550,24 +551,61 @@ export class DatabaseStorage implements IStorage {
       throw new Error("User not found");
     }
 
-    const activities = [];
-    
-    // Activity 1: Primary Goal Focus
-    const primaryGoalActivity = this.createGoalBasedActivity(user);
-    const goalActivity = await this.createActivity(primaryGoalActivity);
-    activities.push(goalActivity);
+    try {
+      // Use AI to generate personalized activities
+      const generatedActivities = await aiContentGenerator.generatePersonalizedActivities(user, 5);
+      
+      const savedActivities = [];
+      for (const genActivity of generatedActivities) {
+        // Create the activity
+        const activityData: InsertActivity = {
+          title: genActivity.title,
+          description: genActivity.description,
+          focusArea: genActivity.focusArea,
+          totalMilestones: genActivity.totalMilestones,
+          estimatedDuration: genActivity.estimatedDuration
+        };
 
-    // Activity 2: Skill Development 
-    const skillActivity = this.createSkillBasedActivity(user);
-    const skillActvty = await this.createActivity(skillActivity);
-    activities.push(skillActvty);
+        const [savedActivity] = await db.insert(activities).values(activityData).returning();
+        savedActivities.push(savedActivity);
 
-    // Activity 3: Habit Formation
-    const habitActivity = this.createHabitBasedActivity(user);
-    const habitActvty = await this.createActivity(habitActivity);
-    activities.push(habitActvty);
+        // Create the milestones for this activity
+        for (const genMilestone of genActivity.milestones) {
+          const milestoneData: InsertMilestone = {
+            userActivityId: 0, // Will be set when user starts activity
+            activityId: savedActivity.id,
+            title: genMilestone.title,
+            description: genMilestone.description,
+            orderIndex: genMilestone.orderIndex,
+            xpReward: genMilestone.xpReward,
+            isCompleted: false
+          };
 
-    return activities;
+          await db.insert(milestones).values(milestoneData);
+        }
+      }
+
+      return savedActivities;
+    } catch (error) {
+      console.error('Error generating AI activities:', error);
+      
+      // Fallback to existing method if AI fails
+      const activities = [];
+      
+      const primaryGoalActivity = this.createGoalBasedActivity(user);
+      const goalActivity = await this.createActivity(primaryGoalActivity);
+      activities.push(goalActivity);
+
+      const skillActivity = this.createSkillBasedActivity(user);
+      const skillActvty = await this.createActivity(skillActivity);
+      activities.push(skillActvty);
+
+      const habitActivity = this.createHabitBasedActivity(user);
+      const habitActvty = await this.createActivity(habitActivity);
+      activities.push(habitActvty);
+
+      return activities;
+    }
   }
 
   // Generate detailed milestones for personalized activities

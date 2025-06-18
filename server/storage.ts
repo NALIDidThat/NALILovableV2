@@ -110,6 +110,7 @@ export interface IStorage {
   
   // Personalization and insights
   generatePersonalizedInsights(userId: string): Promise<any>;
+  generatePersonalizedMilestones(userActivityId: number, focusArea: string, user: User): Promise<void>;
 
   // Legacy challenge operations
   getChallenge(id: number): Promise<Challenge | undefined>;
@@ -612,31 +613,7 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  // Generate detailed milestones for personalized activities
-  async generatePersonalizedMilestones(userActivityId: number, activityType: string, user: User): Promise<Milestone[]> {
-    const milestones = [];
-    const level = user.challengeLevel || 'beginner';
-    const preferredTime = user.preferredTime || 'morning';
-    
-    switch (activityType) {
-      case 'goal_based':
-        milestones.push(...this.createGoalBasedMilestones(userActivityId, user.primaryGoals?.[0] || 'productivity', level));
-        break;
-      case 'skill_based':
-        milestones.push(...this.createSkillBasedMilestones(userActivityId, user.interests?.[0] || 'communication', level));
-        break;
-      case 'habit_based':
-        milestones.push(...this.createHabitBasedMilestones(userActivityId, user.motivationStyle || 'self-driven', level, preferredTime));
-        break;
-    }
 
-    const createdMilestones = [];
-    for (const milestone of milestones) {
-      createdMilestones.push(await this.createMilestone(milestone));
-    }
-
-    return createdMilestones;
-  }
 
   private createGoalBasedMilestones(userActivityId: number, primaryGoal: string, level: string): InsertMilestone[] {
     const goalMilestones: Record<string, Record<string, InsertMilestone[]>> = {
@@ -1122,6 +1099,136 @@ export class DatabaseStorage implements IStorage {
       totalMilestones: milestones,
       estimatedDuration: duration
     };
+  }
+
+  async generatePersonalizedMilestones(userActivityId: number, focusArea: string, user: User): Promise<void> {
+    try {
+      // Generate AI-powered milestones if possible
+      const { aiContentGenerator } = await import('./aiContentGenerator');
+      
+      // Create a temporary activity object for AI generation
+      const tempActivity = {
+        id: 0,
+        title: `${focusArea} Journey`,
+        description: `Personalized ${focusArea} development path`,
+        focusArea,
+        totalMilestones: 7,
+        estimatedDuration: 14,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+
+      const aiMilestones = await aiContentGenerator.generateActivityMilestones(tempActivity, user);
+      
+      if (aiMilestones.length > 0) {
+        // Insert AI-generated milestones
+        for (const milestone of aiMilestones) {
+          await db.insert(milestones).values({
+            userActivityId,
+            dayNumber: milestone.orderIndex,
+            title: milestone.title,
+            description: milestone.description,
+            xpReward: milestone.xpReward,
+            status: 'pending'
+          });
+        }
+        return;
+      }
+    } catch (error) {
+      console.log("AI milestone generation failed, using fallback milestones");
+    }
+
+    // Fallback to predefined milestones
+    const fallbackMilestones = this.getFallbackMilestonesByFocus(focusArea, userActivityId);
+    
+    for (const milestone of fallbackMilestones) {
+      await db.insert(milestones).values(milestone);
+    }
+  }
+
+  private getFallbackMilestonesByFocus(focusArea: string, userActivityId: number): InsertMilestone[] {
+    const milestoneTemplates: Record<string, InsertMilestone[]> = {
+      productivity: [
+        {
+          userActivityId,
+          dayNumber: 1,
+          title: "Morning Routine Setup",
+          description: "Create a structured morning routine to start your day with intention",
+          xpReward: 100,
+          status: 'pending'
+        },
+        {
+          userActivityId,
+          dayNumber: 3,
+          title: "Task Prioritization",
+          description: "Learn and apply a prioritization method like Eisenhower Matrix",
+          xpReward: 150,
+          status: 'pending'
+        },
+        {
+          userActivityId,
+          dayNumber: 7,
+          title: "Deep Work Session",
+          description: "Complete a 2-hour focused work session without distractions",
+          xpReward: 200,
+          status: 'pending'
+        }
+      ],
+      habits: [
+        {
+          userActivityId,
+          dayNumber: 1,
+          title: "Habit Selection",
+          description: "Choose one keystone habit to focus on building",
+          xpReward: 100,
+          status: 'pending'
+        },
+        {
+          userActivityId,
+          dayNumber: 3,
+          title: "Consistency Check",
+          description: "Complete your chosen habit for 3 consecutive days",
+          xpReward: 150,
+          status: 'pending'
+        },
+        {
+          userActivityId,
+          dayNumber: 7,
+          title: "Habit Reflection",
+          description: "Reflect on your progress and adjust your approach if needed",
+          xpReward: 200,
+          status: 'pending'
+        }
+      ],
+      learning: [
+        {
+          userActivityId,
+          dayNumber: 1,
+          title: "Learning Goal Definition",
+          description: "Define specific learning objectives and success criteria",
+          xpReward: 100,
+          status: 'pending'
+        },
+        {
+          userActivityId,
+          dayNumber: 3,
+          title: "Resource Collection",
+          description: "Gather quality learning materials and create a study plan",
+          xpReward: 150,
+          status: 'pending'
+        },
+        {
+          userActivityId,
+          dayNumber: 7,
+          title: "Knowledge Application",
+          description: "Apply what you've learned in a practical project or exercise",
+          xpReward: 200,
+          status: 'pending'
+        }
+      ]
+    };
+
+    return milestoneTemplates[focusArea] || milestoneTemplates.productivity;
   }
 
   // Initialize default activities

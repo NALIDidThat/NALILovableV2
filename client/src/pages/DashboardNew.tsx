@@ -31,11 +31,13 @@ interface UserData {
   firstName?: string;
   lastName?: string;
   fullName?: string;
+  nickname?: string;
   naliXP: number;
   currentStreak: number;
   hasCompletedOnboarding: boolean;
   level: number;
   profileImageUrl?: string;
+  telegramUsername?: string;
 }
 
 interface Goal {
@@ -117,8 +119,14 @@ export default function DashboardNew() {
   }
 
   const user = (userData as any)?.user || (userData as UserData) || {};
-  const displayName = user?.fullName || user?.firstName || telegramUser?.first_name || 'User';
-  const userAvatar = user?.profileImageUrl || telegramUser?.photo_url;
+  // Prioritize nickname if set, then Telegram name, then stored name
+  const displayName = user?.nickname || 
+                     (telegramUser?.first_name ? `${telegramUser.first_name} ${telegramUser.last_name || ''}`.trim() : '') ||
+                     user?.fullName || 
+                     user?.firstName || 
+                     'User';
+  // Always use Telegram avatar if available, fallback to stored avatar
+  const userAvatar = telegramUser?.photo_url || user?.profileImageUrl;
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">

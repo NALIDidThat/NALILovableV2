@@ -18,6 +18,7 @@ export const users = pgTable("users", {
   id: varchar("id").primaryKey().notNull(), // Telegram user ID as string
   telegramId: varchar("telegram_id").unique().notNull(),
   username: text("username").notNull().unique(),
+  nickname: text("nickname"), // Custom display name, optional
   fullName: text("full_name"),
   email: text("email"),
   firstName: text("first_name"),

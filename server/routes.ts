@@ -220,19 +220,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Username already taken. Please choose a different one." });
       }
 
-      // Create new user with Telegram data
+      // Create new user with Telegram data as primary profile
       const newUser = await storage.upsertUser({
         id: `tg_${telegramUser.id}`,
         telegramId: telegramUser.id.toString(),
         username: username,
-        fullName: fullName || `${telegramUser.first_name} ${telegramUser.last_name || ''}`.trim(),
+        nickname: null, // Users can set this later
+        fullName: `${telegramUser.first_name} ${telegramUser.last_name || ''}`.trim(),
         telegramUsername: telegramUser.username,
         firstName: telegramUser.first_name,
         lastName: telegramUser.last_name,
         profileImageUrl: telegramUser.photo_url,
         userType: 'student',
-        hasCompletedOnboarding: false,
-        onboardingStep: 0,
+        hasCompletedOnboarding: true, // Skip onboarding for Telegram users
+        onboardingStep: 100,
         naliXP: 0,
         level: 1
       });
@@ -699,6 +700,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Get partners error:", error);
       res.json([]); // Return empty array instead of error for dashboard
+    }
+  });
+
+  // Update user nickname
+  app.patch("/api/auth/nickname", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      const { nickname } = req.body;
+      
+      if (!nickname || nickname.trim().length === 0) {
+        return res.status(400).json({ error: "Nickname cannot be empty" });
+      }
+      
+      const user = await storage.updateUser(userId.toString(), { nickname: nickname.trim() });
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      res.json({ user, message: "Nickname updated successfully" });
+    } catch (error) {
+      console.error("Update nickname error:", error);
+      res.status(500).json({ error: "Failed to update nickname" });
     }
   });
 

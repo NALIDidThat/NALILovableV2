@@ -12,20 +12,27 @@ import {
   Settings,
   LogOut,
   LogIn,
-  Brain
+  Brain,
+  User
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useTelegram } from "@/hooks/use-telegram";
 import BottomNavigation from "@/components/BottomNavigation";
 import Timeline from "@/components/Timeline";
 
 export default function Profile() {
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState<'playlist' | 'achievements' | 'redeem' | 'claimed'>('playlist');
+  const [isEditingNickname, setIsEditingNickname] = useState(false);
+  const [nickname, setNickname] = useState('');
   const { toast } = useToast();
+  const { user: telegramUser } = useTelegram();
   const userId = localStorage.getItem('nali_user_id');
   const isLoggedIn = !!userId;
 

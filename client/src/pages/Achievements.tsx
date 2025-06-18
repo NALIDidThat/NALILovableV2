@@ -145,7 +145,7 @@ export default function Achievements() {
   const totalCount = achievementsWithUserData.length;
 
   return (
-    <div className="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div className="p-6 bg-gray-50 min-h-screen">
       <PageHeader title="Achievements" showBack />
       
       {/* Stats Section */}
@@ -153,19 +153,19 @@ export default function Achievements() {
         <Card>
           <CardContent className="p-4 text-center">
             <div className="text-2xl font-bold text-blue-600">{earnedCount}</div>
-            <div className="text-sm text-gray-600 dark:text-gray-300">Earned</div>
+            <div className="text-sm text-gray-600">Earned</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
             <div className="text-2xl font-bold text-green-600">{unclaimedCount}</div>
-            <div className="text-sm text-gray-600 dark:text-gray-300">Unclaimed</div>
+            <div className="text-sm text-gray-600">Unclaimed</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
             <div className="text-2xl font-bold text-purple-600">{totalCount}</div>
-            <div className="text-sm text-gray-600 dark:text-gray-300">Total</div>
+            <div className="text-sm text-gray-600">Total</div>
           </CardContent>
         </Card>
       </div>
@@ -173,7 +173,7 @@ export default function Achievements() {
       {/* Unclaimed Achievements Section */}
       {unclaimedCount > 0 && (
         <div className="mb-8">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+          <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
             <Gift className="w-6 h-6 mr-2 text-yellow-500" />
             Ready to Claim ({unclaimedCount})
           </h2>
@@ -187,14 +187,14 @@ export default function Achievements() {
                   key={userAchievement.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-gradient-to-r from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 border-2 border-yellow-200 dark:border-yellow-700 rounded-lg p-4"
+                  className="bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-200 rounded-lg p-4"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-4">
                       <div className="text-3xl">{achievement.icon}</div>
                       <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900 dark:text-white">{achievement.name}</h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{achievement.description}</p>
+                        <h3 className="font-semibold text-gray-900">{achievement.name}</h3>
+                        <p className="text-sm text-gray-600 mb-2">{achievement.description}</p>
                         <div className="flex items-center space-x-2">
                           <Badge className={getCategoryColor(achievement.category)}>
                             {getCategoryIcon(achievement.category)}
@@ -223,7 +223,7 @@ export default function Achievements() {
 
       {/* All Achievements Section */}
       <div>
-        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+        <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
           <Trophy className="w-6 h-6 mr-2 text-blue-500" />
           All Achievements
         </h2>
@@ -233,12 +233,12 @@ export default function Achievements() {
               key={achievement.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`bg-white dark:bg-gray-800 rounded-lg p-4 border ${
+              className={`bg-white rounded-lg p-4 border ${
                 achievement.isEarned 
                   ? achievement.isClaimed 
-                    ? 'border-green-200 dark:border-green-700' 
-                    : 'border-yellow-200 dark:border-yellow-700'
-                  : 'border-gray-200 dark:border-gray-700'
+                    ? 'border-green-200' 
+                    : 'border-yellow-200'
+                  : 'border-gray-200'
               }`}
             >
               <div className="flex items-center space-x-4">
@@ -247,7 +247,7 @@ export default function Achievements() {
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center space-x-2 mb-1">
-                    <h3 className={`font-semibold ${achievement.isEarned ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
+                    <h3 className={`font-semibold ${achievement.isEarned ? 'text-gray-900' : 'text-gray-500'}`}>
                       {achievement.name}
                     </h3>
                     {achievement.isClaimed && (

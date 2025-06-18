@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -22,6 +23,7 @@ export default function Explore() {
   const [selectedDifficulty, setSelectedDifficulty] = useState('all');
   const [selectedDuration, setSelectedDuration] = useState('all');
   const [activeTab, setActiveTab] = useState('browse');
+  const [, setLocation] = useLocation();
 
   // Fetch available activities with filters
   const { data: exploreData, isLoading } = useQuery({
@@ -66,6 +68,10 @@ export default function Explore() {
 
   const handleGenerateJourney = (theme: string, duration: number, difficulty: string) => {
     generateJourneyMutation.mutate({ theme, duration, difficulty });
+  };
+
+  const handleStartJourney = (activityId: number) => {
+    setLocation(`/journey/${activityId}`);
   };
 
   const getCategoryIcon = (category: string) => {
@@ -242,7 +248,10 @@ export default function Explore() {
                               {activity.estimatedDuration} days
                             </div>
                           </div>
-                          <Button className="w-full bg-pink-600 hover:bg-pink-700">
+                          <Button 
+                            className="w-full bg-pink-600 hover:bg-pink-700"
+                            onClick={() => handleStartJourney(activity.id)}
+                          >
                             Start Journey
                           </Button>
                         </div>
@@ -351,7 +360,14 @@ export default function Explore() {
                               )}
                             </div>
 
-                            <Button className="w-full bg-pink-600 hover:bg-pink-700">
+                            <Button 
+                              className="w-full bg-pink-600 hover:bg-pink-700"
+                              onClick={() => {
+                                if (generateJourneyMutation.data?.journey?.activities?.[0]) {
+                                  handleStartJourney(generateJourneyMutation.data.journey.activities[0].id);
+                                }
+                              }}
+                            >
                               Start This Journey
                             </Button>
                           </div>

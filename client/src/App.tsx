@@ -25,6 +25,7 @@ import Profile from "@/pages/ProfileNew";
 import ProfileTimeline from "@/pages/ProfileTimeline";
 import Insights from "@/pages/Insights";
 import Explore from "@/pages/Explore";
+import JourneyTimeline from "@/pages/JourneyTimeline";
 import NotFound from "@/pages/not-found";
 
 // Simple onboarding flow
@@ -133,6 +134,7 @@ function Router() {
           <Route path="/profile-timeline" component={ProfileTimeline} />
           <Route path="/insights" component={Insights} />
           <Route path="/explore" component={Explore} />
+          <Route path="/journey/:id" component={JourneyTimeline} />
           <Route path="/achievements" component={Achievements} />
           <Route path="/milestones" component={MilestoneTracker} />
           <Route path="/wallet" component={Wallet} />

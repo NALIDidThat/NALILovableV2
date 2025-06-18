@@ -1003,6 +1003,103 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Journey timeline endpoints
+  app.get("/api/journey/:id", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      const activityId = parseInt(req.params.id);
+      
+      if (isNaN(activityId)) {
+        return res.status(400).json({ error: "Invalid activity ID" });
+      }
+
+      const activity = await storage.getActivity(activityId);
+      if (!activity) {
+        return res.status(404).json({ error: "Activity not found" });
+      }
+
+      // Get or create user activity
+      let userActivity = await storage.getUserActivity(userId);
+      if (!userActivity || userActivity.activityId !== activityId) {
+        userActivity = await storage.createUserActivity({
+          userId,
+          activityId,
+          startDate: new Date(),
+          isCompleted: false
+        });
+      }
+
+      // Get milestones for this activity
+      let milestones = await storage.getMilestonesByUserActivity(userActivity.id);
+      
+      // If no milestones exist, generate them
+      if (milestones.length === 0) {
+        const user = await storage.getUser(userId);
+        if (user) {
+          await storage.generatePersonalizedMilestones(userActivity.id, activity.focusArea, user);
+          milestones = await storage.getMilestonesByUserActivity(userActivity.id);
+        }
+      }
+
+      // Calculate progress
+      const completedMilestones = milestones.filter(m => m.status === 'completed').length;
+      const totalMilestones = milestones.length;
+      const percentage = totalMilestones > 0 ? Math.round((completedMilestones / totalMilestones) * 100) : 0;
+
+      res.json({
+        activity,
+        milestones: milestones.sort((a, b) => a.dayNumber - b.dayNumber),
+        progress: {
+          completed: completedMilestones,
+          total: totalMilestones,
+          percentage
+        }
+      });
+    } catch (error) {
+      console.error("Get journey error:", error);
+      res.status(500).json({ error: "Failed to get journey data" });
+    }
+  });
+
+  app.post("/api/milestones/:id/complete", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      const milestoneId = parseInt(req.params.id);
+      
+      if (isNaN(milestoneId)) {
+        return res.status(400).json({ error: "Invalid milestone ID" });
+      }
+
+      const milestone = await storage.updateMilestone(milestoneId, {
+        status: 'completed',
+        completedAt: new Date()
+      });
+
+      if (!milestone) {
+        return res.status(404).json({ error: "Milestone not found" });
+      }
+
+      // Award XP if milestone has XP reward
+      if (milestone.xpReward) {
+        const user = await storage.getUser(userId);
+        if (user) {
+          await storage.updateUser(userId, {
+            xp: (user.xp || 0) + milestone.xpReward
+          });
+        }
+      }
+
+      res.json({
+        milestone,
+        message: "Milestone completed successfully",
+        xpAwarded: milestone.xpReward || 0
+      });
+    } catch (error) {
+      console.error("Complete milestone error:", error);
+      res.status(500).json({ error: "Failed to complete milestone" });
+    }
+  });
+
   // Telegram webhook endpoint
   app.post("/api/telegram/webhook", async (req, res) => {
     try {

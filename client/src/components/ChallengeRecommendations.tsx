@@ -262,37 +262,39 @@ export default function ChallengeRecommendations() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-5 border-t border-gray-100">
-                <Button
-                  onClick={() => setExpandedCard(expandedCard === rec.id ? null : rec.id)}
-                  variant="ghost"
-                  size="sm"
-                  className="text-purple-600 hover:text-purple-700"
-                >
-                  {expandedCard === rec.id ? 'Show Less' : 'Why This?'}
-                </Button>
-                
-                <div className="flex space-x-2">
+              <div className="mt-6 pt-6 border-t border-gray-100">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                   <Button
-                    onClick={() => handleResponse(rec.id, 'declined')}
-                    disabled={respondMutation.isPending}
-                    variant="outline"
+                    onClick={() => setExpandedCard(expandedCard === rec.id ? null : rec.id)}
+                    variant="ghost"
                     size="sm"
-                    className="text-gray-600 hover:text-gray-700"
+                    className="text-purple-600 hover:text-purple-700 hover:bg-purple-50 self-start"
                   >
-                    <X className="w-4 h-4 mr-1" />
-                    Not Now
+                    {expandedCard === rec.id ? 'Show Less' : 'Why This?'}
                   </Button>
-                  <Button
-                    onClick={() => handleResponse(rec.id, 'accepted')}
-                    disabled={respondMutation.isPending}
-                    size="sm"
-                    style={{ backgroundColor: '#f20789' }}
-                    className="hover:opacity-90 text-white"
-                  >
-                    <CheckCircle className="w-4 h-4 mr-1" />
-                    Start Challenge
-                  </Button>
+                  
+                  <div className="flex gap-3 sm:ml-auto">
+                    <Button
+                      onClick={() => handleResponse(rec.id, 'declined')}
+                      disabled={respondMutation.isPending}
+                      variant="outline"
+                      size="sm"
+                      className="text-gray-600 hover:text-gray-700 hover:bg-gray-50 border-gray-300 flex-1 sm:flex-initial"
+                    >
+                      <X className="w-4 h-4 mr-2" />
+                      Not Now
+                    </Button>
+                    <Button
+                      onClick={() => handleResponse(rec.id, 'accepted')}
+                      disabled={respondMutation.isPending}
+                      size="sm"
+                      style={{ backgroundColor: '#f20789' }}
+                      className="hover:opacity-90 text-white shadow-sm flex-1 sm:flex-initial"
+                    >
+                      <CheckCircle className="w-4 h-4 mr-2" />
+                      Start Challenge
+                    </Button>
+                  </div>
                 </div>
               </div>
             </motion.div>

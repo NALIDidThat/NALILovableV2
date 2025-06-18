@@ -100,9 +100,19 @@ export default function Explore() {
 
       <div className="container mx-auto px-4 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="browse">Browse Activities</TabsTrigger>
-            <TabsTrigger value="create">Create Journey</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 bg-gray-100 p-1 rounded-lg">
+            <TabsTrigger 
+              value="browse" 
+              className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=inactive]:bg-white data-[state=inactive]:text-black"
+            >
+              Browse Activities
+            </TabsTrigger>
+            <TabsTrigger 
+              value="create"
+              className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=inactive]:bg-white data-[state=inactive]:text-black"
+            >
+              Create Journey
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="browse" className="space-y-6">

@@ -45,9 +45,7 @@ export default function Welcome() {
           <h1 className="text-4xl font-bold text-gray-900 mb-4">
             Welcome to <span className="text-nali-primary"> NALI</span>
           </h1>
-          <p className="text-gray-600 text-lg leading-relaxed">
-            Your AI-powered accountability partner for personal growth
-          </p>
+          <p className="text-gray-600 text-lg leading-relaxed">your AI-powered accountability partner for personal growth - with frens!</p>
         </motion.div>
 
         {/* Features */}

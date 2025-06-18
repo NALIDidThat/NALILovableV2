@@ -576,18 +576,8 @@ export class DatabaseStorage implements IStorage {
         const [savedActivity] = await db.insert(activities).values(activityData).returning();
         savedActivities.push(savedActivity);
 
-        // Create the milestones for this activity
-        for (const genMilestone of genActivity.milestones) {
-          const milestoneData: InsertMilestone = {
-            userActivityId: 0, // Will be set when user starts activity
-            dayNumber: genMilestone.orderIndex,
-            title: genMilestone.title,
-            description: genMilestone.description,
-            status: "pending"
-          };
-
-          await db.insert(milestones).values(milestoneData);
-        }
+        // Note: Milestones will be created when user starts the activity
+        // to ensure proper userActivityId foreign key relationship
       }
 
       return savedActivities;

@@ -307,6 +307,126 @@ export default function XPChallenges() {
             Create Custom Challenge
           </Button>
         </motion.div>
+
+        {/* Suggested Experiences */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6, duration: 0.3 }}
+          className="mt-8"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-bold text-gray-900">Suggested Experiences</h2>
+            <button className="text-purple-600 text-sm font-medium">Explore all</button>
+          </div>
+
+          <div className="space-y-4">
+            {/* Experience Card 1 */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.7, duration: 0.3 }}
+              className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"
+            >
+              <div className="flex items-start space-x-4">
+                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                  <span className="text-2xl">🎯</span>
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-bold text-gray-900 mb-1">30-Day Productivity Master</h3>
+                  <p className="text-gray-600 text-sm mb-3">Transform your daily habits with proven productivity techniques and time management strategies.</p>
+                  <div className="flex items-center space-x-4 text-sm">
+                    <span className="flex items-center space-x-1 text-purple-600">
+                      <Star size={14} />
+                      <span>500 XP</span>
+                    </span>
+                    <span className="flex items-center space-x-1 text-gray-500">
+                      <Clock size={14} />
+                      <span>30 days</span>
+                    </span>
+                    <span className="flex items-center space-x-1 text-gray-500">
+                      <Users size={14} />
+                      <span>2.1k joined</span>
+                    </span>
+                  </div>
+                </div>
+                <Button size="sm" variant="outline" className="border-purple-600 text-purple-600 hover:bg-purple-50">
+                  Join
+                </Button>
+              </div>
+            </motion.div>
+
+            {/* Experience Card 2 */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.8, duration: 0.3 }}
+              className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"
+            >
+              <div className="flex items-start space-x-4">
+                <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-teal-600 rounded-xl flex items-center justify-center">
+                  <span className="text-2xl">🧠</span>
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-bold text-gray-900 mb-1">Mindfulness Journey</h3>
+                  <p className="text-gray-600 text-sm mb-3">Develop mental clarity and emotional balance through guided meditation and mindfulness practices.</p>
+                  <div className="flex items-center space-x-4 text-sm">
+                    <span className="flex items-center space-x-1 text-purple-600">
+                      <Star size={14} />
+                      <span>350 XP</span>
+                    </span>
+                    <span className="flex items-center space-x-1 text-gray-500">
+                      <Clock size={14} />
+                      <span>21 days</span>
+                    </span>
+                    <span className="flex items-center space-x-1 text-gray-500">
+                      <Users size={14} />
+                      <span>1.8k joined</span>
+                    </span>
+                  </div>
+                </div>
+                <Button size="sm" variant="outline" className="border-purple-600 text-purple-600 hover:bg-purple-50">
+                  Join
+                </Button>
+              </div>
+            </motion.div>
+
+            {/* Experience Card 3 */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.9, duration: 0.3 }}
+              className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"
+            >
+              <div className="flex items-start space-x-4">
+                <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl flex items-center justify-center">
+                  <span className="text-2xl">💪</span>
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-bold text-gray-900 mb-1">Fitness Foundation</h3>
+                  <p className="text-gray-600 text-sm mb-3">Build sustainable exercise habits with beginner-friendly workouts and nutrition guidance.</p>
+                  <div className="flex items-center space-x-4 text-sm">
+                    <span className="flex items-center space-x-1 text-purple-600">
+                      <Star size={14} />
+                      <span>400 XP</span>
+                    </span>
+                    <span className="flex items-center space-x-1 text-gray-500">
+                      <Clock size={14} />
+                      <span>28 days</span>
+                    </span>
+                    <span className="flex items-center space-x-1 text-gray-500">
+                      <Users size={14} />
+                      <span>3.2k joined</span>
+                    </span>
+                  </div>
+                </div>
+                <Button size="sm" variant="outline" className="border-purple-600 text-purple-600 hover:bg-purple-50">
+                  Join
+                </Button>
+              </div>
+            </motion.div>
+          </div>
+        </motion.div>
       </div>
 
       <BottomNavigation />

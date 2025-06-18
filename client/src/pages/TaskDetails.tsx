@@ -68,7 +68,7 @@ export default function TaskDetails() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-400 via-purple-500 to-purple-600">
-      <div className="container mx-auto px-4 py-6 max-w-md">
+      <div className="container mx-auto px-4 py-6 max-w-md bg-[#f20789]">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <Button

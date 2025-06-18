@@ -386,7 +386,7 @@ export default function Profile() {
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Current Progress</h3>
                 
                 {/* 3 Items with 2 Tasks Layout */}
-                <div className="bg-gradient-to-br from-purple-600 to-indigo-700 rounded-2xl p-6 text-white mb-6 relative overflow-hidden">
+                <div className="rounded-2xl p-6 text-white mb-6 relative overflow-hidden" style={{ backgroundColor: '#f20789' }}>
                   <div className="absolute top-4 right-4">
                     <div className="relative w-16 h-16">
                       <svg className="w-16 h-16 transform -rotate-90" viewBox="0 0 36 36">

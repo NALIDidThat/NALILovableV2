@@ -381,6 +381,91 @@ export default function Profile() {
             className="space-y-4 mb-6"
           >
             <div className="space-y-3">
+              {/* Progress Tracking Section */}
+              <div className="mb-8">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Current Progress</h3>
+                
+                {/* 3 Items with 2 Tasks Layout */}
+                <div className="bg-gradient-to-br from-purple-600 to-indigo-700 rounded-2xl p-6 text-white mb-6 relative overflow-hidden">
+                  <div className="absolute top-4 right-4">
+                    <div className="relative w-16 h-16">
+                      <svg className="w-16 h-16 transform -rotate-90" viewBox="0 0 36 36">
+                        <path
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                          fill="none"
+                          stroke="rgba(255,255,255,0.2)"
+                          strokeWidth="2"
+                        />
+                        <path
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                          fill="none"
+                          stroke="#FFD700"
+                          strokeWidth="2"
+                          strokeDasharray="75, 100"
+                        />
+                      </svg>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-lg font-bold">75%</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="mb-4">
+                    <h4 className="text-xl font-bold mb-2">Insurance Verification</h4>
+                    <p className="text-purple-100 text-sm">In Progress • Step 2</p>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <div className="text-sm font-medium mb-3">3 Items • 2 Tasks</div>
+                    
+                    {/* Task Progress Items */}
+                    <div className="space-y-3">
+                      {/* Task 1 */}
+                      <div className="flex items-center space-x-3">
+                        <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
+                          <div className="w-2 h-2 bg-white rounded-full"></div>
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-white font-medium">Schedule Appointment</span>
+                            <span className="text-purple-200 text-sm">Completed</span>
+                          </div>
+                          <p className="text-purple-100 text-xs mt-1">Set up initial consultation meeting</p>
+                        </div>
+                      </div>
+                      
+                      {/* Task 2 */}
+                      <div className="flex items-center space-x-3">
+                        <div className="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0">
+                          <div className="w-1 h-1 bg-white rounded-full"></div>
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-white font-medium">Verify Insurance</span>
+                            <span className="text-purple-200 text-sm">In Progress</span>
+                          </div>
+                          <p className="text-purple-100 text-xs mt-1">Complete insurance verification process</p>
+                        </div>
+                      </div>
+                      
+                      {/* Task 3 */}
+                      <div className="flex items-center space-x-3">
+                        <div className="w-6 h-6 border-2 border-purple-300 rounded-full flex items-center justify-center flex-shrink-0">
+                          <div className="w-2 h-2 border border-purple-300 rounded-full"></div>
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-white font-medium">Verification Complete</span>
+                            <span className="text-purple-200 text-sm">Pending</span>
+                          </div>
+                          <p className="text-purple-100 text-xs mt-1">Finalize verification and submit documents</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               {/* Recently Completed Experiences */}
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Experiences</h3>
               

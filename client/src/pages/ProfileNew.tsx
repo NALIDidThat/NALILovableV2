@@ -28,7 +28,7 @@ import Timeline from "@/components/Timeline";
 
 export default function Profile() {
   const [, setLocation] = useLocation();
-  const [activeTab, setActiveTab] = useState<'playlist' | 'achievements' | 'redeem' | 'claimed'>('playlist');
+  const [activeTab, setActiveTab] = useState<'experiences' | 'achievements' | 'redeem' | 'claimed'>('experiences');
   const [isEditingNickname, setIsEditingNickname] = useState(false);
   const [nickname, setNickname] = useState('');
   const { toast } = useToast();
@@ -352,7 +352,7 @@ export default function Profile() {
         >
           <div className="flex bg-gray-100 rounded-lg p-1">
             {[
-              { id: 'playlist', label: 'Playlist', active: activeTab === 'playlist' },
+              { id: 'experiences', label: 'Experiences', active: activeTab === 'experiences' },
               { id: 'achievements', label: 'Achievements', active: activeTab === 'achievements' },
               { id: 'redeem', label: 'Redeem', active: activeTab === 'redeem' },
               { id: 'claimed', label: 'Claimed', active: activeTab === 'claimed' }
@@ -372,39 +372,97 @@ export default function Profile() {
           </div>
         </motion.div>
 
-        {/* Activity Cards Section for Playlist Tab */}
-        {activeTab === 'playlist' && (
+        {/* Experiences Section */}
+        {activeTab === 'experiences' && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
             className="space-y-4 mb-6"
           >
-            <div className="grid grid-cols-2 gap-4">
-              <Card className="bg-gradient-to-br from-blue-600 to-blue-800 border-0 text-white">
+            <div className="space-y-3">
+              {/* Recently Completed Experiences */}
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Experiences</h3>
+              
+              <Card className="border border-gray-200 hover:shadow-md transition-shadow">
                 <CardContent className="p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <div>
-                      <h3 className="font-semibold">Morning</h3>
-                      <h3 className="font-semibold">Workout</h3>
-                      <p className="text-blue-100 text-sm mt-1">10 videos</p>
+                  <div className="flex items-center space-x-4">
+                    <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                      <CheckCircle className="w-6 h-6 text-green-600" />
                     </div>
-                    <div className="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
-                      <div className="w-0 h-0 border-l-[6px] border-l-white border-y-[4px] border-y-transparent ml-1"></div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-gray-900">Morning Workout Challenge</h4>
+                      <p className="text-gray-600 text-sm">Completed 7-day fitness routine</p>
+                      <p className="text-gray-500 text-xs mt-1">Completed 2 days ago</p>
+                    </div>
+                    <div className="text-right">
+                      <div className="flex items-center text-yellow-600">
+                        <Trophy className="w-4 h-4 mr-1" />
+                        <span className="text-sm font-medium">+50 XP</span>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="bg-gradient-to-br from-orange-500 to-yellow-600 border-0 text-white">
+              <Card className="border border-gray-200 hover:shadow-md transition-shadow">
                 <CardContent className="p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <div>
-                      <h3 className="font-semibold">Gym</h3>
-                      <p className="text-orange-100 text-sm mt-1">5 videos</p>
+                  <div className="flex items-center space-x-4">
+                    <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                      <CheckCircle className="w-6 h-6 text-blue-600" />
                     </div>
-                    <div className="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
-                      <div className="w-0 h-0 border-l-[6px] border-l-white border-y-[4px] border-y-transparent ml-1"></div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-gray-900">Mindfulness Practice</h4>
+                      <p className="text-gray-600 text-sm">21-day meditation journey</p>
+                      <p className="text-gray-500 text-xs mt-1">Completed 1 week ago</p>
+                    </div>
+                    <div className="text-right">
+                      <div className="flex items-center text-yellow-600">
+                        <Trophy className="w-4 h-4 mr-1" />
+                        <span className="text-sm font-medium">+75 XP</span>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border border-gray-200 hover:shadow-md transition-shadow">
+                <CardContent className="p-4">
+                  <div className="flex items-center space-x-4">
+                    <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                      <CheckCircle className="w-6 h-6 text-purple-600" />
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-gray-900">Learning Sprint</h4>
+                      <p className="text-gray-600 text-sm">JavaScript fundamentals course</p>
+                      <p className="text-gray-500 text-xs mt-1">Completed 2 weeks ago</p>
+                    </div>
+                    <div className="text-right">
+                      <div className="flex items-center text-yellow-600">
+                        <Trophy className="w-4 h-4 mr-1" />
+                        <span className="text-sm font-medium">+100 XP</span>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border border-gray-200 hover:shadow-md transition-shadow">
+                <CardContent className="p-4">
+                  <div className="flex items-center space-x-4">
+                    <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+                      <CheckCircle className="w-6 h-6 text-orange-600" />
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-gray-900">Productivity Reset</h4>
+                      <p className="text-gray-600 text-sm">Digital detox and focus training</p>
+                      <p className="text-gray-500 text-xs mt-1">Completed 3 weeks ago</p>
+                    </div>
+                    <div className="text-right">
+                      <div className="flex items-center text-yellow-600">
+                        <Trophy className="w-4 h-4 mr-1" />
+                        <span className="text-sm font-medium">+60 XP</span>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
@@ -412,10 +470,10 @@ export default function Profile() {
             </div>
 
             <Button 
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg mt-6"
               onClick={() => setLocation('/activity-selection')}
             >
-              + Create New Playlist
+              + Start New Experience
             </Button>
           </motion.div>
         )}

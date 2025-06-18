@@ -27,6 +27,7 @@ import Insights from "@/pages/Insights";
 import Explore from "@/pages/Explore";
 import JourneyTimeline from "@/pages/JourneyTimeline";
 import NotFound from "@/pages/not-found";
+import WelcomeInvite from "@/pages/Welcome";
 
 // Simple onboarding flow
 import Welcome from "@/pages/onboarding/Welcome";

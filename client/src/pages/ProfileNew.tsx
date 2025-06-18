@@ -13,7 +13,9 @@ import {
   LogOut,
   LogIn,
   Brain,
-  User
+  User,
+  Users,
+  UserPlus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -609,6 +611,38 @@ export default function Profile() {
                 </CardContent>
               </Card>
             </div>
+
+            {/* Accountability Partner Section */}
+            <Card className="bg-white border border-gray-200 hover:shadow-md transition-shadow mt-6">
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-4 mb-4">
+                  <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                    <Users className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-gray-900">Accountability Partner</h4>
+                    <p className="text-gray-600 text-sm">Stay motivated together</p>
+                  </div>
+                </div>
+                
+                <div className="space-y-3">
+                  <Button 
+                    className="w-full text-white py-3 rounded-lg"
+                    style={{ backgroundColor: '#f20789' }}
+                    onClick={() => setLocation('/invite-partner')}
+                  >
+                    <UserPlus className="w-4 h-4 mr-2" />
+                    Invite Partner
+                  </Button>
+                  
+                  <div className="text-center">
+                    <p className="text-gray-500 text-xs">
+                      Partner up with a friend to boost your success rate by 65%
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
 
             <Button 
               className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg mt-6"

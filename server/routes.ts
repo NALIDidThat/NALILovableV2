@@ -228,6 +228,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create partnership invitation
+  app.post('/api/partnership/invite', async (req, res) => {
+    try {
+      const { userId } = req.body;
+      
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+
+      const invitation = await storage.createPartnershipInvitation({
+        userId: userId,
+        status: 'pending',
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
+      });
+
+      res.json({ invitationCode: invitation.invitationCode });
+    } catch (error) {
+      console.error("Create invitation error:", error);
+      res.status(500).json({ message: "Failed to create invitation" });
+    }
+  });
+
+  // Get invitation details
+  app.get('/api/partnership/invite/:inviteCode', async (req, res) => {
+    try {
+      const { inviteCode } = req.params;
+      
+      const invitation = await storage.getPartnershipInvitation(inviteCode);
+      
+      if (!invitation) {
+        return res.status(404).json({ error: "Invitation not found" });
+      }
+
+      if (invitation.status !== 'pending' || new Date() > invitation.expiresAt) {
+        return res.status(400).json({ error: "Invitation expired or already used" });
+      }
+
+      // Get inviter details
+      const inviter = await storage.getUser(invitation.userId);
+      
+      res.json({ 
+        invitation,
+        inviter: {
+          id: inviter?.id,
+          firstName: inviter?.firstName,
+          lastName: inviter?.lastName,
+          username: inviter?.username,
+          telegramUsername: inviter?.telegramUsername,
+          profileImageUrl: inviter?.profileImageUrl
+        }
+      });
+    } catch (error) {
+      console.error("Get invitation error:", error);
+      res.status(500).json({ message: "Failed to get invitation" });
+    }
+  });
+
+  // Accept partnership invitation
+  app.post('/api/partnership/accept/:inviteCode', async (req, res) => {
+    try {
+      const { inviteCode } = req.params;
+      
+      const invitation = await storage.getPartnershipInvitation(inviteCode);
+      
+      if (!invitation) {
+        return res.status(404).json({ message: "Invitation not found" });
+      }
+
+      if (invitation.status !== 'pending' || new Date() > invitation.expiresAt) {
+        return res.status(400).json({ message: "Invitation expired or already used" });
+      }
+
+      // Update invitation status
+      await storage.updatePartnershipInvitation(invitation.id, { status: 'accepted' });
+
+      // Create partnership (this would need to be implemented based on your partnership logic)
+      // For now, we'll just mark the invitation as accepted
+
+      res.json({ message: "Invitation accepted successfully" });
+    } catch (error) {
+      console.error("Accept invitation error:", error);
+      res.status(500).json({ message: "Failed to accept invitation" });
+    }
+  });
+
   // Get user by ID or Telegram ID
   app.get("/api/users/:id", async (req, res) => {
     try {

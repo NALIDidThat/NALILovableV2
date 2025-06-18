@@ -139,6 +139,7 @@ function Router() {
           <Route path="/achievements" component={Achievements} />
           <Route path="/milestones" component={MilestoneTracker} />
           <Route path="/wallet" component={Wallet} />
+          <Route path="/welcome/:inviteCode" component={WelcomeInvite} />
           <Route component={NotFound} />
         </Switch>
       </div>

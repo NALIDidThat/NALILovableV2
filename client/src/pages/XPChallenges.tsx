@@ -151,14 +151,125 @@ export default function XPChallenges() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="px-6 pt-4 pb-20">
-        {/* Categories Filter */}
+    <div className="min-h-screen bg-gradient-to-br from-purple-100 via-blue-50 to-indigo-100">
+      <div className="px-6 pt-8 pb-20">
+        {/* Header Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="mb-6"
+          className="mb-8"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <p className="text-gray-500 text-sm">
+                {new Date().toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' })}
+              </p>
+              <h1 className="text-2xl font-bold text-gray-900 mt-1">Hi Jackie</h1>
+              <p className="text-gray-600 text-sm mt-1">Here is a list of challenges you need to check...</p>
+            </div>
+            <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
+              <span className="text-lg">😎</span>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Today's Active Challenges */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1, duration: 0.3 }}
+          className="bg-white rounded-2xl p-6 mb-6 shadow-sm border border-gray-100"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-bold text-gray-900">TODAY CHALLENGES (3)</h2>
+            <button className="text-purple-600 text-sm font-medium">See all</button>
+          </div>
+
+          <div className="space-y-4">
+            {challenges.filter(c => c.isActive).slice(0, 2).map((challenge, index) => (
+              <div key={challenge.id} className="flex items-start space-x-4">
+                <div className="text-center min-w-[60px]">
+                  <div className="text-lg font-bold text-gray-900">
+                    {String(8 + index).padStart(2, '0')}:00
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    {index === 0 ? 'AM' : 'AM'}
+                  </div>
+                </div>
+                
+                <div className="flex-1 bg-gray-50 rounded-xl p-4">
+                  <h3 className="font-semibold text-gray-900 mb-1">{challenge.title}</h3>
+                  <div className="flex items-center space-x-1 text-gray-500 text-sm mb-2">
+                    <span>📍</span>
+                    <span>Personal Development Zone</span>
+                  </div>
+                  <div className="flex items-center space-x-1 text-gray-500 text-sm">
+                    <span>👤</span>
+                    <span>Self-paced Challenge</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Your Tasks */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2, duration: 0.3 }}
+          className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-bold text-gray-900">YOUR TASKS (4)</h2>
+            <button className="text-purple-600 text-sm font-medium">See all</button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            {challenges.slice(0, 4).map((challenge, index) => {
+              const daysLeft = [3, 10, 5, 7][index];
+              const isUrgent = daysLeft <= 3;
+              
+              return (
+                <motion.div
+                  key={challenge.id}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.3 + index * 0.1, duration: 0.3 }}
+                  className="bg-gray-50 rounded-xl p-4 border border-gray-100"
+                >
+                  <div className="mb-3">
+                    <div className={`w-2 h-2 rounded-full mb-2 ${
+                      isUrgent ? 'bg-red-500' : 'bg-green-500'
+                    }`}></div>
+                    <p className={`text-xs font-medium ${
+                      isUrgent ? 'text-red-600' : 'text-green-600'
+                    }`}>
+                      {daysLeft} days left
+                    </p>
+                  </div>
+                  
+                  <h3 className="font-semibold text-gray-900 text-sm leading-tight mb-2">
+                    {challenge.title}
+                  </h3>
+                  
+                  <div className="flex items-center space-x-2 text-xs text-gray-500">
+                    <Star size={12} className="text-yellow-500" />
+                    <span>{challenge.xpReward} XP</span>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </motion.div>
+
+        {/* Categories Filter */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4, duration: 0.3 }}
+          className="mt-6 mb-6"
         >
           <div className="flex space-x-2 overflow-x-auto pb-2">
             {categories.map((category) => {
@@ -172,7 +283,7 @@ export default function XPChallenges() {
                   whileTap={{ scale: 0.95 }}
                   className={`flex items-center space-x-2 px-4 py-2 rounded-full whitespace-nowrap transition-all duration-200 ${
                     isSelected 
-                      ? 'bg-nali-primary text-white shadow-lg' 
+                      ? 'bg-purple-600 text-white shadow-lg' 
                       : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
                   }`}
                 >
@@ -184,128 +295,6 @@ export default function XPChallenges() {
           </div>
         </motion.div>
 
-        {/* Active Challenge */}
-        {challenges.find(c => c.isActive) && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.3 }}
-            className="bg-blue-600 rounded-xl p-6 mb-6 text-white shadow-lg"
-          >
-            <div className="flex items-center space-x-2 mb-3">
-              <Zap size={20} className="text-white" />
-              <h2 className="text-lg font-bold text-white">Active Challenge</h2>
-            </div>
-            
-            {(() => {
-              const activeChallenge = challenges.find(c => c.isActive);
-              return activeChallenge ? (
-                <div>
-                  <h3 className="font-semibold mb-2 text-white">{activeChallenge.title}</h3>
-                  <p className="text-blue-100 text-sm mb-4">{activeChallenge.description}</p>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-4 text-sm text-white">
-                      <span className="flex items-center space-x-1">
-                        <Star size={14} className="text-yellow-300" />
-                        <span>{activeChallenge.xpReward} XP</span>
-                      </span>
-                      <span className="flex items-center space-x-1">
-                        <Clock size={14} />
-                        <span>{activeChallenge.estimatedTime}</span>
-                      </span>
-                    </div>
-                    <Button variant="secondary" size="sm" className="bg-white text-blue-600 hover:bg-blue-50">
-                      Continue
-                    </Button>
-                  </div>
-                </div>
-              ) : null;
-            })()}
-          </motion.div>
-        )}
-
-        {/* Challenge List */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.3 }}
-          className="space-y-4"
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-gray-900">Available Challenges</h2>
-            <span className="text-sm text-gray-600">{challenges.length} challenges</span>
-          </div>
-
-          {challenges.map((challenge, index) => (
-            <motion.div
-              key={challenge.id}
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.3 + index * 0.05, duration: 0.3 }}
-              className={`bg-white rounded-xl p-4 border shadow-sm ${
-                challenge.isCompleted ? 'opacity-60' : ''
-              } ${challenge.isActive ? 'border-nali-primary' : ''}`}
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center space-x-2 mb-2">
-                    {getCategoryIcon(challenge.category)}
-                    <h3 className="font-semibold text-gray-900">{challenge.title}</h3>
-                    {challenge.isCompleted && (
-                      <CheckCircle size={16} className="text-green-600" />
-                    )}
-                  </div>
-                  
-                  <p className="text-gray-600 text-sm mb-3">{challenge.description}</p>
-                  
-                  <div className="flex items-center space-x-4 text-sm">
-                    <span className="flex items-center space-x-1 text-nali-secondary">
-                      <Star size={14} />
-                      <span>{challenge.xpReward} XP</span>
-                    </span>
-                    <span className="flex items-center space-x-1 text-gray-500">
-                      <Clock size={14} />
-                      <span>{challenge.estimatedTime}</span>
-                    </span>
-                    <span className="flex items-center space-x-1 text-gray-500">
-                      <Users size={14} />
-                      <span>{challenge.participants} joined</span>
-                    </span>
-                  </div>
-                  
-                  <div className="flex items-center space-x-3 mt-3">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getDifficultyColor(challenge.difficulty)}`}>
-                      {challenge.difficulty}
-                    </span>
-                    {challenge.deadline && (
-                      <span className="flex items-center space-x-1 text-xs text-orange-600">
-                        <Calendar size={12} />
-                        <span>Due in {challenge.deadline}</span>
-                      </span>
-                    )}
-                  </div>
-                </div>
-                
-                <div className="ml-4">
-                  {challenge.isCompleted ? (
-                    <Button variant="ghost" size="sm" disabled>
-                      Completed
-                    </Button>
-                  ) : challenge.isActive ? (
-                    <Button size="sm" variant="outline">
-                      Continue
-                    </Button>
-                  ) : (
-                    <Button size="sm">
-                      Start
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-
         {/* Quick Action */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -313,7 +302,7 @@ export default function XPChallenges() {
           transition={{ delay: 0.5, duration: 0.3 }}
           className="mt-8"
         >
-          <Button className="w-full h-12 bg-nali-primary text-white hover:bg-nali-primary/90">
+          <Button className="w-full h-12 bg-gradient-to-r from-purple-600 to-blue-600 text-white hover:from-purple-700 hover:to-blue-700 rounded-xl shadow-lg">
             <Trophy size={20} className="mr-2" />
             Create Custom Challenge
           </Button>

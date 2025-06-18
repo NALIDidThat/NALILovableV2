@@ -181,7 +181,7 @@ export default function DashboardNew() {
           </div>
 
           {goals.length > 0 ? (
-            <Card className="bg-gradient-to-br from-nali-primary to-blue-600 text-white rounded-2xl border-0 shadow-lg">
+            <Card className="text-white rounded-2xl border-0 shadow-lg" style={{ background: '#f20789' }}>
               <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center space-x-3">
@@ -235,7 +235,7 @@ export default function DashboardNew() {
               </CardContent>
             </Card>
           ) : (
-            <Card className="bg-gradient-to-br from-nali-primary to-blue-600 text-white rounded-2xl border-0 shadow-lg">
+            <Card className="text-white rounded-2xl border-0 shadow-lg" style={{ background: '#f20789' }}>
               <CardContent className="p-6 text-center">
                 <Target className="mx-auto mb-4 text-white/80" size={48} />
                 <h4 className="font-semibold mb-2">Start Your Journey</h4>

@@ -152,7 +152,7 @@ export default function XPChallenges() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-100 via-blue-50 to-indigo-100">
-      <div className="px-6 pt-8 pb-20">
+      <div className="px-6 pt-8 pb-20 bg-[#f7f7f7]">
         {/* Header Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -428,7 +428,6 @@ export default function XPChallenges() {
           </div>
         </motion.div>
       </div>
-
       <BottomNavigation />
     </div>
   );

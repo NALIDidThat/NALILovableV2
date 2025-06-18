@@ -1035,8 +1035,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (milestones.length === 0) {
         const user = await storage.getUser(userId.toString());
         if (user) {
-          await storage.generatePersonalizedMilestones(userActivity.id, activity.focusArea, user);
-          milestones = await storage.getMilestonesByUserActivity(userActivity.id);
+          milestones = await storage.generatePersonalizedMilestones(userActivity.id, activity.focusArea, user);
         }
       }
 

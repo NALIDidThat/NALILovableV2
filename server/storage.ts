@@ -110,7 +110,7 @@ export interface IStorage {
   
   // Personalization and insights
   generatePersonalizedInsights(userId: string): Promise<any>;
-  generatePersonalizedMilestones(userActivityId: number, focusArea: string, user: User): Promise<void>;
+  generatePersonalizedMilestones(userActivityId: number, focusArea: string, user: User): Promise<Milestone[]>;
 
   // Legacy challenge operations
   getChallenge(id: number): Promise<Challenge | undefined>;
@@ -1101,7 +1101,9 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async generatePersonalizedMilestones(userActivityId: number, focusArea: string, user: User): Promise<void> {
+  async generatePersonalizedMilestones(userActivityId: number, focusArea: string, user: User): Promise<Milestone[]> {
+    const createdMilestones: Milestone[] = [];
+    
     try {
       // Generate AI-powered milestones if possible
       const { aiContentGenerator } = await import('./aiContentGenerator');
@@ -1123,16 +1125,17 @@ export class DatabaseStorage implements IStorage {
       if (aiMilestones.length > 0) {
         // Insert AI-generated milestones
         for (const milestone of aiMilestones) {
-          await db.insert(milestones).values({
+          const [created] = await db.insert(milestones).values({
             userActivityId,
             dayNumber: milestone.orderIndex,
             title: milestone.title,
             description: milestone.description,
             xpReward: milestone.xpReward,
             status: 'pending'
-          });
+          }).returning();
+          createdMilestones.push(created);
         }
-        return;
+        return createdMilestones;
       }
     } catch (error) {
       console.log("AI milestone generation failed, using fallback milestones");
@@ -1142,8 +1145,11 @@ export class DatabaseStorage implements IStorage {
     const fallbackMilestones = this.getFallbackMilestonesByFocus(focusArea, userActivityId);
     
     for (const milestone of fallbackMilestones) {
-      await db.insert(milestones).values(milestone);
+      const [created] = await db.insert(milestones).values(milestone).returning();
+      createdMilestones.push(created);
     }
+    
+    return createdMilestones;
   }
 
   private getFallbackMilestonesByFocus(focusArea: string, userActivityId: number): InsertMilestone[] {

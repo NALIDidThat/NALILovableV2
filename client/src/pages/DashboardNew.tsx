@@ -278,7 +278,7 @@ export default function DashboardNew() {
                   <Button 
                     variant="ghost" 
                     className="text-white hover:bg-white/10"
-                    onClick={() => setLocation('/goals')}
+                    onClick={() => setLocation(`/task-details/${goals[0]?.id || 1}`)}
                   >
                     View Details
                   </Button>

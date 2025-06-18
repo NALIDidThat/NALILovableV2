@@ -4,6 +4,26 @@ import { setupVite, serveStatic, log } from "./vite";
 import { setupTelegramWebhook } from "./webhookSetup";
 
 const app = express();
+
+// Add security headers for Privy authentication
+app.use((req, res, next) => {
+  // Allow Privy authentication iframes and content
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Content-Security-Policy', 
+    "default-src 'self'; " +
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://auth.privy.io https://verify.walletconnect.com https://verify.walletconnect.org https://registry.walletconnect.org; " +
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+    "font-src 'self' https://fonts.gstatic.com; " +
+    "img-src 'self' data: blob: https:; " +
+    "connect-src 'self' https://auth.privy.io https://api.privy.io https://relay.walletconnect.com https://relay.walletconnect.org wss://relay.walletconnect.com wss://relay.walletconnect.org https://registry.walletconnect.org https://explorer-api.walletconnect.com https://pulse.walletconnect.org https://rpc.walletconnect.org https://eth.llamarpc.com; " +
+    "frame-src 'self' https://auth.privy.io https://verify.walletconnect.com https://verify.walletconnect.org; " +
+    "worker-src 'self' blob:; " +
+    "object-src 'none'; " +
+    "base-uri 'self';"
+  );
+  next();
+});
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 

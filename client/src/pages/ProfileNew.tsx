@@ -418,48 +418,104 @@ export default function Profile() {
                   <div className="space-y-4">
                     <div className="text-sm font-medium mb-3">3 Items • 2 Tasks</div>
                     
-                    {/* Task Progress Items */}
-                    <div className="space-y-3">
-                      {/* Task 1 */}
-                      <div className="flex items-center space-x-3">
-                        <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
-                          <div className="w-2 h-2 bg-white rounded-full"></div>
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-white font-medium">Schedule Appointment</span>
-                            <span className="text-purple-200 text-sm">Completed</span>
-                          </div>
-                          <p className="text-purple-100 text-xs mt-1">Set up initial consultation meeting</p>
-                        </div>
-                      </div>
+                    {/* Interactive Vertical Milestone Stepper */}
+                    <div className="relative">
+                      {/* Vertical Connection Line */}
+                      <div className="absolute left-3 top-6 bottom-6 w-0.5 bg-purple-300/30"></div>
                       
-                      {/* Task 2 */}
-                      <div className="flex items-center space-x-3">
-                        <div className="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0">
-                          <div className="w-1 h-1 bg-white rounded-full"></div>
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-white font-medium">Verify Insurance</span>
-                            <span className="text-purple-200 text-sm">In Progress</span>
+                      <div className="space-y-4">
+                        {/* Task 1 - Completed */}
+                        <motion.div 
+                          className="relative cursor-pointer group"
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <div className="flex items-start space-x-4">
+                            <div className="relative z-10 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-200">
+                              <CheckCircle className="w-4 h-4 text-white" />
+                            </div>
+                            <div className="flex-1 pb-2">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-white font-medium group-hover:text-green-200 transition-colors">
+                                  Schedule Appointment
+                                </span>
+                                <span className="bg-green-500/20 text-green-200 text-xs px-2 py-1 rounded-full">
+                                  Completed
+                                </span>
+                              </div>
+                              <p className="text-purple-100 text-xs leading-relaxed">
+                                Set up initial consultation meeting with healthcare provider
+                              </p>
+                              <div className="text-xs text-green-200 mt-1 opacity-75">
+                                ✓ Completed on Dec 15, 2024
+                              </div>
+                            </div>
                           </div>
-                          <p className="text-purple-100 text-xs mt-1">Complete insurance verification process</p>
-                        </div>
-                      </div>
-                      
-                      {/* Task 3 */}
-                      <div className="flex items-center space-x-3">
-                        <div className="w-6 h-6 border-2 border-purple-300 rounded-full flex items-center justify-center flex-shrink-0">
-                          <div className="w-2 h-2 border border-purple-300 rounded-full"></div>
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-white font-medium">Verification Complete</span>
-                            <span className="text-purple-200 text-sm">Pending</span>
+                        </motion.div>
+                        
+                        {/* Task 2 - In Progress */}
+                        <motion.div 
+                          className="relative cursor-pointer group"
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <div className="flex items-start space-x-4">
+                            <div className="relative z-10 w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-200">
+                              <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                            </div>
+                            <div className="flex-1 pb-2">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-white font-medium group-hover:text-yellow-200 transition-colors">
+                                  Verify Insurance
+                                </span>
+                                <span className="bg-yellow-500/20 text-yellow-200 text-xs px-2 py-1 rounded-full">
+                                  In Progress
+                                </span>
+                              </div>
+                              <p className="text-purple-100 text-xs leading-relaxed">
+                                Complete insurance verification process and submit required documents
+                              </p>
+                              <div className="flex items-center mt-2 space-x-2">
+                                <div className="flex-1 bg-purple-300/20 rounded-full h-1.5">
+                                  <div className="bg-yellow-400 h-1.5 rounded-full" style={{ width: '60%' }}></div>
+                                </div>
+                                <span className="text-xs text-yellow-200">60%</span>
+                              </div>
+                            </div>
                           </div>
-                          <p className="text-purple-100 text-xs mt-1">Finalize verification and submit documents</p>
-                        </div>
+                        </motion.div>
+                        
+                        {/* Task 3 - Pending */}
+                        <motion.div 
+                          className="relative cursor-pointer group"
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <div className="flex items-start space-x-4">
+                            <div className="relative z-10 w-6 h-6 border-2 border-purple-300 rounded-full flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-200">
+                              <div className="w-2 h-2 border border-purple-300 rounded-full"></div>
+                            </div>
+                            <div className="flex-1 pb-2">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-white font-medium group-hover:text-purple-200 transition-colors">
+                                  Verification Complete
+                                </span>
+                                <span className="bg-purple-300/20 text-purple-200 text-xs px-2 py-1 rounded-full">
+                                  Pending
+                                </span>
+                              </div>
+                              <p className="text-purple-100 text-xs leading-relaxed">
+                                Finalize verification process and submit all completed documents
+                              </p>
+                              <div className="text-xs text-purple-300 mt-1 opacity-75">
+                                Estimated completion: 2-3 business days
+                              </div>
+                            </div>
+                          </div>
+                        </motion.div>
                       </div>
                     </div>
                   </div>

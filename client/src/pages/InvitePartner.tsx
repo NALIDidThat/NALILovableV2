@@ -125,7 +125,7 @@ export default function InvitePartner() {
           transition={{ duration: 0.5 }}
         >
           {/* Welcome Section */}
-          <Card className="mb-6">
+          <Card className="mb-6 bg-white">
             <CardHeader className="text-center">
               <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Users className="w-8 h-8 text-white" />
@@ -139,7 +139,7 @@ export default function InvitePartner() {
 
           {/* Generate Invite Section */}
           {!inviteCode ? (
-            <Card>
+            <Card className="bg-white">
               <CardContent className="p-6">
                 <div className="text-center space-y-4">
                   <UserPlus className="w-12 h-12 text-gray-400 mx-auto" />
@@ -162,7 +162,7 @@ export default function InvitePartner() {
               </CardContent>
             </Card>
           ) : (
-            <Card>
+            <Card className="bg-white">
               <CardContent className="p-6">
                 <div className="space-y-4">
                   <div className="text-center">

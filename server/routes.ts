@@ -237,8 +237,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "User ID is required" });
       }
 
+      // Generate unique invitation code
+      const invitationCode = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+
       const invitation = await storage.createPartnershipInvitation({
-        userId: userId,
+        invitationCode: invitationCode,
+        requesterId: userId,
+        activityId: 1, // Default activity ID
+        invitationType: 'link',
         status: 'pending',
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
       });
@@ -261,12 +267,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Invitation not found" });
       }
 
-      if (invitation.status !== 'pending' || new Date() > invitation.expiresAt) {
+      if (invitation.status !== 'pending' || (invitation.expiresAt && new Date() > invitation.expiresAt)) {
         return res.status(400).json({ error: "Invitation expired or already used" });
       }
 
       // Get inviter details
-      const inviter = await storage.getUser(invitation.userId);
+      const inviter = await storage.getUser(invitation.requesterId!);
       
       res.json({ 
         invitation,
@@ -296,7 +302,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Invitation not found" });
       }
 
-      if (invitation.status !== 'pending' || new Date() > invitation.expiresAt) {
+      if (invitation.status !== 'pending' || (invitation.expiresAt && new Date() > invitation.expiresAt)) {
         return res.status(400).json({ message: "Invitation expired or already used" });
       }
 

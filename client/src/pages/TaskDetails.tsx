@@ -87,11 +87,7 @@ export default function TaskDetails() {
         <div className="flex space-x-2 mb-6">
           <Button
             variant={activeTab === 'Daily Task' ? 'default' : 'ghost'}
-            className={`px-4 py-2 rounded-full text-sm ${
-              activeTab === 'Daily Task'
-                ? 'bg-white text-purple-600 shadow-lg'
-                : 'text-white/80 hover:bg-white/10'
-            }`}
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-primary/90 h-10 px-4 py-2 rounded-full text-sm bg-white shadow-lg text-[#f20789]"
             onClick={() => setActiveTab('Daily Task')}
           >
             Daily Task

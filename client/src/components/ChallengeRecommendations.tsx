@@ -279,7 +279,7 @@ export default function ChallengeRecommendations() {
                       disabled={respondMutation.isPending}
                       variant="outline"
                       size="sm"
-                      className="text-gray-600 hover:text-gray-700 hover:bg-gray-50 border-gray-300 flex-1 sm:flex-initial"
+                      className="hover:text-gray-700 hover:bg-gray-50 border-gray-300 flex-1 sm:flex-initial text-[#000000] bg-[#d9d9d9]"
                     >
                       <X className="w-4 h-4 mr-2" />
                       Not Now

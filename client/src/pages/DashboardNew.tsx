@@ -373,7 +373,11 @@ export default function DashboardNew() {
           transition={{ delay: 0.4, duration: 0.5 }}
           className="grid grid-cols-2 gap-4"
         >
-          <Card className="rounded-2xl border-0 shadow-lg" style={{ background: '#f20789' }}>
+          <Card 
+            className="rounded-2xl border-0 shadow-lg cursor-pointer hover:scale-105 transition-transform duration-200" 
+            style={{ background: '#f20789' }}
+            onClick={() => setLocation('/profile?tab=claimed')}
+          >
             <CardContent className="p-4 text-center">
               <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
                 <TrendingUp className="text-white" size={24} />

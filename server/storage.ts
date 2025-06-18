@@ -10,6 +10,8 @@ import {
   partnerships,
   achievements,
   userAchievements,
+  challengeRecommendations,
+  userPreferences,
   type User,
   type InsertUser,
   type UpsertUser,
@@ -33,9 +35,13 @@ import {
   type InsertAchievement,
   type UserAchievement,
   type InsertUserAchievement,
+  type ChallengeRecommendation,
+  type InsertChallengeRecommendation,
+  type UserPreference,
+  type InsertUserPreference,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, or } from "drizzle-orm";
+import { eq, and, or, notInArray, desc } from "drizzle-orm";
 
 export interface IStorage {
   // User operations for authentication
@@ -1171,6 +1177,341 @@ export class DatabaseStorage implements IStorage {
     }
     
     return userAchievement || undefined;
+  }
+
+  // Challenge recommendation methods
+  async generateChallengeRecommendations(userId: string): Promise<ChallengeRecommendation[]> {
+    try {
+      const user = await this.getUser(userId);
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      // Get user's completed activities
+      const completedActivities = await db
+        .select({ activityId: userActivity.activityId })
+        .from(userActivity)
+        .where(and(
+          eq(userActivity.userId, userId),
+          eq(userActivity.status, 'completed')
+        ));
+
+      const completedActivityIds = completedActivities.map(ca => ca.activityId);
+
+      // Get user preferences
+      const preferences = await this.getUserPreferences(userId);
+      const preferenceMap = new Map(preferences.map(p => [p.preferenceType, p.preferenceValue]));
+
+      // Get all available activities (excluding completed ones)
+      let availableActivities;
+      if (completedActivityIds.length > 0) {
+        availableActivities = await db
+          .select()
+          .from(activities)
+          .where(notInArray(activities.id, completedActivityIds));
+      } else {
+        availableActivities = await db.select().from(activities);
+      }
+
+      // Generate recommendations with scoring
+      const recommendations: InsertChallengeRecommendation[] = [];
+
+      for (const activity of availableActivities) {
+        const score = this.calculateRecommendationScore(user, activity, preferences);
+        const reasons = this.generateRecommendationReasons(user, activity, preferences);
+
+        if (score >= 50) { // Only recommend activities with score >= 50
+          recommendations.push({
+            userId,
+            activityId: activity.id,
+            recommendationScore: score,
+            recommendationReasons: reasons,
+            status: 'pending'
+          });
+        }
+      }
+
+      // Sort by score and take top 5
+      recommendations.sort((a, b) => b.recommendationScore - a.recommendationScore);
+      const topRecommendations = recommendations.slice(0, 5);
+
+      // Save recommendations to database
+      const savedRecommendations = [];
+      for (const rec of topRecommendations) {
+        const [saved] = await db.insert(challengeRecommendations).values(rec).returning();
+        savedRecommendations.push(saved);
+      }
+
+      return savedRecommendations;
+    } catch (error) {
+      console.error('Error generating challenge recommendations:', error);
+      return [];
+    }
+  }
+
+  async getChallengeRecommendations(userId: string): Promise<ChallengeRecommendation[]> {
+    try {
+      const recommendations = await db
+        .select()
+        .from(challengeRecommendations)
+        .where(and(
+          eq(challengeRecommendations.userId, userId),
+          eq(challengeRecommendations.status, 'pending')
+        ))
+        .orderBy(desc(challengeRecommendations.recommendationScore));
+
+      return recommendations;
+    } catch (error) {
+      console.error('Error getting challenge recommendations:', error);
+      return [];
+    }
+  }
+
+  async updateRecommendationStatus(recommendationId: number, status: string, userId: string): Promise<ChallengeRecommendation | undefined> {
+    try {
+      const [updated] = await db
+        .update(challengeRecommendations)
+        .set({ 
+          status: status as any,
+          respondedAt: new Date()
+        })
+        .where(and(
+          eq(challengeRecommendations.id, recommendationId),
+          eq(challengeRecommendations.userId, userId)
+        ))
+        .returning();
+
+      // Update user preferences based on response
+      if (status === 'accepted' || status === 'declined') {
+        await this.updateUserPreferencesFromFeedback(userId, recommendationId, status);
+      }
+
+      return updated;
+    } catch (error) {
+      console.error('Error updating recommendation status:', error);
+      return undefined;
+    }
+  }
+
+  // User preference methods
+  async getUserPreferences(userId: string): Promise<UserPreference[]> {
+    try {
+      const preferences = await db
+        .select()
+        .from(userPreferences)
+        .where(eq(userPreferences.userId, userId));
+
+      return preferences;
+    } catch (error) {
+      console.error('Error getting user preferences:', error);
+      return [];
+    }
+  }
+
+  async updateUserPreference(userId: string, preferenceType: string, preferenceValue: string, weight: number = 1): Promise<UserPreference> {
+    try {
+      // Check if preference exists
+      const existing = await db
+        .select()
+        .from(userPreferences)
+        .where(and(
+          eq(userPreferences.userId, userId),
+          eq(userPreferences.preferenceType, preferenceType)
+        ))
+        .limit(1);
+
+      if (existing.length > 0) {
+        // Update existing preference
+        const [updated] = await db
+          .update(userPreferences)
+          .set({ 
+            preferenceValue,
+            weight,
+            updatedAt: new Date()
+          })
+          .where(and(
+            eq(userPreferences.userId, userId),
+            eq(userPreferences.preferenceType, preferenceType)
+          ))
+          .returning();
+        return updated;
+      } else {
+        // Create new preference
+        const [created] = await db
+          .insert(userPreferences)
+          .values({
+            userId,
+            preferenceType,
+            preferenceValue,
+            weight
+          })
+          .returning();
+        return created;
+      }
+    } catch (error) {
+      console.error('Error updating user preference:', error);
+      throw error;
+    }
+  }
+
+  // Helper methods for recommendation algorithm
+  private calculateRecommendationScore(user: User, activity: Activity, preferences: UserPreference[]): number {
+    let score = 50; // Base score
+
+    // Focus area match (high weight)
+    if (user.focusArea === activity.focusArea) {
+      score += 30;
+    }
+
+    // User level and challenge level alignment
+    const userLevel = user.level || 1;
+    if (userLevel <= 2 && activity.estimatedDuration <= 7) {
+      score += 15; // Shorter challenges for beginners
+    } else if (userLevel >= 3 && activity.estimatedDuration >= 7) {
+      score += 15; // Longer challenges for experienced users
+    }
+
+    // Available time alignment
+    if (user.availableTimePerDay) {
+      const estimatedDailyTime = (activity.estimatedDuration * 30) / activity.estimatedDuration; // Rough estimate
+      if (estimatedDailyTime <= user.availableTimePerDay) {
+        score += 10;
+      }
+    }
+
+    // Motivation style preference
+    if (user.motivationStyle) {
+      const motivationPrefs = preferences.filter(p => p.preferenceType === 'motivation_style');
+      if (motivationPrefs.some(p => p.preferenceValue === user.motivationStyle)) {
+        score += 10;
+      }
+    }
+
+    // Interest alignment
+    if (user.interests && user.interests.length > 0) {
+      const activityKeywords = [activity.title.toLowerCase(), activity.description.toLowerCase()].join(' ');
+      const matchingInterests = user.interests.filter(interest => 
+        activityKeywords.includes(interest.toLowerCase())
+      );
+      score += matchingInterests.length * 5;
+    }
+
+    // Preference-based adjustments
+    preferences.forEach(pref => {
+      if (pref.preferenceType === 'challenge_category' && activity.focusArea === pref.preferenceValue) {
+        score += pref.weight * 5;
+      }
+      if (pref.preferenceType === 'difficulty' && this.matchesDifficulty(activity, pref.preferenceValue)) {
+        score += pref.weight * 8;
+      }
+    });
+
+    // Ensure score is within bounds
+    return Math.max(0, Math.min(100, score));
+  }
+
+  private generateRecommendationReasons(user: User, activity: Activity, preferences: UserPreference[]): string[] {
+    const reasons: string[] = [];
+
+    if (user.focusArea === activity.focusArea) {
+      reasons.push(`Matches your focus area: ${activity.focusArea}`);
+    }
+
+    if (user.interests && user.interests.length > 0) {
+      const activityKeywords = [activity.title.toLowerCase(), activity.description.toLowerCase()].join(' ');
+      const matchingInterests = user.interests.filter(interest => 
+        activityKeywords.includes(interest.toLowerCase())
+      );
+      if (matchingInterests.length > 0) {
+        reasons.push(`Aligns with your interests: ${matchingInterests.join(', ')}`);
+      }
+    }
+
+    const userLevel = user.level || 1;
+    if (userLevel <= 2 && activity.estimatedDuration <= 7) {
+      reasons.push('Perfect duration for building new habits');
+    } else if (userLevel >= 3 && activity.estimatedDuration >= 7) {
+      reasons.push('Challenging duration to push your growth');
+    }
+
+    if (user.availableTimePerDay) {
+      const estimatedDailyTime = (activity.estimatedDuration * 30) / activity.estimatedDuration;
+      if (estimatedDailyTime <= user.availableTimePerDay) {
+        reasons.push('Fits within your available daily time');
+      }
+    }
+
+    if (reasons.length === 0) {
+      reasons.push('Recommended based on your profile and activity patterns');
+    }
+
+    return reasons;
+  }
+
+  private matchesDifficulty(activity: Activity, difficulty: string): boolean {
+    // Simple heuristic based on duration and milestone count
+    const totalComplexity = activity.estimatedDuration * activity.totalMilestones;
+    
+    switch (difficulty) {
+      case 'beginner':
+        return totalComplexity <= 21; // 7 days * 3 milestones or similar
+      case 'intermediate':
+        return totalComplexity > 21 && totalComplexity <= 60;
+      case 'advanced':
+        return totalComplexity > 60;
+      default:
+        return false;
+    }
+  }
+
+  private async updateUserPreferencesFromFeedback(userId: string, recommendationId: number, status: string): Promise<void> {
+    try {
+      // Get the recommendation details
+      const recommendation = await db
+        .select()
+        .from(challengeRecommendations)
+        .where(eq(challengeRecommendations.id, recommendationId))
+        .limit(1);
+
+      if (recommendation.length === 0) return;
+
+      const rec = recommendation[0];
+      
+      // Get the activity details
+      const activity = await this.getActivity(rec.activityId);
+      if (!activity) return;
+
+      // Update preferences based on feedback
+      const weightAdjustment = status === 'accepted' ? 1 : -1;
+
+      // Update focus area preference
+      await this.updateUserPreference(
+        userId, 
+        'challenge_category', 
+        activity.focusArea, 
+        Math.max(1, Math.min(5, 3 + weightAdjustment))
+      );
+
+      // Update difficulty preference
+      const difficulty = this.getDifficultyFromActivity(activity);
+      await this.updateUserPreference(
+        userId, 
+        'difficulty', 
+        difficulty, 
+        Math.max(1, Math.min(5, 3 + weightAdjustment))
+      );
+
+    } catch (error) {
+      console.error('Error updating preferences from feedback:', error);
+    }
+  }
+
+  private getDifficultyFromActivity(activity: Activity): string {
+    const totalComplexity = activity.estimatedDuration * activity.totalMilestones;
+    
+    if (totalComplexity <= 21) return 'beginner';
+    if (totalComplexity <= 60) return 'intermediate';
+    return 'advanced';
   }
 
   async generatePersonalizedInsights(userId: string): Promise<any> {

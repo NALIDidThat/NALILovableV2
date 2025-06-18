@@ -725,6 +725,139 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Challenge recommendation endpoints
+  app.post("/api/recommendations/generate", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      
+      const recommendations = await storage.generateChallengeRecommendations(userId.toString());
+      
+      res.json({ 
+        recommendations,
+        message: `Generated ${recommendations.length} personalized recommendations`
+      });
+    } catch (error) {
+      console.error("Generate recommendations error:", error);
+      res.status(500).json({ error: "Failed to generate recommendations" });
+    }
+  });
+
+  app.get("/api/recommendations", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      
+      const recommendations = await storage.getChallengeRecommendations(userId.toString());
+      
+      // Fetch activity details for each recommendation
+      const recommendationsWithDetails = await Promise.all(
+        recommendations.map(async (rec) => {
+          const activity = await storage.getActivity(rec.activityId);
+          return {
+            ...rec,
+            activity
+          };
+        })
+      );
+      
+      res.json(recommendationsWithDetails);
+    } catch (error) {
+      console.error("Get recommendations error:", error);
+      res.status(500).json({ error: "Failed to get recommendations" });
+    }
+  });
+
+  app.patch("/api/recommendations/:id/status", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      const recommendationId = parseInt(req.params.id);
+      const { status } = req.body;
+      
+      if (!['accepted', 'declined'].includes(status)) {
+        return res.status(400).json({ error: "Invalid status. Must be 'accepted' or 'declined'" });
+      }
+      
+      const updatedRecommendation = await storage.updateRecommendationStatus(
+        recommendationId, 
+        status, 
+        userId.toString()
+      );
+      
+      if (!updatedRecommendation) {
+        return res.status(404).json({ error: "Recommendation not found" });
+      }
+
+      // If accepted, create a user activity
+      if (status === 'accepted') {
+        const userActivity = await storage.createUserActivity({
+          userId: userId.toString(),
+          activityId: updatedRecommendation.activityId,
+          status: 'active'
+        });
+
+        // Generate personalized milestones for this activity
+        const user = await storage.getUser(userId.toString());
+        if (user) {
+          const activity = await storage.getActivity(updatedRecommendation.activityId);
+          if (activity) {
+            await storage.generatePersonalizedMilestones(
+              userActivity.id, 
+              activity.focusArea, 
+              user
+            );
+          }
+        }
+      }
+      
+      res.json({ 
+        recommendation: updatedRecommendation,
+        message: `Recommendation ${status} successfully`
+      });
+    } catch (error) {
+      console.error("Update recommendation status error:", error);
+      res.status(500).json({ error: "Failed to update recommendation status" });
+    }
+  });
+
+  // User preferences endpoints
+  app.get("/api/preferences", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      
+      const preferences = await storage.getUserPreferences(userId.toString());
+      
+      res.json(preferences);
+    } catch (error) {
+      console.error("Get preferences error:", error);
+      res.status(500).json({ error: "Failed to get user preferences" });
+    }
+  });
+
+  app.post("/api/preferences", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      const { preferenceType, preferenceValue, weight } = req.body;
+      
+      if (!preferenceType || !preferenceValue) {
+        return res.status(400).json({ error: "Preference type and value are required" });
+      }
+      
+      const preference = await storage.updateUserPreference(
+        userId.toString(),
+        preferenceType,
+        preferenceValue,
+        weight || 1
+      );
+      
+      res.json({ 
+        preference,
+        message: "Preference updated successfully"
+      });
+    } catch (error) {
+      console.error("Update preference error:", error);
+      res.status(500).json({ error: "Failed to update preference" });
+    }
+  });
+
   // Telegram webhook endpoint
   app.post("/api/telegram/webhook", async (req, res) => {
     try {

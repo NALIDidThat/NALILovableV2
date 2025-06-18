@@ -165,6 +165,7 @@ export default function DashboardNew() {
           </button>
         </div>
       </motion.div>
+
       <div className="px-6 space-y-6">
         {/* Active Goals Section */}
         <motion.div
@@ -181,7 +182,7 @@ export default function DashboardNew() {
 
           {goals.length > 0 ? (
             <Card className="bg-gradient-to-br from-nali-primary to-blue-600 text-white rounded-2xl border-0 shadow-lg">
-              <CardContent className="p-6 bg-[#f20789]">
+              <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center space-x-3">
                     <Avatar className="h-12 w-12 border-2 border-white/20">

@@ -25,6 +25,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { triggerHapticFeedback } from '@/lib/telegram';
 import { apiRequest } from '@/lib/queryClient';
 import { useTelegram } from '@/hooks/use-telegram';
+import ChallengeRecommendations from '@/components/ChallengeRecommendations';
 
 interface UserData {
   id: string;
@@ -258,6 +259,16 @@ export default function DashboardNew() {
               </CardContent>
             </Card>
           )}
+        </motion.div>
+
+        {/* Personalized Recommendations Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.25, duration: 0.5 }}
+          className="mb-6"
+        >
+          <ChallengeRecommendations />
         </motion.div>
 
         {/* Accountability Partners Section */}

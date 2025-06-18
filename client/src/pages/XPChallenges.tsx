@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useQuery } from '@tanstack/react-query';
 import { 
   Zap, 
   Target, 
@@ -37,6 +38,16 @@ interface Challenge {
 export default function XPChallenges() {
   const [userType, setUserType] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+
+  // Fetch user data to get the actual username
+  const { data: user } = useQuery({
+    queryKey: ['/api/auth/me'],
+    queryFn: async () => {
+      const response = await fetch('/api/auth/me');
+      if (!response.ok) throw new Error('Failed to fetch user');
+      return response.json();
+    }
+  });
 
   useEffect(() => {
     const type = localStorage.getItem('nali_user_type') || 'professional';
@@ -165,7 +176,9 @@ export default function XPChallenges() {
               <p className="text-gray-500 text-sm">
                 {new Date().toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' })}
               </p>
-              <h1 className="text-2xl font-bold text-gray-900 mt-1">Hi Jackie</h1>
+              <h1 className="text-2xl font-bold text-gray-900 mt-1">
+                Hi {user?.user?.telegramUsername || user?.user?.firstName || user?.user?.username || 'there'}
+              </h1>
               <p className="text-gray-600 text-sm mt-1">Here is a list of challenges you need to check...</p>
             </div>
             <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">

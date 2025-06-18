@@ -274,31 +274,31 @@ export default function DashboardNew() {
           </div>
 
           {/* Partner Card */}
-          <Card className="rounded-2xl border-gray-200 shadow-sm">
+          <Card className="rounded-2xl border-0 shadow-lg" style={{ background: '#f20789' }}>
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <Avatar className="h-12 w-12">
-                    <AvatarFallback className="bg-nali-primary/10 text-nali-primary">
+                    <AvatarFallback className="bg-white/20 text-white">
                       AP
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <h4 className="font-semibold text-gray-900">Alex Partner</h4>
-                    <p className="text-sm text-gray-600">Fitness Coach</p>
+                    <h4 className="font-semibold text-white">Alex Partner</h4>
+                    <p className="text-sm text-white/80">Fitness Coach</p>
                     <div className="flex items-center space-x-1 mt-1">
                       <div className="flex">
                         {[1, 2, 3, 4, 5].map((star) => (
                           <Award key={star} size={12} className="text-yellow-400 fill-current" />
                         ))}
                       </div>
-                      <span className="text-xs text-gray-600">4.9</span>
-                      <span className="text-xs text-gray-600">150 Reviews</span>
+                      <span className="text-xs text-white/80">4.9</span>
+                      <span className="text-xs text-white/80">150 Reviews</span>
                     </div>
                   </div>
                 </div>
-                <button className="w-10 h-10 bg-nali-primary/10 rounded-full flex items-center justify-center">
-                  <Users className="text-nali-primary" size={20} />
+                <button className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                  <Users className="text-white" size={20} />
                 </button>
               </div>
             </CardContent>

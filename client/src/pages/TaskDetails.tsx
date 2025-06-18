@@ -18,7 +18,7 @@ interface Task {
 }
 
 export default function TaskDetails() {
-  const params = useParams();
+  const params = useParams<{ goalId?: string }>();
   const goalId = params.goalId;
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState('Daily Task');

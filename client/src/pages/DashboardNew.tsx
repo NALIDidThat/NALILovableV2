@@ -312,23 +312,23 @@ export default function DashboardNew() {
           transition={{ delay: 0.4, duration: 0.5 }}
           className="grid grid-cols-2 gap-4"
         >
-          <Card className="rounded-2xl border-gray-200 shadow-sm">
+          <Card className="rounded-2xl border-0 shadow-lg" style={{ background: '#f20789' }}>
             <CardContent className="p-4 text-center">
-              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                <TrendingUp className="text-green-600" size={24} />
+              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
+                <TrendingUp className="text-white" size={24} />
               </div>
-              <p className="text-2xl font-bold text-gray-900">{user?.naliXP || 0}</p>
-              <p className="text-sm text-gray-600">Total XP</p>
+              <p className="text-2xl font-bold text-white">{user?.naliXP || 0}</p>
+              <p className="text-sm text-white/80">Total XP</p>
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl border-gray-200 shadow-sm">
+          <Card className="rounded-2xl border-0 shadow-lg" style={{ background: '#f20789' }}>
             <CardContent className="p-4 text-center">
-              <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                <Zap className="text-orange-600" size={24} />
+              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
+                <Zap className="text-white" size={24} />
               </div>
-              <p className="text-2xl font-bold text-gray-900">{user?.currentStreak || 0}</p>
-              <p className="text-sm text-gray-600">Day Streak</p>
+              <p className="text-2xl font-bold text-white">{user?.currentStreak || 0}</p>
+              <p className="text-sm text-white/80">Day Streak</p>
             </CardContent>
           </Card>
         </motion.div>

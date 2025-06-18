@@ -1006,7 +1006,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Journey timeline endpoints
   app.get("/api/journey/:id", async (req, res) => {
     try {
-      const userId = req.headers['user-id'] || "demo_user_id";
+      const userId = Array.isArray(req.headers['user-id']) ? req.headers['user-id'][0] : req.headers['user-id'] || "demo_user_id";
       const activityId = parseInt(req.params.id);
       
       if (isNaN(activityId)) {
@@ -1019,13 +1019,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Get or create user activity
-      let userActivity = await storage.getUserActivity(userId);
+      let userActivity = await storage.getUserActivity(userId.toString());
       if (!userActivity || userActivity.activityId !== activityId) {
         userActivity = await storage.createUserActivity({
-          userId,
+          userId: userId.toString(),
           activityId,
-          startDate: new Date(),
-          isCompleted: false
+          status: 'active'
         });
       }
 
@@ -1034,7 +1033,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // If no milestones exist, generate them
       if (milestones.length === 0) {
-        const user = await storage.getUser(userId);
+        const user = await storage.getUser(userId.toString());
         if (user) {
           await storage.generatePersonalizedMilestones(userActivity.id, activity.focusArea, user);
           milestones = await storage.getMilestonesByUserActivity(userActivity.id);
@@ -1063,7 +1062,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/milestones/:id/complete", async (req, res) => {
     try {
-      const userId = req.headers['user-id'] || "demo_user_id";
+      const userId = Array.isArray(req.headers['user-id']) ? req.headers['user-id'][0] : req.headers['user-id'] || "demo_user_id";
       const milestoneId = parseInt(req.params.id);
       
       if (isNaN(milestoneId)) {
@@ -1084,7 +1083,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const user = await storage.getUser(userId);
         if (user) {
           await storage.updateUser(userId, {
-            xp: (user.xp || 0) + milestone.xpReward
+            naliXP: (user.naliXP || 0) + milestone.xpReward
           });
         }
       }

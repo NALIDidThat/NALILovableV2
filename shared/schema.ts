@@ -109,6 +109,7 @@ export const milestones = pgTable("milestones", {
   title: text("title").notNull(),
   description: text("description"),
   status: text("status", { enum: ["pending", "completed"] }).default("pending").notNull(),
+  xpReward: integer("xp_reward").default(100),
   completedAt: timestamp("completed_at"),
 });
 

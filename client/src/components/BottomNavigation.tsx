@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
-import { Home, Zap, MapPin, Trophy, User } from "lucide-react";
+import { Home, Zap, MapPin, Trophy, User, Sparkles } from "lucide-react";
 import { triggerHapticFeedback } from "@/lib/telegram";
 
 interface NavItem {
@@ -12,7 +12,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { path: "/dashboard", icon: Home, label: "Dashboard" },
-  { path: "/xp-challenges", icon: Zap, label: "XP Challenges" },
+  { path: "/explore", icon: Sparkles, label: "Explore" },
   { path: "/local-node", icon: MapPin, label: "Local Node" },
   { path: "/insights", icon: Trophy, label: "Achievements" },
 ];

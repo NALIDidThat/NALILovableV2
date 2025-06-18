@@ -132,6 +132,7 @@ function Router() {
           <Route path="/profile" component={Profile} />
           <Route path="/profile-timeline" component={ProfileTimeline} />
           <Route path="/insights" component={Insights} />
+          <Route path="/explore" component={Explore} />
           <Route path="/achievements" component={Achievements} />
           <Route path="/milestones" component={MilestoneTracker} />
           <Route path="/wallet" component={Wallet} />

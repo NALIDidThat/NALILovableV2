@@ -170,6 +170,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Automatic Telegram user registration
+  app.post('/api/auth/telegram-register', async (req, res) => {
+    try {
+      const { 
+        telegramId, 
+        firstName, 
+        lastName, 
+        username, 
+        photoUrl, 
+        languageCode 
+      } = req.body;
+      
+      if (!telegramId) {
+        return res.status(400).json({ message: "Telegram ID is required" });
+      }
+
+      // Check if user already exists by Telegram ID
+      let existingUser = await storage.getUserByTelegramId(telegramId);
+      
+      if (existingUser) {
+        return res.json({ user: existingUser, message: "User already exists" });
+      }
+
+      // Generate username if not provided
+      const finalUsername = username || `tg_${telegramId}`;
+      const isUsernameAvailable = await storage.checkUsernameAvailability(finalUsername);
+      
+      const actualUsername = isUsernameAvailable ? finalUsername : `tg_${telegramId}_${Date.now()}`;
+
+      // Create new user with Telegram data
+      const newUser = await storage.upsertUser({
+        id: `tg_${telegramId}`,
+        telegramId: telegramId,
+        username: actualUsername,
+        fullName: `${firstName || ''} ${lastName || ''}`.trim() || `User ${telegramId}`,
+        telegramUsername: username,
+        firstName: firstName,
+        lastName: lastName,
+        profileImageUrl: photoUrl,
+        naliXP: 0,
+        level: 1,
+        hasCompletedOnboarding: false
+      });
+
+      // Award the "Complete Onboarding" achievement to new users
+      try {
+        await storage.awardAchievement(newUser.id, 1);
+      } catch (error) {
+        console.error("Failed to award onboarding achievement:", error);
+      }
+
+      res.json({ user: newUser, message: "User registered successfully" });
+    } catch (error) {
+      console.error("Telegram auto-registration error:", error);
+      res.status(500).json({ message: "Registration failed" });
+    }
+  });
+
   // Get user by ID or Telegram ID
   app.get("/api/users/:id", async (req, res) => {
     try {

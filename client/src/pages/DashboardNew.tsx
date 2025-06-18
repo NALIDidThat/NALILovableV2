@@ -23,7 +23,7 @@ import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { triggerHapticFeedback } from '@/lib/telegram';
-import { apiRequest } from '@/lib/queryClient';
+import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useTelegram } from '@/hooks/use-telegram';
 import ChallengeRecommendations from '@/components/ChallengeRecommendations';
 
@@ -65,11 +65,51 @@ export default function DashboardNew() {
   const { user: telegramUser } = useTelegram();
   const [greeting, setGreeting] = useState('');
 
-  // Get current user data
-  const { data: userData, isLoading: userLoading } = useQuery({
-    queryKey: ['/api/auth/me'],
-    enabled: true
+  // Auto-register Telegram user mutation
+  const registerTelegramUser = useMutation({
+    mutationFn: async () => {
+      if (!telegramUser) throw new Error('No Telegram user data');
+      
+      const response = await fetch('/api/auth/telegram-register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          telegramId: telegramUser.id.toString(),
+          firstName: telegramUser.first_name,
+          lastName: telegramUser.last_name,
+          username: telegramUser.username,
+          photoUrl: telegramUser.photo_url,
+          languageCode: telegramUser.language_code
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error('Registration failed');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      // Refetch user data after successful registration
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+    }
   });
+
+  // Get current user data
+  const { data: userData, isLoading: userLoading, error: userError } = useQuery({
+    queryKey: ['/api/auth/me'],
+    enabled: true,
+    retry: false
+  });
+
+  // Auto-register if user doesn't exist but we have Telegram data
+  useEffect(() => {
+    if (userError && telegramUser && !registerTelegramUser.isPending) {
+      registerTelegramUser.mutate();
+    }
+  }, [userError, telegramUser, registerTelegramUser]);
 
   // Get user's active goals
   const { data: goalsData, isLoading: goalsLoading } = useQuery({
@@ -108,12 +148,14 @@ export default function DashboardNew() {
     setLocation('/search');
   };
 
-  if (userLoading) {
+  if (userLoading || registerTelegramUser.isPending) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="w-8 h-8 border-4 border-nali-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading your dashboard...</p>
+          <p className="text-gray-600">
+            {registerTelegramUser.isPending ? 'Setting up your account...' : 'Loading your dashboard...'}
+          </p>
         </div>
       </div>
     );

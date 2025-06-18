@@ -215,7 +215,7 @@ export default function ChallengeRecommendations() {
                     </Badge>
                     <div className="flex items-center text-purple-600">
                       <TrendingUp className="w-4 h-4 mr-1" />
-                      <span className="text-sm font-medium">{rec.recommendationScore}% match</span>
+                      <span className="text-sm font-medium text-[#04adbf]">{rec.recommendationScore}% match</span>
                     </div>
                   </div>
                   
@@ -232,7 +232,7 @@ export default function ChallengeRecommendations() {
                       <Target className="w-4 h-4 mr-1" />
                       {rec.activity.totalMilestones} milestones
                     </div>
-                    <Badge variant="secondary" className="text-xs">
+                    <Badge className="text-xs bg-[#04adbf] text-white">
                       {rec.activity.focusArea}
                     </Badge>
                   </div>

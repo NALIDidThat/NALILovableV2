@@ -117,7 +117,6 @@ export default function InvitePartner() {
           </div>
         </div>
       </div>
-
       <div className="p-6 max-w-md mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -179,13 +178,13 @@ export default function InvitePartner() {
                       <Input
                         value={`${window.location.origin}/welcome/${inviteCode}`}
                         readOnly
-                        className="flex-1"
+                        className="flex-1 bg-[#ffffff]"
                       />
                       <Button
                         onClick={copyToClipboard}
                         variant="outline"
                         size="sm"
-                        className="px-3"
+                        className="px-3 bg-[#cccccc]"
                       >
                         <Copy className="w-4 h-4" />
                       </Button>
@@ -195,7 +194,7 @@ export default function InvitePartner() {
                   <div className="space-y-2">
                     <Button
                       onClick={() => shareVia('telegram')}
-                      className="w-full bg-blue-500 hover:bg-blue-600 text-white"
+                      className="w-full hover:bg-blue-600 text-white bg-[#f20789]"
                     >
                       <MessageCircle className="w-4 h-4 mr-2" />
                       Share via Telegram
@@ -204,14 +203,14 @@ export default function InvitePartner() {
                     <Button
                       onClick={() => shareVia('generic')}
                       variant="outline"
-                      className="w-full"
+                      className="w-full bg-[#cfcfcf]"
                     >
                       <Share className="w-4 h-4 mr-2" />
                       Share Another Way
                     </Button>
                   </div>
 
-                  <div className="bg-purple-50 rounded-lg p-4 mt-4">
+                  <div className="rounded-lg p-4 mt-4 bg-[#f207891f] text-[#000000]">
                     <h4 className="font-medium text-purple-900 mb-2">What happens next?</h4>
                     <ul className="space-y-1 text-sm text-purple-800">
                       <li>• Your partner clicks the link and joins NALI</li>

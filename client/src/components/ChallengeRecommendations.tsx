@@ -194,7 +194,7 @@ export default function ChallengeRecommendations() {
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-6 p-6">
         <AnimatePresence>
           {recommendations.map((rec: Recommendation) => (
             <motion.div
@@ -202,11 +202,11 @@ export default function ChallengeRecommendations() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow"
+              className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <div className="flex items-center space-x-2 mb-2">
+                  <div className="flex items-center space-x-3 mb-3">
                     <h4 className="font-semibold text-gray-900">{rec.activity.title}</h4>
                     <Badge 
                       className={getDifficultyColor(rec.activity.estimatedDuration, rec.activity.totalMilestones)}
@@ -219,11 +219,11 @@ export default function ChallengeRecommendations() {
                     </div>
                   </div>
                   
-                  <p className="text-gray-600 text-sm mb-3 line-clamp-2">
+                  <p className="text-gray-600 text-sm mb-4 line-clamp-2 leading-relaxed">
                     {rec.activity.description}
                   </p>
                   
-                  <div className="flex items-center space-x-4 mb-3">
+                  <div className="flex items-center space-x-6 mb-4">
                     <div className="flex items-center text-gray-500 text-sm">
                       <Clock className="w-4 h-4 mr-1" />
                       {rec.activity.estimatedDuration} days
@@ -242,16 +242,16 @@ export default function ChallengeRecommendations() {
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="mb-3"
+                      className="mb-4"
                     >
-                      <div className="bg-purple-50 rounded-lg p-3">
-                        <h5 className="text-sm font-medium text-purple-900 mb-2">
+                      <div className="bg-purple-50 rounded-lg p-4">
+                        <h5 className="text-sm font-medium text-purple-900 mb-3">
                           Why this is perfect for you:
                         </h5>
-                        <ul className="space-y-1">
+                        <ul className="space-y-2">
                           {rec.recommendationReasons.map((reason, index) => (
-                            <li key={index} className="text-sm text-purple-800 flex items-start">
-                              <span className="w-1.5 h-1.5 bg-purple-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+                            <li key={index} className="text-sm text-purple-800 flex items-start leading-relaxed">
+                              <span className="w-1.5 h-1.5 bg-purple-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
                               {reason}
                             </li>
                           ))}

@@ -52,7 +52,8 @@ export default function AIAgent() {
       priority: 'medium',
       status: 'pending',
       createdAt: new Date(),
-      dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000)
+      dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      category: 'mindfulness'
     },
     {
       id: '2',
@@ -60,7 +61,8 @@ export default function AIAgent() {
       description: 'Take 15 minutes to review and adjust your weekly objectives',
       priority: 'high',
       status: 'in-progress',
-      createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000)
+      createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      category: 'goals'
     }
   ]);
 
@@ -399,6 +401,11 @@ export default function AIAgent() {
                           <h3 className="font-medium text-gray-900 mb-1">{task.title}</h3>
                           <p className="text-sm text-gray-600 mb-2">{task.description}</p>
                           <div className="flex items-center space-x-2">
+                            {task.category && (
+                              <Badge className={`text-xs ${getCategoryColor(task.category)}`}>
+                                {task.category}
+                              </Badge>
+                            )}
                             <Badge className={`text-xs ${getPriorityColor(task.priority)}`}>
                               {task.priority}
                             </Badge>
@@ -454,7 +461,7 @@ export default function AIAgent() {
                 <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center">
                   <Bot size={14} className="text-white" />
                 </div>
-                <span className="text-white text-sm font-medium">Tap on the AI to start speaking...</span>
+                <span className="text-white text-sm font-medium">Tap to speak with NALI about your growth...</span>
                 <Button
                   variant="ghost"
                   className="text-white hover:bg-white/10 rounded-full w-10 h-10 p-0"

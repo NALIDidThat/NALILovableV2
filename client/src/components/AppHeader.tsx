@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, Target, MapPin, BarChart3, User, Settings, HelpCircle, LogOut } from 'lucide-react';
+import { Menu, X, Home, Target, MapPin, BarChart3, User, Settings, HelpCircle, LogOut, Bot } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 
@@ -19,6 +19,7 @@ export default function AppHeader({ hideOnPaths = [] }: AppHeaderProps) {
 
   const menuItems = [
     { icon: Home, label: 'Dashboard', path: '/dashboard' },
+    { icon: Bot, label: 'NALI Agent', path: '/ai-agent' },
     { icon: Target, label: 'XP Challenges', path: '/xp-challenges' },
     { icon: MapPin, label: 'Local Node', path: '/local-node' },
     { icon: BarChart3, label: 'Insights', path: '/insights' },

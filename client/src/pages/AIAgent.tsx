@@ -192,8 +192,8 @@ export default function AIAgent() {
   };
 
   return (
-    <div className="h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-purple-100 overflow-hidden">
-      <div className="container mx-auto px-4 py-6 max-w-md h-full flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-purple-100">
+      <div className="container mx-auto px-4 py-6 max-w-md pb-28">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <Button
@@ -237,7 +237,7 @@ export default function AIAgent() {
         </div>
 
         {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full flex-1 flex flex-col">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-3 bg-white/70 rounded-xl">
             <TabsTrigger value="chat" className="rounded-lg data-[state=active]:bg-[#f20789] data-[state=active]:text-white">
               Chat
@@ -251,11 +251,11 @@ export default function AIAgent() {
           </TabsList>
 
           {/* Chat Tab */}
-          <TabsContent value="chat" className="mt-6 flex-1 flex flex-col">
-            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-2xl flex-1 flex flex-col">
-              <CardContent className="p-0 flex-1 flex flex-col">
+          <TabsContent value="chat" className="mt-6">
+            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-2xl">
+              <CardContent className="p-0">
                 {/* Messages Area */}
-                <ScrollArea className="flex-1 p-4">
+                <ScrollArea className="h-96 p-4">
                   <div className="space-y-4">
                     <AnimatePresence>
                       {messages.map((message) => (
@@ -347,11 +347,10 @@ export default function AIAgent() {
           </TabsContent>
 
           {/* History Tab */}
-          <TabsContent value="history" className="mt-6 flex-1 flex flex-col">
-            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-2xl flex-1">
-              <CardContent className="p-4 h-full">
-                <ScrollArea className="h-full">
-                  <div className="space-y-4">
+          <TabsContent value="history" className="mt-6">
+            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-2xl">
+              <CardContent className="p-4">
+                <div className="space-y-4">
                   {chatHistory.length > 0 ? (
                     chatHistory.map((message) => (
                       <div key={message.id} className="border-b border-gray-100 pb-3 last:border-b-0">
@@ -381,16 +380,14 @@ export default function AIAgent() {
                       <p className="text-gray-500">No chat history yet</p>
                     </div>
                   )}
-                  </div>
-                </ScrollArea>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* AI Tasks Tab */}
-          <TabsContent value="tasks" className="mt-6 flex-1 flex flex-col">
-            <ScrollArea className="flex-1">
-              <div className="space-y-4 pb-4">
+          <TabsContent value="tasks" className="mt-6">
+            <div className="space-y-4">
               {aiTasks.map((task) => (
                 <motion.div
                   key={task.id}

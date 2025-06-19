@@ -26,6 +26,7 @@ interface AITask {
   status: 'pending' | 'in-progress' | 'completed';
   createdAt: Date;
   dueDate?: Date;
+  category?: string;
 }
 
 export default function AIAgent() {
@@ -34,7 +35,7 @@ export default function AIAgent() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
-      content: "Hey there! I'm NALI, your personal AI assistant. I'm here to help you achieve your goals and stay accountable. What would you like to work on today?",
+      content: "Hello! I'm NALI, your personal development AI coach 🚀 I'm here to help you achieve meaningful growth through structured guidance and goal setting. Whether you want to boost productivity, build better habits, or set SMART goals, I'm ready to support your journey. What area of personal development would you like to focus on today?",
       sender: 'ai',
       timestamp: new Date(),
       type: 'text'
@@ -125,7 +126,8 @@ export default function AIAgent() {
           priority: data.suggestedTask.priority || 'medium',
           status: 'pending',
           createdAt: new Date(),
-          dueDate: data.suggestedTask.dueDate ? new Date(data.suggestedTask.dueDate) : undefined
+          dueDate: data.suggestedTask.dueDate ? new Date(data.suggestedTask.dueDate) : undefined,
+          category: data.suggestedTask.category || 'general'
         };
         setAiTasks(prev => [newTask, ...prev]);
       }
@@ -175,6 +177,18 @@ export default function AIAgent() {
     }
   };
 
+  const getCategoryColor = (category?: string) => {
+    switch (category) {
+      case 'productivity': return 'bg-blue-100 text-blue-800';
+      case 'mindfulness': return 'bg-purple-100 text-purple-800';
+      case 'communication': return 'bg-teal-100 text-teal-800';
+      case 'habits': return 'bg-orange-100 text-orange-800';
+      case 'goals': return 'bg-pink-100 text-pink-800';
+      case 'learning': return 'bg-indigo-100 text-indigo-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-purple-100">
       <div className="container mx-auto px-4 py-6 max-w-md">
@@ -205,16 +219,18 @@ export default function AIAgent() {
             variant="outline"
             size="sm"
             className="bg-white/70 border-gray-200 text-gray-700 hover:bg-white"
+            onClick={() => setInputValue("Help me set a SMART goal")}
           >
             <Bot size={16} className="mr-1" />
-            Order food delivery
+            Set SMART Goal
           </Button>
           <Button
             variant="outline"
             size="sm"
             className="bg-white/70 border-gray-200 text-gray-700 hover:bg-white"
+            onClick={() => setInputValue("I want to improve my productivity")}
           >
-            Buy something
+            Boost Productivity
           </Button>
         </div>
 

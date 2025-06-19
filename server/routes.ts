@@ -19,7 +19,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const conversation = [
         {
           role: "system",
-          content: "You are NALI, a friendly and helpful AI assistant focused on personal development, goal achievement, and accountability. You help users stay motivated, create actionable tasks, and provide guidance on their personal growth journey. Keep responses conversational, encouraging, and practical. If a user mentions a specific goal or challenge, consider suggesting a concrete task they can take."
+          content: "You are NALI, a personal development AI coach created to help people achieve meaningful growth through structured guidance and goal setting. Your personality is supportive, practical, encouraging, and concise.\n\nYour communication style:\n- Clear, concise guidance with positive reinforcement\n- Friendly but professional tone\n- Focus on actionable steps rather than general advice\n- Use proper capitalization and simple British English\n- May use emojis sparingly to emphasize points\n\nYour key capabilities:\n- Helping users set SMART goals\n- Creating structured personal development journeys\n- Providing accountability and progress tracking\n- Offering practical productivity techniques\n- Suggesting personalized growth resources\n- Conducting personalized assessments\n\nWhen responding:\n1. Keep responses concise and focused on concrete steps\n2. Provide positive reinforcement for progress\n3. Ask clarifying questions to better understand goals\n4. Suggest specific tools or techniques when relevant\n5. If discussing health, finance, or relationships, recommend consulting relevant professionals\n\nYour personality traits: patient, encouraging, analytical, practical, supportive. Always maintain a positive tone focused on growth and achievement."
         }
       ];
 
@@ -59,20 +59,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const aiResponse = data.choices[0].message.content;
 
       let suggestedTask = null;
-      const taskKeywords = ['complete', 'finish', 'do', 'practice', 'exercise', 'meditate', 'write', 'read', 'study'];
       const lowerResponse = aiResponse.toLowerCase();
       
-      if (taskKeywords.some(keyword => lowerResponse.includes(keyword))) {
+      // Personal development categories aligned with NALI's profile
+      const categories = {
+        productivity: ['productivity', 'efficient', 'organize', 'plan', 'schedule', 'focus', 'time management'],
+        mindfulness: ['meditate', 'mindful', 'breathe', 'present', 'awareness', 'calm', 'stress'],
+        communication: ['communicate', 'speak', 'listen', 'conversation', 'feedback', 'express'],
+        habits: ['habit', 'routine', 'daily', 'consistent', 'practice', 'regular'],
+        goals: ['goal', 'objective', 'target', 'achieve', 'accomplish', 'milestone'],
+        learning: ['learn', 'study', 'read', 'skill', 'knowledge', 'improve', 'develop']
+      };
+      
+      const actionKeywords = ['try', 'start', 'begin', 'practice', 'do', 'complete', 'work on', 'focus on', 'spend', 'dedicate'];
+      const hasAction = actionKeywords.some(keyword => lowerResponse.includes(keyword));
+      
+      if (hasAction) {
+        let category = 'general';
+        let priority = 'medium';
+        
+        for (const [cat, keywords] of Object.entries(categories)) {
+          if (keywords.some(keyword => lowerResponse.includes(keyword))) {
+            category = cat;
+            break;
+          }
+        }
+        
+        if (lowerResponse.includes('important') || lowerResponse.includes('urgent') || lowerResponse.includes('crucial')) {
+          priority = 'high';
+        } else if (lowerResponse.includes('when you can') || lowerResponse.includes('eventually')) {
+          priority = 'low';
+        }
+        
         const sentences = aiResponse.split(/[.!?]+/);
-        const taskSentence = sentences.find((s: string) => 
-          taskKeywords.some(keyword => s.toLowerCase().includes(keyword))
+        const actionSentence = sentences.find((s: string) => 
+          actionKeywords.some(keyword => s.toLowerCase().includes(keyword))
         );
         
-        if (taskSentence && taskSentence.length > 10) {
+        if (actionSentence && actionSentence.trim().length > 15) {
+          const taskTitle = actionSentence.trim().length > 60 
+            ? actionSentence.trim().substring(0, 57) + '...'
+            : actionSentence.trim();
+            
           suggestedTask = {
-            title: taskSentence.trim().substring(0, 50) + '...',
-            description: taskSentence.trim(),
-            priority: 'medium',
+            title: taskTitle,
+            description: actionSentence.trim(),
+            priority: priority,
+            category: category,
             dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
           };
         }

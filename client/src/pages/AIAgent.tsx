@@ -336,7 +336,7 @@ export default function AIAgent() {
                     </Button>
                     <Button
                       variant="outline"
-                      className="rounded-full w-10 h-10 p-0 border-gray-200"
+                      className="rounded-full w-10 h-10 p-0 border-gray-200 bg-[#c4c4c4]"
                     >
                       <Mic size={16} />
                     </Button>

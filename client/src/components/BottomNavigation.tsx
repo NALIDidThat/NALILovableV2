@@ -15,6 +15,8 @@ const navItems: NavItem[] = [
   { path: "/explore", icon: Sparkles, label: "Explore" },
   { path: "/local-node", icon: MapPin, label: "Local Node" },
   { path: "/insights", icon: Trophy, label: "Achievements" },
+  { path: "/profile", icon: User, label: "Profile" },
+  { path: "/profile", icon: User, label: "Profile" },
 ];
 
 export default function BottomNavigation() {

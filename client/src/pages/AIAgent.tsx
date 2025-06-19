@@ -1,0 +1,455 @@
+import { useState, useEffect, useRef } from 'react';
+import { useLocation } from 'wouter';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Send, Bot, User, Clock, CheckCircle2, ArrowLeft, Mic, Plus } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+interface Message {
+  id: string;
+  content: string;
+  sender: 'user' | 'ai';
+  timestamp: Date;
+  type?: 'text' | 'task';
+}
+
+interface AITask {
+  id: string;
+  title: string;
+  description: string;
+  priority: 'low' | 'medium' | 'high';
+  status: 'pending' | 'in-progress' | 'completed';
+  createdAt: Date;
+  dueDate?: Date;
+}
+
+export default function AIAgent() {
+  const [, setLocation] = useLocation();
+  const [activeTab, setActiveTab] = useState('chat');
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: '1',
+      content: "Hey there! I'm NALI, your personal AI assistant. I'm here to help you achieve your goals and stay accountable. What would you like to work on today?",
+      sender: 'ai',
+      timestamp: new Date(),
+      type: 'text'
+    }
+  ]);
+  const [inputValue, setInputValue] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [aiTasks, setAiTasks] = useState<AITask[]>([
+    {
+      id: '1',
+      title: 'Complete morning meditation',
+      description: 'Start your day with 10 minutes of mindfulness meditation to improve focus',
+      priority: 'medium',
+      status: 'pending',
+      createdAt: new Date(),
+      dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000)
+    },
+    {
+      id: '2',
+      title: 'Review weekly goals',
+      description: 'Take 15 minutes to review and adjust your weekly objectives',
+      priority: 'high',
+      status: 'in-progress',
+      createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000)
+    }
+  ]);
+
+  const chatHistory = messages.filter(msg => msg.type === 'text');
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  const sendMessage = async () => {
+    if (!inputValue.trim() || isLoading) return;
+
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      content: inputValue.trim(),
+      sender: 'user',
+      timestamp: new Date(),
+      type: 'text'
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setInputValue('');
+    setIsLoading(true);
+
+    try {
+      const response = await fetch('/api/ai/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: inputValue.trim(),
+          history: chatHistory.slice(-5)
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to get AI response');
+      }
+
+      const data = await response.json();
+      
+      const aiMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        content: data.response,
+        sender: 'ai',
+        timestamp: new Date(),
+        type: 'text'
+      };
+
+      setMessages(prev => [...prev, aiMessage]);
+
+      // Check if AI suggested creating a task
+      if (data.suggestedTask) {
+        const newTask: AITask = {
+          id: Date.now().toString(),
+          title: data.suggestedTask.title,
+          description: data.suggestedTask.description,
+          priority: data.suggestedTask.priority || 'medium',
+          status: 'pending',
+          createdAt: new Date(),
+          dueDate: data.suggestedTask.dueDate ? new Date(data.suggestedTask.dueDate) : undefined
+        };
+        setAiTasks(prev => [newTask, ...prev]);
+      }
+    } catch (error) {
+      console.error('Failed to send message:', error);
+      const errorMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        content: "I'm sorry, I'm having trouble connecting right now. Please try again in a moment.",
+        sender: 'ai',
+        timestamp: new Date(),
+        type: 'text'
+      };
+      setMessages(prev => [...prev, errorMessage]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
+
+  const updateTaskStatus = (taskId: string, status: AITask['status']) => {
+    setAiTasks(prev => prev.map(task => 
+      task.id === taskId ? { ...task, status } : task
+    ));
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'high': return 'bg-red-100 text-red-800';
+      case 'medium': return 'bg-yellow-100 text-yellow-800';
+      case 'low': return 'bg-green-100 text-green-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'completed': return 'bg-green-100 text-green-800';
+      case 'in-progress': return 'bg-blue-100 text-blue-800';
+      case 'pending': return 'bg-gray-100 text-gray-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-purple-100">
+      <div className="container mx-auto px-4 py-6 max-w-md">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setLocation('/dashboard')}
+            className="text-gray-600 hover:bg-white/50 p-2"
+          >
+            <ArrowLeft size={20} />
+          </Button>
+          <div className="flex items-center space-x-2">
+            <Avatar className="h-8 w-8">
+              <AvatarFallback className="bg-[#f20789] text-white text-sm">
+                AI
+              </AvatarFallback>
+            </Avatar>
+            <h1 className="text-gray-900 font-semibold text-lg">NALI Agent</h1>
+          </div>
+          <div className="w-8" />
+        </div>
+
+        {/* Quick Actions */}
+        <div className="flex space-x-2 mb-6">
+          <Button
+            variant="outline"
+            size="sm"
+            className="bg-white/70 border-gray-200 text-gray-700 hover:bg-white"
+          >
+            <Bot size={16} className="mr-1" />
+            Order food delivery
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="bg-white/70 border-gray-200 text-gray-700 hover:bg-white"
+          >
+            Buy something
+          </Button>
+        </div>
+
+        {/* Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-3 bg-white/70 rounded-xl">
+            <TabsTrigger value="chat" className="rounded-lg data-[state=active]:bg-[#f20789] data-[state=active]:text-white">
+              Chat
+            </TabsTrigger>
+            <TabsTrigger value="history" className="rounded-lg data-[state=active]:bg-[#f20789] data-[state=active]:text-white">
+              History
+            </TabsTrigger>
+            <TabsTrigger value="tasks" className="rounded-lg data-[state=active]:bg-[#f20789] data-[state=active]:text-white">
+              AI Tasks
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Chat Tab */}
+          <TabsContent value="chat" className="mt-6">
+            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-2xl">
+              <CardContent className="p-0">
+                {/* Messages Area */}
+                <ScrollArea className="h-96 p-4">
+                  <div className="space-y-4">
+                    <AnimatePresence>
+                      {messages.map((message) => (
+                        <motion.div
+                          key={message.id}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -20 }}
+                          className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                        >
+                          <div className={`flex items-start space-x-2 max-w-[80%] ${
+                            message.sender === 'user' ? 'flex-row-reverse space-x-reverse' : ''
+                          }`}>
+                            <Avatar className="h-8 w-8 flex-shrink-0">
+                              <AvatarFallback className={`text-white text-xs ${
+                                message.sender === 'user' ? 'bg-gray-500' : 'bg-[#f20789]'
+                              }`}>
+                                {message.sender === 'user' ? 'U' : 'AI'}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className={`rounded-2xl px-4 py-2 ${
+                              message.sender === 'user'
+                                ? 'bg-[#f20789] text-white'
+                                : 'bg-gray-100 text-gray-900'
+                            }`}>
+                              <p className="text-sm leading-relaxed">{message.content}</p>
+                              <span className="text-xs opacity-70 mt-1 block">
+                                {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              </span>
+                            </div>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
+                    {isLoading && (
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="flex justify-start"
+                      >
+                        <div className="flex items-start space-x-2">
+                          <Avatar className="h-8 w-8">
+                            <AvatarFallback className="bg-[#f20789] text-white text-xs">
+                              AI
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="bg-gray-100 rounded-2xl px-4 py-2">
+                            <div className="flex space-x-1">
+                              <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" />
+                              <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce delay-100" />
+                              <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce delay-200" />
+                            </div>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                    <div ref={messagesEndRef} />
+                  </div>
+                </ScrollArea>
+
+                {/* Input Area */}
+                <div className="border-t border-gray-100 p-4">
+                  <div className="flex items-center space-x-2">
+                    <Input
+                      value={inputValue}
+                      onChange={(e) => setInputValue(e.target.value)}
+                      onKeyPress={handleKeyPress}
+                      placeholder="Start searching by domain or tap on blank space to start new idea"
+                      className="flex-1 border-gray-200 bg-white/50 focus:bg-white"
+                      disabled={isLoading}
+                    />
+                    <Button
+                      onClick={sendMessage}
+                      disabled={!inputValue.trim() || isLoading}
+                      className="bg-[#f20789] hover:bg-[#d1066f] text-white rounded-full w-10 h-10 p-0"
+                    >
+                      <Send size={16} />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="rounded-full w-10 h-10 p-0 border-gray-200"
+                    >
+                      <Mic size={16} />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* History Tab */}
+          <TabsContent value="history" className="mt-6">
+            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-2xl">
+              <CardContent className="p-4">
+                <div className="space-y-4">
+                  {chatHistory.length > 0 ? (
+                    chatHistory.map((message) => (
+                      <div key={message.id} className="border-b border-gray-100 pb-3 last:border-b-0">
+                        <div className="flex items-start space-x-3">
+                          <Avatar className="h-8 w-8">
+                            <AvatarFallback className={`text-white text-xs ${
+                              message.sender === 'user' ? 'bg-gray-500' : 'bg-[#f20789]'
+                            }`}>
+                              {message.sender === 'user' ? 'U' : 'AI'}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1">
+                            <p className="text-sm text-gray-900 leading-relaxed">{message.content}</p>
+                            <div className="flex items-center space-x-2 mt-1">
+                              <Clock size={12} className="text-gray-400" />
+                              <span className="text-xs text-gray-500">
+                                {message.timestamp.toLocaleString()}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-center py-8">
+                      <Bot className="mx-auto mb-3 text-gray-300" size={48} />
+                      <p className="text-gray-500">No chat history yet</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* AI Tasks Tab */}
+          <TabsContent value="tasks" className="mt-6">
+            <div className="space-y-4">
+              {aiTasks.map((task) => (
+                <motion.div
+                  key={task.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
+                  <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-2xl">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1">
+                          <h3 className="font-medium text-gray-900 mb-1">{task.title}</h3>
+                          <p className="text-sm text-gray-600 mb-2">{task.description}</p>
+                          <div className="flex items-center space-x-2">
+                            <Badge className={`text-xs ${getPriorityColor(task.priority)}`}>
+                              {task.priority}
+                            </Badge>
+                            <Badge className={`text-xs ${getStatusColor(task.status)}`}>
+                              {task.status.replace('-', ' ')}
+                            </Badge>
+                          </div>
+                        </div>
+                        {task.status !== 'completed' && (
+                          <Button
+                            onClick={() => updateTaskStatus(task.id, 'completed')}
+                            variant="ghost"
+                            size="sm"
+                            className="text-green-600 hover:bg-green-50 p-2"
+                          >
+                            <CheckCircle2 size={16} />
+                          </Button>
+                        )}
+                      </div>
+                      {task.dueDate && (
+                        <div className="flex items-center space-x-1 text-xs text-gray-500">
+                          <Clock size={12} />
+                          <span>Due: {task.dueDate.toLocaleDateString()}</span>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+              {aiTasks.length === 0 && (
+                <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-2xl">
+                  <CardContent className="p-8 text-center">
+                    <Plus className="mx-auto mb-3 text-gray-300" size={48} />
+                    <p className="text-gray-500">No AI-generated tasks yet</p>
+                    <p className="text-xs text-gray-400 mt-1">Chat with NALI to get personalized task suggestions</p>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </TabsContent>
+        </Tabs>
+
+        {/* Bottom Voice Assistant Button */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="fixed bottom-6 left-4 right-4 max-w-md mx-auto"
+        >
+          <Card className="rounded-3xl border-0 shadow-2xl bg-[#f20789]">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-center space-x-3">
+                <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center">
+                  <Bot size={14} className="text-white" />
+                </div>
+                <span className="text-white text-sm font-medium">Tap on the AI to start speaking...</span>
+                <Button
+                  variant="ghost"
+                  className="text-white hover:bg-white/10 rounded-full w-10 h-10 p-0"
+                >
+                  <Mic size={20} />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+    </div>
+  );
+}

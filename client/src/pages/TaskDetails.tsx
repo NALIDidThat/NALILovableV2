@@ -159,7 +159,7 @@ export default function TaskDetails() {
                         <div className="flex -space-x-2">
                           {task.participants.map((participant, idx) => (
                             <Avatar key={idx} className="h-8 w-8 border-2 border-white">
-                              <AvatarFallback className="bg-purple-100 text-purple-600 text-xs">
+                              <AvatarFallback className="bg-purple-100 text-xs text-[#f20789]">
                                 {participant.name.charAt(0)}
                               </AvatarFallback>
                             </Avatar>

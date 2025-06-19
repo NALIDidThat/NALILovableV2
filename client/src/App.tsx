@@ -40,6 +40,7 @@ import Wallet from "@/pages/Wallet";
 import Achievements from "@/pages/Achievements";
 import MilestoneTracker from "@/pages/MilestoneTracker";
 import TaskDetails from "@/pages/TaskDetails";
+import AIAgent from "@/pages/AIAgent";
 
 function Router() {
   const [location] = useLocation();
@@ -140,6 +141,7 @@ function Router() {
           <Route path="/achievements" component={Achievements} />
           <Route path="/milestones" component={MilestoneTracker} />
           <Route path="/task-details/:goalId?" component={TaskDetails} />
+          <Route path="/ai-agent" component={AIAgent} />
           <Route path="/wallet" component={Wallet} />
           <Route path="/welcome/:inviteCode" component={WelcomeInvite} />
           <Route component={NotFound} />

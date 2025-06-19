@@ -6,6 +6,100 @@ import { validateTelegramWebAppData, authenticateUser } from "./telegramAuth";
 import { telegramBot } from "./telegramBot";
 import { z } from "zod";
 
+// NALI response generation patterns
+const naliPatterns = {
+  greetings: [
+    "Hello there! I'm NALI, your personal development companion. How lovely to meet you!",
+    "Brilliant! I'm NALI, and I'm here to support your growth journey. What's on your mind today?",
+    "Welcome! I'm NALI, your AI coach focused on helping you thrive. How can I assist you today?"
+  ],
+  goals: [
+    "Setting clear goals is absolutely brilliant! Let's break this down into manageable steps.",
+    "I love your ambition! The key is creating SMART goals that feel achievable yet challenging.",
+    "Fantastic goal! Let's work together to create a practical plan that sets you up for success."
+  ],
+  productivity: [
+    "Productivity is all about working smarter, not harder. Let's find what works best for you!",
+    "Brilliant question! The secret to productivity is building sustainable systems, not just quick fixes.",
+    "I'm excited to help you boost your productivity! Small, consistent changes often yield the biggest results."
+  ],
+  mindfulness: [
+    "Mindfulness is such a powerful tool for personal growth. Even just 5 minutes daily can make a difference!",
+    "I'm so glad you're interested in mindfulness! It's one of the most effective ways to reduce stress and increase focus.",
+    "Lovely! Mindfulness practice can transform how you approach challenges and opportunities."
+  ],
+  habits: [
+    "Building strong habits is like creating a foundation for success. Let's start with something small and achievable!",
+    "Habits are the compound interest of personal development! Small daily actions lead to remarkable results.",
+    "I'm thrilled you want to work on habits! The key is consistency over perfection."
+  ],
+  encouragement: [
+    "You're doing brilliantly! Remember, progress isn't always linear, but every step forward counts.",
+    "I believe in you completely! Growth takes time, and you're already showing commitment by being here.",
+    "You've got this! Small, consistent efforts compound into remarkable transformations over time."
+  ],
+  learning: [
+    "Learning new skills is one of life's greatest joys! What area would you like to explore?",
+    "Brilliant! Continuous learning keeps our minds sharp and opens up new possibilities.",
+    "I love your curiosity! Learning is a lifelong journey, and there's always something fascinating to discover."
+  ]
+};
+
+function generateNALIResponse(message: string): string {
+  const lowerMessage = message.toLowerCase();
+  
+  // Greeting responses
+  if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey')) {
+    return naliPatterns.greetings[Math.floor(Math.random() * naliPatterns.greetings.length)];
+  }
+  
+  // Goal-related responses
+  if (lowerMessage.includes('goal') || lowerMessage.includes('objective') || lowerMessage.includes('achieve')) {
+    const response = naliPatterns.goals[Math.floor(Math.random() * naliPatterns.goals.length)];
+    return response + " Start by writing down your goal and breaking it into 3-5 smaller steps you can complete this week.";
+  }
+  
+  // Productivity responses
+  if (lowerMessage.includes('productive') || lowerMessage.includes('focus') || lowerMessage.includes('organize')) {
+    const response = naliPatterns.productivity[Math.floor(Math.random() * naliPatterns.productivity.length)];
+    return response + " Try time-blocking your most important tasks for tomorrow morning when your energy is highest.";
+  }
+  
+  // Mindfulness responses
+  if (lowerMessage.includes('stress') || lowerMessage.includes('anxious') || lowerMessage.includes('overwhelmed') || lowerMessage.includes('mindful')) {
+    const response = naliPatterns.mindfulness[Math.floor(Math.random() * naliPatterns.mindfulness.length)];
+    return response + " Practice taking three deep breaths whenever you feel tension building - it's simple but remarkably effective.";
+  }
+  
+  // Habit responses
+  if (lowerMessage.includes('habit') || lowerMessage.includes('routine') || lowerMessage.includes('daily')) {
+    const response = naliPatterns.habits[Math.floor(Math.random() * naliPatterns.habits.length)];
+    return response + " Choose one tiny habit you can do for just 2 minutes each day - consistency matters more than duration initially.";
+  }
+  
+  // Learning responses
+  if (lowerMessage.includes('learn') || lowerMessage.includes('skill') || lowerMessage.includes('study')) {
+    const response = naliPatterns.learning[Math.floor(Math.random() * naliPatterns.learning.length)];
+    return response + " Dedicate 15 minutes daily to focused practice - small, regular sessions are more effective than marathon study sessions.";
+  }
+  
+  // Motivational/struggling responses
+  if (lowerMessage.includes('difficult') || lowerMessage.includes('hard') || lowerMessage.includes('struggling') || lowerMessage.includes('stuck')) {
+    const response = naliPatterns.encouragement[Math.floor(Math.random() * naliPatterns.encouragement.length)];
+    return response + " When things feel challenging, try breaking your next action into the smallest possible step you can take right now.";
+  }
+  
+  // Default encouraging response with practical advice
+  const defaultResponses = [
+    "That's a wonderful question! Personal growth is all about taking consistent small steps. What's one area you'd like to focus on improving this week?",
+    "I'm here to support your journey! Whether it's productivity, mindfulness, or building better habits, we can work together to create positive change.",
+    "Brilliant! Self-improvement is a lifelong adventure. What specific challenge or opportunity would you like to explore together?",
+    "I love your commitment to growth! The fact that you're here shows you're ready to invest in yourself. What's your biggest priority right now?"
+  ];
+  
+  return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // AI Chat endpoint
   app.post('/api/ai/chat', async (req, res) => {
@@ -37,26 +131,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         content: message
       });
 
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'gpt-4o',
-          messages: conversation,
-          max_tokens: 500,
-          temperature: 0.7,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`OpenAI API error: ${response.status}`);
-      }
-
-      const data = await response.json();
-      const aiResponse = data.choices[0].message.content;
+      // Generate NALI-style response using local pattern matching
+      const aiResponse = generateNALIResponse(message);
 
       let suggestedTask = null;
       const lowerResponse = aiResponse.toLowerCase();

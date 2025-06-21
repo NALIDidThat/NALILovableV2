@@ -181,15 +181,15 @@ export default function MilestoneTracker() {
 
           {/* Overview Cards */}
           <div className="grid grid-cols-2 gap-4">
-            <Card>
-              <CardContent className="p-4 text-center bg-[#f20789]">
+            <Card className="rounded-[20px]">
+              <CardContent className="p-4 text-center bg-[#f20789] rounded-[20px]">
                 <Target className="mx-auto mb-2 text-white" size={32} />
                 <p className="text-2xl font-bold text-white">{goals?.length || 0}</p>
                 <p className="text-sm text-white/80">Active Goals</p>
               </CardContent>
             </Card>
-            <Card>
-              <CardContent className="p-4 text-center bg-[#f20789]">
+            <Card className="rounded-[20px]">
+              <CardContent className="p-4 text-center bg-[#f20789] rounded-[20px]">
                 <Trophy className="mx-auto mb-2 text-white" size={32} />
                 <p className="text-2xl font-bold text-white">{allActivities?.length || 0}</p>
                 <p className="text-sm text-white/80">Available Activities</p>
@@ -410,22 +410,22 @@ export default function MilestoneTracker() {
 
         {/* Overview Stats */}
         <div className="grid grid-cols-3 gap-3">
-          <Card>
-            <CardContent className="p-3 text-center bg-[#f20789]">
+          <Card className="rounded-[20px]">
+            <CardContent className="p-3 text-center bg-[#f20789] rounded-[20px]">
               <Target className="mx-auto mb-1 text-white" size={24} />
               <p className="text-lg font-bold text-white">1</p>
               <p className="text-xs text-white/80">Active Goal</p>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="p-3 text-center bg-[#f20789]">
+          <Card className="rounded-[20px]">
+            <CardContent className="p-3 text-center bg-[#f20789] rounded-[20px]">
               <CheckCircle className="mx-auto mb-1 text-white" size={24} />
               <p className="text-lg font-bold text-white">{completedMilestones}</p>
               <p className="text-xs text-white/80">Completed</p>
             </CardContent>
           </Card>
-          <Card>
-            <CardContent className="p-3 text-center bg-[#f20789]">
+          <Card className="rounded-[20px]">
+            <CardContent className="p-3 text-center bg-[#f20789] rounded-[20px]">
               <Flame className="mx-auto mb-1 text-white" size={24} />
               <p className="text-lg font-bold text-white">{Math.round(progressPercentage)}%</p>
               <p className="text-xs text-white/80">Progress</p>

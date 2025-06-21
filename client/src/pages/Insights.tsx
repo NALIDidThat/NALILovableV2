@@ -463,71 +463,12 @@ export default function Insights() {
           </motion.div>
         )}
 
-        {/* Progress Insights */}
-        {(insights as any)?.progressInsights && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-          >
-            <Card className="bg-white shadow-lg border-0 overflow-hidden">
-              <div className="bg-gradient-to-r from-blue-500 to-indigo-500 p-6 text-white">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-white/20 rounded-lg">
-                    <TrendingUp size={24} />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-semibold">Progress Analysis</h2>
-                    <p className="text-blue-100">Track your development journey</p>
-                  </div>
-                </div>
-              </div>
-              <CardContent className="p-6">
-                <div className="space-y-6">
-                  <div className="text-center p-4 bg-blue-50 rounded-xl">
-                    <p className="text-gray-700 mb-4 text-lg">{(insights as any).progressInsights.message}</p>
-                    {(insights as any).progressInsights.completionRate !== undefined && (
-                      <div className="space-y-3">
-                        <div className="flex justify-between text-sm font-medium">
-                          <span className="text-gray-600">Completion Rate</span>
-                          <span className="text-blue-600">{(insights as any).progressInsights.completionRate}%</span>
-                        </div>
-                        <Progress 
-                          value={(insights as any).progressInsights.completionRate} 
-                          className="h-3 bg-blue-100" 
-                        />
-                      </div>
-                    )}
-                  </div>
-                  
-                  {(insights as any).progressInsights.recommendations && (
-                    <div className="space-y-3">
-                      <h4 className="font-semibold text-gray-900 flex items-center gap-2">
-                        <CheckCircle className="text-blue-500" size={18} />
-                        Recommendations
-                      </h4>
-                      <div className="space-y-2">
-                        {(insights as any).progressInsights.recommendations.map((rec: string, index: number) => (
-                          <div key={index} className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg border-l-4 border-blue-400">
-                            <ArrowRight className="text-blue-500 mt-0.5 flex-shrink-0" size={16} />
-                            <p className="text-gray-700">{rec}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        )}
-
         {/* Next Steps */}
         {(insights as any)?.nextSteps && (insights as any).nextSteps.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6 }}
+            transition={{ delay: 0.4 }}
           >
             <Card className="bg-white shadow-lg border-0 overflow-hidden">
               <div className="bg-gradient-to-r from-green-500 to-teal-500 p-6 text-white">

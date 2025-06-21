@@ -44,9 +44,9 @@ export default function Profile() {
   });
 
   const { data: userActivity } = useQuery({
-    queryKey: [`/api/user-activities/user/demo_user_id`],
+    queryKey: [`/api/user-activities/user/${userId}`],
     queryFn: async () => {
-      const res = await apiRequest('GET', '/api/user-activities/user/demo_user_id');
+      const res = await apiRequest('GET', `/api/user-activities/user/${userId}`);
       return res.json();
     },
   });

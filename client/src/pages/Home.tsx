@@ -47,34 +47,14 @@ export default function Home() {
   useEffect(() => {
     if (isReady && telegramUser && !isRegistering && !checkingUser) {
       if (existingUser) {
-        // User exists, redirect to dashboard
+        // User exists, redirect to welcome sequence to allow proper authentication flow
         triggerHapticFeedback('light');
-        setLocation('/dashboard');
+        setLocation('/welcome-sequence');
         return;
       }
       
-      // User doesn't exist, auto-register them
-      setIsRegistering(true);
-      
-      // Generate wallet data
-      const walletAddress = `0x${Math.random().toString(16).substr(2, 8)}...${Math.random().toString(16).substr(2, 8)}`;
-      const privateKey = `0x${Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('')}`;
-      
-      const userData = {
-        telegramId: telegramUser.id.toString(),
-        telegramUsername: telegramUser.username || '',
-        firstName: telegramUser.first_name || '',
-        lastName: telegramUser.last_name || '',
-        fullName: `${telegramUser.first_name || ''} ${telegramUser.last_name || ''}`.trim(),
-        username: telegramUser.username || `user_${telegramUser.id}`,
-        profileImageUrl: telegramUser.photo_url || '',
-        walletAddress,
-        privateKey,
-        naliXP: 0,
-        level: 1,
-      };
-
-      registerMutation.mutate(userData);
+      // User doesn't exist, redirect to welcome sequence for proper onboarding
+      setLocation('/welcome-sequence');
     }
   }, [isReady, telegramUser, existingUser, isRegistering, checkingUser]);
 
@@ -88,7 +68,7 @@ export default function Home() {
 
   const handleGetStarted = () => {
     triggerHapticFeedback('light');
-    setLocation('/onboarding/welcome');
+    setLocation('/welcome-sequence');
   };
 
   // Show loading state while checking/registering user
@@ -217,9 +197,6 @@ export default function Home() {
             <span className="relative z-10">Get Started</span>
             <div className="absolute inset-0 bg-gradient-to-r from-white to-gray-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           </Button>
-          
-
-
         </div>
       </motion.div>
     </div>

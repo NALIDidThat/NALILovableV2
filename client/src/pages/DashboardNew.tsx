@@ -65,42 +65,12 @@ export default function DashboardNew() {
   const { user: telegramUser } = useTelegram();
   const [greeting, setGreeting] = useState('');
 
-  // Auto-register Telegram user mutation
-  const registerTelegramUser = useMutation({
-    mutationFn: async () => {
-      if (!telegramUser) throw new Error('No Telegram user data');
-      
-      const response = await fetch('/api/auth/telegram-register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          telegramId: telegramUser.id.toString(),
-          firstName: telegramUser.first_name,
-          lastName: telegramUser.last_name,
-          username: telegramUser.username,
-          photoUrl: telegramUser.photo_url,
-          languageCode: telegramUser.language_code
-        })
-      });
-      
-      if (!response.ok) {
-        throw new Error('Registration failed');
-      }
-      
-      return response.json();
-    },
-    onSuccess: () => {
-      // Refetch user data after successful registration
-      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
-    }
-  });
+  const userId = localStorage.getItem('nali_user_id');
 
   // Get current user data
-  const { data: userData, isLoading: userLoading, error: userError } = useQuery({
-    queryKey: ['/api/auth/me'],
-    enabled: true,
+  const { data: userData, isLoading: userLoading } = useQuery({
+    queryKey: [`/api/users/${userId}`],
+    enabled: !!userId,
     retry: false
   });
 

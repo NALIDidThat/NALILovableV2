@@ -3,18 +3,22 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Phone, Mail, User } from "lucide-react";
+import { ArrowLeft, Phone, Mail, User, MessageSquare } from "lucide-react";
 import { useLocation } from "wouter";
 import { triggerHapticFeedback } from "@/lib/telegram";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { usePrivy } from "@privy-io/react-auth";
+import { useTelegram } from "@/hooks/use-telegram";
 
 export default function Auth() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [authMode, setAuthMode] = useState<'credentials' | 'password'>('credentials');
+  const { login, ready, authenticated } = usePrivy();
+  const { user: telegramUser } = useTelegram();
+  const [authMode, setAuthMode] = useState<'selection' | 'credentials' | 'password'>('selection');
   const [loginMethod, setLoginMethod] = useState<'email' | 'phone' | 'username'>('email');
   const [formData, setFormData] = useState({
     username: '',
@@ -45,17 +49,15 @@ export default function Auth() {
         const isNewUser = data.isNewUser || authMode === 'credentials';
         
         if (isNewUser) {
-          // Mark that user has seen welcome sequence
-          localStorage.setItem('nali_welcome_shown', 'true');
           toast({
             title: "Welcome to NALI!",
-            description: "Let's get you started on your growth journey.",
+            description: "Account created successfully.",
           });
-          setLocation('/welcome-sequence');
+          setLocation('/profile');
         } else {
           toast({
             title: "Welcome back!",
-            description: "You have been successfully logged in.",
+            description: "Successfully logged in.",
           });
           setLocation('/dashboard');
         }
@@ -69,6 +71,27 @@ export default function Auth() {
       });
     },
   });
+
+  const handleTelegramAuth = async () => {
+    if (!ready) return;
+    
+    try {
+      await login();
+      if (authenticated) {
+        toast({
+          title: "Welcome!",
+          description: "Successfully authenticated with Telegram.",
+        });
+        setLocation('/dashboard');
+      }
+    } catch (error) {
+      toast({
+        title: "Authentication failed",
+        description: "Unable to authenticate with Telegram. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -128,29 +151,86 @@ export default function Auth() {
 
           <Card className="bg-white border border-gray-200">
             <CardContent className="p-6 space-y-6">
-              {/* Tab Navigation */}
-              <div className="flex bg-gray-100 rounded-lg p-1">
-                <button
-                  onClick={() => setAuthMode('credentials')}
-                  className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-all ${
-                    authMode === 'credentials' 
-                      ? 'bg-white text-gray-900 shadow-sm' 
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
+              {/* Authentication Method Selection */}
+              {authMode === 'selection' && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="space-y-4"
                 >
-                  Quick Access
-                </button>
-                <button
-                  onClick={() => setAuthMode('password')}
-                  className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-all ${
-                    authMode === 'password' 
-                      ? 'bg-white text-gray-900 shadow-sm' 
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  Password Login
-                </button>
-              </div>
+                  <div className="text-center space-y-2">
+                    <h2 className="text-xl font-semibold text-gray-900">Choose Sign In Method</h2>
+                    <p className="text-gray-600">Select how you'd like to access your account</p>
+                  </div>
+
+                  {/* Telegram/Privy Authentication */}
+                  <Button
+                    onClick={handleTelegramAuth}
+                    disabled={!ready}
+                    className="w-full h-14 bg-[#0088cc] hover:bg-[#0077b3] text-white rounded-xl font-medium"
+                  >
+                    <MessageSquare className="w-5 h-5 mr-3" />
+                    Continue with Telegram
+                  </Button>
+
+                  <div className="relative">
+                    <div className="absolute inset-0 flex items-center">
+                      <span className="w-full border-t border-gray-300" />
+                    </div>
+                    <div className="relative flex justify-center text-sm">
+                      <span className="px-2 bg-white text-gray-500">or</span>
+                    </div>
+                  </div>
+
+                  {/* Manual Entry */}
+                  <Button
+                    onClick={() => setAuthMode('credentials')}
+                    variant="outline"
+                    className="w-full h-14 border-gray-300 hover:bg-gray-50 rounded-xl font-medium"
+                  >
+                    <User className="w-5 h-5 mr-3" />
+                    Sign in with Email/Phone
+                  </Button>
+                </motion.div>
+              )}
+
+              {/* Back button and Tab Navigation for Manual Entry */}
+              {authMode !== 'selection' && (
+                <div className="space-y-4">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setAuthMode('selection')}
+                    className="text-gray-600 hover:text-gray-900 p-0"
+                  >
+                    <ArrowLeft className="w-4 h-4 mr-2" />
+                    Back to sign in options
+                  </Button>
+                  
+                  <div className="flex bg-gray-100 rounded-lg p-1">
+                    <button
+                      onClick={() => setAuthMode('credentials')}
+                      className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-all ${
+                        authMode === 'credentials' 
+                          ? 'bg-white text-gray-900 shadow-sm' 
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      Quick Access
+                    </button>
+                    <button
+                      onClick={() => setAuthMode('password')}
+                      className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-all ${
+                        authMode === 'password' 
+                          ? 'bg-white text-gray-900 shadow-sm' 
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      Password Login
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {/* Credentials Tab */}
               {authMode === 'credentials' && (

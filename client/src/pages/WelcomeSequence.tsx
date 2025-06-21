@@ -90,13 +90,13 @@ export default function WelcomeSequence() {
     } else {
       setIsComplete(true);
       setTimeout(() => {
-        setLocation('/onboarding/quick-start');
+        setLocation('/auth');
       }, 1500);
     }
   };
 
   const handleSkip = () => {
-    setLocation('/onboarding/quick-start');
+    setLocation('/auth');
   };
 
   const currentWelcomeStep = welcomeSteps[currentStep];

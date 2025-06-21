@@ -205,51 +205,7 @@ export default function Profile() {
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <div className="p-4 pb-20">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-between mb-6"
-        >
-          <div className="text-left">
-            <p className="text-gray-600 text-sm">9:41</p>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-gray-700 p-2"
-              onClick={() => setLocation('/insights')}
-            >
-              <Trophy size={20} />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-gray-700 p-2"
-              onClick={() => setLocation('/insights')}
-            >
-              <Brain size={20} />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-gray-700 p-2"
-              onClick={() => setLocation('/dashboard')}
-            >
-              <Settings size={20} />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-gray-700 p-2"
-              onClick={() => authMutation.mutate()}
-              disabled={authMutation.isPending}
-            >
-              <LogOut size={20} />
-            </Button>
-          </div>
-        </motion.div>
+
 
         {/* Profile Header */}
         <motion.div

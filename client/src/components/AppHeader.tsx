@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, Target, MapPin, BarChart3, User, Settings, HelpCircle, LogOut, Bot } from 'lucide-react';
+import { Menu, X, Home, Target, MapPin, BarChart3, User, Settings, HelpCircle, LogOut, Bot, Trophy, Brain } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
+import { useMutation } from '@tanstack/react-query';
+import { useToast } from '@/hooks/use-toast';
+import { triggerHapticFeedback } from '@/lib/telegram';
 
 interface AppHeaderProps {
   hideOnPaths?: string[];
@@ -10,12 +13,29 @@ interface AppHeaderProps {
 
 export default function AppHeader({ hideOnPaths = [] }: AppHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
+  const { toast } = useToast();
 
   // Hide header on specific paths
   if (hideOnPaths.includes(location)) {
     return null;
   }
+
+  // Logout mutation
+  const authMutation = useMutation({
+    mutationFn: async () => {
+      localStorage.removeItem('nali_user_id');
+      return Promise.resolve();
+    },
+    onSuccess: () => {
+      triggerHapticFeedback('medium');
+      toast({
+        title: "Signed out",
+        description: "You have been successfully signed out.",
+      });
+      setLocation('/auth');
+    }
+  });
 
   const menuItems = [
     { icon: Home, label: 'Dashboard', path: '/dashboard' },
@@ -23,6 +43,17 @@ export default function AppHeader({ hideOnPaths = [] }: AppHeaderProps) {
     { icon: Target, label: 'Explore', path: '/explore' },
     { icon: BarChart3, label: 'Insights', path: '/insights' },
     { icon: User, label: 'Profile', path: '/profile' },
+  ];
+
+  const actionItems = [
+    { icon: Trophy, label: 'Insights', path: '/insights' },
+    { icon: Brain, label: 'Analytics', path: '/insights' },
+    { icon: Settings, label: 'Settings', path: '/settings' },
+    { 
+      icon: LogOut, 
+      label: 'Sign Out', 
+      action: () => authMutation.mutate()
+    },
   ];
 
   const bottomMenuItems = [
@@ -45,19 +76,43 @@ export default function AppHeader({ hideOnPaths = [] }: AppHeaderProps) {
             <h1 className="text-2xl font-bold text-gray-900">NALI</h1>
           </Link>
 
-          {/* Menu Button */}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={toggleMenu}
-            className="p-2"
-          >
-            {isMenuOpen ? (
-              <X size={24} className="text-gray-700" />
-            ) : (
-              <Menu size={24} className="text-gray-700" />
-            )}
-          </Button>
+          {/* Action Buttons and Menu */}
+          <div className="flex items-center space-x-2">
+            {/* Action Buttons */}
+            {actionItems.map((item, index) => (
+              <Button
+                key={item.label}
+                variant="ghost"
+                size="sm"
+                className="text-gray-700 p-2"
+                onClick={() => {
+                  triggerHapticFeedback('light');
+                  if (item.action) {
+                    item.action();
+                  } else if (item.path) {
+                    setLocation(item.path);
+                  }
+                }}
+                disabled={item.label === 'Sign Out' && authMutation.isPending}
+              >
+                <item.icon size={20} />
+              </Button>
+            ))}
+
+            {/* Menu Button */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={toggleMenu}
+              className="p-2"
+            >
+              {isMenuOpen ? (
+                <X size={24} className="text-gray-700" />
+              ) : (
+                <Menu size={24} className="text-gray-700" />
+              )}
+            </Button>
+          </div>
         </div>
       </div>
 

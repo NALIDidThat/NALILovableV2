@@ -42,6 +42,7 @@ import TaskDetails from "@/pages/TaskDetails";
 import AIAgent from "@/pages/AIAgent";
 import WelcomeSequence from "@/pages/WelcomeSequence";
 import Settings from "@/pages/Settings";
+import ExperienceDetails from "@/pages/ExperienceDetails";
 
 function Router() {
   const [location] = useLocation();
@@ -150,6 +151,7 @@ function Router() {
           <Route path="/ai-agent" component={AIAgent} />
           <Route path="/wallet" component={Wallet} />
           <Route path="/settings" component={Settings} />
+          <Route path="/experience/:id" component={ExperienceDetails} />
           <Route path="/welcome/:inviteCode" component={WelcomeInvite} />
           <Route component={NotFound} />
         </Switch>

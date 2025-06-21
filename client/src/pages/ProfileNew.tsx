@@ -469,7 +469,10 @@ export default function Profile() {
               {/* Recently Completed Experiences */}
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Experiences</h3>
               
-              <Card className="bg-white border border-gray-200 hover:shadow-md transition-shadow">
+              <Card 
+                className="bg-white border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
+                onClick={() => setLocation('/experience/1')}
+              >
                 <CardContent className="p-4">
                   <div className="flex items-center space-x-4">
                     <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">

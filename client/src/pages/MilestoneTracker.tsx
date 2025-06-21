@@ -182,7 +182,7 @@ export default function MilestoneTracker() {
           {/* Overview Cards */}
           <div className="grid grid-cols-2 gap-4">
             <Card>
-              <CardContent className="p-4 text-center">
+              <CardContent className="p-4 text-center bg-[#ffffff]">
                 <Target className="mx-auto mb-2 text-blue-600" size={32} />
                 <p className="text-2xl font-bold text-gray-900">{goals?.length || 0}</p>
                 <p className="text-sm text-gray-600">Active Goals</p>

@@ -75,7 +75,7 @@ export default function Auth() {
   };
 
   const handleSubmit = () => {
-    triggerHapticFeedback('impact', 'medium');
+    triggerHapticFeedback('light');
     
     if (authMode === 'credentials') {
       // Handle credentials-based signup/login

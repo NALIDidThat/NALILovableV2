@@ -260,7 +260,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         onboardingStep: 0
       });
       
-      res.json({ user: newUser, message: "Account created successfully" });
+      res.json({ user: newUser, isNewUser: true, message: "Account created successfully" });
     } catch (error) {
       console.error("Signup error:", error);
       res.status(500).json({ message: "Signup failed" });

@@ -1,46 +1,22 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 import { 
   Target, 
   Zap, 
-  MapPin, 
   Users, 
   BookOpen, 
-  Briefcase, 
-  GraduationCap,
   TrendingUp,
-  Star,
+  Trophy,
   Clock,
-  Award,
-  MessageCircle,
-  ArrowRight,
-  Settings,
-  Bell,
-  Search
+  ArrowRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import PageHeader from '@/components/PageHeader';
-import BottomNavigation from '@/components/BottomNavigation';
-
-interface AIsuggestion {
-  id: string;
-  title: string;
-  description: string;
-  type: 'goal' | 'activity' | 'challenge' | 'tip';
-  xpReward: number;
-  urgent?: boolean;
-}
-
-interface UserProgress {
-  currentXP: number;
-  weeklyXP: number;
-  streak: number;
-  nextMilestone: number;
-  level: number;
-}
 
 export default function Dashboard() {
+  const [, setLocation] = useLocation();
+
   // Fetch user data
   const { data: user } = useQuery({
     queryKey: ['/api/auth/me'],
@@ -73,109 +49,6 @@ export default function Dashboard() {
     enabled: !!user
   });
 
-  const getRoleIcon = (type: string) => {
-    switch (type) {
-      case 'teacher': return <BookOpen size={20} className="text-purple-600" />;
-      case 'parent': return <Users size={20} className="text-orange-600" />;
-      case 'professional': return <Briefcase size={20} className="text-green-600" />;
-      case 'student': return <GraduationCap size={20} className="text-blue-600" />;
-      default: return <Target size={20} className="text-gray-600" />;
-    }
-  };
-
-  const getRoleSpecificSuggestions = (type: string): AIsuggestion[] => {
-    const baseTime = new Date().getHours();
-    const isEvening = baseTime >= 18;
-    const isMorning = baseTime >= 6 && baseTime < 12;
-
-    switch (type) {
-      case 'teacher':
-        return [
-          {
-            id: '1',
-            title: 'Review Student Progress',
-            description: 'Check in on your top 3 students and send encouragement messages',
-            type: 'activity',
-            xpReward: 25,
-            urgent: false
-          },
-          {
-            id: '2',
-            title: 'Plan Tomorrow\'s Engagement',
-            description: 'Set up one interactive challenge for your morning class',
-            type: 'goal',
-            xpReward: 30,
-            urgent: isMorning
-          }
-        ];
-      
-      case 'parent':
-        return [
-          {
-            id: '1',
-            title: 'Family Reading Time',
-            description: 'Spend 15 minutes reading together - earn family XP!',
-            type: 'activity',
-            xpReward: 20,
-            urgent: isEvening
-          },
-          {
-            id: '2',
-            title: 'Celebrate This Week',
-            description: 'Your child completed 3 activities - time for a milestone celebration',
-            type: 'challenge',
-            xpReward: 40,
-            urgent: true
-          }
-        ];
-      
-      case 'professional':
-        return [
-          {
-            id: '1',
-            title: 'Network Locally',
-            description: 'Connect with 2 professionals in your area through the community node',
-            type: 'activity',
-            xpReward: 35,
-            urgent: false
-          },
-          {
-            id: '2',
-            title: 'Skill Development',
-            description: 'Complete one online course module to advance your career goals',
-            type: 'goal',
-            xpReward: 50,
-            urgent: false
-          }
-        ];
-      
-      case 'student':
-        return [
-          {
-            id: '1',
-            title: 'Study Sprint',
-            description: 'Complete 25-minute focused study session with accountability partner',
-            type: 'challenge',
-            xpReward: 30,
-            urgent: false
-          },
-          {
-            id: '2',
-            title: 'Knowledge Share',
-            description: 'Teach something you learned today to a peer - double XP weekend!',
-            type: 'activity',
-            xpReward: 45,
-            urgent: true
-          }
-        ];
-      
-      default:
-        return [];
-    }
-  };
-
-  const suggestions = getRoleSpecificSuggestions(userType);
-
   const getGreeting = () => {
     const hour = new Date().getHours();
     if (hour < 12) return 'Good morning';
@@ -183,209 +56,222 @@ export default function Dashboard() {
     return 'Good evening';
   };
 
-  const getContextualMessage = (type: string) => {
-    const messages = {
-      teacher: "Your students gained 125 XP this week - they're thriving! 🌟",
-      parent: "Family progress is strong - you've built a 5-day learning streak together!",
-      professional: "You're 55 XP away from unlocking premium networking events in your area",
-      student: "Consistency pays off - you've climbed to Level 3 this month!"
-    };
-    return messages[type as keyof typeof messages] || "Welcome back to NALI!";
-  };
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-white">
+        <div className="px-6 pt-8 pb-20">
+          <div className="animate-pulse space-y-6">
+            <div className="h-8 bg-gray-200 rounded w-3/4"></div>
+            <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+            <div className="bg-gray-100 rounded-2xl p-6 h-32"></div>
+            <div className="bg-gray-100 rounded-2xl p-6 h-48"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Search Bar */}
-      <div className="bg-white px-6 pt-4 pb-4">
+    <div className="min-h-screen bg-white">
+      <div className="px-6 pt-8 pb-20">
+        {/* Greeting & Current Activity */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="relative"
-        >
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Search a course..."
-              className="w-full pl-4 pr-12 py-4 bg-gray-50 rounded-2xl border-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-gray-600"
-            />
-            <Search className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-          </div>
-        </motion.div>
-      </div>
-
-      <div className="px-6 pb-20">
-        {/* Categories */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1, duration: 0.4 }}
+          transition={{ duration: 0.3 }}
           className="mb-8"
         >
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold text-gray-900">Categories</h3>
-            <Button variant="ghost" size="sm" className="text-blue-500 font-medium">
-              See all
-            </Button>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">
+                {getGreeting()}, {user?.user?.telegramUsername || user?.user?.firstName || user?.user?.username || 'there'}!
+              </h1>
+              <p className="text-gray-600 text-sm mt-1">
+                {userActivity ? 'Continue your growth journey' : 'Ready to start your growth journey?'}
+              </p>
+            </div>
+            <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center">
+              <Target size={20} className="text-white" />
+            </div>
           </div>
-          <div className="flex space-x-3 overflow-x-auto pb-2">
-            {[
-              { name: 'Learning', active: true },
-              { name: 'Career', active: false },
-              { name: 'Wellness', active: false },
-              { name: 'Social', active: false }
-            ].map((category, index) => (
-              <motion.button
-                key={category.name}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.2 + index * 0.05, duration: 0.3 }}
-                className={`px-6 py-3 rounded-full whitespace-nowrap font-medium transition-all duration-200 ${
-                  category.active
-                    ? 'bg-blue-600 text-white shadow-lg'
-                    : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
-                }`}
+        </motion.div>
+
+        {/* Current Activity */}
+        {userActivity ? (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1, duration: 0.3 }}
+            className="bg-[#f20789] rounded-2xl p-6 mb-6 text-white"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold">Current Activity</h2>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                className="text-white hover:bg-white/20"
+                onClick={() => setLocation('/milestones')}
               >
-                {category.name}
-              </motion.button>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* Trending Activities */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.4 }}
-          className="mb-8"
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold text-gray-900">Trending Activities</h3>
-            <Button variant="ghost" size="sm" className="text-blue-500 font-medium">
-              See all
+                View Progress
+              </Button>
+            </div>
+            
+            <div className="mb-4">
+              <h3 className="font-semibold text-lg mb-2">{userActivity.activity?.title}</h3>
+              <p className="text-white/90 text-sm">{userActivity.activity?.description}</p>
+            </div>
+            
+            <div className="flex items-center justify-between">
+              <div className="text-sm">
+                <span className="text-white/80">Progress: </span>
+                <span className="font-semibold">{userActivity.progress || 0}%</span>
+              </div>
+              <div className="text-sm">
+                <span className="text-white/80">XP Earned: </span>
+                <span className="font-semibold">{userActivity.xpEarned || 0}</span>
+              </div>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1, duration: 0.3 }}
+            className="bg-gray-50 rounded-2xl p-6 mb-6 text-center"
+          >
+            <div className="w-16 h-16 bg-gray-200 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <Zap size={24} className="text-gray-400" />
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">No Active Activity</h3>
+            <p className="text-gray-600 text-sm mb-4">
+              Start your personal development journey by selecting an activity
+            </p>
+            <Button 
+              className="bg-[#f20789] hover:bg-[#d1066f] text-white"
+              onClick={() => setLocation('/xp-challenges')}
+            >
+              Browse Activities
             </Button>
-          </div>
+          </motion.div>
+        )}
 
-          <div className="flex space-x-4 overflow-x-auto pb-2">
-            {[
-              { icon: '📚', color: 'bg-orange-100', name: 'Study Focus' },
-              { icon: '💼', color: 'bg-red-100', name: 'Career Skills' },
-              { icon: '🎯', color: 'bg-blue-100', name: 'Goal Setting' },
-              { icon: '💡', color: 'bg-yellow-100', name: 'Innovation' },
-              { icon: '🤝', color: 'bg-green-100', name: 'Teamwork' }
-            ].map((item, index) => (
-              <motion.div
-                key={item.name}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.4 + index * 0.1, duration: 0.3 }}
-                className={`flex-shrink-0 w-16 h-16 ${item.color} rounded-2xl flex items-center justify-center cursor-pointer hover:scale-105 transition-transform duration-200`}
+        {/* Weekly Progress */}
+        {userProgress && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.3 }}
+            className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-gray-900">Weekly Progress</h3>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-[#f20789]"
+                onClick={() => setLocation('/insights')}
               >
-                <span className="text-2xl">{item.icon}</span>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
+                View Details
+              </Button>
+            </div>
 
-        {/* Featured Activities */}
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <div className="flex items-center space-x-2 mb-2">
+                  <div className="w-3 h-3 bg-[#f20789] rounded-full"></div>
+                  <span className="text-sm font-medium text-gray-700">Total XP</span>
+                </div>
+                <p className="text-2xl font-bold text-gray-900">{userProgress.totalXP || 0}</p>
+                <p className="text-xs text-gray-500">XP earned this week</p>
+              </div>
+              
+              <div>
+                <div className="flex items-center space-x-2 mb-2">
+                  <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                  <span className="text-sm font-medium text-gray-700">Milestones</span>
+                </div>
+                <p className="text-2xl font-bold text-gray-900">{userProgress.completedMilestones || 0}</p>
+                <p className="text-xs text-gray-500">completed this week</p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Quick Actions */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5, duration: 0.4 }}
-          className="mb-8"
+          transition={{ delay: 0.3, duration: 0.3 }}
+          className="mb-6"
         >
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold text-gray-900">Featured Activities</h3>
-            <Button variant="ghost" size="sm" className="text-blue-500 font-medium">
-              See all
-            </Button>
-          </div>
+          <h3 className="text-lg font-bold text-gray-900 mb-4">Quick Actions</h3>
 
           <div className="grid grid-cols-2 gap-4">
-            {[
-              {
-                title: userType === 'teacher' ? 'Student Engagement' : 
-                       userType === 'parent' ? 'Family Time' :
-                       userType === 'professional' ? 'Leadership Skills' : 
-                       'Study Mastery',
-                subtitle: userType === 'teacher' ? 'Classroom' : 
-                          userType === 'parent' ? 'Parenting' :
-                          userType === 'professional' ? 'Management' : 
-                          'Learning',
-                price: '$49.50',
-                icon: '📚',
-                color: 'bg-orange-100'
-              },
-              {
-                title: 'Goal Achievement',
-                subtitle: 'In 30 Days',
-                price: '$59.50', 
-                icon: '🎯',
-                color: 'bg-blue-100'
-              }
-            ].map((course, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6 + index * 0.1, duration: 0.3 }}
-                className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100"
-              >
-                <div className={`w-12 h-12 ${course.color} rounded-xl flex items-center justify-center mb-3`}>
-                  <span className="text-xl">{course.icon}</span>
-                </div>
-                <h4 className="font-bold text-gray-900 mb-1 text-sm">{course.title}</h4>
-                <p className="text-gray-500 text-xs mb-4">{course.subtitle}</p>
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-gray-900">{course.price}</span>
-                  <Button variant="ghost" size="sm" className="p-1">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-gray-400">
-                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  </Button>
-                </div>
-              </motion.div>
-            ))}
+            <Button 
+              variant="outline" 
+              className="h-20 flex flex-col items-center justify-center space-y-2 hover:border-[#f20789]"
+              onClick={() => setLocation('/achievements')}
+            >
+              <Trophy size={24} className="text-[#f20789]" />
+              <span className="text-sm font-medium">View Achievements</span>
+            </Button>
+            
+            <Button 
+              variant="outline" 
+              className="h-20 flex flex-col items-center justify-center space-y-2 hover:border-[#f20789]"
+              onClick={() => setLocation('/accountability-partner')}
+            >
+              <Users size={24} className="text-[#f20789]" />
+              <span className="text-sm font-medium">Find Partner</span>
+            </Button>
+            
+            <Button 
+              variant="outline" 
+              className="h-20 flex flex-col items-center justify-center space-y-2 hover:border-[#f20789]"
+              onClick={() => setLocation('/xp-challenges')}
+            >
+              <BookOpen size={24} className="text-[#f20789]" />
+              <span className="text-sm font-medium">Browse Activities</span>
+            </Button>
+            
+            <Button 
+              variant="outline" 
+              className="h-20 flex flex-col items-center justify-center space-y-2 hover:border-[#f20789]"
+              onClick={() => setLocation('/insights')}
+            >
+              <TrendingUp size={24} className="text-[#f20789]" />
+              <span className="text-sm font-medium">Progress Insights</span>
+            </Button>
           </div>
         </motion.div>
 
-        {/* Current Progress */}
+        {/* Next Steps */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7, duration: 0.4 }}
-          className="mb-8"
+          transition={{ delay: 0.4, duration: 0.3 }}
+          className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-6"
         >
-          <h3 className="text-xl font-bold text-gray-900 mb-4">Your Progress</h3>
-          
-          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h4 className="font-bold text-gray-900">Level {mockProgress.level}</h4>
-                <p className="text-gray-500 text-sm">Keep going to reach Level {mockProgress.level + 1}</p>
-              </div>
-              <div className="text-right">
-                <p className="font-bold text-blue-600">{mockProgress.currentXP} XP</p>
-                <p className="text-gray-500 text-sm">{mockProgress.nextMilestone - mockProgress.currentXP} XP to next level</p>
-              </div>
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">Ready for the next step?</h3>
+              <p className="text-gray-600 text-sm">
+                {userActivity 
+                  ? 'Continue with your current activity or explore new challenges'
+                  : 'Start your journey with a personalized activity tailored to your goals'
+                }
+              </p>
             </div>
-            
-            <div className="w-full bg-gray-200 rounded-full h-3 mb-4">
-              <div 
-                className="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full transition-all duration-500"
-                style={{ width: `${(mockProgress.currentXP / mockProgress.nextMilestone) * 100}%` }}
-              />
-            </div>
-            
-            <div className="flex justify-between text-sm text-gray-500">
-              <span>{mockProgress.streak} day streak</span>
-              <span>{mockProgress.weeklyXP} XP this week</span>
-            </div>
+            <Button 
+              className="bg-[#f20789] hover:bg-[#d1066f] text-white"
+              onClick={() => setLocation(userActivity ? '/milestones' : '/activity-selection')}
+            >
+              <span className="mr-2">{userActivity ? 'Continue' : 'Get Started'}</span>
+              <ArrowRight size={16} />
+            </Button>
           </div>
         </motion.div>
       </div>
-
-      <BottomNavigation />
     </div>
   );
 }

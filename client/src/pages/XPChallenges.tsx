@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 import { 
   Zap, 
   Target, 
@@ -15,31 +16,32 @@ import {
   BookOpen,
   Briefcase,
   GraduationCap,
-  Heart
+  Heart,
+  Plus
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import BottomNavigation from '@/components/BottomNavigation';
+import { apiRequest } from '@/lib/queryClient';
 
-interface Challenge {
-  id: string;
+interface UserActivity {
+  id: number;
   title: string;
   description: string;
-  xpReward: number;
-  difficulty: 'easy' | 'medium' | 'hard';
-  category: 'learning' | 'social' | 'wellness' | 'career';
-  estimatedTime: string;
-  participants: number;
-  deadline?: string;
-  isCompleted?: boolean;
-  isActive?: boolean;
-  roleSpecific?: string[];
+  focusArea: string;
+  totalMilestones: number;
+  estimatedDuration: number;
+  isActive: boolean;
+  startedAt: string;
+  completedAt?: string;
+  progress: number;
+  xpEarned: number;
 }
 
 export default function XPChallenges() {
-  const [userType, setUserType] = useState<string>('');
+  const [, setLocation] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
-  // Fetch user data to get the actual username
+  // Fetch user data
   const { data: user } = useQuery({
     queryKey: ['/api/auth/me'],
     queryFn: async () => {
@@ -49,12 +51,40 @@ export default function XPChallenges() {
     }
   });
 
-  useEffect(() => {
-    const type = localStorage.getItem('nali_user_type') || 'professional';
-    setUserType(type);
-  }, []);
+  // Fetch user's current activity
+  const { data: userActivity, isLoading } = useQuery({
+    queryKey: ['/api/user-activity'],
+    queryFn: async () => {
+      const response = await fetch('/api/user-activity');
+      if (!response.ok) throw new Error('Failed to fetch user activity');
+      return response.json();
+    },
+    enabled: !!user
+  });
 
-  const getChallenges = (): Challenge[] => {
+  // Fetch available activities for recommendations
+  const { data: availableActivities } = useQuery({
+    queryKey: ['/api/activities'],
+    queryFn: async () => {
+      const response = await fetch('/api/activities');
+      if (!response.ok) throw new Error('Failed to fetch activities');
+      return response.json();
+    }
+  });
+
+  const handleStartActivity = async (activityId: number) => {
+    try {
+      await apiRequest('/api/user-activity', {
+        method: 'POST',
+        body: { activityId }
+      });
+      setLocation('/dashboard');
+    } catch (error) {
+      console.error('Failed to start activity:', error);
+    }
+  };
+
+  const getFilteredActivities = () => {
     return [
       {
         id: '1',

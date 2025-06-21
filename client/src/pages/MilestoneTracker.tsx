@@ -163,7 +163,7 @@ export default function MilestoneTracker() {
 
   if (!userActivity) {
     return (
-      <div className="min-h-screen bg-gray-50 pb-20">
+      <div className="min-h-screen bg-white pb-20">
         <div className="p-6 space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -392,7 +392,7 @@ export default function MilestoneTracker() {
   const progressPercentage = (completedMilestones / totalMilestones) * 100;
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20">
+    <div className="min-h-screen bg-white pb-20">
       <div className="p-6 space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">

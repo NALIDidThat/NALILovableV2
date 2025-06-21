@@ -229,7 +229,7 @@ export default function ExperienceDetails() {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="relative rounded-xl overflow-hidden bg-gradient-to-br from-yellow-400 via-orange-400 to-pink-400 h-48"
+          className="relative rounded-xl overflow-hidden bg-gradient-to-br from-green-400 via-blue-500 to-purple-600 h-48"
         >
           <div className="absolute inset-0 bg-black/20"></div>
           <div className="absolute bottom-4 left-4 right-4">
@@ -327,33 +327,33 @@ export default function ExperienceDetails() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
           >
-            <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
+            <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
               <CardContent className="p-4">
-                <p className="text-sm font-medium text-yellow-800 mb-3">Event starts in:</p>
+                <p className="text-sm font-medium text-green-800 mb-3">Challenge starts in:</p>
                 <div className="grid grid-cols-4 gap-2">
                   <div className="text-center">
-                    <div className="w-12 h-12 bg-yellow-600 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto">
+                    <div className="w-12 h-12 bg-green-600 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto">
                       {timeLeft.days}
                     </div>
-                    <p className="text-xs text-yellow-700 mt-1">DAY</p>
+                    <p className="text-xs text-green-700 mt-1">DAY</p>
                   </div>
                   <div className="text-center">
-                    <div className="w-12 h-12 bg-orange-600 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto">
+                    <div className="w-12 h-12 bg-blue-600 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto">
                       {timeLeft.hours}
                     </div>
-                    <p className="text-xs text-orange-700 mt-1">HRS</p>
+                    <p className="text-xs text-blue-700 mt-1">HRS</p>
                   </div>
                   <div className="text-center">
-                    <div className="w-12 h-12 bg-yellow-600 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto">
+                    <div className="w-12 h-12 bg-green-600 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto">
                       {timeLeft.minutes}
                     </div>
-                    <p className="text-xs text-yellow-700 mt-1">MIN</p>
+                    <p className="text-xs text-green-700 mt-1">MIN</p>
                   </div>
                   <div className="text-center">
-                    <div className="w-12 h-12 bg-orange-600 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto">
+                    <div className="w-12 h-12 bg-blue-600 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto">
                       {timeLeft.seconds}
                     </div>
-                    <p className="text-xs text-orange-700 mt-1">SEC</p>
+                    <p className="text-xs text-blue-700 mt-1">SEC</p>
                   </div>
                 </div>
               </CardContent>
@@ -444,22 +444,22 @@ export default function ExperienceDetails() {
           <Button
             onClick={handleRegister}
             disabled={isRegistering || experience.isRegistered || experience.status !== 'upcoming'}
-            className="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-3 rounded-lg"
+            className="w-full bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white font-semibold py-3 rounded-lg"
           >
             {isRegistering ? (
               <div className="flex items-center">
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                Registering...
+                Joining Challenge...
               </div>
             ) : experience.isRegistered ? (
               <div className="flex items-center">
                 <CheckCircle className="w-4 h-4 mr-2" />
-                Registered
+                Joined Challenge
               </div>
             ) : experience.status === 'upcoming' ? (
-              'Register'
+              'Join Challenge'
             ) : (
-              'Registration Closed'
+              'Challenge Closed'
             )}
           </Button>
         </motion.div>

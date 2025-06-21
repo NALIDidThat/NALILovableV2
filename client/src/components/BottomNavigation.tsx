@@ -13,7 +13,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { path: "/dashboard", icon: Home, label: "Dashboard" },
   { path: "/explore", icon: Sparkles, label: "Explore" },
-  { path: "/ai-agent", icon: Bot, label: "AI Agent" },
+  { path: "/ai-agent", icon: Bot, label: "NALI AI" },
   { path: "/insights", icon: Trophy, label: "Achievements" },
   { path: "/profile", icon: User, label: "Profile" },
 ];

@@ -47,7 +47,6 @@ export default function AppHeader({ hideOnPaths = [] }: AppHeaderProps) {
 
   const actionItems = [
     { icon: Brain, label: 'Analytics', path: '/insights' },
-    { icon: Settings, label: 'Settings', path: '/settings' },
   ];
 
   const bottomMenuItems = [

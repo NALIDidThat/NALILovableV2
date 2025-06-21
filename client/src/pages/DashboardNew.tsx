@@ -99,17 +99,17 @@ export default function DashboardNew() {
 
   const handleGoalClick = (goalId: number) => {
     triggerHapticFeedback('light');
-    setLocation(`/goals/${goalId}`);
+    setLocation(`/task-details/${goalId}`);
   };
 
   const handlePartnerClick = (partnerId: number) => {
     triggerHapticFeedback('light');
-    setLocation(`/partners/${partnerId}`);
+    setLocation(`/partner-profile`);
   };
 
   const handleSearchFocus = () => {
     triggerHapticFeedback('light');
-    setLocation('/search');
+    setLocation('/explore');
   };
 
   if (userLoading) {
@@ -188,7 +188,7 @@ export default function DashboardNew() {
         >
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-gray-900">Active Goals</h3>
-            <Button variant="ghost" size="sm" onClick={() => setLocation('/goals')}>
+            <Button variant="ghost" size="sm" onClick={() => setLocation('/milestones')}>
               View All
             </Button>
           </div>
@@ -255,7 +255,7 @@ export default function DashboardNew() {
                 <p className="text-white/80 mb-4">Set your first goal and begin tracking your progress</p>
                 <Button 
                   className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
-                  onClick={() => setLocation('/goals/new')}
+                  onClick={() => setLocation('/activity-assignment')}
                 >
                   <Plus size={16} className="mr-2" />
                   Create Goal
@@ -282,7 +282,7 @@ export default function DashboardNew() {
         >
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-gray-900">Accountability Partners</h3>
-            <Button variant="ghost" size="sm" onClick={() => setLocation('/partners')}>
+            <Button variant="ghost" size="sm" onClick={() => setLocation('/partner-profile')}>
               View All
             </Button>
           </div>

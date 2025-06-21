@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
@@ -6,22 +6,14 @@ import {
   Zap, 
   Target, 
   Clock, 
-  Users, 
-  Star, 
   Trophy, 
-  CheckCircle, 
-  ArrowRight,
-  Filter,
-  Calendar,
+  Plus,
   BookOpen,
-  Briefcase,
+  Calendar,
   GraduationCap,
-  Heart,
-  Plus
+  Heart
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import BottomNavigation from '@/components/BottomNavigation';
-import { apiRequest } from '@/lib/queryClient';
 
 interface UserActivity {
   id: number;
@@ -74,10 +66,12 @@ export default function XPChallenges() {
 
   const handleStartActivity = async (activityId: number) => {
     try {
-      await apiRequest('/api/user-activity', {
+      const response = await fetch('/api/user-activity', {
         method: 'POST',
-        body: { activityId }
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ activityId })
       });
+      if (!response.ok) throw new Error('Failed to start activity');
       setLocation('/dashboard');
     } catch (error) {
       console.error('Failed to start activity:', error);
@@ -85,115 +79,64 @@ export default function XPChallenges() {
   };
 
   const getFilteredActivities = () => {
-    return [
-      {
-        id: '1',
-        title: 'Daily Learning Sprint',
-        description: 'Complete a 25-minute focused learning session with accountability partner',
-        xpReward: 30,
-        difficulty: 'easy',
-        category: 'learning',
-        estimatedTime: '25 min',
-        participants: 12,
-        isActive: true,
-        roleSpecific: ['student', 'professional']
-      },
-      {
-        id: '2',
-        title: 'Mentor a Peer',
-        description: 'Share knowledge with someone in your local community node',
-        xpReward: 50,
-        difficulty: 'medium',
-        category: 'social',
-        estimatedTime: '45 min',
-        participants: 8,
-        roleSpecific: ['teacher', 'professional']
-      },
-      {
-        id: '3',
-        title: 'Family Goal Setting',
-        description: 'Plan and set 3 achievable goals with your family this week',
-        xpReward: 40,
-        difficulty: 'easy',
-        category: 'wellness',
-        estimatedTime: '30 min',
-        participants: 15,
-        deadline: '3 days',
-        roleSpecific: ['parent']
-      },
-      {
-        id: '4',
-        title: 'Student Engagement Boost',
-        description: 'Create an interactive challenge for your students to earn collective XP',
-        xpReward: 60,
-        difficulty: 'medium',
-        category: 'career',
-        estimatedTime: '1 hour',
-        participants: 6,
-        roleSpecific: ['teacher']
-      },
-      {
-        id: '5',
-        title: 'Weekly Reflection',
-        description: 'Document your learning progress and insights from this week',
-        xpReward: 25,
-        difficulty: 'easy',
-        category: 'wellness',
-        estimatedTime: '15 min',
-        participants: 23,
-        isCompleted: true
-      },
-      {
-        id: '6',
-        title: 'Network Locally',
-        description: 'Connect with 2 professionals in your area through community events',
-        xpReward: 45,
-        difficulty: 'medium',
-        category: 'career',
-        estimatedTime: '2 hours',
-        participants: 9,
-        deadline: '1 week',
-        roleSpecific: ['professional']
-      }
-    ];
+    if (!availableActivities) return [];
+    return availableActivities.filter((activity: any) => {
+      if (selectedCategory !== 'all' && activity.focusArea !== selectedCategory) return false;
+      return true;
+    });
   };
 
-  const challenges = getChallenges().filter(challenge => {
-    if (selectedCategory !== 'all' && challenge.category !== selectedCategory) return false;
-    if (challenge.roleSpecific && !challenge.roleSpecific.includes(userType)) return false;
-    return true;
-  });
+  const filteredActivities = getFilteredActivities();
 
   const categories = [
     { id: 'all', name: 'All', icon: Target },
-    { id: 'learning', name: 'Learning', icon: BookOpen },
-    { id: 'social', name: 'Social', icon: Users },
-    { id: 'wellness', name: 'Wellness', icon: Heart },
-    { id: 'career', name: 'Career', icon: Briefcase }
+    { id: 'Goal Achievement', name: 'Goals', icon: Target },
+    { id: 'Skill Development', name: 'Skills', icon: BookOpen },
+    { id: 'Habit Formation', name: 'Habits', icon: Calendar },
+    { id: 'Learning', name: 'Learning', icon: GraduationCap },
+    { id: 'Wellness', name: 'Wellness', icon: Heart }
   ];
 
-  const getDifficultyColor = (difficulty: string) => {
-    switch (difficulty) {
-      case 'easy': return 'bg-green-100 text-green-700 border-green-200';
-      case 'medium': return 'bg-yellow-100 text-yellow-700 border-yellow-200';
-      case 'hard': return 'bg-red-100 text-red-700 border-red-200';
+  const getFocusAreaColor = (focusArea: string) => {
+    switch (focusArea) {
+      case 'Goal Achievement': return 'bg-blue-100 text-blue-700 border-blue-200';
+      case 'Skill Development': return 'bg-green-100 text-green-700 border-green-200';
+      case 'Habit Formation': return 'bg-purple-100 text-purple-700 border-purple-200';
+      case 'Learning': return 'bg-orange-100 text-orange-700 border-orange-200';
+      case 'Wellness': return 'bg-pink-100 text-pink-700 border-pink-200';
       default: return 'bg-gray-100 text-gray-700 border-gray-200';
     }
   };
 
-  const getCategoryIcon = (category: string) => {
-    switch (category) {
-      case 'learning': return <BookOpen size={16} className="text-blue-600" />;
-      case 'social': return <Users size={16} className="text-purple-600" />;
-      case 'wellness': return <Heart size={16} className="text-pink-600" />;
-      case 'career': return <Briefcase size={16} className="text-green-600" />;
+  const getFocusAreaIcon = (focusArea: string) => {
+    switch (focusArea) {
+      case 'Goal Achievement': return <Target size={16} className="text-blue-600" />;
+      case 'Skill Development': return <BookOpen size={16} className="text-green-600" />;
+      case 'Habit Formation': return <Calendar size={16} className="text-purple-600" />;
+      case 'Learning': return <GraduationCap size={16} className="text-orange-600" />;
+      case 'Wellness': return <Heart size={16} className="text-pink-600" />;
       default: return <Target size={16} className="text-gray-600" />;
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-white">
+        <div className="px-6 pt-8 pb-20">
+          <div className="animate-pulse space-y-6">
+            <div className="h-8 bg-gray-200 rounded w-3/4"></div>
+            <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+            <div className="bg-gray-100 rounded-2xl p-6 h-32"></div>
+            <div className="bg-gray-100 rounded-2xl p-6 h-48"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-100 via-blue-50 to-indigo-100">
-      <div className="px-6 pt-8 pb-20 bg-[#f7f7f7]">
+    <div className="min-h-screen bg-white">
+      <div className="px-6 pt-8 pb-20">
         {/* Header Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -209,269 +152,183 @@ export default function XPChallenges() {
               <h1 className="text-2xl font-bold text-gray-900 mt-1">
                 Hi {user?.user?.telegramUsername || user?.user?.firstName || user?.user?.username || 'there'}
               </h1>
-              <p className="text-gray-600 text-sm mt-1">Here is a list of challenges you need to check...</p>
+              <p className="text-gray-600 text-sm mt-1">Explore activities to start your growth journey</p>
             </div>
-            <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
-              <span className="text-lg">😎</span>
+            <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl flex items-center justify-center">
+              <Zap size={20} className="text-white" />
             </div>
           </div>
         </motion.div>
 
-        {/* Today's Active Challenges */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1, duration: 0.3 }}
-          className="bg-white rounded-2xl p-6 mb-6 shadow-sm border border-gray-100"
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-gray-900">TODAY CHALLENGES (3)</h2>
-            <button className="text-purple-600 text-sm font-medium">See all</button>
-          </div>
+        {/* Current Activity Section */}
+        {userActivity && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1, duration: 0.3 }}
+            className="bg-white rounded-2xl p-6 mb-6 shadow-sm border border-gray-100"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-gray-900">Current Activity</h2>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setLocation('/dashboard')}
+              >
+                View Details
+              </Button>
+            </div>
 
-          <div className="space-y-4">
-            {challenges.filter(c => c.isActive).slice(0, 2).map((challenge, index) => (
-              <div key={challenge.id} className="flex items-start space-x-4">
-                <div className="text-center min-w-[60px]">
-                  <div className="text-lg font-bold text-gray-900">
-                    {String(8 + index).padStart(2, '0')}:00
-                  </div>
-                  <div className="text-xs text-gray-500">
-                    {index === 0 ? 'AM' : 'AM'}
-                  </div>
+            <div className="bg-[#f20789] rounded-2xl p-4 text-white">
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex-1">
+                  <h3 className="font-semibold text-lg mb-1">{userActivity.activity?.title}</h3>
+                  <p className="text-white/90 text-sm">{userActivity.activity?.description}</p>
                 </div>
-                
-                <div className="flex-1 bg-gray-50 rounded-xl p-4">
-                  <h3 className="font-semibold text-gray-900 mb-1">{challenge.title}</h3>
-                  <div className="flex items-center space-x-1 text-gray-500 text-sm mb-2">
-                    <span>📍</span>
-                    <span>Personal Development Zone</span>
-                  </div>
-                  <div className="flex items-center space-x-1 text-gray-500 text-sm">
-                    <span>👤</span>
-                    <span>Self-paced Challenge</span>
-                  </div>
+                <div className="flex items-center space-x-1 bg-white/20 rounded-full px-2 py-1">
+                  {getFocusAreaIcon(userActivity.activity?.focusArea)}
+                  <span className="text-xs font-medium ml-1">{userActivity.activity?.focusArea}</span>
                 </div>
               </div>
-            ))}
-          </div>
-        </motion.div>
+              
+              <div className="flex items-center justify-between">
+                <div className="text-sm">
+                  <span className="text-white/80">Progress: </span>
+                  <span className="font-semibold">{userActivity.progress || 0}%</span>
+                </div>
+                <div className="text-sm">
+                  <span className="text-white/80">XP Earned: </span>
+                  <span className="font-semibold">{userActivity.xpEarned || 0}</span>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
 
-        {/* Your Tasks */}
+        {/* Category Filter */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.3 }}
-          className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"
+          className="mb-6"
         >
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-gray-900">YOUR TASKS (4)</h2>
-            <button className="text-purple-600 text-sm font-medium">See all</button>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            {challenges.slice(0, 4).map((challenge, index) => {
-              const daysLeft = [3, 10, 5, 7][index];
-              const isUrgent = daysLeft <= 3;
-              
-              return (
-                <motion.div
-                  key={challenge.id}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.3 + index * 0.1, duration: 0.3 }}
-                  className="bg-gray-50 rounded-xl p-4 border border-gray-100"
-                >
-                  <div className="mb-3">
-                    <div className={`w-2 h-2 rounded-full mb-2 ${
-                      isUrgent ? 'bg-red-500' : 'bg-green-500'
-                    }`}></div>
-                    <p className={`text-xs font-medium ${
-                      isUrgent ? 'text-red-600' : 'text-green-600'
-                    }`}>
-                      {daysLeft} days left
-                    </p>
-                  </div>
-                  
-                  <h3 className="font-semibold text-gray-900 text-sm leading-tight mb-2">
-                    {challenge.title}
-                  </h3>
-                  
-                  <div className="flex items-center space-x-2 text-xs text-gray-500">
-                    <Star size={12} className="text-yellow-500" />
-                    <span>{challenge.xpReward} XP</span>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        </motion.div>
-
-        {/* Categories Filter */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.3 }}
-          className="mt-6 mb-6"
-        >
-          <div className="flex space-x-2 overflow-x-auto pb-2">
+          <div className="flex items-center space-x-2 overflow-x-auto pb-2">
             {categories.map((category) => {
               const Icon = category.icon;
-              const isSelected = selectedCategory === category.id;
+              const isActive = selectedCategory === category.id;
               
               return (
-                <motion.button
+                <button
                   key={category.id}
                   onClick={() => setSelectedCategory(category.id)}
-                  whileTap={{ scale: 0.95 }}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-full whitespace-nowrap transition-all duration-200 ${
-                    isSelected 
-                      ? 'bg-purple-600 text-white shadow-lg' 
-                      : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+                  className={`flex items-center space-x-2 px-4 py-2 rounded-2xl transition-all whitespace-nowrap ${
+                    isActive 
+                      ? 'bg-[#f20789] text-white' 
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >
                   <Icon size={16} />
                   <span className="text-sm font-medium">{category.name}</span>
-                </motion.button>
+                </button>
               );
             })}
           </div>
         </motion.div>
 
-        {/* Quick Action */}
+        {/* Available Activities */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5, duration: 0.3 }}
-          className="mt-8"
-        >
-          <Button className="w-full h-12 bg-gradient-to-r from-purple-600 to-blue-600 text-white hover:from-purple-700 hover:to-blue-700 rounded-xl shadow-lg">
-            <Trophy size={20} className="mr-2" />
-            Create Custom Challenge
-          </Button>
-        </motion.div>
-
-        {/* Suggested Experiences */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.3 }}
-          className="mt-8"
+          transition={{ delay: 0.3, duration: 0.3 }}
+          className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"
         >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-gray-900">Suggested Experiences</h2>
-            <button className="text-purple-600 text-sm font-medium">Explore all</button>
+            <h2 className="text-lg font-bold text-gray-900">
+              {!userActivity ? 'Start Your Journey' : 'Available Activities'} 
+              ({filteredActivities.length})
+            </h2>
+            {!userActivity && (
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setLocation('/activity-selection')}
+              >
+                Browse All
+              </Button>
+            )}
           </div>
 
-          <div className="space-y-4">
-            {/* Experience Card 1 */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.7, duration: 0.3 }}
-              className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"
-            >
-              <div className="flex items-start space-x-4">
-                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
-                  <span className="text-2xl">🎯</span>
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-bold text-gray-900 mb-1">30-Day Productivity Master</h3>
-                  <p className="text-gray-600 text-sm mb-3">Transform your daily habits with proven productivity techniques and time management strategies.</p>
-                  <div className="flex items-center space-x-4 text-sm">
-                    <span className="flex items-center space-x-1 text-purple-600">
-                      <Star size={14} />
-                      <span>500 XP</span>
-                    </span>
-                    <span className="flex items-center space-x-1 text-gray-500">
-                      <Clock size={14} />
-                      <span>30 days</span>
-                    </span>
-                    <span className="flex items-center space-x-1 text-gray-500">
-                      <Users size={14} />
-                      <span>2.1k joined</span>
-                    </span>
-                  </div>
-                </div>
-                <Button size="sm" variant="outline" className="border-[#f20789] text-[#f20789] hover:bg-[#f20789] hover:text-white">
-                  Join
-                </Button>
+          {filteredActivities.length === 0 ? (
+            <div className="text-center py-8">
+              <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <Plus size={24} className="text-gray-400" />
               </div>
-            </motion.div>
-
-            {/* Experience Card 2 */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.8, duration: 0.3 }}
-              className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"
-            >
-              <div className="flex items-start space-x-4">
-                <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-teal-600 rounded-xl flex items-center justify-center">
-                  <span className="text-2xl">🧠</span>
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-bold text-gray-900 mb-1">Mindfulness Journey</h3>
-                  <p className="text-gray-600 text-sm mb-3">Develop mental clarity and emotional balance through guided meditation and mindfulness practices.</p>
-                  <div className="flex items-center space-x-4 text-sm">
-                    <span className="flex items-center space-x-1 text-purple-600">
-                      <Star size={14} />
-                      <span>350 XP</span>
-                    </span>
-                    <span className="flex items-center space-x-1 text-gray-500">
-                      <Clock size={14} />
-                      <span>21 days</span>
-                    </span>
-                    <span className="flex items-center space-x-1 text-gray-500">
-                      <Users size={14} />
-                      <span>1.8k joined</span>
-                    </span>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">No Activities Available</h3>
+              <p className="text-gray-600 text-sm mb-4">
+                {!userActivity 
+                  ? 'Get started by creating your first personalized activity'
+                  : 'Complete your current activity to unlock more challenges'
+                }
+              </p>
+              <Button 
+                onClick={() => setLocation('/activity-selection')}
+                className="bg-[#f20789] hover:bg-[#d1066f] text-white"
+              >
+                Create Activity
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4">
+              {filteredActivities.slice(0, 6).map((activity: any) => (
+                <motion.div
+                  key={activity.id}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.3 }}
+                  className="bg-gray-50 rounded-2xl p-4 border border-gray-100 hover:border-[#f20789] transition-all cursor-pointer"
+                  onClick={() => !userActivity && handleStartActivity(activity.id)}
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-gray-900 mb-1">{activity.title}</h3>
+                      <p className="text-gray-600 text-sm line-clamp-2">{activity.description}</p>
+                    </div>
+                    <div className={`px-2 py-1 rounded-full text-xs font-medium border ${getFocusAreaColor(activity.focusArea)}`}>
+                      {activity.focusArea}
+                    </div>
                   </div>
-                </div>
-                <Button size="sm" variant="outline" className="border-[#f20789] text-[#f20789] hover:bg-[#f20789] hover:text-white">
-                  Join
-                </Button>
-              </div>
-            </motion.div>
-
-            {/* Experience Card 3 */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.9, duration: 0.3 }}
-              className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"
-            >
-              <div className="flex items-start space-x-4">
-                <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl flex items-center justify-center">
-                  <span className="text-2xl">💪</span>
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-bold text-gray-900 mb-1">Fitness Foundation</h3>
-                  <p className="text-gray-600 text-sm mb-3">Build sustainable exercise habits with beginner-friendly workouts and nutrition guidance.</p>
-                  <div className="flex items-center space-x-4 text-sm">
-                    <span className="flex items-center space-x-1 text-purple-600">
-                      <Star size={14} />
-                      <span>400 XP</span>
-                    </span>
-                    <span className="flex items-center space-x-1 text-gray-500">
-                      <Clock size={14} />
-                      <span>28 days</span>
-                    </span>
-                    <span className="flex items-center space-x-1 text-gray-500">
-                      <Users size={14} />
-                      <span>3.2k joined</span>
-                    </span>
+                  
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-4 text-xs text-gray-500">
+                      <div className="flex items-center space-x-1">
+                        <Trophy size={12} />
+                        <span>{activity.totalMilestones} milestones</span>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <Clock size={12} />
+                        <span>{activity.estimatedDuration} days</span>
+                      </div>
+                    </div>
+                    
+                    {!userActivity && (
+                      <Button
+                        size="sm"
+                        className="bg-[#f20789] hover:bg-[#d1066f] text-white h-8 px-3 text-xs"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleStartActivity(activity.id);
+                        }}
+                      >
+                        Start
+                      </Button>
+                    )}
                   </div>
-                </div>
-                <Button size="sm" variant="outline" className="border-[#f20789] text-[#f20789] hover:bg-[#f20789] hover:text-white">
-                  Join
-                </Button>
-              </div>
-            </motion.div>
-          </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
         </motion.div>
       </div>
-      <BottomNavigation />
     </div>
   );
 }

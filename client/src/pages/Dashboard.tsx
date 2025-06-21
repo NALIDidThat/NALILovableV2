@@ -41,35 +41,37 @@ interface UserProgress {
 }
 
 export default function Dashboard() {
-  const [userType, setUserType] = useState<string>('');
-  const [userName, setUserName] = useState<string>('');
-
-  useEffect(() => {
-    const type = localStorage.getItem('nali_user_type') || 'professional';
-    const name = localStorage.getItem('nali_user_name') || 'there';
-    setUserType(type);
-    setUserName(name);
-  }, []);
-
-  // Fetch user insights and progress
-  const { data: insights } = useQuery({
-    queryKey: ['/api/insights'],
-    enabled: !!userType
+  // Fetch user data
+  const { data: user } = useQuery({
+    queryKey: ['/api/auth/me'],
+    queryFn: async () => {
+      const response = await fetch('/api/auth/me');
+      if (!response.ok) throw new Error('Failed to fetch user');
+      return response.json();
+    }
   });
 
-  const { data: progress } = useQuery({
-    queryKey: ['/api/user/progress'],
-    enabled: !!userType
+  // Fetch user's current activity
+  const { data: userActivity, isLoading } = useQuery({
+    queryKey: ['/api/user-activity'],
+    queryFn: async () => {
+      const response = await fetch('/api/user-activity');
+      if (!response.ok) throw new Error('Failed to fetch user activity');
+      return response.json();
+    },
+    enabled: !!user
   });
 
-  // Mock data for demonstration - replace with real API calls
-  const mockProgress: UserProgress = {
-    currentXP: 245,
-    weeklyXP: 75,
-    streak: 5,
-    nextMilestone: 300,
-    level: 3
-  };
+  // Fetch user progress
+  const { data: userProgress } = useQuery({
+    queryKey: ['/api/user/weekly-progress'],
+    queryFn: async () => {
+      const response = await fetch('/api/user/weekly-progress');
+      if (!response.ok) throw new Error('Failed to fetch progress');
+      return response.json();
+    },
+    enabled: !!user
+  });
 
   const getRoleIcon = (type: string) => {
     switch (type) {

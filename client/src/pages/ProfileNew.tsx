@@ -36,6 +36,8 @@ export default function Profile() {
   const { data: userData, isLoading } = useQuery({
     queryKey: [`/api/users/${userId}`],
     enabled: !!userId,
+    refetchOnWindowFocus: true,
+    refetchInterval: 30000, // Refetch every 30 seconds to show updated XP
   });
 
   const { data: userActivity } = useQuery({
@@ -45,6 +47,7 @@ export default function Profile() {
       return res.json();
     },
     enabled: !!userId,
+    refetchOnWindowFocus: true,
   });
 
   const nicknameMutation = useMutation({

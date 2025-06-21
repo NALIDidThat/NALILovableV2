@@ -44,12 +44,16 @@ export default function MilestoneTimeline({
       });
       return await res.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: [`/api/user-challenges/user`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/users'] });
       triggerHapticFeedback('impact');
+      
+      const xpEarned = data?.xpAwarded || 50; // Default XP if not specified
       toast({
         title: "Milestone Completed!",
-        description: "Great job! Your accountability partner has been notified.",
+        description: `Great job! You earned ${xpEarned} XP. Your accountability partner has been notified.`,
       });
     },
     onError: (error) => {

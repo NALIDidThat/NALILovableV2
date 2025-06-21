@@ -27,6 +27,7 @@ import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { triggerHapticFeedback } from '@/lib/telegram';
 import { apiRequest, queryClient } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
 
 interface Milestone {
   id: number;
@@ -59,6 +60,7 @@ interface UserData {
 export default function MilestoneTracker() {
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState('current');
+  const { toast } = useToast();
   
   const { data: userData } = useQuery({
     queryKey: ['/api/auth/me'],
@@ -99,7 +101,24 @@ export default function MilestoneTracker() {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/user-activities/user', userId] });
       queryClient.invalidateQueries({ queryKey: ['/api/user/progress'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
       triggerHapticFeedback('impact');
+      
+      // Show XP earned notification if XP was awarded
+      if (data.xpAwarded > 0) {
+        toast({
+          title: "Milestone Completed!",
+          description: `🎉 Great job! You earned ${data.xpAwarded} XP`,
+          duration: 3000,
+        });
+      } else {
+        toast({
+          title: "Milestone Completed!",
+          description: "Keep up the great work!",
+          duration: 2000,
+        });
+      }
     },
   });
 

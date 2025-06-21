@@ -69,8 +69,15 @@ export default function JourneyTimeline() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
       }).then(res => res.json()),
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/journey', journeyId] });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+      
+      // Log XP earned for debugging
+      if (data.xpAwarded > 0) {
+        console.log(`+${data.xpAwarded} XP earned from milestone completion!`);
+      }
     },
   });
 

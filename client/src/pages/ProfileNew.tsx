@@ -102,13 +102,15 @@ export default function Profile() {
     );
   }
 
-  const user = (userData as any)?.user || {};
+  const user = userData || {};
   
   // Prioritize nickname if set, then Telegram name, then stored name
   const displayName = user?.nickname || 
                      (telegramUser?.first_name ? `${telegramUser.first_name} ${telegramUser.last_name || ''}`.trim() : '') ||
+                     user?.telegramUsername || 
                      user?.fullName || 
                      user?.firstName || 
+                     user?.username ||
                      'User';
   
   // Always use Telegram avatar if available, fallback to stored avatar
@@ -247,9 +249,9 @@ export default function Profile() {
           </div>
           
           {/* Show Telegram username if available */}
-          {(telegramUser?.username || user?.telegramUsername) && (
+          {(telegramUser?.username || user?.telegramUsername || user?.username) && (
             <p className="text-gray-600 text-sm mb-2">
-              @{telegramUser?.username || user?.telegramUsername}
+              @{telegramUser?.username || user?.telegramUsername || user?.username}
             </p>
           )}
           

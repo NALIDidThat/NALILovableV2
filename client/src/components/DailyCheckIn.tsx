@@ -6,7 +6,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { triggerHapticFeedback } from '@/lib/telegram';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/queryClient';
 
 interface CheckInResponse {
   success: boolean;
@@ -36,11 +35,12 @@ export default function DailyCheckIn({ user, onCheckInSuccess }: DailyCheckInPro
 
   const checkInMutation = useMutation({
     mutationFn: async (): Promise<CheckInResponse> => {
+      const userId = localStorage.getItem('nali_user_id') || user?.id;
       const response = await fetch('/api/check-in', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'user-id': user?.id || ''
+          'user-id': userId || ''
         }
       });
       

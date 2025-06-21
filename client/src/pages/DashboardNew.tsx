@@ -26,6 +26,7 @@ import { triggerHapticFeedback } from '@/lib/telegram';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useTelegram } from '@/hooks/use-telegram';
 import ChallengeRecommendations from '@/components/ChallengeRecommendations';
+import DailyCheckIn from '@/components/DailyCheckIn';
 
 interface UserData {
   id: string;
@@ -263,6 +264,15 @@ export default function DashboardNew() {
             </Card>
           )}
         </motion.div>
+
+        {/* Daily Check-In Section */}
+        <DailyCheckIn 
+          user={user} 
+          onCheckInSuccess={(data) => {
+            // Refresh user data after successful check-in
+            queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
+          }} 
+        />
 
         {/* Personalized Recommendations Section */}
         <motion.div

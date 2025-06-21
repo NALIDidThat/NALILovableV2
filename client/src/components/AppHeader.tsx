@@ -48,11 +48,6 @@ export default function AppHeader({ hideOnPaths = [] }: AppHeaderProps) {
   const actionItems = [
     { icon: Brain, label: 'Analytics', path: '/insights' },
     { icon: Settings, label: 'Settings', path: '/settings' },
-    { 
-      icon: LogOut, 
-      label: 'Sign Out', 
-      action: () => authMutation.mutate()
-    },
   ];
 
   const bottomMenuItems = [

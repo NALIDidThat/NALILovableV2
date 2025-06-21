@@ -200,10 +200,10 @@ export default function MilestoneTracker() {
           {/* Tabs for different sections */}
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="grid w-full grid-cols-4 bg-white">
-              <TabsTrigger value="current">Current</TabsTrigger>
-              <TabsTrigger value="goals">Goals</TabsTrigger>
-              <TabsTrigger value="browse">Browse</TabsTrigger>
-              <TabsTrigger value="history">History</TabsTrigger>
+              <TabsTrigger value="current" className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white">Current</TabsTrigger>
+              <TabsTrigger value="goals" className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white">Goals</TabsTrigger>
+              <TabsTrigger value="browse" className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white">Browse</TabsTrigger>
+              <TabsTrigger value="history" className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white">History</TabsTrigger>
             </TabsList>
 
             {/* Current Activities Tab */}
@@ -436,10 +436,10 @@ export default function MilestoneTracker() {
         {/* Tabs for different sections */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-4 bg-white">
-            <TabsTrigger value="current">Current</TabsTrigger>
-            <TabsTrigger value="goals">Goals</TabsTrigger>
-            <TabsTrigger value="browse">Browse</TabsTrigger>
-            <TabsTrigger value="history">History</TabsTrigger>
+            <TabsTrigger value="current" className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white">Current</TabsTrigger>
+            <TabsTrigger value="goals" className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white">Goals</TabsTrigger>
+            <TabsTrigger value="browse" className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white">Browse</TabsTrigger>
+            <TabsTrigger value="history" className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white">History</TabsTrigger>
           </TabsList>
 
           {/* Current Activity Tab */}

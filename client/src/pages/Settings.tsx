@@ -19,7 +19,8 @@ import {
   VolumeX,
   Smartphone,
   Mail,
-  MessageSquare
+  MessageSquare,
+  Trophy
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -141,6 +142,13 @@ export default function Settings() {
           description: 'Update your personal information',
           type: 'navigation',
           path: '/profile'
+        },
+        {
+          id: 'achievements',
+          title: 'Achievements',
+          description: 'View and claim your achievements',
+          type: 'navigation',
+          path: '/achievements'
         },
         {
           id: 'privacy',

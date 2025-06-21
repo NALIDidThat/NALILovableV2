@@ -143,7 +143,7 @@ export default function ChallengeRecommendations() {
               onClick={() => generateMutation.mutate()}
               disabled={generateMutation.isPending}
               size="sm"
-              className="bg-purple-600 hover:bg-purple-700 text-white"
+              className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
             >
               {generateMutation.isPending ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -288,8 +288,7 @@ export default function ChallengeRecommendations() {
                       onClick={() => handleResponse(rec.id, 'accepted')}
                       disabled={respondMutation.isPending}
                       size="sm"
-                      style={{ backgroundColor: '#f20789' }}
-                      className="hover:opacity-90 text-white shadow-sm flex-1 sm:flex-initial"
+                      className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0 shadow-sm flex-1 sm:flex-initial"
                     >
                       <CheckCircle className="w-4 h-4 mr-2" />
                       Start Challenge

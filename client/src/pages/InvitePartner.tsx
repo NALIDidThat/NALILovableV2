@@ -182,9 +182,8 @@ export default function InvitePartner() {
                       />
                       <Button
                         onClick={copyToClipboard}
-                        variant="outline"
                         size="sm"
-                        className="px-3 bg-[#cccccc]"
+                        className="px-3 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
                       >
                         <Copy className="w-4 h-4" />
                       </Button>
@@ -202,8 +201,7 @@ export default function InvitePartner() {
                     
                     <Button
                       onClick={() => shareVia('generic')}
-                      variant="outline"
-                      className="w-full bg-[#cfcfcf]"
+                      className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
                     >
                       <Share className="w-4 h-4 mr-2" />
                       Share Another Way

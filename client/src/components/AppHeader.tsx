@@ -46,7 +46,6 @@ export default function AppHeader({ hideOnPaths = [] }: AppHeaderProps) {
   ];
 
   const actionItems = [
-    { icon: Trophy, label: 'Insights', path: '/insights' },
     { icon: Brain, label: 'Analytics', path: '/insights' },
     { icon: Settings, label: 'Settings', path: '/settings' },
     { 

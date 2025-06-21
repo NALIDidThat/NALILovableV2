@@ -150,20 +150,20 @@ export default function Achievements() {
       
       {/* Stats Section */}
       <div className="grid grid-cols-3 gap-4 mt-6 mb-6">
-        <Card>
-          <CardContent className="p-4 text-center">
+        <Card className="bg-white">
+          <CardContent className="p-4 text-center bg-white">
             <div className="text-2xl font-bold text-blue-600">{earnedCount}</div>
             <div className="text-sm text-gray-600">Earned</div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
+        <Card className="bg-white">
+          <CardContent className="p-4 text-center bg-white">
             <div className="text-2xl font-bold text-green-600">{unclaimedCount}</div>
             <div className="text-sm text-gray-600">Unclaimed</div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
+        <Card className="bg-white">
+          <CardContent className="p-4 text-center bg-white">
             <div className="text-2xl font-bold text-purple-600">{totalCount}</div>
             <div className="text-sm text-gray-600">Total</div>
           </CardContent>

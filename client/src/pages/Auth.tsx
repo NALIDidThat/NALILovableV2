@@ -150,15 +150,17 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="space-y-6"
-        >
-          {/* Header */}
-          <div className="flex items-center space-x-4">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col">
+      {/* Mobile-first responsive container */}
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
+        <div className="w-full max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-xl">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-6 sm:space-y-8"
+          >
+            {/* Header */}
+            <div className="flex items-center space-x-4 mb-2 sm:mb-4">
             <Button
               variant="ghost"
               size="sm"
@@ -168,13 +170,13 @@ export default function Auth() {
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Sign In</h1>
-              <p className="text-gray-600">Welcome to NALI</p>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Sign In</h1>
+              <p className="text-gray-600 text-sm sm:text-base">Welcome to NALI</p>
             </div>
           </div>
 
-          <Card className="bg-white border border-gray-200">
-            <CardContent className="p-6 space-y-6">
+          <Card className="bg-white border border-gray-200 shadow-xl rounded-2xl">
+            <CardContent className="p-6 sm:p-8 space-y-6 sm:space-y-8">
               {/* Authentication Method Selection */}
               {authMode === 'selection' && (
                 <motion.div
@@ -191,7 +193,7 @@ export default function Auth() {
                   <Button
                     onClick={handleTelegramAuth}
                     disabled={!ready}
-                    className="w-full h-14 bg-[#0088cc] hover:bg-[#0077b3] text-white rounded-xl font-medium"
+                    className="w-full h-14 bg-[#000000] hover:bg-[#0077b3] text-white rounded-xl font-medium"
                   >
                     <MessageSquare className="w-5 h-5 mr-3" />
                     Continue with Telegram
@@ -210,7 +212,7 @@ export default function Auth() {
                   <Button
                     onClick={() => setAuthMode('credentials')}
                     variant="outline"
-                    className="w-full h-14 border-gray-300 hover:bg-gray-50 rounded-xl font-medium"
+                    className="w-full h-14 border-gray-300 hover:bg-gray-50 rounded-xl font-medium bg-[#000000] text-[#ffffff]"
                   >
                     <User className="w-5 h-5 mr-3" />
                     Sign in with Email/Phone
@@ -403,7 +405,8 @@ export default function Auth() {
               </Button>
             </CardContent>
           </Card>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
     </div>
   );

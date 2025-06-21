@@ -219,7 +219,7 @@ export default function Profile() {
               variant="ghost"
               size="sm"
               className="text-gray-700 p-2"
-              onClick={() => setLocation('/achievements')}
+              onClick={() => setLocation('/insights')}
             >
               <Trophy size={20} />
             </Button>
@@ -235,7 +235,7 @@ export default function Profile() {
               variant="ghost"
               size="sm"
               className="text-gray-700 p-2"
-              onClick={() => setLocation('/wallet')}
+              onClick={() => setLocation('/dashboard')}
             >
               <Settings size={20} />
             </Button>

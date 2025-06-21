@@ -428,78 +428,40 @@ export default function Insights() {
           </motion.div>
         )}
 
-        {/* Personal Insights and Optimization Tips Grid */}
-        <div className="grid lg:grid-cols-2 gap-6">
-          {/* Personal Insights */}
-          {(insights as any)?.personalProfile?.insights && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              <Card className="bg-white shadow-lg border-0 overflow-hidden h-full">
-                <div className="bg-gradient-to-r from-yellow-500 to-orange-500 p-6 text-white">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-white/20 rounded-lg">
-                      <Lightbulb size={24} />
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-semibold">Personal Insights</h2>
-                      <p className="text-yellow-100">What makes you unique</p>
-                    </div>
+        {/* Optimization Tips */}
+        {(insights as any)?.optimizationTips && (insights as any).optimizationTips.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <Card className="bg-white shadow-lg border-0 overflow-hidden">
+              <div className="bg-gradient-to-r from-purple-500 to-pink-500 p-6 text-white">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-white/20 rounded-lg">
+                    <Star size={24} />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-semibold">Optimization Tips</h2>
+                    <p className="text-purple-100">Level up your performance</p>
                   </div>
                 </div>
-                <CardContent className="p-6">
-                  <div className="space-y-4">
-                    {(insights as any).personalProfile.insights.map((insight: string, index: number) => (
-                      <div key={index} className="flex items-start gap-3 p-3 bg-yellow-50 rounded-lg">
-                        <div className="p-1 bg-yellow-200 rounded-full">
-                          <CheckCircle className="text-yellow-600" size={16} />
-                        </div>
-                        <p className="text-gray-700 leading-relaxed">{insight}</p>
+              </div>
+              <CardContent className="p-6">
+                <div className="space-y-4">
+                  {(insights as any).optimizationTips.map((tip: string, index: number) => (
+                    <div key={index} className="flex items-start gap-3 p-3 bg-purple-50 rounded-lg">
+                      <div className="p-1 bg-purple-200 rounded-full">
+                        <Trophy className="text-purple-600" size={16} />
                       </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          )}
-
-          {/* Optimization Tips */}
-          {(insights as any)?.optimizationTips && (insights as any).optimizationTips.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-            >
-              <Card className="bg-white shadow-lg border-0 overflow-hidden h-full">
-                <div className="bg-gradient-to-r from-purple-500 to-pink-500 p-6 text-white">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-white/20 rounded-lg">
-                      <Star size={24} />
+                      <p className="text-gray-700 leading-relaxed">{tip}</p>
                     </div>
-                    <div>
-                      <h2 className="text-xl font-semibold">Optimization Tips</h2>
-                      <p className="text-purple-100">Level up your performance</p>
-                    </div>
-                  </div>
+                  ))}
                 </div>
-                <CardContent className="p-6">
-                  <div className="space-y-4">
-                    {(insights as any).optimizationTips.map((tip: string, index: number) => (
-                      <div key={index} className="flex items-start gap-3 p-3 bg-purple-50 rounded-lg">
-                        <div className="p-1 bg-purple-200 rounded-full">
-                          <Trophy className="text-purple-600" size={16} />
-                        </div>
-                        <p className="text-gray-700 leading-relaxed">{tip}</p>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          )}
-        </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
 
         {/* Progress Insights */}
         {(insights as any)?.progressInsights && (

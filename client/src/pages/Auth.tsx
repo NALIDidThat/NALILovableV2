@@ -77,12 +77,36 @@ export default function Auth() {
     
     try {
       await login();
-      if (authenticated) {
+      
+      // Create or authenticate user through our backend
+      const response = await fetch('/api/auth/telegram', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          telegramUser: telegramUser,
+          privyAuthenticated: true
+        }),
+      });
+
+      if (response.ok) {
+        const userData = await response.json();
+        localStorage.setItem('nali_user_id', userData.user.id);
+        
         toast({
           title: "Welcome!",
           description: "Successfully authenticated with Telegram.",
         });
-        setLocation('/dashboard');
+        
+        // Route based on whether user is new or returning
+        if (userData.isNewUser) {
+          setLocation('/profile');
+        } else {
+          setLocation('/dashboard');
+        }
+      } else {
+        throw new Error('Failed to authenticate with backend');
       }
     } catch (error) {
       toast({

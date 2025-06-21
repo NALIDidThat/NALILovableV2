@@ -267,6 +267,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Telegram authentication with Privy
+  app.post('/api/auth/telegram', async (req, res) => {
+    try {
+      const { telegramUser, privyAuthenticated } = req.body;
+      
+      if (!privyAuthenticated || !telegramUser) {
+        return res.status(400).json({ message: "Telegram authentication required" });
+      }
+
+      // Check if user exists by Telegram ID
+      let user = await storage.getUserByTelegramId(telegramUser.id?.toString());
+      let isNewUser = false;
+
+      if (!user) {
+        // Create new user with Telegram data
+        const newUserId = `user_${Date.now()}`;
+        user = await storage.upsertUser({
+          id: newUserId,
+          telegramId: telegramUser.id?.toString() || newUserId,
+          username: telegramUser.username || `user_${Date.now()}`,
+          fullName: `${telegramUser.first_name || ''} ${telegramUser.last_name || ''}`.trim() || telegramUser.username || 'User',
+          email: null,
+          phoneNumber: null,
+          userType: 'student',
+          hasCompletedOnboarding: false,
+          onboardingStep: 0,
+          profileImageUrl: telegramUser.photo_url || null
+        });
+        isNewUser = true;
+      }
+      
+      res.json({ 
+        user, 
+        isNewUser, 
+        message: isNewUser ? "Account created successfully" : "Welcome back!" 
+      });
+    } catch (error) {
+      console.error("Telegram auth error:", error);
+      res.status(500).json({ message: "Authentication failed" });
+    }
+  });
+
   app.post('/api/auth/logout', async (req, res) => {
     try {
       // In a real app, you'd invalidate the session/token here

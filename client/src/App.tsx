@@ -49,11 +49,11 @@ function Router() {
   const { user: telegramUser, isReady } = useTelegram();
 
   useEffect(() => {
-    // Check if user is authenticated by looking for stored user ID or Telegram user
+    // Check if user is authenticated by looking for stored user ID only
+    // Telegram users must explicitly click login button
     const userId = localStorage.getItem('nali_user_id');
-    const hasTelegramUser = isReady && telegramUser;
-    setIsAuthenticated(!!(userId || hasTelegramUser));
-  }, [location, telegramUser, isReady]);
+    setIsAuthenticated(!!userId);
+  }, [location]);
 
   // Routes that should not show navigation (only initial onboarding and auth pages)
   const noNavRoutes = [

@@ -44,22 +44,22 @@ export default function Profile() {
       const res = await apiRequest('GET', `/api/user-activities/user/${userId}`);
       return res.json();
     },
+    enabled: !!userId,
   });
-
-
 
   const nicknameMutation = useMutation({
     mutationFn: async (newNickname: string) => {
-      const response = await apiRequest('PATCH', '/api/auth/nickname', {
+      const res = await apiRequest('PUT', `/api/users/${userId}`, {
         nickname: newNickname
       });
-      return response.json();
+      return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
       setIsEditingNickname(false);
+      setNickname('');
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
       toast({
-        title: "Nickname updated",
+        title: "Nickname updated!",
         description: "Your display name has been updated successfully.",
       });
     },
@@ -69,32 +69,19 @@ export default function Profile() {
         description: "Failed to update nickname. Please try again.",
         variant: "destructive",
       });
-    },
+    }
   });
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading profile...</p>
-        </div>
-      </div>
-    );
-  }
 
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center p-6">
-          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <LogIn className="w-8 h-8 text-gray-600" />
-          </div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Sign In Required</h2>
-          <p className="text-gray-600 mb-6">Please sign in to view your profile</p>
+      <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6">
+        <div className="text-center max-w-md mx-auto">
+          <LogIn className="w-16 h-16 text-gray-400 mx-auto mb-6" />
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Sign in to access your profile</h2>
+          <p className="text-gray-600 mb-8">Your personal achievements and progress are waiting for you.</p>
           <Button 
             onClick={() => setLocation('/auth')}
-            className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
+            className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0 w-full"
           >
             Sign In
           </Button>
@@ -148,55 +135,56 @@ export default function Profile() {
     {
       id: '2',
       date: '2024-01-26',
-      type: 'achievement' as const,
-      title: 'Claimed 3000 Points on offer',
-      description: 'Reached monthly fitness milestone',
-      points: 3000,
+      type: 'experience' as const,
+      title: 'Morning Meditation',
+      description: 'Completed 10-minute mindfulness session',
+      points: 50,
       status: 'completed' as const,
-      category: 'Achievement'
+      category: 'Wellness'
     },
     {
       id: '3',
-      date: '2024-01-20',
-      type: 'milestone' as const,
-      title: 'Claimed 50 Points on offer',
-      description: 'Daily check-in completed',
-      points: 50,
-      status: 'completed' as const,
-      category: 'Daily'
-    },
-    {
-      id: '4',
-      date: '2023-12-28',
-      type: 'achievement' as const,
-      title: 'Claimed 250 Points on offer',
-      description: 'Week streak achievement unlocked',
-      points: 250,
-      status: 'completed' as const,
-      category: 'Streak'
+      date: '2024-01-25',
+      type: 'goal' as const,
+      title: 'Weekly Reading Goal',
+      description: 'Read 3 chapters of personal development book',
+      points: 100,
+      status: 'in_progress' as const,
+      category: 'Learning'
     }
   ];
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading your profile...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
-      <div className="p-4 pb-20">
-
-
+    <div className="min-h-screen bg-white">
+      <div className="max-w-md mx-auto p-6 pb-24">
+        
         {/* Profile Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.3 }}
           className="text-center mb-8"
         >
-          <div className="relative mb-4">
-            <Avatar className="w-24 h-24 mx-auto border-4 border-blue-500">
-              {userAvatar && (
-                <AvatarImage src={userAvatar} alt={displayName} />
-              )}
-              <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-3xl font-bold">
+          {/* Profile Picture */}
+          <div className="relative w-24 h-24 mx-auto mb-4">
+            <Avatar className="w-24 h-24">
+              <AvatarImage src={userAvatar} alt={displayName} />
+              <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-xl font-bold">
                 {displayName.charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
+            {/* Verification Badge */}
             <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
               <CheckCircle size={16} className="text-white" />
             </div>
@@ -314,145 +302,155 @@ export default function Profile() {
             className="space-y-4 mb-6"
           >
             <div className="space-y-3">
-              {/* Progress Tracking Section */}
+              {/* Current Progress Section */}
               <div className="mb-8">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Current Progress</h3>
                 
-                {/* 3 Items with 2 Tasks Layout */}
-                <div className="rounded-2xl p-6 text-white mb-6 relative overflow-hidden" style={{ backgroundColor: '#f20789' }}>
-                  <div className="absolute top-4 right-4">
-                    <div className="relative w-16 h-16">
-                      <svg className="w-16 h-16 transform -rotate-90" viewBox="0 0 36 36">
-                        <path
-                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                          fill="none"
-                          stroke="rgba(255,255,255,0.2)"
-                          strokeWidth="2"
-                        />
-                        <path
-                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                          fill="none"
-                          stroke="#FFD700"
-                          strokeWidth="2"
-                          strokeDasharray="75, 100"
-                        />
-                      </svg>
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="text-lg font-bold">75%</span>
+                {userActivity && userActivity.activity ? (
+                  <div className="rounded-2xl p-6 text-white mb-6 relative overflow-hidden" style={{ backgroundColor: '#f20789' }}>
+                    <div className="absolute top-4 right-4">
+                      <div className="relative w-16 h-16">
+                        <svg className="w-16 h-16 transform -rotate-90" viewBox="0 0 36 36">
+                          <path
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                            fill="none"
+                            stroke="rgba(255,255,255,0.2)"
+                            strokeWidth="2"
+                          />
+                          <path
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                            fill="none"
+                            stroke="#FFD700"
+                            strokeWidth="2"
+                            strokeDasharray={`${userActivity.progress || 0}, 100`}
+                          />
+                        </svg>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <span className="text-lg font-bold">{userActivity.progress || 0}%</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  
-                  <div className="mb-4">
-                    <h4 className="text-xl font-bold mb-2">Insurance Verification</h4>
-                    <p className="text-purple-100 text-sm">In Progress • Step 2</p>
-                  </div>
-                  
-                  <div className="space-y-4">
-                    <div className="text-sm font-medium mb-3">3 Items • 2 Tasks</div>
                     
-                    {/* Interactive Vertical Milestone Stepper */}
-                    <div className="relative">
-                      {/* Vertical Connection Line */}
-                      <div className="absolute left-3 top-6 bottom-6 w-0.5 bg-purple-300/30"></div>
-                      
-                      <div className="space-y-4">
-                        {/* Task 1 - Completed */}
-                        <motion.div 
-                          className="relative cursor-pointer group"
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.98 }}
-                          transition={{ duration: 0.2 }}
-                        >
-                          <div className="flex items-start space-x-4">
-                            <div className="relative z-10 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-200">
-                              <CheckCircle className="w-4 h-4 text-white" />
-                            </div>
-                            <div className="flex-1 pb-2">
-                              <div className="flex items-center justify-between mb-1">
-                                <span className="text-white font-medium group-hover:text-green-200 transition-colors">
-                                  Schedule Appointment
-                                </span>
-                                <span className="bg-green-500/20 text-green-200 text-xs px-2 py-1 rounded-full">
-                                  Completed
-                                </span>
-                              </div>
-                              <p className="text-purple-100 text-xs leading-relaxed">
-                                Set up initial consultation meeting with healthcare provider
-                              </p>
-                              <div className="text-xs text-green-200 mt-1 opacity-75">
-                                ✓ Completed on Dec 15, 2024
-                              </div>
-                            </div>
-                          </div>
-                        </motion.div>
-                        
-                        {/* Task 2 - In Progress */}
-                        <motion.div 
-                          className="relative cursor-pointer group"
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.98 }}
-                          transition={{ duration: 0.2 }}
-                        >
-                          <div className="flex items-start space-x-4">
-                            <div className="relative z-10 w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-200">
-                              <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
-                            </div>
-                            <div className="flex-1 pb-2">
-                              <div className="flex items-center justify-between mb-1">
-                                <span className="text-white font-medium group-hover:text-yellow-200 transition-colors">
-                                  Verify Insurance
-                                </span>
-                                <span className="bg-yellow-500/20 text-yellow-200 text-xs px-2 py-1 rounded-full">
-                                  In Progress
-                                </span>
-                              </div>
-                              <p className="text-purple-100 text-xs leading-relaxed">
-                                Complete insurance verification process and submit required documents
-                              </p>
-                              <div className="flex items-center mt-2 space-x-2">
-                                <div className="flex-1 bg-purple-300/20 rounded-full h-1.5">
-                                  <div className="bg-yellow-400 h-1.5 rounded-full" style={{ width: '60%' }}></div>
-                                </div>
-                                <span className="text-xs text-yellow-200">60%</span>
-                              </div>
-                            </div>
-                          </div>
-                        </motion.div>
-                        
-                        {/* Task 3 - Pending */}
-                        <motion.div 
-                          className="relative cursor-pointer group"
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.98 }}
-                          transition={{ duration: 0.2 }}
-                        >
-                          <div className="flex items-start space-x-4">
-                            <div className="relative z-10 w-6 h-6 border-2 border-purple-300 rounded-full flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-200">
-                              <div className="w-2 h-2 border border-purple-300 rounded-full"></div>
-                            </div>
-                            <div className="flex-1 pb-2">
-                              <div className="flex items-center justify-between mb-1">
-                                <span className="text-white font-medium group-hover:text-purple-200 transition-colors">
-                                  Verification Complete
-                                </span>
-                                <span className="bg-purple-300/20 text-purple-200 text-xs px-2 py-1 rounded-full">
-                                  Pending
-                                </span>
-                              </div>
-                              <p className="text-purple-100 text-xs leading-relaxed">
-                                Finalize verification process and submit all completed documents
-                              </p>
-                              <div className="text-xs text-purple-300 mt-1 opacity-75">
-                                Estimated completion: 2-3 business days
-                              </div>
-                            </div>
-                          </div>
-                        </motion.div>
+                    <div className="mb-4">
+                      <h4 className="text-xl font-bold mb-2">{userActivity.activity.title}</h4>
+                      <p className="text-purple-100 text-sm">{userActivity.status} • {userActivity.activity.focusArea}</p>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      <div className="text-sm font-medium mb-3">
+                        {userActivity.milestones?.length || 0} Milestones • {userActivity.activity.estimatedDuration || 30} Days
                       </div>
+                      
+                      {/* Interactive Vertical Milestone Stepper */}
+                      {userActivity.milestones && userActivity.milestones.length > 0 && (
+                        <div className="relative">
+                          {/* Vertical Connection Line */}
+                          <div className="absolute left-3 top-6 bottom-6 w-0.5 bg-purple-300/30"></div>
+                          
+                          <div className="space-y-4">
+                            {userActivity.milestones.slice(0, 3).map((milestone: any, index: number) => (
+                              <motion.div 
+                                key={milestone.id}
+                                className="relative cursor-pointer group"
+                                whileHover={{ scale: 1.02 }}
+                                whileTap={{ scale: 0.98 }}
+                                transition={{ duration: 0.2 }}
+                              >
+                                <div className="flex items-start space-x-4">
+                                  <div className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-200 ${
+                                    milestone.status === 'completed' 
+                                      ? 'bg-green-500' 
+                                      : milestone.status === 'in_progress'
+                                      ? 'bg-yellow-500'
+                                      : 'border-2 border-purple-300'
+                                  }`}>
+                                    {milestone.status === 'completed' ? (
+                                      <CheckCircle className="w-4 h-4 text-white" />
+                                    ) : milestone.status === 'in_progress' ? (
+                                      <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                                    ) : (
+                                      <div className="w-2 h-2 border border-purple-300 rounded-full"></div>
+                                    )}
+                                  </div>
+                                  <div className="flex-1 pb-2">
+                                    <div className="flex items-center justify-between mb-1">
+                                      <span className={`text-white font-medium transition-colors ${
+                                        milestone.status === 'completed' 
+                                          ? 'group-hover:text-green-200' 
+                                          : milestone.status === 'in_progress'
+                                          ? 'group-hover:text-yellow-200'
+                                          : 'group-hover:text-purple-200'
+                                      }`}>
+                                        {milestone.title}
+                                      </span>
+                                      <span className={`text-xs px-2 py-1 rounded-full ${
+                                        milestone.status === 'completed'
+                                          ? 'bg-green-500/20 text-green-200'
+                                          : milestone.status === 'in_progress'
+                                          ? 'bg-yellow-500/20 text-yellow-200'
+                                          : 'bg-purple-300/20 text-purple-200'
+                                      }`}>
+                                        {milestone.status === 'completed' ? 'Completed' : 
+                                         milestone.status === 'in_progress' ? 'In Progress' : 'Pending'}
+                                      </span>
+                                    </div>
+                                    <p className="text-purple-100 text-xs leading-relaxed">
+                                      {milestone.description}
+                                    </p>
+                                    {milestone.status === 'in_progress' && (
+                                      <div className="flex items-center mt-2 space-x-2">
+                                        <div className="flex-1 bg-purple-300/20 rounded-full h-1.5">
+                                          <div className="bg-yellow-400 h-1.5 rounded-full" style={{ width: '60%' }}></div>
+                                        </div>
+                                        <span className="text-xs text-yellow-200">60%</span>
+                                      </div>
+                                    )}
+                                    {milestone.xpReward && (
+                                      <div className="text-xs text-white/70 mt-1">
+                                        +{milestone.xpReward} XP on completion
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              </motion.div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="mt-6 flex space-x-3">
+                      <Button 
+                        className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
+                        onClick={() => setLocation(`/task-details/${userActivity.id}`)}
+                      >
+                        View Details
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        className="text-white hover:bg-white/10"
+                        onClick={() => setLocation('/milestones')}
+                      >
+                        All Milestones
+                      </Button>
                     </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="rounded-2xl p-6 text-white mb-6 relative overflow-hidden text-center" style={{ backgroundColor: '#f20789' }}>
+                    <div className="mb-4">
+                      <Trophy className="mx-auto mb-4 text-white/80" size={48} />
+                      <h4 className="text-xl font-bold mb-2">Start Your First Goal</h4>
+                      <p className="text-purple-100 text-sm">Begin your personal development journey by setting up an activity</p>
+                    </div>
+                    
+                    <Button 
+                      className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
+                      onClick={() => setLocation('/activity-assignment')}
+                    >
+                      Create Goal
+                    </Button>
+                  </div>
+                )}
               </div>
 
               {/* Recently Completed Experiences */}
@@ -472,158 +470,61 @@ export default function Profile() {
                     <div className="text-right">
                       <div className="flex items-center text-yellow-600">
                         <Trophy className="w-4 h-4 mr-1" />
-                        <span className="text-sm font-medium">+50 XP</span>
+                        <span className="font-bold">250</span>
                       </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-white border border-gray-200 hover:shadow-md transition-shadow">
-                <CardContent className="p-4">
-                  <div className="flex items-center space-x-4">
-                    <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                      <CheckCircle className="w-6 h-6 text-blue-600" />
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-gray-900">Mindfulness Practice</h4>
-                      <p className="text-gray-600 text-sm">21-day meditation journey</p>
-                      <p className="text-gray-500 text-xs mt-1">Completed 1 week ago</p>
-                    </div>
-                    <div className="text-right">
-                      <div className="flex items-center text-yellow-600">
-                        <Trophy className="w-4 h-4 mr-1" />
-                        <span className="text-sm font-medium">+75 XP</span>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-white border border-gray-200 hover:shadow-md transition-shadow">
-                <CardContent className="p-4">
-                  <div className="flex items-center space-x-4">
-                    <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
-                      <CheckCircle className="w-6 h-6 text-purple-600" />
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-gray-900">Learning Sprint</h4>
-                      <p className="text-gray-600 text-sm">JavaScript fundamentals course</p>
-                      <p className="text-gray-500 text-xs mt-1">Completed 2 weeks ago</p>
-                    </div>
-                    <div className="text-right">
-                      <div className="flex items-center text-yellow-600">
-                        <Trophy className="w-4 h-4 mr-1" />
-                        <span className="text-sm font-medium">+100 XP</span>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-white border border-gray-200 hover:shadow-md transition-shadow">
-                <CardContent className="p-4">
-                  <div className="flex items-center space-x-4">
-                    <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
-                      <CheckCircle className="w-6 h-6 text-orange-600" />
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-gray-900">Productivity Reset</h4>
-                      <p className="text-gray-600 text-sm">Digital detox and focus training</p>
-                      <p className="text-gray-500 text-xs mt-1">Completed 3 weeks ago</p>
-                    </div>
-                    <div className="text-right">
-                      <div className="flex items-center text-yellow-600">
-                        <Trophy className="w-4 h-4 mr-1" />
-                        <span className="text-sm font-medium">+60 XP</span>
-                      </div>
+                      <p className="text-gray-500 text-xs">XP earned</p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
             </div>
-
-            {/* Accountability Partner Section */}
-            <Card className="bg-white border border-gray-200 hover:shadow-md transition-shadow mt-6">
-              <CardContent className="p-6">
-                <div className="flex items-center space-x-4 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
-                    <Users className="w-6 h-6 text-white" />
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-semibold text-gray-900">Accountability Partner</h4>
-                    <p className="text-gray-600 text-sm">Stay motivated together</p>
-                  </div>
-                </div>
-                
-                <div className="space-y-3">
-                  <Button 
-                    className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white py-3 rounded-lg border-0"
-                    onClick={() => setLocation('/invite-partner')}
-                  >
-                    <UserPlus className="w-4 h-4 mr-2" />
-                    Invite Partner
-                  </Button>
-                  
-                  <div className="text-center">
-                    <p className="text-gray-500 text-xs">
-                      Partner up with a friend to boost your success rate by 65%
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Button 
-              className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white py-3 rounded-lg mt-6 border-0"
-              onClick={() => setLocation('/activity-selection')}
-            >
-              + Start New Experience
-            </Button>
           </motion.div>
         )}
 
-        {/* Timeline Section for Claimed tab */}
-        {activeTab === 'claimed' && (
+        {/* Achievements Section */}
+        {activeTab === 'achievements' && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
+            transition={{ delay: 0.1 }}
+            className="space-y-4"
           >
             <Timeline 
-              entries={timelineEntries} 
-              userXP={user.naliXP || 0} 
-              userLevel={user.level || 1} 
+              entries={timelineEntries.filter(entry => entry.type === 'achievement')}
+              user={user}
+              showDateHeaders={false}
             />
           </motion.div>
         )}
 
-        {/* Placeholder content for other tabs */}
-        {(activeTab === 'achievements' || activeTab === 'redeem') && (
+        {/* Redeem Section */}
+        {activeTab === 'redeem' && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
+            transition={{ delay: 0.1 }}
             className="text-center py-12"
           >
-            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              {activeTab === 'achievements' ? (
-                <Award className="w-8 h-8 text-gray-600" />
-              ) : (
-                <BarChart3 className="w-8 h-8 text-gray-600" />
-              )}
-            </div>
-            <h3 className="text-lg font-medium text-gray-700 mb-2">
-              {activeTab === 'achievements' ? 'Achievements' : 'Redeem Points'}
-            </h3>
-            <p className="text-gray-500">
-              {activeTab === 'achievements' 
-                ? 'Your earned achievements will appear here' 
-                : 'Redeem your NALI points for rewards'
-              }
-            </p>
+            <Award className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">Rewards Coming Soon</h3>
+            <p className="text-gray-600">Earn XP and unlock amazing rewards for your achievements!</p>
           </motion.div>
         )}
+
+        {/* Claimed Section */}
+        {activeTab === 'claimed' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-center py-12"
+          >
+            <BarChart3 className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">No Claimed Rewards</h3>
+            <p className="text-gray-600">Your claimed rewards will appear here once you start earning them!</p>
+          </motion.div>
+        )}
+
       </div>
       <BottomNavigation />
     </div>

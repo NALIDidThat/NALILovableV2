@@ -229,7 +229,8 @@ export default function ExperienceDetails() {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="relative rounded-xl overflow-hidden bg-gradient-to-br from-green-400 via-blue-500 to-purple-600 h-48"
+          className="relative rounded-xl overflow-hidden h-48"
+          style={{ background: 'linear-gradient(135deg, #f20789 0%, #8e44ad 50%, #3498db 100%)' }}
         >
           <div className="absolute inset-0 bg-black/20"></div>
           <div className="absolute bottom-4 left-4 right-4">
@@ -255,7 +256,7 @@ export default function ExperienceDetails() {
               <div className="flex items-center space-x-3">
                 <Avatar className="w-10 h-10">
                   <AvatarImage src={experience.host.avatar} />
-                  <AvatarFallback className="bg-blue-100 text-blue-600">
+                  <AvatarFallback style={{ backgroundColor: '#fdf2f8', color: '#f20789' }}>
                     {experience.host.name.substring(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
@@ -278,8 +279,8 @@ export default function ExperienceDetails() {
             <CardContent className="p-4 space-y-4">
               {/* Date & Time */}
               <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center">
-                  <Calendar className="w-4 h-4 text-yellow-600" />
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#fdf2f8', color: '#f20789' }}>
+                  <Calendar className="w-4 h-4" />
                 </div>
                 <div>
                   <p className="font-semibold text-gray-900">{experience.date}</p>
@@ -289,11 +290,11 @@ export default function ExperienceDetails() {
 
               {/* Location */}
               <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#fdf2f8', color: '#f20789' }}>
                   {experience.location === 'online' ? (
-                    <Video className="w-4 h-4 text-green-600" />
+                    <Video className="w-4 h-4" />
                   ) : (
-                    <MapPin className="w-4 h-4 text-green-600" />
+                    <MapPin className="w-4 h-4" />
                   )}
                 </div>
                 <div>
@@ -305,8 +306,8 @@ export default function ExperienceDetails() {
               {/* Participants */}
               {experience.maxParticipants && (
                 <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <Users className="w-4 h-4 text-blue-600" />
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#fdf2f8', color: '#f20789' }}>
+                    <Users className="w-4 h-4" />
                   </div>
                   <div className="flex-1">
                     <p className="font-semibold text-gray-900">
@@ -327,33 +328,33 @@ export default function ExperienceDetails() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
           >
-            <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
+            <Card className="bg-white border border-gray-200">
               <CardContent className="p-4">
-                <p className="text-sm font-medium text-green-800 mb-3">Challenge starts in:</p>
+                <p className="text-sm font-medium text-gray-900 mb-3">Challenge starts in:</p>
                 <div className="grid grid-cols-4 gap-2">
                   <div className="text-center">
-                    <div className="w-12 h-12 bg-green-600 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto">
+                    <div className="w-12 h-12 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto" style={{ backgroundColor: '#f20789' }}>
                       {timeLeft.days}
                     </div>
-                    <p className="text-xs text-green-700 mt-1">DAY</p>
+                    <p className="text-xs text-gray-600 mt-1">DAY</p>
                   </div>
                   <div className="text-center">
-                    <div className="w-12 h-12 bg-blue-600 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto">
+                    <div className="w-12 h-12 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto" style={{ backgroundColor: '#8e44ad' }}>
                       {timeLeft.hours}
                     </div>
-                    <p className="text-xs text-blue-700 mt-1">HRS</p>
+                    <p className="text-xs text-gray-600 mt-1">HRS</p>
                   </div>
                   <div className="text-center">
-                    <div className="w-12 h-12 bg-green-600 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto">
+                    <div className="w-12 h-12 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto" style={{ backgroundColor: '#f20789' }}>
                       {timeLeft.minutes}
                     </div>
-                    <p className="text-xs text-green-700 mt-1">MIN</p>
+                    <p className="text-xs text-gray-600 mt-1">MIN</p>
                   </div>
                   <div className="text-center">
-                    <div className="w-12 h-12 bg-blue-600 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto">
+                    <div className="w-12 h-12 text-white rounded-lg flex items-center justify-center font-bold text-lg mx-auto" style={{ backgroundColor: '#8e44ad' }}>
                       {timeLeft.seconds}
                     </div>
-                    <p className="text-xs text-blue-700 mt-1">SEC</p>
+                    <p className="text-xs text-gray-600 mt-1">SEC</p>
                   </div>
                 </div>
               </CardContent>
@@ -379,7 +380,7 @@ export default function ExperienceDetails() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-sm font-medium text-gray-500 mb-1">Category</p>
-                  <Badge className="bg-blue-100 text-blue-800 border-blue-200">
+                  <Badge style={{ backgroundColor: '#fdf2f8', color: '#f20789', borderColor: '#f20789' }}>
                     {experience.category}
                   </Badge>
                 </div>
@@ -395,7 +396,7 @@ export default function ExperienceDetails() {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-500 mb-1">XP Reward</p>
-                  <div className="flex items-center text-yellow-600">
+                  <div className="flex items-center" style={{ color: '#f20789' }}>
                     <Trophy className="w-4 h-4 mr-1" />
                     <span className="font-bold">{experience.xpReward}</span>
                   </div>
@@ -444,7 +445,10 @@ export default function ExperienceDetails() {
           <Button
             onClick={handleRegister}
             disabled={isRegistering || experience.isRegistered || experience.status !== 'upcoming'}
-            className="w-full bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white font-semibold py-3 rounded-lg"
+            className="w-full text-white font-semibold py-3 rounded-lg"
+            style={{ 
+              background: 'linear-gradient(135deg, #f20789 0%, #8e44ad 100%)'
+            }}
           >
             {isRegistering ? (
               <div className="flex items-center">

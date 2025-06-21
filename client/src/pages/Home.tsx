@@ -120,7 +120,7 @@ export default function Home() {
             transition={{ delay: 0.4, duration: 0.6 }}
             className="text-center mb-6"
           >
-            <h1 className="text-4xl font-extrabold text-white mb-2 tracking-tight">LFG!</h1>
+            <h1 className="text-4xl font-extrabold text-white mb-2 tracking-tight">Hey! Welcome :)</h1>
             <h2 className="text-xl font-semibold text-white/90 mb-3">Your Journey Starts Here...</h2>
             <p className="text-base text-white/80 leading-relaxed font-medium">The World's First Educational App/Ecosystem, Built For Social Impact</p>
           </motion.div>

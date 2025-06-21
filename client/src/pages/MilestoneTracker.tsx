@@ -199,7 +199,7 @@ export default function MilestoneTracker() {
 
           {/* Tabs for different sections */}
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-4 bg-white">
               <TabsTrigger value="current">Current</TabsTrigger>
               <TabsTrigger value="goals">Goals</TabsTrigger>
               <TabsTrigger value="browse">Browse</TabsTrigger>
@@ -435,7 +435,7 @@ export default function MilestoneTracker() {
 
         {/* Tabs for different sections */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-4 bg-white">
             <TabsTrigger value="current">Current</TabsTrigger>
             <TabsTrigger value="goals">Goals</TabsTrigger>
             <TabsTrigger value="browse">Browse</TabsTrigger>

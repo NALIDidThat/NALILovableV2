@@ -694,6 +694,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Daily check-in endpoint
+  app.post("/api/check-in", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] as string;
+      if (!userId) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Check if user already checked in today
+      const now = new Date();
+      const today = now.toDateString();
+      const lastCheckIn = user.lastCheckInDate ? new Date(user.lastCheckInDate).toDateString() : null;
+
+      if (lastCheckIn === today) {
+        return res.status(400).json({ 
+          error: "Already checked in today",
+          alreadyCheckedIn: true,
+          nextCheckIn: new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString()
+        });
+      }
+
+      // Award XP for check-in
+      const xpReward = 5;
+      
+      // Calculate streak
+      let newStreak = 1;
+      if (user.lastCheckInDate) {
+        const lastCheckInDate = new Date(user.lastCheckInDate);
+        const yesterday = new Date(now);
+        yesterday.setDate(yesterday.getDate() - 1);
+        
+        // If last check-in was yesterday, continue streak
+        if (lastCheckInDate.toDateString() === yesterday.toDateString()) {
+          newStreak = (user.currentStreak || 0) + 1;
+        }
+      }
+
+      const updatedUser = await storage.updateUser(userId, {
+        naliXP: (user.naliXP || 0) + xpReward,
+        lastCheckInDate: now,
+        currentStreak: newStreak
+      });
+
+      if (!updatedUser) {
+        return res.status(500).json({ error: "Failed to update user" });
+      }
+
+      res.json({
+        success: true,
+        xpEarned: xpReward,
+        totalXP: updatedUser.naliXP,
+        currentStreak: updatedUser.currentStreak,
+        message: `Great job! You earned ${xpReward} NALI XP for checking in today!`
+      });
+    } catch (error) {
+      console.error("Check-in error:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // Update user profile (for onboarding completion)
   app.patch("/api/auth/update-profile", async (req, res) => {
     try {

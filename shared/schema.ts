@@ -61,6 +61,7 @@ export const users = pgTable("users", {
   lastActiveAt: timestamp("last_active_at").defaultNow(),
   lastTelegramMessageAt: timestamp("last_telegram_message_at"),
   currentStreak: integer("current_streak").default(0),
+  lastCheckInDate: timestamp("last_check_in_date"),
   
   // NALI XP and rewards system
   naliXP: integer("nali_xp").default(0),

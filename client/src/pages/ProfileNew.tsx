@@ -50,6 +50,14 @@ export default function Profile() {
     refetchOnWindowFocus: true,
   });
 
+  // Calculate total XP from completed milestones
+  const totalXP = userActivity?.milestones?.reduce((total: number, milestone: any) => {
+    if (milestone.status === 'completed' && milestone.xpReward) {
+      return total + milestone.xpReward;
+    }
+    return total;
+  }, 0) || 0;
+
   const nicknameMutation = useMutation({
     mutationFn: async (newNickname: string) => {
       const res = await apiRequest('PUT', `/api/users/${userId}`, {
@@ -260,7 +268,7 @@ export default function Profile() {
             <div className="text-center">
               <div className="flex items-center justify-center">
                 <Trophy className="w-5 h-5 text-yellow-600 mr-1" />
-                <p className="text-2xl font-bold text-yellow-600">{user.naliXP || '0'}</p>
+                <p className="text-2xl font-bold text-yellow-600">{totalXP}</p>
               </div>
               <p className="text-gray-600 text-sm">NALI XP</p>
             </div>

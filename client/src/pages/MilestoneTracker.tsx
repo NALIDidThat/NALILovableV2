@@ -182,17 +182,17 @@ export default function MilestoneTracker() {
           {/* Overview Cards */}
           <div className="grid grid-cols-2 gap-4">
             <Card>
-              <CardContent className="p-4 text-center bg-[#ffffff]">
-                <Target className="mx-auto mb-2 text-blue-600" size={32} />
-                <p className="text-2xl font-bold text-gray-900">{goals?.length || 0}</p>
-                <p className="text-sm text-gray-600">Active Goals</p>
+              <CardContent className="p-4 text-center bg-[#f20789]">
+                <Target className="mx-auto mb-2 text-white" size={32} />
+                <p className="text-2xl font-bold text-white">{goals?.length || 0}</p>
+                <p className="text-sm text-white/80">Active Goals</p>
               </CardContent>
             </Card>
             <Card>
-              <CardContent className="p-4 text-center">
-                <Trophy className="mx-auto mb-2 text-yellow-600" size={32} />
-                <p className="text-2xl font-bold text-gray-900">{allActivities?.length || 0}</p>
-                <p className="text-sm text-gray-600">Available Activities</p>
+              <CardContent className="p-4 text-center bg-[#f20789]">
+                <Trophy className="mx-auto mb-2 text-white" size={32} />
+                <p className="text-2xl font-bold text-white">{allActivities?.length || 0}</p>
+                <p className="text-sm text-white/80">Available Activities</p>
               </CardContent>
             </Card>
           </div>
@@ -411,24 +411,24 @@ export default function MilestoneTracker() {
         {/* Overview Stats */}
         <div className="grid grid-cols-3 gap-3">
           <Card>
-            <CardContent className="p-3 text-center">
-              <Target className="mx-auto mb-1 text-blue-600" size={24} />
-              <p className="text-lg font-bold text-gray-900">1</p>
-              <p className="text-xs text-gray-600">Active Goal</p>
+            <CardContent className="p-3 text-center bg-[#f20789]">
+              <Target className="mx-auto mb-1 text-white" size={24} />
+              <p className="text-lg font-bold text-white">1</p>
+              <p className="text-xs text-white/80">Active Goal</p>
             </CardContent>
           </Card>
           <Card>
-            <CardContent className="p-3 text-center">
-              <CheckCircle className="mx-auto mb-1 text-green-600" size={24} />
-              <p className="text-lg font-bold text-gray-900">{completedMilestones}</p>
-              <p className="text-xs text-gray-600">Completed</p>
+            <CardContent className="p-3 text-center bg-[#f20789]">
+              <CheckCircle className="mx-auto mb-1 text-white" size={24} />
+              <p className="text-lg font-bold text-white">{completedMilestones}</p>
+              <p className="text-xs text-white/80">Completed</p>
             </CardContent>
           </Card>
           <Card>
-            <CardContent className="p-3 text-center">
-              <Flame className="mx-auto mb-1 text-orange-600" size={24} />
-              <p className="text-lg font-bold text-gray-900">{Math.round(progressPercentage)}%</p>
-              <p className="text-xs text-gray-600">Progress</p>
+            <CardContent className="p-3 text-center bg-[#f20789]">
+              <Flame className="mx-auto mb-1 text-white" size={24} />
+              <p className="text-lg font-bold text-white">{Math.round(progressPercentage)}%</p>
+              <p className="text-xs text-white/80">Progress</p>
             </CardContent>
           </Card>
         </div>

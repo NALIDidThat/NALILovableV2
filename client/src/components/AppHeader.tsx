@@ -20,8 +20,7 @@ export default function AppHeader({ hideOnPaths = [] }: AppHeaderProps) {
   const menuItems = [
     { icon: Home, label: 'Dashboard', path: '/dashboard' },
     { icon: Bot, label: 'NALI Agent', path: '/ai-agent' },
-    { icon: Target, label: 'XP Challenges', path: '/xp-challenges' },
-    { icon: MapPin, label: 'Local Node', path: '/local-node' },
+    { icon: Target, label: 'Explore', path: '/explore' },
     { icon: BarChart3, label: 'Insights', path: '/insights' },
     { icon: User, label: 'Profile', path: '/profile' },
   ];

@@ -74,23 +74,16 @@ export default function DashboardNew() {
     retry: false
   });
 
-  // Auto-register if user doesn't exist but we have Telegram data
-  useEffect(() => {
-    if (userError && telegramUser && !registerTelegramUser.isPending) {
-      registerTelegramUser.mutate();
-    }
-  }, [userError, telegramUser, registerTelegramUser]);
-
   // Get user's active goals
   const { data: goalsData, isLoading: goalsLoading } = useQuery({
-    queryKey: ['/api/goals'],
-    enabled: true
+    queryKey: [`/api/goals/${userId}`],
+    enabled: !!userId
   });
 
   // Get accountability partners
   const { data: partnersData, isLoading: partnersLoading } = useQuery({
-    queryKey: ['/api/partners'],
-    enabled: true
+    queryKey: [`/api/partners/${userId}`],
+    enabled: !!userId
   });
 
   const goals = (goalsData as Goal[]) || [];
@@ -118,14 +111,12 @@ export default function DashboardNew() {
     setLocation('/search');
   };
 
-  if (userLoading || registerTelegramUser.isPending) {
+  if (userLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="w-8 h-8 border-4 border-nali-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">
-            {registerTelegramUser.isPending ? 'Setting up your account...' : 'Loading your dashboard...'}
-          </p>
+          <div className="w-8 h-8 border-4 border-gray-300 border-t-[#f20789] rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading your dashboard...</p>
         </div>
       </div>
     );

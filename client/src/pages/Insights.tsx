@@ -181,7 +181,7 @@ export default function Insights() {
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Current Activity Progress</h3>
                   <div className="bg-gray-50 rounded-lg p-4">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="font-medium text-gray-900">{(userActivity as any)?.activity?.title}</span>
+                      <span className="font-medium text-gray-900">{(userActivity as any)?.activity?.title || 'Current Activity'}</span>
                       <span className="text-sm font-medium text-gray-600">{activityProgress}%</span>
                     </div>
                     <Progress value={activityProgress} className="mb-3" />
@@ -317,14 +317,14 @@ export default function Insights() {
                         <div className="p-2 bg-purple-50 rounded-lg">
                           <Clock size={16} className="text-purple-500" />
                         </div>
-                        <span className="text-sm text-gray-700 capitalize">{user.preferredTime || 'flexible'} person</span>
+                        <span className="text-sm text-gray-700 capitalize">{(user as any)?.preferredTime || 'flexible'} person</span>
                       </div>
                       
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-green-50 rounded-lg">
                           <Brain size={16} className="text-green-500" />
                         </div>
-                        <span className="text-sm text-gray-700 capitalize">{user.motivationStyle?.replace('-', ' ') || 'self-driven'}</span>
+                        <span className="text-sm text-gray-700 capitalize">{(user as any)?.motivationStyle?.replace('-', ' ') || 'self-driven'}</span>
                       </div>
                     </div>
                   </div>
@@ -336,14 +336,14 @@ export default function Insights() {
                         <div className="p-2 bg-orange-50 rounded-lg">
                           <Target size={16} className="text-orange-500" />
                         </div>
-                        <span className="text-sm text-gray-700">{user.challengeLevel || 'intermediate'} level</span>
+                        <span className="text-sm text-gray-700">{(user as any)?.challengeLevel || 'intermediate'} level</span>
                       </div>
                       
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-indigo-50 rounded-lg">
                           <Calendar size={16} className="text-indigo-500" />
                         </div>
-                        <span className="text-sm text-gray-700">{user.availableTimePerDay || 30} min/day</span>
+                        <span className="text-sm text-gray-700">{(user as any)?.availableTimePerDay || 30} min/day</span>
                       </div>
                     </div>
                   </div>

@@ -1535,10 +1535,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      // Check if all milestones in the user activity are completed
+      let goalCompleted = false;
+      let nextGoalInfo = null;
+      
+      if (milestone.userActivityId) {
+        const userActivity = await storage.getUserActivityWithDetails(userId);
+        
+        if (userActivity && userActivity.milestones) {
+          // Get fresh milestone data after update
+          const allMilestones = await storage.getMilestonesByUserActivity(milestone.userActivityId);
+          const completedMilestones = allMilestones.filter(m => m.status === 'completed');
+          
+          // Check if this was the last milestone
+          if (completedMilestones.length === allMilestones.length && allMilestones.length > 0) {
+            goalCompleted = true;
+            
+            // Mark user activity as completed
+            await storage.updateUserActivity(milestone.userActivityId, {
+              status: 'completed',
+              completedAt: new Date()
+            });
+            
+            // Check for next available goals
+            const allActivities = await storage.getAllActivities();
+            const userCompletedActivity = userActivity.activity;
+            
+            // Find next activity that user hasn't completed yet
+            const availableActivities = allActivities.filter(activity => 
+              activity.id !== userCompletedActivity.id &&
+              activity.focusArea === userCompletedActivity.focusArea // Same focus area for progression
+            );
+            
+            if (availableActivities.length > 0) {
+              // Auto-assign next goal in the same focus area
+              const nextActivity = availableActivities[0];
+              
+              const newUserActivity = await storage.createUserActivity({
+                userId: userId,
+                activityId: nextActivity.id,
+                status: 'active'
+              });
+              
+              // Generate milestones for the new activity
+              const user = await storage.getUser(userId);
+              if (user) {
+                await storage.generatePersonalizedMilestones(
+                  newUserActivity.id, 
+                  nextActivity.focusArea, 
+                  user
+                );
+              }
+              
+              nextGoalInfo = {
+                activity: nextActivity,
+                userActivityId: newUserActivity.id,
+                message: "Automatically loaded next goal in your focus area"
+              };
+            } else {
+              // No more goals in same focus area, suggest creating new one
+              nextGoalInfo = {
+                message: "All goals completed in this focus area! Time to explore new challenges",
+                suggestNewGoal: true
+              };
+            }
+          }
+        }
+      }
+
       res.json({
         milestone,
         message: "Milestone completed successfully",
-        xpAwarded: milestone.xpReward || 0
+        xpAwarded: milestone.xpReward || 0,
+        goalCompleted,
+        nextGoalInfo
       });
     } catch (error) {
       console.error("Complete milestone error:", error);

@@ -54,7 +54,26 @@ export default function TaskDetails() {
       queryClient.invalidateQueries({ queryKey: [`/api/user-activities/user/${userId}`] });
       triggerHapticFeedback('impact');
       
-      if (data.xpAwarded > 0) {
+      if (data.goalCompleted) {
+        // Goal completed - show special notification
+        if (data.nextGoalInfo?.activity) {
+          toast({
+            title: "🎉 Goal Completed!",
+            description: `Amazing! Starting next goal: ${data.nextGoalInfo.activity.title}`,
+            duration: 5000,
+          });
+        } else if (data.nextGoalInfo?.suggestNewGoal) {
+          toast({
+            title: "🎉 All Goals Completed!",
+            description: "You've completed all available goals in this area. Time to explore new challenges!",
+            duration: 5000,
+          });
+          // Navigate to activity assignment after a delay
+          setTimeout(() => {
+            setLocation('/activity-assignment');
+          }, 2000);
+        }
+      } else if (data.xpAwarded > 0) {
         toast({
           title: "Milestone Completed!",
           description: `Great job! You earned ${data.xpAwarded} XP`,
@@ -166,7 +185,7 @@ export default function TaskDetails() {
                 <Progress value={progressPercentage} className="h-3 bg-white/20" />
                 <div className="flex justify-between text-xs text-pink-100">
                   <span>{Math.round(progressPercentage)}% complete</span>
-                  <span>Started {new Date(userActivity.startedAt).toLocaleDateString()}</span>
+                  <span>Started {new Date(userActivity.startDate).toLocaleDateString()}</span>
                 </div>
               </div>
             </CardContent>

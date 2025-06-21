@@ -107,8 +107,28 @@ export default function MilestoneTracker() {
       queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
       triggerHapticFeedback('impact');
       
-      // Show XP earned notification if XP was awarded
-      if (data.xpAwarded > 0) {
+      if (data.goalCompleted) {
+        // Goal completed - show special notification
+        if (data.nextGoalInfo?.activity) {
+          setXpAnimation({ show: true, amount: data.xpAwarded || 100 });
+          toast({
+            title: "🎉 Goal Completed!",
+            description: `Amazing! Starting next goal: ${data.nextGoalInfo.activity.title}`,
+            duration: 5000,
+          });
+        } else if (data.nextGoalInfo?.suggestNewGoal) {
+          setXpAnimation({ show: true, amount: data.xpAwarded || 100 });
+          toast({
+            title: "🎉 All Goals Completed!",
+            description: "You've completed all available goals in this area. Time to explore new challenges!",
+            duration: 5000,
+          });
+          // Navigate to activity assignment after a delay
+          setTimeout(() => {
+            setLocation('/activity-assignment');
+          }, 2000);
+        }
+      } else if (data.xpAwarded > 0) {
         setXpAnimation({ show: true, amount: data.xpAwarded });
         toast({
           title: "Milestone Completed!",

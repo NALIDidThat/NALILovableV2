@@ -274,16 +274,6 @@ export default function DashboardNew() {
           }} 
         />
 
-        {/* Personalized Recommendations Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25, duration: 0.5 }}
-          className="mb-6"
-        >
-          <ChallengeRecommendations />
-        </motion.div>
-
         {/* Accountability Partners Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -367,6 +357,16 @@ export default function DashboardNew() {
               <p className="text-sm text-white/80">Day Streak</p>
             </CardContent>
           </Card>
+        </motion.div>
+
+        {/* Personalized Recommendations Section - Moved to Bottom */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5, duration: 0.5 }}
+          className="mb-6"
+        >
+          <ChallengeRecommendations />
         </motion.div>
       </div>
     </div>

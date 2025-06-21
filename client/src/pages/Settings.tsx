@@ -587,8 +587,7 @@ export default function Settings() {
             <CardContent className="p-4">
               <Button
                 onClick={handleLogout}
-                variant="outline"
-                className="w-full text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300"
+                className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
               >
                 <LogOut size={16} className="mr-2" />
                 Sign Out

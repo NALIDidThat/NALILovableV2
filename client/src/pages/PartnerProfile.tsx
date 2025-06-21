@@ -264,7 +264,7 @@ export default function PartnerProfile() {
           className="space-y-3"
         >
           <Button 
-            className="w-full h-12 bg-pink-600 hover:bg-pink-700"
+            className="w-full h-12 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
             onClick={() => window.open(`https://t.me/${partner?.username}`, '_blank')}
           >
             <MessageCircle size={16} className="mr-2" />

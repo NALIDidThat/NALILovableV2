@@ -232,7 +232,7 @@ export default function DashboardNew() {
 
                 <div className="flex space-x-3">
                   <Button 
-                    className="bg-white/20 hover:bg-white/30 text-white border-white/20"
+                    className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
                     onClick={() => handleGoalClick(goals[0]?.id || 1)}
                   >
                     Update Progress
@@ -254,7 +254,7 @@ export default function DashboardNew() {
                 <h4 className="font-semibold mb-2">Start Your Journey</h4>
                 <p className="text-white/80 mb-4">Set your first goal and begin tracking your progress</p>
                 <Button 
-                  className="bg-white/20 hover:bg-white/30 text-white border-white/20"
+                  className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
                   onClick={() => setLocation('/goals/new')}
                 >
                   <Plus size={16} className="mr-2" />

@@ -194,7 +194,7 @@ export default function InvitePartner() {
                   <div className="space-y-2">
                     <Button
                       onClick={() => shareVia('telegram')}
-                      className="w-full hover:bg-blue-600 text-white bg-[#f20789]"
+                      className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
                     >
                       <MessageCircle className="w-4 h-4 mr-2" />
                       Share via Telegram

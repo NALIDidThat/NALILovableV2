@@ -134,7 +134,7 @@ export default function DailyCheckIn({ user, onCheckInSuccess }: DailyCheckInPro
                 <Button
                   onClick={handleCheckIn}
                   disabled={checkInMutation.isPending}
-                  className="bg-white/20 hover:bg-white/30 text-white border-white/20 min-w-[100px]"
+                  className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0 min-w-[100px]"
                 >
                   {checkInMutation.isPending ? (
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

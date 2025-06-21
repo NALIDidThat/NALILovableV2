@@ -94,7 +94,7 @@ export default function Profile() {
           <p className="text-gray-600 mb-6">Please sign in to view your profile</p>
           <Button 
             onClick={() => setLocation('/auth')}
-            className="bg-blue-600 hover:bg-blue-700 text-white"
+            className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
           >
             Sign In
           </Button>
@@ -558,8 +558,7 @@ export default function Profile() {
                 
                 <div className="space-y-3">
                   <Button 
-                    className="w-full text-white py-3 rounded-lg"
-                    style={{ backgroundColor: '#f20789' }}
+                    className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white py-3 rounded-lg border-0"
                     onClick={() => setLocation('/invite-partner')}
                   >
                     <UserPlus className="w-4 h-4 mr-2" />
@@ -576,7 +575,7 @@ export default function Profile() {
             </Card>
 
             <Button 
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg mt-6"
+              className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white py-3 rounded-lg mt-6 border-0"
               onClick={() => setLocation('/activity-selection')}
             >
               + Start New Experience

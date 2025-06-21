@@ -182,29 +182,29 @@ export default function Auth() {
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="space-y-4"
+                  className="space-y-6"
                 >
-                  <div className="text-center space-y-2">
-                    <h2 className="text-xl font-semibold text-gray-900">Choose Sign In Method</h2>
-                    <p className="text-gray-600">Select how you'd like to access your account</p>
+                  <div className="text-center space-y-3">
+                    <h2 className="text-xl sm:text-2xl font-semibold text-gray-900">Choose Sign In Method</h2>
+                    <p className="text-gray-600 text-sm sm:text-base leading-relaxed">Select how you'd like to access your account</p>
                   </div>
 
                   {/* Telegram/Privy Authentication */}
                   <Button
                     onClick={handleTelegramAuth}
                     disabled={!ready}
-                    className="w-full h-14 bg-[#000000] hover:bg-[#0077b3] text-white rounded-xl font-medium"
+                    className="w-full h-14 sm:h-16 bg-[#000000] hover:bg-[#0077b3] text-white rounded-xl font-medium text-base sm:text-lg transition-all duration-300 shadow-lg hover:shadow-xl"
                   >
-                    <MessageSquare className="w-5 h-5 mr-3" />
+                    <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6 mr-3" />
                     Continue with Telegram
                   </Button>
 
-                  <div className="relative">
+                  <div className="relative my-6 sm:my-8">
                     <div className="absolute inset-0 flex items-center">
                       <span className="w-full border-t border-gray-300" />
                     </div>
-                    <div className="relative flex justify-center text-sm">
-                      <span className="px-2 bg-white text-gray-500">or</span>
+                    <div className="relative flex justify-center text-sm sm:text-base">
+                      <span className="px-4 bg-white text-gray-500 font-medium">or</span>
                     </div>
                   </div>
 
@@ -212,9 +212,9 @@ export default function Auth() {
                   <Button
                     onClick={() => setAuthMode('credentials')}
                     variant="outline"
-                    className="w-full h-14 border-gray-300 hover:bg-gray-50 rounded-xl font-medium bg-[#000000] text-[#ffffff]"
+                    className="w-full h-14 sm:h-16 border-2 border-gray-300 hover:bg-gray-50 rounded-xl font-medium bg-[#000000] text-[#ffffff] text-base sm:text-lg transition-all duration-300 shadow-lg hover:shadow-xl"
                   >
-                    <User className="w-5 h-5 mr-3" />
+                    <User className="w-5 h-5 sm:w-6 sm:h-6 mr-3" />
                     Sign in with Email/Phone
                   </Button>
                 </motion.div>
@@ -222,34 +222,34 @@ export default function Auth() {
 
               {/* Back button and Tab Navigation for Manual Entry */}
               {authMode !== 'selection' && (
-                <div className="space-y-4">
+                <div className="space-y-6">
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setAuthMode('selection')}
-                    className="text-gray-600 hover:text-gray-900 p-0"
+                    className="text-gray-600 hover:text-gray-900 p-0 text-sm sm:text-base"
                   >
-                    <ArrowLeft className="w-4 h-4 mr-2" />
+                    <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
                     Back to sign in options
                   </Button>
                   
-                  <div className="flex bg-gray-100 rounded-lg p-1">
+                  <div className="flex bg-gray-100 rounded-xl p-1.5 shadow-inner">
                     <button
                       onClick={() => setAuthMode('credentials')}
-                      className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-all ${
+                      className={`flex-1 py-3 px-4 text-sm sm:text-base font-medium rounded-lg transition-all duration-200 ${
                         authMode === 'credentials' 
-                          ? 'bg-white text-gray-900 shadow-sm' 
-                          : 'text-gray-600 hover:text-gray-900'
+                          ? 'bg-white text-gray-900 shadow-sm transform scale-[0.98]' 
+                          : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
                       }`}
                     >
                       Quick Access
                     </button>
                     <button
                       onClick={() => setAuthMode('password')}
-                      className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-all ${
+                      className={`flex-1 py-3 px-4 text-sm sm:text-base font-medium rounded-lg transition-all duration-200 ${
                         authMode === 'password' 
-                          ? 'bg-white text-gray-900 shadow-sm' 
-                          : 'text-gray-600 hover:text-gray-900'
+                          ? 'bg-white text-gray-900 shadow-sm transform scale-[0.98]' 
+                          : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
                       }`}
                     >
                       Password Login
@@ -266,79 +266,103 @@ export default function Auth() {
                   className="space-y-4"
                 >
                   {/* Login Method Selection */}
-                  <div className="grid grid-cols-3 gap-2 mb-4">
+                  <div className="grid grid-cols-3 gap-3 mb-6">
                     <Button
                       onClick={() => setLoginMethod('email')}
                       variant={loginMethod === 'email' ? 'default' : 'outline'}
-                      size="sm"
-                      className={loginMethod !== 'email' ? 'bg-[#ffffff]' : ''}
+                      size="lg"
+                      className={`h-12 sm:h-14 transition-all duration-200 ${
+                        loginMethod !== 'email' 
+                          ? 'bg-[#ffffff] hover:bg-gray-50 border-2' 
+                          : 'bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0 shadow-lg'
+                      }`}
                     >
-                      <Mail className="w-4 h-4" />
+                      <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
                     </Button>
                     <Button
                       onClick={() => setLoginMethod('phone')}
                       variant={loginMethod === 'phone' ? 'default' : 'outline'}
-                      size="sm"
-                      className={loginMethod !== 'phone' ? 'bg-[#ffffff]' : ''}
+                      size="lg"
+                      className={`h-12 sm:h-14 transition-all duration-200 ${
+                        loginMethod !== 'phone' 
+                          ? 'bg-[#ffffff] hover:bg-gray-50 border-2' 
+                          : 'bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0 shadow-lg'
+                      }`}
                     >
-                      <Phone className="w-4 h-4" />
+                      <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
                     </Button>
                     <Button
                       onClick={() => setLoginMethod('username')}
                       variant={loginMethod === 'username' ? 'default' : 'outline'}
-                      size="sm"
-                      className={loginMethod !== 'username' ? 'bg-[#ffffff]' : ''}
+                      size="lg"
+                      className={`h-12 sm:h-14 transition-all duration-200 ${
+                        loginMethod !== 'username' 
+                          ? 'bg-[#ffffff] hover:bg-gray-50 border-2' 
+                          : 'bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0 shadow-lg'
+                      }`}
                     >
-                      <User className="w-4 h-4" />
+                      <User className="w-4 h-4 sm:w-5 sm:h-5" />
                     </Button>
                   </div>
 
                   {/* Full Name Field */}
-                  <div className="space-y-2">
-                    <Label htmlFor="fullName">Full Name (optional)</Label>
+                  <div className="space-y-3">
+                    <Label htmlFor="fullName" className="text-sm sm:text-base font-medium text-gray-700">
+                      Full Name (optional)
+                    </Label>
                     <Input
                       id="fullName"
                       placeholder="Enter your full name"
                       value={formData.fullName}
                       onChange={(e) => handleInputChange('fullName', e.target.value)}
+                      className="h-12 sm:h-14 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
                     />
                   </div>
 
                   {/* Dynamic Field Based on Login Method */}
                   {loginMethod === 'email' && (
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Email</Label>
+                    <div className="space-y-3">
+                      <Label htmlFor="email" className="text-sm sm:text-base font-medium text-gray-700">
+                        Email Address
+                      </Label>
                       <Input
                         id="email"
                         type="email"
-                        placeholder="Enter your email"
+                        placeholder="Enter your email address"
                         value={formData.email}
                         onChange={(e) => handleInputChange('email', e.target.value)}
+                        className="h-12 sm:h-14 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
                       />
                     </div>
                   )}
 
                   {loginMethod === 'phone' && (
-                    <div className="space-y-2">
-                      <Label htmlFor="phone">Phone Number</Label>
+                    <div className="space-y-3">
+                      <Label htmlFor="phone" className="text-sm sm:text-base font-medium text-gray-700">
+                        Phone Number
+                      </Label>
                       <Input
                         id="phone"
                         type="tel"
                         placeholder="Enter your phone number"
                         value={formData.phone}
                         onChange={(e) => handleInputChange('phone', e.target.value)}
+                        className="h-12 sm:h-14 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
                       />
                     </div>
                   )}
 
                   {loginMethod === 'username' && (
-                    <div className="space-y-2">
-                      <Label htmlFor="username">Username</Label>
+                    <div className="space-y-3">
+                      <Label htmlFor="username" className="text-sm sm:text-base font-medium text-gray-700">
+                        Username
+                      </Label>
                       <Input
                         id="username"
                         placeholder="Enter your username"
                         value={formData.username}
                         onChange={(e) => handleInputChange('username', e.target.value)}
+                        className="h-12 sm:h-14 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
                       />
                     </div>
                   )}
@@ -350,11 +374,13 @@ export default function Auth() {
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="space-y-4"
+                  className="space-y-6"
                 >
                   {/* Username/Email/Phone Field */}
-                  <div className="space-y-2">
-                    <Label htmlFor="identifier">Username, Email, or Phone</Label>
+                  <div className="space-y-3">
+                    <Label htmlFor="identifier" className="text-sm sm:text-base font-medium text-gray-700">
+                      Username, Email, or Phone
+                    </Label>
                     <Input
                       id="identifier"
                       placeholder="Enter your username, email, or phone"
@@ -375,34 +401,45 @@ export default function Auth() {
                           handleInputChange('phone', '');
                         }
                       }}
+                      className="h-12 sm:h-14 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
                     />
                   </div>
 
                   {/* Password Field */}
-                  <div className="space-y-2">
-                    <Label htmlFor="password">Password</Label>
+                  <div className="space-y-3">
+                    <Label htmlFor="password" className="text-sm sm:text-base font-medium text-gray-700">
+                      Password
+                    </Label>
                     <Input
                       id="password"
                       type="password"
                       placeholder="Enter your password"
                       value={formData.password}
                       onChange={(e) => handleInputChange('password', e.target.value)}
+                      className="h-12 sm:h-14 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
                     />
                   </div>
                 </motion.div>
               )}
 
               {/* Submit Button */}
-              <Button
-                onClick={handleSubmit}
-                disabled={authMutation.isPending}
-                className="w-full h-12 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white"
-              >
-                {authMutation.isPending 
-                  ? (authMode === 'credentials' ? 'Setting up...' : 'Signing in...')
-                  : (authMode === 'credentials' ? 'Get Started' : 'Sign In')
-                }
-              </Button>
+              {authMode !== 'selection' && (
+                <div className="pt-4 sm:pt-6">
+                  <Button
+                    onClick={handleSubmit}
+                    disabled={authMutation.isPending}
+                    className="w-full h-14 sm:h-16 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white text-base sm:text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none"
+                  >
+                    {authMutation.isPending 
+                      ? (authMode === 'credentials' ? 'Setting up...' : 'Signing in...')
+                      : (authMode === 'credentials' ? 'Get Started' : 'Sign In')
+                    }
+                  </Button>
+                  
+                  {/* Additional spacing for mobile */}
+                  <div className="h-4 sm:h-6"></div>
+                </div>
+              )}
             </CardContent>
           </Card>
           </motion.div>

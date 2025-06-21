@@ -161,9 +161,7 @@ export default function DashboardNew() {
         </div>
 
         {/* Main Question */}
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">
-          How are your goals today?
-        </h2>
+        <h2 className="text-2xl font-bold text-gray-900 mb-6">What do you want to do?</h2>
 
         {/* Search Bar */}
         <div className="relative">
@@ -178,7 +176,6 @@ export default function DashboardNew() {
           </button>
         </div>
       </motion.div>
-
       <div className="px-6 space-y-6">
         {/* Active Goals Section */}
         <motion.div
@@ -232,7 +229,7 @@ export default function DashboardNew() {
 
                 <div className="flex space-x-3">
                   <Button 
-                    className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
+                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-primary/90 h-10 px-4 py-2 from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 border-0 bg-[#ffffff] text-[#000000]"
                     onClick={() => handleGoalClick(goals[0]?.id || 1)}
                   >
                     Update Progress

@@ -42,6 +42,7 @@ import MilestoneTracker from "@/pages/MilestoneTracker";
 import TaskDetails from "@/pages/TaskDetails";
 import AIAgent from "@/pages/AIAgent";
 import WelcomeSequence from "@/pages/WelcomeSequence";
+import Settings from "@/pages/Settings";
 
 function Router() {
   const [location] = useLocation();
@@ -149,6 +150,7 @@ function Router() {
           <Route path="/task-details/:goalId?" component={TaskDetails} />
           <Route path="/ai-agent" component={AIAgent} />
           <Route path="/wallet" component={Wallet} />
+          <Route path="/settings" component={Settings} />
           <Route path="/welcome/:inviteCode" component={WelcomeInvite} />
           <Route component={NotFound} />
         </Switch>

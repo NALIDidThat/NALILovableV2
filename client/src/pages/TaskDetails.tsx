@@ -1,218 +1,330 @@
-import { useState, useEffect } from 'react';
-import { useLocation, useParams } from 'wouter';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Clock, CheckCircle2, Circle, MoreHorizontal, Share, Plus, Users } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import { useLocation, useParams } from 'wouter';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { 
+  ArrowLeft, 
+  Calendar, 
+  Clock, 
+  Target, 
+  CheckCircle, 
+  PlayCircle, 
+  Pause, 
+  Trophy,
+  Zap,
+  BarChart3,
+  Users,
+  Book,
+  Star,
+  MapPin
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-
-interface Task {
-  id: number;
-  time: string;
-  title: string;
-  description: string;
-  completed: boolean;
-  participants?: { name: string; avatar?: string }[];
-  attachments?: { type: string; preview: string }[];
-}
+import { Progress } from '@/components/ui/progress';
+import { apiRequest, queryClient } from '@/lib/queryClient';
+import { triggerHapticFeedback } from '@/lib/telegram';
+import { useToast } from '@/hooks/use-toast';
 
 export default function TaskDetails() {
-  const params = useParams<{ goalId?: string }>();
-  const goalId = params.goalId;
   const [, setLocation] = useLocation();
-  const [activeTab, setActiveTab] = useState('Daily Task');
-  
-  // Sample task data - in real app, this would come from the API based on goalId
-  const tasks: Task[] = [
-    {
-      id: 1,
-      time: '12:00 PM',
-      title: 'Prepare for presentations about new features in the product',
-      description: '',
-      completed: true
+  const { id } = useParams();
+  const { toast } = useToast();
+  const userId = localStorage.getItem('nali_user_id');
+
+  // Fetch detailed user activity data
+  const { data: userActivity, isLoading } = useQuery({
+    queryKey: [`/api/user-activities/user/${userId}`],
+    queryFn: async () => {
+      const res = await apiRequest('GET', `/api/user-activities/user/${userId}`);
+      return res.json();
     },
-    {
-      id: 2,
-      time: '13:00 PM',
-      title: 'Meeting with the product tea to discuss about new features',
-      description: 'Participant',
-      completed: true,
-      participants: [
-        { name: 'Alex', avatar: '/avatars/alex.jpg' },
-        { name: 'Sarah', avatar: '/avatars/sarah.jpg' },
-        { name: 'Mike', avatar: '/avatars/mike.jpg' },
-        { name: 'Emma', avatar: '/avatars/emma.jpg' }
-      ]
+    enabled: !!userId,
+  });
+
+  // Complete milestone mutation
+  const completeMilestoneMutation = useMutation({
+    mutationFn: async (milestoneId: number) => {
+      const response = await apiRequest('POST', `/api/milestones/${milestoneId}/complete`, {
+        userId: userId
+      });
+      return response.json();
     },
-    {
-      id: 3,
-      time: '15:00 PM',
-      title: 'Visits to beautiful architectural buildings',
-      description: 'Photo or File',
-      completed: false,
-      attachments: [
-        { type: 'image', preview: '/images/building1.jpg' },
-        { type: 'image', preview: '/images/building2.jpg' },
-        { type: 'file', preview: '/images/document.jpg' }
-      ]
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: [`/api/user-activities/user/${userId}`] });
+      triggerHapticFeedback('impact');
+      
+      if (data.xpAwarded > 0) {
+        toast({
+          title: "Milestone Completed!",
+          description: `Great job! You earned ${data.xpAwarded} XP`,
+          duration: 3000,
+        });
+      }
     },
-    {
-      id: 4,
-      time: '17:00 PM',
-      title: 'Make a documentation and visit report for the team and office',
-      description: '',
-      completed: false
-    }
-  ];
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-500 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading goal details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!userActivity) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 flex items-center justify-center">
+        <div className="text-center">
+          <Target className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">No Active Goal Found</h2>
+          <p className="text-gray-600 mb-4">Start your journey by creating your first goal</p>
+          <Button 
+            onClick={() => setLocation('/activity-assignment')}
+            className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+          >
+            Create Goal
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const completedMilestones = userActivity.milestones?.filter((m: any) => m.status === 'completed').length || 0;
+  const totalMilestones = userActivity.milestones?.length || 0;
+  const progressPercentage = totalMilestones > 0 ? (completedMilestones / totalMilestones) * 100 : 0;
 
   return (
-    <div className="min-h-screen from-purple-400 via-purple-500 to-purple-600 bg-[#f20789]">
-      <div className="container mx-auto px-4 py-6 max-w-md bg-[#f20789]">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setLocation('/dashboard')}
-            className="text-white hover:bg-white/10 p-2"
-          >
-            <ArrowLeft size={20} />
-          </Button>
-          <h1 className="text-white font-semibold text-lg">Task Details</h1>
-          <div className="w-8" /> {/* Spacer */}
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+      {/* Header */}
+      <div className="bg-white shadow-sm border-b sticky top-0 z-10">
+        <div className="p-4">
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLocation('/profile')}
+              className="p-2"
+            >
+              <ArrowLeft size={20} />
+            </Button>
+            <div>
+              <h1 className="text-xl font-bold text-gray-900">Goal Details</h1>
+              <p className="text-sm text-gray-600">Track your progress and milestones</p>
+            </div>
+          </div>
         </div>
+      </div>
 
-        {/* Tab Navigation */}
-        <div className="flex space-x-2 mb-6">
-          <Button
-            variant={activeTab === 'Daily Task' ? 'default' : 'ghost'}
-            className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-primary/90 h-10 px-4 py-2 rounded-full text-sm bg-white shadow-lg text-[#f20789]"
-            onClick={() => setActiveTab('Daily Task')}
-          >
-            Daily Task
-          </Button>
-          <Button
-            variant={activeTab === 'Important Dates' ? 'default' : 'ghost'}
-            className={`px-4 py-2 rounded-full text-sm ${
-              activeTab === 'Important Dates'
-                ? 'bg-white text-purple-600 shadow-lg'
-                : 'text-white/80 hover:bg-white/10'
-            }`}
-            onClick={() => setActiveTab('Important Dates')}
-          >
-            Important Dates
-          </Button>
-        </div>
-
-        {/* Timeline */}
+      <div className="p-4 space-y-6 max-w-4xl mx-auto">
+        {/* Goal Overview Card */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="space-y-4"
+          transition={{ delay: 0.1 }}
         >
-          {tasks.map((task, index) => (
-            <div key={task.id} className="relative">
-              {/* Timeline line */}
-              {index < tasks.length - 1 && (
-                <div className="absolute left-4 top-12 w-0.5 h-16 bg-white/30" />
-              )}
-              
-              {/* Timeline dot */}
-              <div className="absolute left-2 top-6 w-4 h-4 rounded-full bg-white/30 flex items-center justify-center">
-                {task.completed ? (
-                  <CheckCircle2 size={12} className="text-white" />
-                ) : (
-                  <Circle size={8} className="text-white/60" />
-                )}
+          <Card className="bg-gradient-to-br from-pink-500 to-purple-600 text-white border-0 shadow-xl overflow-hidden">
+            <CardContent className="p-6">
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex-1">
+                  <h2 className="text-2xl font-bold mb-2">{userActivity.activity.title}</h2>
+                  <p className="text-pink-100 mb-4 leading-relaxed">{userActivity.activity.description}</p>
+                  
+                  <div className="flex flex-wrap gap-3">
+                    <Badge className="bg-white/20 text-white border-white/30">
+                      <Target className="w-3 h-3 mr-1" />
+                      {userActivity.activity.focusArea}
+                    </Badge>
+                    <Badge className="bg-white/20 text-white border-white/30">
+                      <Calendar className="w-3 h-3 mr-1" />
+                      {userActivity.activity.estimatedDuration} days
+                    </Badge>
+                    <Badge className="bg-white/20 text-white border-white/30">
+                      <MapPin className="w-3 h-3 mr-1" />
+                      {totalMilestones} milestones
+                    </Badge>
+                  </div>
+                </div>
+                
+                <div className="text-center">
+                  <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mb-2">
+                    <Trophy className="w-10 h-10 text-yellow-300" />
+                  </div>
+                  <p className="text-xs text-pink-100">Goal Progress</p>
+                </div>
               </div>
 
-              {/* Task Card */}
-              <div className="ml-10">
-                <Card className={`rounded-2xl border-0 shadow-lg ${
-                  task.completed ? 'bg-white/90' : 'bg-white'
-                }`}>
-                  <CardContent className="p-4">
-                    <div className="flex items-start justify-between mb-2">
-                      <div className="flex items-center space-x-2">
-                        <Clock size={14} className="text-purple-600" />
-                        <span className="text-sm font-medium text-[#f20789]">
-                          {task.time}
-                        </span>
-                      </div>
-                      <Button variant="ghost" size="sm" className="p-1 h-6 w-6">
-                        <MoreHorizontal size={14} className="text-gray-400" />
-                      </Button>
-                    </div>
-
-                    <h3 className="font-medium text-gray-900 mb-2 leading-snug">
-                      {task.title}
-                    </h3>
-
-                    {task.description && (
-                      <p className="text-sm text-gray-600 mb-3">{task.description}</p>
-                    )}
-
-                    {/* Participants */}
-                    {task.participants && (
-                      <div className="flex items-center space-x-2 mb-3">
-                        <div className="flex -space-x-2">
-                          {task.participants.map((participant, idx) => (
-                            <Avatar key={idx} className="h-8 w-8 border-2 border-white">
-                              <AvatarFallback className="bg-purple-100 text-xs text-[#f20789]">
-                                {participant.name.charAt(0)}
-                              </AvatarFallback>
-                            </Avatar>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Attachments */}
-                    {task.attachments && (
-                      <div className="grid grid-cols-3 gap-2 mb-3">
-                        {task.attachments.map((attachment, idx) => (
-                          <div key={idx} className="aspect-square rounded-lg bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center">
-                            <div className="w-6 h-6 bg-white/20 rounded" />
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
+              {/* Progress Summary */}
+              <div className="space-y-3">
+                <div className="flex justify-between text-sm">
+                  <span>Progress</span>
+                  <span className="font-semibold">{completedMilestones}/{totalMilestones} milestones</span>
+                </div>
+                <Progress value={progressPercentage} className="h-3 bg-white/20" />
+                <div className="flex justify-between text-xs text-pink-100">
+                  <span>{Math.round(progressPercentage)}% complete</span>
+                  <span>Started {new Date(userActivity.startedAt).toLocaleDateString()}</span>
+                </div>
               </div>
-            </div>
-          ))}
+            </CardContent>
+          </Card>
         </motion.div>
 
-        {/* Bottom Action Bar */}
+        {/* Stats Cards */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="grid grid-cols-2 md:grid-cols-4 gap-4"
+        >
+          <Card className="bg-white shadow-lg border-0">
+            <CardContent className="p-4 text-center">
+              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                <CheckCircle className="w-6 h-6 text-green-600" />
+              </div>
+              <div className="text-2xl font-bold text-gray-900">{completedMilestones}</div>
+              <p className="text-sm text-gray-600">Completed</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white shadow-lg border-0">
+            <CardContent className="p-4 text-center">
+              <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                <PlayCircle className="w-6 h-6 text-yellow-600" />
+              </div>
+              <div className="text-2xl font-bold text-gray-900">{totalMilestones - completedMilestones}</div>
+              <p className="text-sm text-gray-600">Remaining</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white shadow-lg border-0">
+            <CardContent className="p-4 text-center">
+              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                <Clock className="w-6 h-6 text-blue-600" />
+              </div>
+              <div className="text-2xl font-bold text-gray-900">{userActivity.activity.estimatedDuration}</div>
+              <p className="text-sm text-gray-600">Days Total</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white shadow-lg border-0">
+            <CardContent className="p-4 text-center">
+              <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                <Zap className="w-6 h-6 text-purple-600" />
+              </div>
+              <div className="text-2xl font-bold text-gray-900">
+                {userActivity.milestones?.reduce((sum: number, m: any) => sum + (m.xpReward || 0), 0) || 0}
+              </div>
+              <p className="text-sm text-gray-600">Total XP</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Detailed Milestones */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="fixed bottom-6 left-4 right-4 max-w-md mx-auto"
         >
-          <Card className="rounded-3xl border-0 shadow-2xl bg-purple-700">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-center space-x-8">
-                <Button variant="ghost" className="text-white hover:bg-white/10 p-3">
-                  <div className="flex flex-col items-center space-y-1">
-                    <div className="w-6 h-1 bg-white/60 rounded" />
-                    <div className="w-4 h-1 bg-white/60 rounded" />
-                    <div className="w-6 h-1 bg-white/60 rounded" />
+          <Card className="bg-white shadow-lg border-0">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-blue-500" />
+                Milestone Progress
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6">
+              <div className="space-y-4">
+                {userActivity.milestones?.map((milestone: any, index: number) => (
+                  <div key={milestone.id} className="relative">
+                    <div className="flex items-start gap-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
+                        milestone.status === 'completed' 
+                          ? 'bg-green-500' 
+                          : milestone.status === 'in_progress'
+                          ? 'bg-yellow-500'
+                          : 'bg-gray-300'
+                      }`}>
+                        {milestone.status === 'completed' ? (
+                          <CheckCircle className="w-5 h-5 text-white" />
+                        ) : milestone.status === 'in_progress' ? (
+                          <PlayCircle className="w-5 h-5 text-white" />
+                        ) : (
+                          <span className="text-white text-xs font-bold">{index + 1}</span>
+                        )}
+                      </div>
+                      
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between mb-2">
+                          <h4 className="font-semibold text-gray-900">{milestone.title}</h4>
+                          <div className="flex items-center gap-2">
+                            {milestone.xpReward && (
+                              <Badge variant="secondary" className="bg-yellow-100 text-yellow-700">
+                                <Zap className="w-3 h-3 mr-1" />
+                                {milestone.xpReward} XP
+                              </Badge>
+                            )}
+                            <Badge 
+                              variant={milestone.status === 'completed' ? 'default' : 'secondary'}
+                              className={milestone.status === 'completed' ? 'bg-green-100 text-green-700' : ''}
+                            >
+                              {milestone.status === 'completed' ? 'Completed' : 
+                               milestone.status === 'in_progress' ? 'In Progress' : 'Pending'}
+                            </Badge>
+                          </div>
+                        </div>
+                        <p className="text-gray-600 text-sm mb-3">{milestone.description}</p>
+                        
+                        {milestone.status === 'pending' && (
+                          <Button
+                            size="sm"
+                            onClick={() => completeMilestoneMutation.mutate(milestone.id)}
+                            disabled={completeMilestoneMutation.isPending}
+                            className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+                          >
+                            <CheckCircle size={14} className="mr-1" />
+                            Complete Milestone
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                    
+                    {/* Connector line */}
+                    {index < (userActivity.milestones?.length || 0) - 1 && (
+                      <div className="absolute left-7 top-16 w-0.5 h-6 bg-gray-200"></div>
+                    )}
                   </div>
-                </Button>
-                
-                <Button variant="ghost" className="text-white hover:bg-white/10 p-3">
-                  <Share size={24} />
-                </Button>
-                
-                <Button variant="ghost" className="text-white hover:bg-white/10 p-3">
-                  <Plus size={24} />
-                </Button>
+                ))}
               </div>
             </CardContent>
           </Card>
+        </motion.div>
+
+        {/* Action Buttons */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+          className="flex gap-3 pb-20"
+        >
+          <Button
+            onClick={() => setLocation('/milestones')}
+            className="flex-1 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600"
+          >
+            <BarChart3 className="w-4 h-4 mr-2" />
+            View All Activities
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => setLocation('/profile')}
+            className="flex-1"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Profile
+          </Button>
         </motion.div>
       </div>
     </div>

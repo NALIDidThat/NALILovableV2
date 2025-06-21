@@ -28,6 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { triggerHapticFeedback } from '@/lib/telegram';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
+import XPEarnedAnimation from '@/components/XPEarnedAnimation';
 
 interface Milestone {
   id: number;
@@ -61,6 +62,7 @@ export default function MilestoneTracker() {
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState('current');
   const { toast } = useToast();
+  const [xpAnimation, setXpAnimation] = useState({ show: false, amount: 0 });
   
   const { data: userData } = useQuery({
     queryKey: ['/api/auth/me'],
@@ -107,9 +109,10 @@ export default function MilestoneTracker() {
       
       // Show XP earned notification if XP was awarded
       if (data.xpAwarded > 0) {
+        setXpAnimation({ show: true, amount: data.xpAwarded });
         toast({
           title: "Milestone Completed!",
-          description: `🎉 Great job! You earned ${data.xpAwarded} XP`,
+          description: `Great job! You earned ${data.xpAwarded} XP`,
           duration: 3000,
         });
       } else {
@@ -752,6 +755,13 @@ export default function MilestoneTracker() {
           </motion.div>
         )}
       </div>
+
+      {/* XP Earned Animation */}
+      <XPEarnedAnimation
+        xpAmount={xpAnimation.amount}
+        isVisible={xpAnimation.show}
+        onAnimationComplete={() => setXpAnimation({ show: false, amount: 0 })}
+      />
     </div>
   );
 }

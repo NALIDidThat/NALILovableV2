@@ -223,7 +223,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // In a real app, you'd verify the password hash here
       // For demo purposes, we'll allow any password
       
-      res.json({ user, message: "Login successful" });
+      res.json({ user, isNewUser: false, message: "Login successful" });
     } catch (error) {
       console.error("Login error:", error);
       res.status(500).json({ message: "Login failed" });

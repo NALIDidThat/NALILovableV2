@@ -41,6 +41,7 @@ import Achievements from "@/pages/Achievements";
 import MilestoneTracker from "@/pages/MilestoneTracker";
 import TaskDetails from "@/pages/TaskDetails";
 import AIAgent from "@/pages/AIAgent";
+import WelcomeSequence from "@/pages/WelcomeSequence";
 
 function Router() {
   const [location] = useLocation();
@@ -59,6 +60,7 @@ function Router() {
     '/',
     '/signup',
     '/auth',
+    '/welcome-sequence',
     '/onboarding/quick-start',
     '/onboarding/welcome',
     '/onboarding/user-type',
@@ -79,6 +81,7 @@ function Router() {
     '/',
     '/signup',
     '/auth',
+    '/welcome-sequence',
     '/onboarding/quick-start',
     '/onboarding/welcome',
     '/onboarding/user-type',
@@ -107,6 +110,9 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/signup" component={Signup} />
           <Route path="/congratulations" component={Congratulations} />
+          
+          {/* Welcome sequence for new users */}
+          <Route path="/welcome-sequence" component={WelcomeSequence} />
           
           {/* Simple onboarding flow */}
           <Route path="/onboarding/welcome" component={Welcome} />

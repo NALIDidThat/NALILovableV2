@@ -40,11 +40,25 @@ export default function Auth() {
       if (data.user) {
         localStorage.setItem('nali_user_id', data.user.id);
         queryClient.invalidateQueries({ queryKey: ['/api/users'] });
-        toast({
-          title: authMode === 'credentials' ? "Account ready!" : "Welcome back!",
-          description: authMode === 'credentials' ? "Your account has been set up successfully." : "You have been successfully logged in.",
-        });
-        setLocation('/dashboard');
+        
+        // Check if this is a new user (first login)
+        const isNewUser = data.isNewUser || authMode === 'credentials';
+        
+        if (isNewUser) {
+          // Mark that user has seen welcome sequence
+          localStorage.setItem('nali_welcome_shown', 'true');
+          toast({
+            title: "Welcome to NALI!",
+            description: "Let's get you started on your growth journey.",
+          });
+          setLocation('/welcome-sequence');
+        } else {
+          toast({
+            title: "Welcome back!",
+            description: "You have been successfully logged in.",
+          });
+          setLocation('/dashboard');
+        }
       }
     },
     onError: (error: any) => {

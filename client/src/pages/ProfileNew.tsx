@@ -3,19 +3,14 @@ import { motion } from "framer-motion";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { 
-  Menu, 
   CheckCircle, 
   Trophy, 
   Award, 
   BarChart3,
   Edit,
-  Settings,
-  LogOut,
-  LogIn,
-  Brain,
-  User,
   Users,
-  UserPlus
+  UserPlus,
+  LogIn
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -51,27 +46,7 @@ export default function Profile() {
     },
   });
 
-  const authMutation = useMutation({
-    mutationFn: async () => {
-      await apiRequest('POST', '/api/auth/logout');
-    },
-    onSuccess: () => {
-      localStorage.removeItem('nali_user_id');
-      queryClient.clear();
-      toast({
-        title: "Logged out successfully",
-        description: "You have been signed out of your account.",
-      });
-      setLocation('/');
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: "Failed to logout. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
+
 
   const nicknameMutation = useMutation({
     mutationFn: async (newNickname: string) => {

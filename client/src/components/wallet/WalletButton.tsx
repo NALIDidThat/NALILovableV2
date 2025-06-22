@@ -149,8 +149,8 @@ export function WalletButton({ variant = 'default', size = 'default', className 
                   };
                 case 'backpack':
                   return {
-                    gradient: 'from-[#EB4646] to-red-700',
-                    hover: 'hover:from-red-600 hover:to-red-800',
+                    gradient: '',
+                    hover: 'hover:bg-red-600',
                     shadow: 'shadow-red-200'
                   };
                 default:
@@ -171,7 +171,7 @@ export function WalletButton({ variant = 'default', size = 'default', className 
                 onClick={() => handleWalletSelect(walletAdapter.name)}
               >
                 <CardContent className="p-0">
-                  <div className={`bg-gradient-to-r ${colors.gradient} ${colors.hover} p-4 rounded-lg shadow-md ${colors.shadow} transition-all duration-200`}>
+                  <div className={`${walletAdapter.name.toLowerCase() === 'backpack' ? 'bg-[#EB4646]' : `bg-gradient-to-r ${colors.gradient}`} ${colors.hover} p-4 rounded-lg shadow-md ${colors.shadow} transition-all duration-200`}>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm">

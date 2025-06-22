@@ -52,7 +52,7 @@ export default function Profile() {
   });
 
   // Use stored XP from user data (updated by backend when XP is earned)
-  const totalXP = userData?.naliXP || 0;
+  const totalXP = (userData as any)?.naliXP || 0;
 
   const nicknameMutation = useMutation({
     mutationFn: async (newNickname: string) => {
@@ -529,8 +529,8 @@ export default function Profile() {
             {timelineEntries.filter(entry => entry.type === 'achievement').length > 0 ? (
               <Timeline 
                 entries={timelineEntries.filter(entry => entry.type === 'achievement')}
-                userXP={userData?.naliXP || 0}
-                userLevel={userData?.level || 1}
+                userXP={(userData as any)?.naliXP || 0}
+                userLevel={(userData as any)?.level || 1}
               />
             ) : (
               <div className="text-center py-12">

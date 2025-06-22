@@ -1322,11 +1322,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         user.focusArea = focusArea;
       }
 
-      const activities = await storage.generatePersonalizedActivities(userId.toString());
+      let activities = [];
+      
+      try {
+        activities = await storage.generatePersonalizedActivities(userId.toString());
+      } catch (error) {
+        console.error("AI generation failed, using existing activities:", error);
+        // Fallback to existing activities from database
+        activities = await storage.getAllActivities();
+        if (focusArea) {
+          activities = activities.filter(activity => activity.focusArea === focusArea);
+        }
+        activities = activities.slice(0, count);
+      }
       
       res.json({
         activities,
-        message: `Generated ${activities.length} AI-powered activities`
+        message: `Found ${activities.length} activities`
       });
     } catch (error) {
       console.error("Generate AI activities error:", error);
@@ -1352,7 +1364,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         availableTimePerDay: duration === 7 ? 15 : duration === 21 ? 45 : 30
       };
 
-      const activities = await storage.generatePersonalizedActivities(userId.toString());
+      let activities = [];
+      
+      try {
+        activities = await storage.generatePersonalizedActivities(userId.toString());
+      } catch (error) {
+        console.error("AI generation failed, using existing activities:", error);
+        // Use existing activities from database
+        activities = await storage.getAllActivities();
+        if (theme) {
+          activities = activities.filter(activity => 
+            activity.focusArea.toLowerCase().includes(theme.toLowerCase()) ||
+            activity.title.toLowerCase().includes(theme.toLowerCase())
+          );
+        }
+        activities = activities.slice(0, 5);
+      }
       
       res.json({
         journey: {
@@ -1363,7 +1390,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           activities,
           totalActivities: activities.length
         },
-        message: "AI-generated journey created successfully"
+        message: "Journey created successfully"
       });
     } catch (error) {
       console.error("Generate journey error:", error);
@@ -1386,7 +1413,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         availableTimePerDay: 30
       } as any;
 
-      const activities = await storage.generatePersonalizedActivities("demo_user_id");
+      let activities = [];
+      
+      try {
+        // Try to generate personalized activities
+        activities = await storage.generatePersonalizedActivities("demo_user_id");
+      } catch (error) {
+        console.error("AI generation failed, using existing activities:", error);
+        // Fallback to existing activities from database
+        activities = await storage.getAllActivities();
+      }
       
       // Apply filters if specified
       let filteredActivities = activities;
@@ -1408,7 +1444,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         activities: filteredActivities,
         filters: { category, difficulty, duration },
         totalCount: filteredActivities.length,
-        message: "Explore freely accessible AI-generated activities"
+        message: filteredActivities.length > 0 ? "Activities available for exploration" : "No activities match your filters"
       });
     } catch (error) {
       console.error("Explore activities error:", error);
@@ -1435,9 +1471,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Milestone not found" });
       }
 
-      // Import AI content generator directly
-      const { aiContentGenerator } = await import('./aiContentGenerator');
-      const tasks = await aiContentGenerator.generateDailyTasks(milestone, user, dayNumber);
+      let tasks = [];
+      
+      try {
+        // Import AI content generator directly
+        const { aiContentGenerator } = await import('./aiContentGenerator');
+        tasks = await aiContentGenerator.generateDailyTasks(milestone, user, dayNumber);
+      } catch (error) {
+        console.error("AI task generation failed, using fallback tasks:", error);
+        // Fallback to simple milestone-based tasks
+        tasks = [
+          `Work on: ${milestone.title}`,
+          `Review progress on: ${milestone.description}`,
+          `Continue developing skills related to this milestone`
+        ];
+      }
       
       res.json({
         tasks,

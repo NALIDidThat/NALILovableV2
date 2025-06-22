@@ -81,20 +81,21 @@ export function ReceiveTransaction({ isOpen, onClose }: ReceiveTransactionProps)
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <QrCode className="w-5 h-5" />
-            Receive SOL
-          </DialogTitle>
+      <DialogContent className="sm:max-w-md bg-white border-0 shadow-xl">
+        <DialogHeader className="text-center pb-4">
+          <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-full flex items-center justify-center mx-auto mb-3">
+            <QrCode className="w-8 h-8 text-white" />
+          </div>
+          <DialogTitle className="text-xl font-bold text-gray-900">Receive SOL</DialogTitle>
+          <p className="text-sm text-gray-600 mt-2">Share your address or QR code to receive payments</p>
         </DialogHeader>
         
         <div className="space-y-6">
           {/* Wallet Address */}
           <div className="text-center">
-            <Label className="text-sm font-medium text-gray-700">Your Wallet Address</Label>
-            <div className="mt-2 p-3 bg-gray-50 rounded-lg border">
-              <p className="text-sm font-mono break-all text-gray-900">
+            <Label className="text-sm font-medium text-gray-700 mb-3 block">Your Wallet Address</Label>
+            <div className="p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg border-2 border-blue-200">
+              <p className="text-sm font-mono break-all text-gray-900 leading-relaxed">
                 {publicKey || 'Not connected'}
               </p>
             </div>
@@ -103,7 +104,7 @@ export function ReceiveTransaction({ isOpen, onClose }: ReceiveTransactionProps)
           {/* Optional Amount and Memo */}
           <div className="space-y-4">
             <div>
-              <Label htmlFor="receive-amount">Requested Amount (Optional)</Label>
+              <Label htmlFor="receive-amount" className="text-sm font-medium text-gray-700 mb-2 block">Requested Amount (Optional)</Label>
               <Input
                 id="receive-amount"
                 type="number"
@@ -111,16 +112,18 @@ export function ReceiveTransaction({ isOpen, onClose }: ReceiveTransactionProps)
                 placeholder="0.00 SOL"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
+                className="border-2 border-gray-200 focus:border-blue-500 rounded-lg px-4 py-3 text-sm transition-colors bg-white"
               />
             </div>
 
             <div>
-              <Label htmlFor="receive-memo">Memo (Optional)</Label>
+              <Label htmlFor="receive-memo" className="text-sm font-medium text-gray-700 mb-2 block">Memo (Optional)</Label>
               <Input
                 id="receive-memo"
                 placeholder="Payment for..."
                 value={memo}
                 onChange={(e) => setMemo(e.target.value)}
+                className="border-2 border-gray-200 focus:border-blue-500 rounded-lg px-4 py-3 text-sm transition-colors bg-white"
               />
             </div>
           </div>
@@ -128,14 +131,14 @@ export function ReceiveTransaction({ isOpen, onClose }: ReceiveTransactionProps)
           {/* QR Code Display */}
           {connected && publicKey && (
             <div className="text-center">
-              <div className="inline-block p-4 bg-white border-2 border-gray-200 rounded-lg">
+              <div className="inline-block p-6 bg-white border-2 border-blue-200 rounded-xl shadow-lg">
                 <img
                   src={generateQRCodeSVG(generateQRCode())}
                   alt="Wallet QR Code"
-                  className="w-40 h-40 mx-auto"
+                  className="w-40 h-40 mx-auto rounded-lg"
                 />
               </div>
-              <p className="text-xs text-gray-500 mt-2">
+              <p className="text-xs text-gray-600 mt-3 font-medium">
                 Scan this QR code to send SOL to your wallet
               </p>
             </div>
@@ -146,7 +149,7 @@ export function ReceiveTransaction({ isOpen, onClose }: ReceiveTransactionProps)
             <Button
               variant="outline"
               onClick={copyAddress}
-              className="flex-1"
+              className="flex-1 border-2 border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg py-3 font-medium"
               disabled={!connected}
             >
               <Copy className="w-4 h-4 mr-2" />
@@ -155,7 +158,7 @@ export function ReceiveTransaction({ isOpen, onClose }: ReceiveTransactionProps)
             <Button
               variant="outline"
               onClick={shareAddress}
-              className="flex-1"
+              className="flex-1 border-2 border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg py-3 font-medium"
               disabled={!connected}
             >
               <Share className="w-4 h-4 mr-2" />
@@ -165,8 +168,7 @@ export function ReceiveTransaction({ isOpen, onClose }: ReceiveTransactionProps)
 
           <Button
             onClick={onClose}
-            className="w-full"
-            style={{ background: 'linear-gradient(135deg, #f20789 0%, #8e44ad 100%)' }}
+            className="w-full bg-gradient-to-r from-blue-500 to-cyan-600 hover:from-blue-600 hover:to-cyan-700 text-white rounded-lg py-3 font-medium shadow-lg hover:shadow-xl transition-all duration-200"
           >
             Close
           </Button>

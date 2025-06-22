@@ -118,12 +118,13 @@ export function SwapTransaction({ isOpen, onClose, onSuccess }: SwapTransactionP
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <TrendingUp className="w-5 h-5" />
-            Swap Tokens
-          </DialogTitle>
+      <DialogContent className="sm:max-w-md bg-white border-0 shadow-xl">
+        <DialogHeader className="text-center pb-4">
+          <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-3">
+            <TrendingUp className="w-8 h-8 text-white" />
+          </div>
+          <DialogTitle className="text-xl font-bold text-gray-900">Swap Tokens</DialogTitle>
+          <p className="text-sm text-gray-600 mt-2">Exchange one token for another instantly</p>
         </DialogHeader>
         
         <div className="space-y-4">
@@ -257,16 +258,15 @@ export function SwapTransaction({ isOpen, onClose, onSuccess }: SwapTransactionP
             <Button
               variant="outline"
               onClick={onClose}
-              className="flex-1"
+              className="flex-1 border-2 border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg py-3 font-medium"
               disabled={isLoading}
             >
               Cancel
             </Button>
             <Button
               onClick={handleSwap}
-              className="flex-1"
+              className="flex-1 bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white rounded-lg py-3 font-medium shadow-lg hover:shadow-xl transition-all duration-200"
               disabled={isLoading || !connected || !amount || fromToken === toToken}
-              style={{ background: 'linear-gradient(135deg, #f20789 0%, #8e44ad 100%)' }}
             >
               {isLoading ? (
                 <>

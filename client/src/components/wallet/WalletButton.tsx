@@ -132,42 +132,84 @@ export function WalletButton({ variant = 'default', size = 'default', className 
           {connecting ? 'Connecting...' : 'Connect Wallet'}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Connect a Wallet</DialogTitle>
+      <DialogContent className="sm:max-w-md bg-white border-0 shadow-xl">
+        <DialogHeader className="text-center pb-4">
+          <DialogTitle className="text-xl font-bold text-gray-900">Connect Your Wallet</DialogTitle>
+          <p className="text-sm text-gray-600 mt-2">Choose your preferred Solana wallet to get started</p>
         </DialogHeader>
         <div className="space-y-3">
-          {wallets.map((walletAdapter) => (
-            <Card
-              key={walletAdapter.name}
-              className="cursor-pointer hover:shadow-md transition-shadow"
-              onClick={() => handleWalletSelect(walletAdapter.name)}
-            >
-              <CardContent className="flex items-center justify-between p-4">
-                <div className="flex items-center gap-3">
-                  <img
-                    src={walletAdapter.icon}
-                    alt={walletAdapter.name}
-                    className="w-8 h-8"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzlDQTNBRiIvPgo8cGF0aCBkPSJNMTYgMjJDMTkuMzEzNyAyMiAyMiAxOS4zMTM3IDIyIDE2QzIyIDEyLjY4NjMgMTkuMzEzNyAxMCAxNiAxMEMxMi42ODYzIDEwIDEwIDEyLjY4NjMgMTAgMTZDMTAgMTkuMzEzNyAxMi42ODYzIDIyIDE2IDIyWiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+';
-                    }}
-                  />
-                  <div>
-                    <p className="font-medium text-gray-900">{walletAdapter.name}</p>
-                    <p className="text-sm text-gray-500">Connect using {walletAdapter.name}</p>
+          {wallets.map((walletAdapter) => {
+            const getBrandColors = (name: string) => {
+              switch (name.toLowerCase()) {
+                case 'phantom':
+                  return {
+                    gradient: 'from-purple-500 to-purple-700',
+                    hover: 'hover:from-purple-600 hover:to-purple-800',
+                    shadow: 'shadow-purple-200'
+                  };
+                case 'backpack':
+                  return {
+                    gradient: 'from-black to-gray-800',
+                    hover: 'hover:from-gray-900 hover:to-black',
+                    shadow: 'shadow-gray-200'
+                  };
+                case 'solflare':
+                  return {
+                    gradient: 'from-orange-500 to-red-600',
+                    hover: 'hover:from-orange-600 hover:to-red-700',
+                    shadow: 'shadow-orange-200'
+                  };
+                default:
+                  return {
+                    gradient: 'from-gray-500 to-gray-700',
+                    hover: 'hover:from-gray-600 hover:to-gray-800',
+                    shadow: 'shadow-gray-200'
+                  };
+              }
+            };
+
+            const colors = getBrandColors(walletAdapter.name);
+
+            return (
+              <Card
+                key={walletAdapter.name}
+                className="cursor-pointer hover:shadow-lg transition-all duration-200 border-0 bg-white"
+                onClick={() => handleWalletSelect(walletAdapter.name)}
+              >
+                <CardContent className="p-0">
+                  <div className={`bg-gradient-to-r ${colors.gradient} ${colors.hover} p-4 rounded-lg shadow-md ${colors.shadow} transition-all duration-200`}>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm">
+                          <img
+                            src={walletAdapter.icon}
+                            alt={walletAdapter.name}
+                            className="w-6 h-6"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNCIgZmlsbD0iIzlDQTNBRiIvPgo8cGF0aCBkPSJNMTIgMTZDMTQuMjA5MSAxNiAxNiAxNC4yMDkxIDE2IDEyQzE2IDkuNzkwODYgMTQuMjA5MSA4IDEyIDhDOS43OTA4NiA4IDggOS43OTA4NiA4IDEyQzggMTQuMjA5MSA5Ljc5MDg2IDE2IDEyIDE2WiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+';
+                            }}
+                          />
+                        </div>
+                        <div>
+                          <p className="font-semibold text-white text-lg">{walletAdapter.name}</p>
+                          <p className="text-white/80 text-sm">Tap to connect</p>
+                        </div>
+                      </div>
+                      <ExternalLink className="w-5 h-5 text-white/80" />
+                    </div>
                   </div>
-                </div>
-                <ExternalLink className="w-4 h-4 text-gray-400" />
-              </CardContent>
-            </Card>
-          ))}
+                </CardContent>
+              </Card>
+            );
+          })}
           
-          <div className="flex items-start gap-2 p-3 bg-blue-50 rounded-lg">
-            <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
+          <div className="flex items-start gap-3 p-4 bg-gradient-to-r from-pink-50 to-purple-50 rounded-lg border border-pink-200 mt-6">
+            <div className="w-6 h-6 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+              <AlertCircle className="w-4 h-4 text-white" />
+            </div>
             <div className="text-sm">
-              <p className="font-medium text-blue-900">New to Solana wallets?</p>
-              <p className="text-blue-700">Choose a wallet above to get started. We recommend Phantom for beginners.</p>
+              <p className="font-semibold text-gray-900 mb-1">New to Solana wallets?</p>
+              <p className="text-gray-700 leading-relaxed">Choose any wallet above to get started with NALI. All options are secure and easy to use.</p>
             </div>
           </div>
         </div>

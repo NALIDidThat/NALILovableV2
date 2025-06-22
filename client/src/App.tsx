@@ -108,7 +108,7 @@ function Router() {
       {/* Global Header */}
       {shouldShowHeader && <AppHeader />}
       
-      <div className={shouldShowBottomNav ? 'pb-20' : ''}>
+      <div className={`${shouldShowHeader ? 'pt-20' : ''} ${shouldShowBottomNav ? 'pb-20' : ''}`}>
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/signup" component={Signup} />

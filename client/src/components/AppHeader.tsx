@@ -63,7 +63,7 @@ export default function AppHeader({ hideOnPaths = [] }: AppHeaderProps) {
   return (
     <>
       {/* Header */}
-      <div className="bg-white border-b border-gray-100 px-6 py-4 relative z-40">
+      <div className="fixed-header bg-white border-b border-gray-100 px-6 py-4 pt-safe-top max-w-md mx-auto">
         <div className="flex items-center justify-between">
           {/* Logo */}
           <Link href="/dashboard">

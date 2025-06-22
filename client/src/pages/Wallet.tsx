@@ -109,8 +109,15 @@ export default function Wallet() {
                   </div>
                   
                   <div className="space-y-2">
-                    <div className="text-3xl font-bold">{balanceData.balance.toFixed(4)} SOL</div>
-                    <div className="text-white/80">${balanceData.usdValue.toFixed(2)} USD</div>
+                    <div className="text-3xl font-bold">
+                      {connected ? '0.0000' : '--'} SOL
+                    </div>
+                    <div className="text-white/80 text-sm">
+                      {connected 
+                        ? 'Connect to Solana RPC for live balance' 
+                        : 'Connect wallet to view balance'
+                      }
+                    </div>
                   </div>
                 </CardContent>
               </Card>

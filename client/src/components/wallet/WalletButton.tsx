@@ -153,12 +153,6 @@ export function WalletButton({ variant = 'default', size = 'default', className 
                     hover: 'hover:from-gray-900 hover:to-black',
                     shadow: 'shadow-gray-200'
                   };
-                case 'solflare':
-                  return {
-                    gradient: 'from-orange-500 to-red-600',
-                    hover: 'hover:from-orange-600 hover:to-red-700',
-                    shadow: 'shadow-orange-200'
-                  };
                 default:
                   return {
                     gradient: 'from-gray-500 to-gray-700',

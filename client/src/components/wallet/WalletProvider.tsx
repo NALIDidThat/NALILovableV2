@@ -34,14 +34,6 @@ const availableWallets: WalletAdapter[] = [
     connecting: false,
   },
   {
-    name: 'Solflare',
-    icon: 'https://solflare.com/assets/solflare-logo.svg',
-    url: 'https://solflare.com',
-    publicKey: null,
-    connected: false,
-    connecting: false,
-  },
-  {
     name: 'Backpack',
     icon: 'https://backpack.app/logo.png',
     url: 'https://backpack.app',
@@ -68,9 +60,6 @@ export function WalletProvider({ children }: WalletProviderProps) {
       const updatedWallets = wallets.map(w => {
         if (w.name === 'Phantom' && (window as any).phantom?.solana) {
           return { ...w, publicKey: (window as any).phantom.solana.publicKey?.toString() || null };
-        }
-        if (w.name === 'Solflare' && (window as any).solflare) {
-          return { ...w, publicKey: (window as any).solflare.publicKey?.toString() || null };
         }
         if (w.name === 'Backpack' && (window as any).backpack) {
           return { ...w, publicKey: (window as any).backpack.publicKey?.toString() || null };

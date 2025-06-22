@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, Phone, Mail, User, MessageSquare } from "lucide-react";
 import { useLocation } from "wouter";
 import { triggerHapticFeedback } from "@/lib/telegram";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -16,7 +16,7 @@ import { useTelegram } from "@/hooks/use-telegram";
 export default function Auth() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const { login, ready, authenticated } = usePrivy();
+  const { login, ready, authenticated, user } = usePrivy();
   const { user: telegramUser } = useTelegram();
   const [authMode, setAuthMode] = useState<'selection' | 'credentials' | 'password'>('selection');
   const [loginMethod, setLoginMethod] = useState<'email' | 'phone' | 'username'>('email');
@@ -27,6 +27,13 @@ export default function Auth() {
     password: '',
     fullName: ''
   });
+
+  // Handle successful wallet authentication
+  useEffect(() => {
+    if (authenticated && user && ready) {
+      handleWalletAuth();
+    }
+  }, [authenticated, user, ready]);
 
   const authMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -202,7 +209,7 @@ export default function Auth() {
                     <p className="text-gray-600 text-sm sm:text-base leading-relaxed">Sign up for a new account or sign in to continue</p>
                   </div>
 
-                  {/* Telegram/Privy Authentication */}
+                  {/* Telegram Authentication */}
                   <Button
                     onClick={handleTelegramAuth}
                     disabled={!ready}
@@ -211,6 +218,30 @@ export default function Auth() {
                     <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6 mr-3" />
                     Continue with Telegram
                   </Button>
+
+                  {/* Wallet Connection Buttons */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <Button
+                      onClick={() => login()}
+                      disabled={!ready}
+                      className="h-14 sm:h-16 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-medium text-sm sm:text-base transition-all duration-300 shadow-lg hover:shadow-xl"
+                    >
+                      <div className="w-6 h-6 mr-2 bg-white rounded-full flex items-center justify-center">
+                        <span className="text-purple-600 font-bold text-xs">P</span>
+                      </div>
+                      Phantom
+                    </Button>
+                    <Button
+                      onClick={() => login()}
+                      disabled={!ready}
+                      className="h-14 sm:h-16 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-xl font-medium text-sm sm:text-base transition-all duration-300 shadow-lg hover:shadow-xl"
+                    >
+                      <div className="w-6 h-6 mr-2 bg-white rounded-full flex items-center justify-center">
+                        <span className="text-orange-500 font-bold text-xs">B</span>
+                      </div>
+                      Backpack
+                    </Button>
+                  </div>
 
                   <div className="relative my-6 sm:my-8">
                     <div className="absolute inset-0 flex items-center">

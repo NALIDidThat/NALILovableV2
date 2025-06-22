@@ -14,7 +14,7 @@ createRoot(document.getElementById("root")!).render(
       embeddedWallets: {
         createOnLogin: "users-without-wallets"
       },
-      loginMethods: ["telegram"],
+      loginMethods: ["telegram", "wallet"],
       supportedChains: [
         {
           id: 1,
@@ -24,6 +24,16 @@ createRoot(document.getElementById("root")!).render(
           rpcUrls: {
             default: { http: ["https://eth.llamarpc.com"] },
             public: { http: ["https://eth.llamarpc.com"] }
+          }
+        },
+        {
+          id: 101,
+          name: "Solana",
+          network: "mainnet-beta",
+          nativeCurrency: { name: "Solana", symbol: "SOL", decimals: 9 },
+          rpcUrls: {
+            default: { http: ["https://api.mainnet-beta.solana.com"] },
+            public: { http: ["https://api.mainnet-beta.solana.com"] }
           }
         }
       ]

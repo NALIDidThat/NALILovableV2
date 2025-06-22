@@ -76,16 +76,30 @@ export default function Auth() {
     if (!ready) return;
     
     try {
-      await login();
+      // Get Telegram WebApp data directly
+      const telegramWebApp = window.Telegram?.WebApp;
+      let telegramUserData = null;
       
-      // Create or authenticate user through our backend
+      if (telegramWebApp && telegramWebApp.initDataUnsafe?.user) {
+        telegramUserData = telegramWebApp.initDataUnsafe.user;
+        console.log('Using Telegram WebApp user data:', telegramUserData);
+      } else if (telegramUser) {
+        telegramUserData = telegramUser;
+        console.log('Using hook user data:', telegramUserData);
+      }
+      
+      if (!telegramUserData) {
+        throw new Error('No Telegram user data available. Please access this app through Telegram.');
+      }
+      
+      // Authenticate with backend using Telegram data
       const response = await fetch('/api/auth/telegram', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          telegramUser: telegramUser,
+          telegramUser: telegramUserData,
           privyAuthenticated: true
         }),
       });
@@ -93,25 +107,24 @@ export default function Auth() {
       if (response.ok) {
         const userData = await response.json();
         localStorage.setItem('nali_user_id', userData.user.id);
+        queryClient.invalidateQueries({ queryKey: ['/api/users'] });
         
         toast({
-          title: "Welcome!",
-          description: "Successfully authenticated with Telegram.",
+          title: userData.isNewUser ? "Welcome to NALI!" : "Welcome back!",
+          description: userData.isNewUser ? "Account created successfully." : "Successfully logged in.",
         });
         
-        // Route based on whether user is new or returning
-        if (userData.isNewUser) {
-          setLocation('/profile');
-        } else {
-          setLocation('/dashboard');
-        }
+        // Always redirect to dashboard for Telegram users
+        setLocation('/dashboard');
       } else {
-        throw new Error('Failed to authenticate with backend');
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to authenticate with backend');
       }
     } catch (error) {
+      console.error('Telegram auth error:', error);
       toast({
         title: "Authentication failed",
-        description: "Unable to authenticate with Telegram. Please try again.",
+        description: error instanceof Error ? error.message : "Unable to authenticate with Telegram. Please try again.",
         variant: "destructive",
       });
     }

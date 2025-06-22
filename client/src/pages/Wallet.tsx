@@ -203,8 +203,8 @@ export default function Wallet() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    {walletData.recentTransactions.map((tx) => (
-                      <div key={tx.id} className="flex items-center justify-between p-3 rounded-lg border">
+                    {transactions.map((tx: any) => (
+                      <div key={tx.signature} className="flex items-center justify-between p-3 rounded-lg border">
                         <div className="flex items-center gap-3">
                           <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
                             tx.type === 'received' ? 'bg-green-100' : 'bg-red-100'
@@ -217,7 +217,7 @@ export default function Wallet() {
                             <p className="font-medium text-gray-900">
                               {tx.type === 'received' ? 'Received from' : 'Sent to'} {tx.from || tx.to}
                             </p>
-                            <p className="text-sm text-gray-600">{tx.timestamp}</p>
+                            <p className="text-sm text-gray-600">{new Date(tx.timestamp).toLocaleDateString()}</p>
                           </div>
                         </div>
                         <div className="text-right">
@@ -237,6 +237,40 @@ export default function Wallet() {
           </>
         )}
       </div>
+
+      {/* Transaction Modals */}
+      <SendTransaction 
+        isOpen={sendModalOpen} 
+        onClose={() => setSendModalOpen(false)}
+        onSuccess={(signature) => {
+          console.log('Transaction successful:', signature);
+          // Refresh wallet data after successful transaction
+          if (connected && publicKey) {
+            transactionService.getBalance(publicKey).then(balance => {
+              setBalanceData(prev => ({ ...prev, balance, usdValue: balance * 122 }));
+            });
+          }
+        }}
+      />
+      
+      <ReceiveTransaction 
+        isOpen={receiveModalOpen} 
+        onClose={() => setReceiveModalOpen(false)}
+      />
+      
+      <SwapTransaction 
+        isOpen={swapModalOpen} 
+        onClose={() => setSwapModalOpen(false)}
+        onSuccess={(signature) => {
+          console.log('Swap successful:', signature);
+          // Refresh wallet data after successful swap
+          if (connected && publicKey) {
+            transactionService.getBalance(publicKey).then(balance => {
+              setBalanceData(prev => ({ ...prev, balance, usdValue: balance * 122 }));
+            });
+          }
+        }}
+      />
     </div>
   );
 }

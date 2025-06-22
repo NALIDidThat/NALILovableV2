@@ -258,15 +258,7 @@ Your NALI journey continues. Use the commands below or visit the app:
 
 🚀 Ready to tackle your goals today?`;
 
-      const keyboard = {
-        inline_keyboard: [
-          [
-            { text: "📱 Open NALI App", url: process.env.FRONTEND_URL || "https://nali.fun" }
-          ]
-        ]
-      };
-
-      return this.sendMessage(chatId, returningMessage, keyboard);
+      return this.sendMessage(chatId, returningMessage);
     }
 
     const welcomeMessage = `👋 Welcome to NALI, ${from.first_name}!

@@ -136,7 +136,7 @@ export default function SoundSettings() {
                     variant="outline"
                     size="sm"
                     onClick={sound.action}
-                    className="flex items-center space-x-2 h-10 border-gray-200 dark:border-gray-600 hover:border-[#f20789] hover:text-[#f20789] transition-colors"
+                    className="flex items-center space-x-2 h-10 bg-white border-gray-200 hover:border-[#f20789] hover:text-[#f20789] transition-colors"
                   >
                     <Play size={14} />
                     <span className="text-xs">{sound.name}</span>

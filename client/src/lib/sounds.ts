@@ -171,29 +171,44 @@ export class SoundManager {
 
   async playOnboardingProgress() {
     await this.resumeAudioContext();
-    // Mario-style growth sound - gentle, soft, and exciting
-    // Rising melodic progression with harmonic layers
-    const baseFreq = 261.63; // C4
-    const frequencies = [
-      { freq: baseFreq, delay: 0, duration: 0.15, volume: 0.12 },        // C4
-      { freq: baseFreq * 1.25, delay: 120, duration: 0.15, volume: 0.15 }, // E4
-      { freq: baseFreq * 1.5, delay: 240, duration: 0.2, volume: 0.18 },   // G4
-      { freq: baseFreq * 2, delay: 360, duration: 0.25, volume: 0.2 },     // C5
-      { freq: baseFreq * 2.5, delay: 480, duration: 0.3, volume: 0.15 },   // E5
+    // NALI personal growth sound - inspiring, gentle upward progression
+    // Based on achievement and progress motifs
+    const baseFreq = 220; // A3 - warmer, more grounded feeling
+    
+    // Create a motivational ascending chord progression
+    const progression = [
+      // First chord - foundation (Am)
+      { freq: baseFreq, delay: 0, duration: 0.4, volume: 0.08 },      // A3
+      { freq: baseFreq * 1.2, delay: 50, duration: 0.4, volume: 0.06 }, // C4
+      { freq: baseFreq * 1.5, delay: 100, duration: 0.4, volume: 0.05 }, // E4
+      
+      // Second chord - growth (F)
+      { freq: baseFreq * 1.33, delay: 300, duration: 0.4, volume: 0.09 }, // F4
+      { freq: baseFreq * 1.6, delay: 350, duration: 0.4, volume: 0.07 },  // A4
+      { freq: baseFreq * 2, delay: 400, duration: 0.4, volume: 0.06 },    // C5
+      
+      // Final chord - achievement (G)
+      { freq: baseFreq * 1.5, delay: 600, duration: 0.6, volume: 0.1 },   // G4
+      { freq: baseFreq * 1.87, delay: 650, duration: 0.6, volume: 0.08 }, // B4
+      { freq: baseFreq * 2.25, delay: 700, duration: 0.6, volume: 0.07 }, // D5
     ];
 
-    frequencies.forEach(({ freq, delay, duration, volume }) => {
+    progression.forEach(({ freq, delay, duration, volume }) => {
       setTimeout(() => {
         this.createTone(freq, duration, 'sine', volume);
-        // Add subtle harmonic for richness
-        this.createTone(freq * 2, duration * 0.6, 'sine', volume * 0.3);
+        // Add subtle bell-like overtone for warmth
+        this.createTone(freq * 2.5, duration * 0.3, 'triangle', volume * 0.2);
       }, delay);
     });
 
-    // Add a gentle tremolo effect on the final note
+    // Add a gentle sparkle effect for the "progress achieved" feeling
     setTimeout(() => {
-      this.createTone(baseFreq * 3, 0.4, 'triangle', 0.1);
-    }, 600);
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => {
+          this.createTone(baseFreq * 3 + (i * 50), 0.15, 'sine', 0.04);
+        }, i * 80);
+      }
+    }, 900);
   }
 
   // Utility methods

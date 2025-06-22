@@ -6,6 +6,7 @@ import { triggerHapticFeedback } from "@/lib/telegram";
 import { usePrivy } from "@privy-io/react-auth";
 import { useEffect } from "react";
 import { useTelegram } from "@/hooks/use-telegram";
+import { playSound } from "@/lib/sounds";
 
 export default function Welcome() {
   const [, setLocation] = useLocation();
@@ -22,6 +23,7 @@ export default function Welcome() {
 
   const handleTelegramLogin = () => {
     triggerHapticFeedback('selection');
+    playSound.onboardingProgress();
     if (authenticated) {
       logout();
     } else {

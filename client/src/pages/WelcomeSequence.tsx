@@ -86,12 +86,10 @@ export default function WelcomeSequence() {
   const [, setLocation] = useLocation();
 
   const handleNext = () => {
-    playSound.click();
+    playSound.onboardingProgress();
     if (currentStep < welcomeSteps.length - 1) {
-      playSound.pageTransition();
       setCurrentStep(currentStep + 1);
     } else {
-      playSound.success();
       setIsComplete(true);
       setTimeout(() => {
         setLocation('/auth');

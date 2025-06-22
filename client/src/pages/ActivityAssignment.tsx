@@ -245,8 +245,8 @@ export default function ActivityAssignment() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <Card className="hover:shadow-md transition-shadow duration-200 border border-gray-200">
-                  <CardContent className="p-4">
+                <Card className="bg-white hover:shadow-md transition-shadow duration-200 border border-gray-200">
+                  <CardContent className="p-4 bg-white">
                     {/* Header with type and difficulty */}
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center space-x-2">

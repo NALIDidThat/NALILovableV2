@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { useLocation } from "wouter";
 import { Home, Zap, MapPin, Trophy, User, Sparkles, Bot } from "lucide-react";
 import { triggerHapticFeedback } from "@/lib/telegram";
+import { playSound } from "@/lib/sounds";
 
 interface NavItem {
   path: string;
@@ -22,6 +23,7 @@ export default function BottomNavigation() {
 
   const handleNavigation = (path: string) => {
     triggerHapticFeedback('light');
+    playSound.click();
     setLocation(path);
   };
 

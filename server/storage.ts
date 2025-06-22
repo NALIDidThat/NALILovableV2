@@ -12,6 +12,7 @@ import {
   userAchievements,
   challengeRecommendations,
   userPreferences,
+  activityHistory,
   type User,
   type InsertUser,
   type UpsertUser,
@@ -39,6 +40,8 @@ import {
   type InsertChallengeRecommendation,
   type UserPreference,
   type InsertUserPreference,
+  type ActivityHistory,
+  type InsertActivityHistory,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, or, notInArray, desc } from "drizzle-orm";
@@ -112,6 +115,10 @@ export interface IStorage {
   // Personalization and insights
   generatePersonalizedInsights(userId: string): Promise<any>;
   generatePersonalizedMilestones(userActivityId: number, focusArea: string, user: User): Promise<Milestone[]>;
+
+  // Activity history tracking
+  logActivityAction(userId: string, actionType: string, actionDescription: string, activityId?: number, userActivityId?: number, metadata?: any): Promise<ActivityHistory>;
+  getActivityHistory(userId: string, limit?: number): Promise<ActivityHistory[]>;
 
   // Legacy challenge operations
   getChallenge(id: number): Promise<Challenge | undefined>;
@@ -248,6 +255,25 @@ export class DatabaseStorage implements IStorage {
       .insert(userActivity)
       .values(userActivityData)
       .returning();
+    
+    // Log the activity start action for comprehensive tracking
+    const activity = await this.getActivity(userActivityData.activityId);
+    if (activity) {
+      await this.logActivityAction(
+        userActivityData.userId,
+        'activity_started',
+        `Started activity: ${activity.title}`,
+        activity.id,
+        userActivityRecord.id,
+        {
+          activityTitle: activity.title,
+          activityFocusArea: activity.focusArea,
+          estimatedDuration: activity.estimatedDuration,
+          totalMilestones: activity.totalMilestones
+        }
+      );
+    }
+    
     return userActivityRecord;
   }
 
@@ -1841,6 +1867,37 @@ export class DatabaseStorage implements IStorage {
     }
 
     return steps;
+  }
+
+  // Activity history tracking implementation
+  async logActivityAction(
+    userId: string, 
+    actionType: string, 
+    actionDescription: string, 
+    activityId?: number, 
+    userActivityId?: number, 
+    metadata?: any
+  ): Promise<ActivityHistory> {
+    const historyData: InsertActivityHistory = {
+      userId,
+      activityId: activityId || null,
+      userActivityId: userActivityId || null,
+      actionType: actionType as any,
+      actionDescription,
+      metadata: metadata || null,
+    };
+
+    const [history] = await db.insert(activityHistory).values(historyData).returning();
+    return history;
+  }
+
+  async getActivityHistory(userId: string, limit: number = 50): Promise<ActivityHistory[]> {
+    return await db
+      .select()
+      .from(activityHistory)
+      .where(eq(activityHistory.userId, userId))
+      .orderBy(desc(activityHistory.timestamp))
+      .limit(limit);
   }
 }
 

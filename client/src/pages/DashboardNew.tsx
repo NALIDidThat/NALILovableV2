@@ -81,14 +81,13 @@ export default function DashboardNew() {
     enabled: !!userId
   });
 
-  // Get accountability partners
-  const { data: partnersData, isLoading: partnersLoading } = useQuery({
-    queryKey: [`/api/partners/${userId}`],
+  // Get user's partnership
+  const { data: partnershipData, isLoading: partnershipLoading } = useQuery({
+    queryKey: [`/api/partnerships/${userId}`],
     enabled: !!userId
   });
 
   const goals = (goalsData as Goal[]) || [];
-  const partners = (partnersData as Partner[]) || [];
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -102,9 +101,14 @@ export default function DashboardNew() {
     setLocation(`/task-details/${goalId}`);
   };
 
-  const handlePartnerClick = (partnerId: number) => {
+  const handlePartnerClick = () => {
     triggerHapticFeedback('light');
-    setLocation(`/partner-profile`);
+    setLocation('/partner-profile');
+  };
+
+  const handleInvitePartner = () => {
+    triggerHapticFeedback('light');
+    setLocation('/invite-partner');
   };
 
   const handleSearchFocus = () => {
@@ -123,15 +127,15 @@ export default function DashboardNew() {
     );
   }
 
-  const user = (userData as any)?.user || (userData as UserData) || {};
+  const currentUser = (userData as any)?.user || (userData as UserData) || {};
   // Prioritize nickname if set, then Telegram name, then stored name
-  const displayName = user?.nickname || 
+  const displayName = currentUser?.nickname || 
                      (telegramUser?.first_name ? `${telegramUser.first_name} ${telegramUser.last_name || ''}`.trim() : '') ||
-                     user?.fullName || 
-                     user?.firstName || 
+                     currentUser?.fullName || 
+                     currentUser?.firstName || 
                      'User';
   // Always use Telegram avatar if available, fallback to stored avatar
-  const userAvatar = telegramUser?.photo_url || user?.profileImageUrl;
+  const userAvatar = telegramUser?.photo_url || currentUser?.profileImageUrl;
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">

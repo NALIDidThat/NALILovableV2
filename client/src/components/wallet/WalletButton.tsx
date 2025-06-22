@@ -33,8 +33,45 @@ export function WalletButton({ variant = 'default', size = 'default', className 
     return `${address.slice(0, 4)}...${address.slice(-4)}`;
   };
 
+  const isTelegramMiniApp = () => {
+    return typeof window !== 'undefined' && window.Telegram?.WebApp;
+  };
+
+  const openMobileWallet = (walletName: string) => {
+    const walletUrls: Record<string, string> = {
+      phantom: 'https://phantom.app/ul/browse/https%3A//nali.fun?ref=https%3A//nali.fun',
+      backpack: 'https://backpack.app'
+    };
+    
+    const url = walletUrls[walletName.toLowerCase()] || walletUrls.phantom;
+    
+    if (isTelegramMiniApp() && window.Telegram?.WebApp) {
+      // Use Telegram's API to open external link
+      try {
+        (window.Telegram.WebApp as any).openLink(url);
+      } catch (error) {
+        // Fallback to regular window.open
+        window.open(url, '_blank');
+      }
+    } else {
+      window.open(url, '_blank');
+    }
+  };
+
   const handleWalletSelect = async (walletName: string) => {
     try {
+      if (isTelegramMiniApp()) {
+        // In Telegram mini-app, open mobile wallet
+        openMobileWallet(walletName);
+        toast({
+          title: "Opening Wallet App",
+          description: `Redirecting to ${walletName} mobile app...`,
+        });
+        setIsModalOpen(false);
+        return;
+      }
+      
+      // Standard browser wallet connection
       await connect(walletName);
       setIsModalOpen(false);
       toast({
@@ -43,11 +80,22 @@ export function WalletButton({ variant = 'default', size = 'default', className 
       });
     } catch (error) {
       console.error('Connection failed:', error);
-      toast({
-        title: "Connection Failed",
-        description: error instanceof Error ? error.message : "Failed to connect wallet",
-        variant: "destructive",
-      });
+      
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      
+      if (errorMessage?.includes('not installed') || errorMessage?.includes('extension')) {
+        openMobileWallet(walletName);
+        toast({
+          title: "Extension Not Found",
+          description: `Opening ${walletName} mobile app instead...`,
+        });
+      } else {
+        toast({
+          title: "Connection Failed",
+          description: errorMessage || "Failed to connect wallet",
+          variant: "destructive",
+        });
+      }
     }
   };
 
@@ -135,7 +183,12 @@ export function WalletButton({ variant = 'default', size = 'default', className 
       <DialogContent className="sm:max-w-md bg-white border-0 shadow-xl">
         <DialogHeader className="text-center pb-4">
           <DialogTitle className="text-xl font-bold text-gray-900">Connect Your Wallet</DialogTitle>
-          <p className="text-sm text-gray-600 mt-2">Choose your preferred Solana wallet to get started</p>
+          <p className="text-sm text-gray-600 mt-2">
+            {isTelegramMiniApp() 
+              ? "Tap a wallet to open the mobile app and connect"
+              : "Choose your preferred Solana wallet to get started"
+            }
+          </p>
         </DialogHeader>
         <div className="space-y-3">
           {wallets.map((walletAdapter) => {
@@ -208,8 +261,15 @@ export function WalletButton({ variant = 'default', size = 'default', className 
               <AlertCircle className="w-4 h-4 text-white" />
             </div>
             <div className="text-sm">
-              <p className="font-semibold text-gray-900 mb-1">New to Solana wallets?</p>
-              <p className="text-gray-700 leading-relaxed">Choose any wallet above to get started with NALI. All options are secure and easy to use.</p>
+              <p className="font-semibold text-gray-900 mb-1">
+                {isTelegramMiniApp() ? "Mobile Wallet Connection" : "New to Solana wallets?"}
+              </p>
+              <p className="text-gray-700 leading-relaxed">
+                {isTelegramMiniApp() 
+                  ? "Tapping a wallet will open the mobile app. Download Phantom or Backpack from your app store if you don't have them installed."
+                  : "Choose any wallet above to get started with NALI. All options are secure and easy to use."
+                }
+              </p>
             </div>
           </div>
         </div>

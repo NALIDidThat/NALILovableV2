@@ -198,8 +198,8 @@ export default function Auth() {
                   className="space-y-6"
                 >
                   <div className="text-center space-y-3">
-                    <h2 className="text-xl sm:text-2xl font-semibold text-gray-900">Choose Sign In Method</h2>
-                    <p className="text-gray-600 text-sm sm:text-base leading-relaxed">Select how you'd like to access your account</p>
+                    <h2 className="text-xl sm:text-2xl font-semibold text-gray-900">Welcome to NALI</h2>
+                    <p className="text-gray-600 text-sm sm:text-base leading-relaxed">Sign up for a new account or sign in to continue</p>
                   </div>
 
                   {/* Telegram/Privy Authentication */}
@@ -221,14 +221,23 @@ export default function Auth() {
                     </div>
                   </div>
 
-                  {/* Manual Entry */}
+                  {/* Sign Up Button */}
                   <Button
                     onClick={() => setAuthMode('credentials')}
-                    variant="outline"
-                    className="w-full h-14 sm:h-16 border-2 border-gray-300 hover:bg-gray-50 rounded-xl font-medium bg-[#000000] text-[#ffffff] text-base sm:text-lg transition-all duration-300 shadow-lg hover:shadow-xl"
+                    className="w-full h-14 sm:h-16 bg-gradient-to-r from-[#f20789] to-purple-500 hover:from-[#d1066f] hover:to-purple-600 text-white rounded-xl font-medium text-base sm:text-lg transition-all duration-300 shadow-lg hover:shadow-xl"
                   >
                     <User className="w-5 h-5 sm:w-6 sm:h-6 mr-3" />
-                    Sign in with Email/Phone
+                    Sign Up
+                  </Button>
+
+                  {/* Sign In Link */}
+                  <Button
+                    onClick={() => setAuthMode('password')}
+                    variant="outline"
+                    className="w-full h-14 sm:h-16 border-2 border-gray-300 hover:bg-gray-50 rounded-xl font-medium bg-white text-gray-700 text-base sm:text-lg transition-all duration-300 shadow-lg hover:shadow-xl"
+                  >
+                    <User className="w-5 h-5 sm:w-6 sm:h-6 mr-3" />
+                    Sign In with Email/Phone
                   </Button>
                 </motion.div>
               )}

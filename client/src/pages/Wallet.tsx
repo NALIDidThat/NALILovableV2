@@ -93,26 +93,26 @@ export default function Wallet() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
             >
-              <Card className="bg-gradient-to-br from-purple-500 to-pink-500 text-white border-0">
+              <Card className="bg-white border border-gray-200 shadow-sm">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
-                        <WalletIcon className="w-5 h-5" />
+                      <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                        <WalletIcon className="w-5 h-5 text-white" />
                       </div>
                       <div>
-                        <p className="text-white/80 text-sm">Total Balance</p>
-                        <p className="text-xs text-white/60">{publicKey && `${publicKey.slice(0, 4)}...${publicKey.slice(-4)}`}</p>
+                        <p className="text-gray-600 text-sm">Total Balance</p>
+                        <p className="text-xs text-gray-400">{publicKey && `${publicKey.slice(0, 4)}...${publicKey.slice(-4)}`}</p>
                       </div>
                     </div>
-                    <WalletButton variant="ghost" className="text-white border-white/30 hover:bg-white/20" />
+                    <WalletButton variant="ghost" className="text-gray-700 border-gray-300 hover:bg-gray-50" />
                   </div>
                   
                   <div className="space-y-2">
-                    <div className="text-3xl font-bold">
+                    <div className="text-3xl font-bold text-gray-900">
                       {connected ? `${balanceData.balance.toFixed(4)} SOL` : '-- SOL'}
                     </div>
-                    <div className="text-white/80 text-sm">
+                    <div className="text-gray-600 text-sm">
                       {connected 
                         ? `$${balanceData.usdValue.toFixed(2)} USD` 
                         : 'Connect wallet to view balance'
@@ -130,7 +130,7 @@ export default function Wallet() {
               transition={{ delay: 0.1 }}
             >
               <div className="grid grid-cols-3 gap-4">
-                <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSendModalOpen(true)}>
+                <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSendModalOpen(true)}>
                   <CardContent className="p-4 text-center">
                     <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
                       <Send className="w-6 h-6 text-green-600" />
@@ -139,7 +139,7 @@ export default function Wallet() {
                   </CardContent>
                 </Card>
                 
-                <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => setReceiveModalOpen(true)}>
+                <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => setReceiveModalOpen(true)}>
                   <CardContent className="p-4 text-center">
                     <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
                       <QrCode className="w-6 h-6 text-blue-600" />
@@ -148,7 +148,7 @@ export default function Wallet() {
                   </CardContent>
                 </Card>
                 
-                <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSwapModalOpen(true)}>
+                <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSwapModalOpen(true)}>
                   <CardContent className="p-4 text-center">
                     <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
                       <TrendingUp className="w-6 h-6 text-purple-600" />
@@ -165,7 +165,7 @@ export default function Wallet() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
             >
-              <Card>
+              <Card className="bg-white border border-gray-200 shadow-sm">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <div className="w-8 h-8 bg-gradient-to-br from-pink-500 to-purple-500 rounded-full flex items-center justify-center">
@@ -198,7 +198,7 @@ export default function Wallet() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
-              <Card>
+              <Card className="bg-white border border-gray-200 shadow-sm">
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle className="flex items-center gap-2">
@@ -211,7 +211,7 @@ export default function Wallet() {
                 <CardContent>
                   <div className="space-y-3">
                     {transactions.map((tx: any) => (
-                      <div key={tx.signature} className="flex items-center justify-between p-3 rounded-lg border">
+                      <div key={tx.signature} className="flex items-center justify-between p-3 rounded-lg border bg-white">
                         <div className="flex items-center gap-3">
                           <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
                             tx.type === 'received' ? 'bg-green-100' : 'bg-red-100'

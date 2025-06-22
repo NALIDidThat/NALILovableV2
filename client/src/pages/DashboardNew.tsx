@@ -27,6 +27,9 @@ import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useTelegram } from '@/hooks/use-telegram';
 import ChallengeRecommendations from '@/components/ChallengeRecommendations';
 import DailyCheckIn from '@/components/DailyCheckIn';
+import StreakTracker from '@/components/StreakTracker';
+import AchievementBadge, { Achievement } from '@/components/AchievementBadge';
+import AchievementUnlockModal from '@/components/AchievementUnlockModal';
 
 interface UserData {
   id: string;
@@ -65,6 +68,8 @@ export default function DashboardNew() {
   const [, setLocation] = useLocation();
   const { user: telegramUser } = useTelegram();
   const [greeting, setGreeting] = useState('');
+  const [newAchievement, setNewAchievement] = useState<Achievement | null>(null);
+  const [showAchievementModal, setShowAchievementModal] = useState(false);
 
   const userId = localStorage.getItem('nali_user_id');
 
@@ -89,12 +94,88 @@ export default function DashboardNew() {
 
   const goals = (goalsData as Goal[]) || [];
 
+  // Mock streak data - in real app this would come from API
+  const streakData = {
+    currentStreak: userData?.currentStreak || 5,
+    longestStreak: 14,
+    lastCheckIn: '2025-06-21',
+    todayComplete: true,
+    streakStartDate: '2025-06-17',
+    weeklyStreaks: [true, true, false, true, true, true, false]
+  };
+
+  // Mock achievement data - in real app this would come from API
+  const mockAchievements: Achievement[] = [
+    {
+      id: '1',
+      name: 'First Steps',
+      description: 'Complete your first daily activity',
+      icon: 'target',
+      category: 'milestone',
+      rarity: 'common',
+      xpReward: 50,
+      unlocked: true,
+      unlockedAt: '2025-06-20',
+      requirements: ['Complete any daily activity']
+    },
+    {
+      id: '2',
+      name: 'Streak Starter',
+      description: 'Maintain a 3-day activity streak',
+      icon: 'flame',
+      category: 'streak',
+      rarity: 'rare',
+      xpReward: 100,
+      unlocked: true,
+      unlockedAt: '2025-06-21',
+      requirements: ['Complete activities for 3 consecutive days']
+    },
+    {
+      id: '3',
+      name: 'Weekly Warrior',
+      description: 'Complete activities for 7 consecutive days',
+      icon: 'crown',
+      category: 'streak',
+      rarity: 'epic',
+      xpReward: 250,
+      unlocked: false,
+      progress: 5,
+      maxProgress: 7,
+      requirements: ['Complete activities for 7 consecutive days']
+    },
+    {
+      id: '4',
+      name: 'Social Butterfly',
+      description: 'Connect with your first accountability partner',
+      icon: 'users',
+      category: 'social',
+      rarity: 'rare',
+      xpReward: 150,
+      unlocked: false,
+      requirements: ['Find and connect with an accountability partner']
+    }
+  ];
+
+  const recentAchievements = mockAchievements.filter(a => a.unlocked).slice(0, 3);
+
   useEffect(() => {
     const hour = new Date().getHours();
     if (hour < 12) setGreeting('Good morning!');
     else if (hour < 18) setGreeting('Good afternoon!');
     else setGreeting('Good evening!');
   }, []);
+
+  const handleAchievementClick = (achievement: Achievement) => {
+    if (achievement.unlocked) {
+      setNewAchievement(achievement);
+      setShowAchievementModal(true);
+    }
+  };
+
+  const handleStreakUpdate = (newStreak: number) => {
+    // In real app, this would update the streak via API
+    console.log('Streak updated:', newStreak);
+  };
 
   const handleGoalClick = (goalId: number) => {
     triggerHapticFeedback('light');

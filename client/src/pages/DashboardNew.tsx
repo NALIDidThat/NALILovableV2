@@ -96,12 +96,12 @@ export default function DashboardNew() {
 
   // Mock streak data - in real app this would come from API
   const streakData = {
-    currentStreak: userData?.currentStreak || 5,
+    currentStreak: (userData as any)?.currentStreak || 5,
     longestStreak: 14,
     lastCheckIn: '2025-06-21',
     todayComplete: true,
     streakStartDate: '2025-06-17',
-    weeklyStreaks: [true, true, false, true, true, true, false]
+    weeklyStreaks: [1, 1, 0, 1, 1, 1, 0]
   };
 
   // Mock achievement data - in real app this would come from API
@@ -356,6 +356,60 @@ export default function DashboardNew() {
           }} 
         />
 
+        {/* Streak Tracking Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4, duration: 0.5 }}
+        >
+          <StreakTracker
+            userId={userId || ''}
+            streakData={streakData}
+            onStreakUpdate={handleStreakUpdate}
+          />
+        </motion.div>
+
+        {/* Recent Achievements Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5, duration: 0.5 }}
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-gray-900">Recent Achievements</h3>
+            <Button variant="ghost" size="sm" onClick={() => setLocation('/achievements')}>
+              View All
+            </Button>
+          </div>
+
+          {recentAchievements.length > 0 ? (
+            <div className="grid grid-cols-3 gap-3">
+              {recentAchievements.map((achievement) => (
+                <AchievementBadge
+                  key={achievement.id}
+                  achievement={achievement}
+                  size="medium"
+                  onClick={() => handleAchievementClick(achievement)}
+                />
+              ))}
+            </div>
+          ) : (
+            <Card className="border-2 border-dashed border-gray-300">
+              <CardContent className="p-6 text-center">
+                <Award className="mx-auto mb-4 text-gray-400" size={48} />
+                <h4 className="font-semibold text-gray-900 mb-2">No Achievements Yet</h4>
+                <p className="text-gray-600 text-sm mb-4">Complete activities to unlock your first achievement</p>
+                <Button 
+                  onClick={() => setLocation('/activity-assignment')}
+                  className="bg-nali-primary hover:bg-nali-primary/90"
+                >
+                  Start Activities
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+        </motion.div>
+
         {/* Accountability Partners Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -484,6 +538,16 @@ export default function DashboardNew() {
           <ChallengeRecommendations />
         </motion.div>
       </div>
+
+      {/* Achievement Unlock Modal */}
+      <AchievementUnlockModal
+        achievement={newAchievement}
+        isOpen={showAchievementModal}
+        onClose={() => {
+          setShowAchievementModal(false);
+          setNewAchievement(null);
+        }}
+      />
     </div>
   );
 }

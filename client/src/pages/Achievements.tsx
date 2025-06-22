@@ -1,282 +1,356 @@
-import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Trophy, Star, Gift, CheckCircle } from "lucide-react";
-import { motion } from "framer-motion";
-import PageHeader from "@/components/PageHeader";
-import { triggerHapticFeedback } from "@/lib/telegram";
-import { useTelegram } from "@/hooks/use-telegram";
-
-interface Achievement {
-  id: number;
-  name: string;
-  description: string;
-  icon: string;
-  xpReward: number;
-  category: string;
-  isActive: boolean;
-  createdAt: string;
-}
-
-interface UserAchievement {
-  id: number;
-  userId: string;
-  achievementId: number;
-  earnedAt: string;
-  claimed: boolean;
-  claimedAt?: string;
-  achievement?: Achievement;
-}
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { useLocation } from 'wouter';
+import { 
+  ArrowLeft, 
+  Trophy, 
+  Crown, 
+  Star, 
+  Zap,
+  Filter,
+  Search
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import AchievementBadge, { Achievement, AchievementGallery } from '@/components/AchievementBadge';
+import AchievementUnlockModal from '@/components/AchievementUnlockModal';
 
 export default function Achievements() {
-  const { user: telegramUser } = useTelegram();
-  const queryClient = useQueryClient();
-  const [claimingId, setClaimingId] = useState<number | null>(null);
+  const [, setLocation] = useLocation();
+  const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
-  // Get all achievements
-  const { data: allAchievements, isLoading: loadingAll } = useQuery({
-    queryKey: ['/api/achievements'],
-    queryFn: () => fetch('/api/achievements').then(res => res.json()).then(data => data.achievements),
-  });
-
-  // Get user's unclaimed achievements
-  const { data: unclaimedAchievements, isLoading: loadingUnclaimed } = useQuery({
-    queryKey: ['/api/users', telegramUser?.id, 'achievements', 'unclaimed'],
-    queryFn: () => fetch(`/api/users/${telegramUser?.id}/achievements/unclaimed`).then(res => res.json()).then(data => data.unclaimedAchievements),
-    enabled: !!telegramUser?.id,
-  });
-
-  // Get user's all achievements
-  const { data: userAchievements, isLoading: loadingUser } = useQuery({
-    queryKey: ['/api/users', telegramUser?.id, 'achievements'],
-    queryFn: () => fetch(`/api/users/${telegramUser?.id}/achievements`).then(res => res.json()).then(data => data.userAchievements),
-    enabled: !!telegramUser?.id,
-  });
-
-  // Claim achievement mutation
-  const claimMutation = useMutation({
-    mutationFn: async (userAchievementId: number) => {
-      return apiRequest(`/api/achievements/${userAchievementId}/claim`, 'POST');
+  // Mock achievement data - in real app this would come from API
+  const allAchievements: Achievement[] = [
+    // Milestone Achievements
+    {
+      id: '1',
+      name: 'First Steps',
+      description: 'Complete your first daily activity',
+      icon: 'target',
+      category: 'milestone',
+      rarity: 'common',
+      xpReward: 50,
+      unlocked: true,
+      unlockedAt: '2025-06-20',
+      requirements: ['Complete any daily activity']
     },
-    onSuccess: () => {
-      triggerHapticFeedback('medium');
-      // Invalidate relevant queries
-      queryClient.invalidateQueries({ queryKey: ['/api/users', telegramUser?.id, 'achievements'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/users', telegramUser?.id, 'achievements', 'unclaimed'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] }); // Refresh user data for updated XP
-      setClaimingId(null);
+    {
+      id: '2',
+      name: 'Goal Setter',
+      description: 'Create your first personal goal',
+      icon: 'target',
+      category: 'milestone',
+      rarity: 'common',
+      xpReward: 75,
+      unlocked: true,
+      unlockedAt: '2025-06-19',
+      requirements: ['Create a personal development goal']
     },
-    onError: (error) => {
-      console.error('Failed to claim achievement:', error);
-      setClaimingId(null);
+    {
+      id: '3',
+      name: 'Milestone Master',
+      description: 'Complete 10 milestones across all goals',
+      icon: 'trophy',
+      category: 'milestone',
+      rarity: 'rare',
+      xpReward: 200,
+      unlocked: false,
+      progress: 6,
+      maxProgress: 10,
+      requirements: ['Complete 10 milestones in total']
     },
+    {
+      id: '4',
+      name: 'Goal Crusher',
+      description: 'Complete 5 different goals',
+      icon: 'crown',
+      category: 'milestone',
+      rarity: 'epic',
+      xpReward: 500,
+      unlocked: false,
+      progress: 1,
+      maxProgress: 5,
+      requirements: ['Complete 5 different personal goals']
+    },
+    
+    // Streak Achievements
+    {
+      id: '5',
+      name: 'Streak Starter',
+      description: 'Maintain a 3-day activity streak',
+      icon: 'flame',
+      category: 'streak',
+      rarity: 'rare',
+      xpReward: 100,
+      unlocked: true,
+      unlockedAt: '2025-06-21',
+      requirements: ['Complete activities for 3 consecutive days']
+    },
+    {
+      id: '6',
+      name: 'Weekly Warrior',
+      description: 'Complete activities for 7 consecutive days',
+      icon: 'flame',
+      category: 'streak',
+      rarity: 'epic',
+      xpReward: 250,
+      unlocked: false,
+      progress: 5,
+      maxProgress: 7,
+      requirements: ['Complete activities for 7 consecutive days']
+    },
+    {
+      id: '7',
+      name: 'Monthly Master',
+      description: 'Maintain a 30-day streak',
+      icon: 'crown',
+      category: 'streak',
+      rarity: 'legendary',
+      xpReward: 1000,
+      unlocked: false,
+      progress: 5,
+      maxProgress: 30,
+      requirements: ['Complete activities for 30 consecutive days']
+    },
+    
+    // Social Achievements
+    {
+      id: '8',
+      name: 'Social Butterfly',
+      description: 'Connect with your first accountability partner',
+      icon: 'users',
+      category: 'social',
+      rarity: 'rare',
+      xpReward: 150,
+      unlocked: false,
+      requirements: ['Find and connect with an accountability partner']
+    },
+    {
+      id: '9',
+      name: 'Team Player',
+      description: 'Complete 5 shared goals with partners',
+      icon: 'users',
+      category: 'social',
+      rarity: 'epic',
+      xpReward: 300,
+      unlocked: false,
+      progress: 0,
+      maxProgress: 5,
+      requirements: ['Complete 5 goals together with accountability partners']
+    },
+    
+    // Mastery Achievements
+    {
+      id: '10',
+      name: 'Knowledge Seeker',
+      description: 'Complete 25 learning activities',
+      icon: 'book',
+      category: 'mastery',
+      rarity: 'rare',
+      xpReward: 200,
+      unlocked: false,
+      progress: 12,
+      maxProgress: 25,
+      requirements: ['Complete 25 learning-focused activities']
+    },
+    {
+      id: '11',
+      name: 'Skill Master',
+      description: 'Master 3 different skill categories',
+      icon: 'star',
+      category: 'mastery',
+      rarity: 'epic',
+      xpReward: 400,
+      unlocked: false,
+      progress: 1,
+      maxProgress: 3,
+      requirements: ['Achieve mastery level in 3 skill categories']
+    },
+    
+    // Special Achievements
+    {
+      id: '12',
+      name: 'Early Adopter',
+      description: 'Join NALI during beta launch',
+      icon: 'sparkles',
+      category: 'special',
+      rarity: 'legendary',
+      xpReward: 500,
+      unlocked: true,
+      unlockedAt: '2025-06-15',
+      requirements: ['Register during NALI beta period']
+    },
+    {
+      id: '13',
+      name: 'Perfect Week',
+      description: 'Complete all daily activities for a full week',
+      icon: 'gem',
+      category: 'special',
+      rarity: 'epic',
+      xpReward: 350,
+      unlocked: false,
+      progress: 5,
+      maxProgress: 7,
+      requirements: ['Complete 100% of activities for 7 consecutive days']
+    }
+  ];
+
+  const filteredAchievements = allAchievements.filter(achievement => {
+    const matchesSearch = achievement.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         achievement.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = selectedCategory === 'all' || achievement.category === selectedCategory;
+    return matchesSearch && matchesCategory;
   });
 
-  const handleClaimAchievement = (userAchievementId: number) => {
-    setClaimingId(userAchievementId);
-    triggerHapticFeedback('light');
-    claimMutation.mutate(userAchievementId);
-  };
+  const unlockedCount = allAchievements.filter(a => a.unlocked).length;
+  const totalXP = allAchievements.filter(a => a.unlocked).reduce((sum, a) => sum + a.xpReward, 0);
 
-  // Create a map of user achievements for easy lookup
-  const userAchievementMap = new Map();
-  userAchievements?.forEach((ua: UserAchievement) => {
-    userAchievementMap.set(ua.achievementId, ua);
-  });
-
-  // Get achievement with user achievement data
-  const getAchievementWithUserData = (achievement: Achievement) => {
-    const userAchievement = userAchievementMap.get(achievement.id);
-    return {
-      ...achievement,
-      userAchievement,
-      isEarned: !!userAchievement,
-      isClaimed: userAchievement?.claimed || false,
-    };
+  const handleAchievementClick = (achievement: Achievement) => {
+    if (achievement.unlocked) {
+      setSelectedAchievement(achievement);
+      setShowModal(true);
+    }
   };
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
-      case 'onboarding': return <Star className="w-5 h-5" />;
-      case 'milestone': return <Trophy className="w-5 h-5" />;
-      case 'social': return <Gift className="w-5 h-5" />;
-      case 'streak': return <CheckCircle className="w-5 h-5" />;
-      default: return <Trophy className="w-5 h-5" />;
+      case 'milestone': return Trophy;
+      case 'streak': return Zap;
+      case 'social': return Star;
+      case 'mastery': return Crown;
+      case 'special': return Star;
+      default: return Trophy;
     }
   };
-
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'onboarding': return 'bg-blue-500/10 text-blue-600 border-blue-500/20';
-      case 'milestone': return 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20';
-      case 'social': return 'bg-green-500/10 text-green-600 border-green-500/20';
-      case 'streak': return 'bg-purple-500/10 text-purple-600 border-purple-500/20';
-      default: return 'bg-gray-500/10 text-gray-600 border-gray-500/20';
-    }
-  };
-
-  if (loadingAll || loadingUnclaimed || loadingUser) {
-    return (
-      <div className="p-6">
-        <PageHeader title="Achievements" showBack />
-        <div className="space-y-4 mt-6">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-white dark:bg-gray-800 rounded-lg p-4 animate-pulse">
-              <div className="flex items-center space-x-4">
-                <div className="w-12 h-12 bg-gray-300 dark:bg-gray-600 rounded-full"></div>
-                <div className="flex-1 space-y-2">
-                  <div className="h-4 bg-gray-300 dark:bg-gray-600 rounded w-3/4"></div>
-                  <div className="h-3 bg-gray-300 dark:bg-gray-600 rounded w-1/2"></div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  const achievementsWithUserData = allAchievements?.map(getAchievementWithUserData) || [];
-  const unclaimedCount = unclaimedAchievements?.length || 0;
-  const earnedCount = achievementsWithUserData.filter((a: any) => a.isEarned).length;
-  const totalCount = achievementsWithUserData.length;
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-      <PageHeader title="Achievements" showBack />
-      
-      {/* Stats Section */}
-      <div className="grid grid-cols-3 gap-4 mt-6 mb-6">
-        <Card className="bg-white">
-          <CardContent className="p-4 text-center bg-white">
-            <div className="text-2xl font-bold text-blue-600">{earnedCount}</div>
-            <div className="text-sm text-gray-600">Earned</div>
-          </CardContent>
-        </Card>
-        <Card className="bg-white">
-          <CardContent className="p-4 text-center bg-white">
-            <div className="text-2xl font-bold text-green-600">{unclaimedCount}</div>
-            <div className="text-sm text-gray-600">Unclaimed</div>
-          </CardContent>
-        </Card>
-        <Card className="bg-white">
-          <CardContent className="p-4 text-center bg-white">
-            <div className="text-2xl font-bold text-purple-600">{totalCount}</div>
-            <div className="text-sm text-gray-600">Total</div>
-          </CardContent>
-        </Card>
-      </div>
+    <div className="min-h-screen bg-gray-50 pb-20">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="bg-white px-6 pt-12 pb-6"
+      >
+        <div className="flex items-center mb-6">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={() => setLocation('/dashboard')}
+            className="mr-3 p-2"
+          >
+            <ArrowLeft size={20} />
+          </Button>
+          <h1 className="text-2xl font-bold text-gray-900">Achievements</h1>
+        </div>
 
-      {/* Unclaimed Achievements Section */}
-      {unclaimedCount > 0 && (
-        <div className="mb-8">
-          <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
-            <Gift className="w-6 h-6 mr-2 text-yellow-500" />
-            Ready to Claim ({unclaimedCount})
-          </h2>
-          <div className="space-y-3">
-            {unclaimedAchievements?.map((userAchievement: UserAchievement) => {
-              const achievement = allAchievements?.find((a: Achievement) => a.id === userAchievement.achievementId);
-              if (!achievement) return null;
+        {/* Stats Overview */}
+        <div className="grid grid-cols-3 gap-4 mb-6">
+          <Card className="text-center">
+            <CardContent className="p-4">
+              <Trophy className="w-8 h-8 text-nali-primary mx-auto mb-2" />
+              <p className="text-2xl font-bold text-gray-900">{unlockedCount}</p>
+              <p className="text-sm text-gray-600">Unlocked</p>
+            </CardContent>
+          </Card>
+          
+          <Card className="text-center">
+            <CardContent className="p-4">
+              <Zap className="w-8 h-8 text-yellow-500 mx-auto mb-2" />
+              <p className="text-2xl font-bold text-gray-900">{totalXP}</p>
+              <p className="text-sm text-gray-600">Total XP</p>
+            </CardContent>
+          </Card>
+          
+          <Card className="text-center">
+            <CardContent className="p-4">
+              <Star className="w-8 h-8 text-purple-500 mx-auto mb-2" />
+              <p className="text-2xl font-bold text-gray-900">
+                {Math.round((unlockedCount / allAchievements.length) * 100)}%
+              </p>
+              <p className="text-sm text-gray-600">Complete</p>
+            </CardContent>
+          </Card>
+        </div>
 
-              return (
-                <motion.div
-                  key={userAchievement.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-200 rounded-lg p-4"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-4">
-                      <div className="text-3xl">{achievement.icon}</div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900">{achievement.name}</h3>
-                        <p className="text-sm text-gray-600 mb-2">{achievement.description}</p>
-                        <div className="flex items-center space-x-2">
-                          <Badge className={getCategoryColor(achievement.category)}>
-                            {getCategoryIcon(achievement.category)}
-                            <span className="ml-1 capitalize">{achievement.category}</span>
-                          </Badge>
-                          <Badge variant="outline" className="text-green-600 border-green-500/20">
-                            +{achievement.xpReward} XP
-                          </Badge>
-                        </div>
-                      </div>
-                    </div>
-                    <Button 
-                      onClick={() => handleClaimAchievement(userAchievement.id)}
-                      disabled={claimingId === userAchievement.id}
-                      className="bg-yellow-500 hover:bg-yellow-600 text-white"
-                    >
-                      {claimingId === userAchievement.id ? 'Claiming...' : 'Claim'}
-                    </Button>
-                  </div>
-                </motion.div>
-              );
-            })}
+        {/* Search and Filter */}
+        <div className="space-y-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+            <Input
+              placeholder="Search achievements..."
+              className="pl-10"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
           </div>
         </div>
-      )}
+      </motion.div>
 
-      {/* All Achievements Section */}
-      <div>
-        <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
-          <Trophy className="w-6 h-6 mr-2 text-blue-500" />
-          All Achievements
-        </h2>
-        <div className="grid gap-4">
-          {achievementsWithUserData.map((achievement: any) => (
+      {/* Content */}
+      <div className="px-6">
+        <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="w-full">
+          <TabsList className="grid w-full grid-cols-3 mb-6">
+            <TabsTrigger value="all">All</TabsTrigger>
+            <TabsTrigger value="milestone">Milestones</TabsTrigger>
+            <TabsTrigger value="streak">Streaks</TabsTrigger>
+          </TabsList>
+          
+          <TabsList className="grid w-full grid-cols-3 mb-6">
+            <TabsTrigger value="social">Social</TabsTrigger>
+            <TabsTrigger value="mastery">Mastery</TabsTrigger>
+            <TabsTrigger value="special">Special</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value={selectedCategory} className="mt-6">
             <motion.div
-              key={achievement.id}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`bg-white rounded-lg p-4 border ${
-                achievement.isEarned 
-                  ? achievement.isClaimed 
-                    ? 'border-green-200' 
-                    : 'border-yellow-200'
-                  : 'border-gray-200'
-              }`}
+              className="space-y-6"
             >
-              <div className="flex items-center space-x-4">
-                <div className={`text-3xl ${achievement.isEarned ? '' : 'grayscale opacity-50'}`}>
-                  {achievement.icon}
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center space-x-2 mb-1">
-                    <h3 className={`font-semibold ${achievement.isEarned ? 'text-gray-900' : 'text-gray-500'}`}>
-                      {achievement.name}
+              {filteredAchievements.length > 0 ? (
+                <AchievementGallery
+                  achievements={filteredAchievements}
+                  onAchievementClick={handleAchievementClick}
+                />
+              ) : (
+                <Card>
+                  <CardContent className="p-12 text-center">
+                    <Trophy className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                      No achievements found
                     </h3>
-                    {achievement.isClaimed && (
-                      <CheckCircle className="w-5 h-5 text-green-500" />
-                    )}
-                  </div>
-                  <p className={`text-sm mb-2 ${achievement.isEarned ? 'text-gray-600' : 'text-gray-400'}`}>
-                    {achievement.description}
-                  </p>
-                  <div className="flex items-center space-x-2">
-                    <Badge className={getCategoryColor(achievement.category)}>
-                      {getCategoryIcon(achievement.category)}
-                      <span className="ml-1 capitalize">{achievement.category}</span>
-                    </Badge>
-                    <Badge variant="outline" className="text-green-600 border-green-500/20">
-                      +{achievement.xpReward} XP
-                    </Badge>
-                    {achievement.isEarned && (
-                      <Badge variant={achievement.isClaimed ? "default" : "secondary"}>
-                        {achievement.isClaimed ? 'Claimed' : 'Earned'}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              </div>
+                    <p className="text-gray-600 mb-4">
+                      Try adjusting your search or filter criteria
+                    </p>
+                    <Button onClick={() => {
+                      setSearchQuery('');
+                      setSelectedCategory('all');
+                    }}>
+                      Clear Filters
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
             </motion.div>
-          ))}
-        </div>
+          </TabsContent>
+        </Tabs>
       </div>
+
+      {/* Achievement Detail Modal */}
+      <AchievementUnlockModal
+        achievement={selectedAchievement}
+        isOpen={showModal}
+        onClose={() => {
+          setShowModal(false);
+          setSelectedAchievement(null);
+        }}
+      />
     </div>
   );
 }

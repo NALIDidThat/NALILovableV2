@@ -43,6 +43,7 @@ import AIAgent from "@/pages/AIAgent";
 import WelcomeSequence from "@/pages/WelcomeSequence";
 import Settings from "@/pages/Settings";
 import ExperienceDetails from "@/pages/ExperienceDetails";
+import { WalletProvider } from "@/components/wallet/WalletProvider";
 
 function Router() {
   const [location] = useLocation();
@@ -167,12 +168,14 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TelegramProvider>
-        <TooltipProvider>
-          <div className="max-w-md mx-auto bg-white min-h-screen relative overflow-hidden">
-            <Toaster />
-            <Router />
-          </div>
-        </TooltipProvider>
+        <WalletProvider>
+          <TooltipProvider>
+            <div className="max-w-md mx-auto bg-white min-h-screen relative overflow-hidden">
+              <Toaster />
+              <Router />
+            </div>
+          </TooltipProvider>
+        </WalletProvider>
       </TelegramProvider>
     </QueryClientProvider>
   );

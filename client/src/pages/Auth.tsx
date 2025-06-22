@@ -28,6 +28,54 @@ export default function Auth() {
     fullName: ''
   });
 
+  const handleWalletAuth = async () => {
+    try {
+      // Get wallet address from Privy user object
+      const walletAccount = user?.linkedAccounts?.find(account => account.type === 'wallet') as any;
+      const walletAddress = walletAccount?.address || user?.wallet?.address;
+      const walletType = user?.wallet?.walletClientType || 'unknown';
+      
+      if (!walletAddress) {
+        throw new Error('No wallet address found');
+      }
+
+      const response = await fetch('/api/auth/wallet', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          walletAddress,
+          walletType,
+          privyUserId: user?.id
+        }),
+      });
+
+      if (response.ok) {
+        const userData = await response.json();
+        localStorage.setItem('nali_user_id', userData.user.id);
+        queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+        
+        toast({
+          title: userData.isNewUser ? "Welcome to NALI!" : "Welcome back!",
+          description: userData.isNewUser ? "Account created successfully." : "Successfully logged in.",
+        });
+        
+        setLocation(userData.isNewUser ? '/profile' : '/dashboard');
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to authenticate with wallet');
+      }
+    } catch (error) {
+      console.error('Wallet auth error:', error);
+      toast({
+        title: "Authentication failed",
+        description: error instanceof Error ? error.message : "Unable to authenticate with wallet. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   // Handle successful wallet authentication
   useEffect(() => {
     if (authenticated && user && ready) {

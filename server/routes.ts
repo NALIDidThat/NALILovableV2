@@ -309,6 +309,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Wallet authentication endpoint
+  app.post('/api/auth/wallet', async (req, res) => {
+    try {
+      const { walletAddress, walletType, privyUserId } = req.body;
+      
+      if (!walletAddress || !privyUserId) {
+        return res.status(400).json({ message: "Wallet address and Privy user ID required" });
+      }
+
+      // Check if user exists by wallet address
+      let user = await storage.getUserByWalletAddress(walletAddress);
+      let isNewUser = false;
+
+      if (!user) {
+        // Create new user with wallet data
+        const newUserId = `user_${Date.now()}`;
+        user = await storage.upsertUser({
+          id: newUserId,
+          telegramId: newUserId,
+          username: `wallet_${walletAddress.slice(-6)}`,
+          fullName: `Wallet User ${walletAddress.slice(-6)}`,
+          walletAddress: walletAddress,
+          privyUserId: privyUserId,
+          userType: 'student',
+          hasCompletedOnboarding: false,
+          onboardingStep: 0
+        });
+        isNewUser = true;
+      } else {
+        // Update existing user with Privy ID if not set
+        if (!user.privyUserId) {
+          user = await storage.updateUser(user.id, { privyUserId });
+        }
+      }
+      
+      res.json({ user, isNewUser, message: isNewUser ? "Account created successfully" : "Welcome back!" });
+    } catch (error) {
+      console.error("Wallet auth error:", error);
+      res.status(500).json({ message: "Wallet authentication failed" });
+    }
+  });
+
   app.post('/api/auth/logout', async (req, res) => {
     try {
       // In a real app, you'd invalidate the session/token here

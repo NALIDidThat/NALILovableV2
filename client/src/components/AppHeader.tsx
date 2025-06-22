@@ -130,7 +130,7 @@ export default function AppHeader({ hideOnPaths = [] }: AppHeaderProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -20, scale: 0.95 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="absolute top-20 right-6 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 z-40 overflow-hidden"
+              className="absolute top-20 right-6 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 z-[1100] overflow-hidden max-w-[calc(100vw-3rem)]"
             >
               {/* Main Menu Items */}
               <div className="py-2">

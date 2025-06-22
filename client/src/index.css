@@ -27,6 +27,8 @@
     left: 0 !important;
     right: 0 !important;
     z-index: 1000 !important;
+    display: block !important;
+    visibility: visible !important;
   }
   
   .fixed-bottom-nav {
@@ -35,6 +37,22 @@
     left: 0 !important;
     right: 0 !important;
     z-index: 1000 !important;
+    display: block !important;
+    visibility: visible !important;
+  }
+  
+  /* Telegram-specific overrides */
+  body.telegram-app .fixed-header,
+  body.telegram-app .fixed-bottom-nav {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  
+  /* Ensure proper spacing for content */
+  .content-with-nav {
+    padding-top: 80px;
+    padding-bottom: 80px;
   }
 }
 

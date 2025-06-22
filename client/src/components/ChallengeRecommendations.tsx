@@ -194,111 +194,80 @@ export default function ChallengeRecommendations() {
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="space-y-6 p-6">
-        <AnimatePresence>
-          {recommendations.map((rec: Recommendation) => (
+      <CardContent className="p-3 sm:p-6 bg-white">
+        {/* Activity Feed */}
+        <div className="space-y-3 sm:space-y-4">
+          {recommendations.map((rec: Recommendation, index) => (
             <motion.div
               key={rec.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              className="border border-gray-200 rounded-lg p-8 hover:shadow-md transition-shadow"
+              transition={{ delay: index * 0.1 }}
+              className="bg-white border border-gray-200 rounded-xl p-4 sm:p-5 hover:shadow-md transition-shadow duration-200 touch-manipulation"
             >
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center space-x-3 mb-4">
-                    <h4 className="font-semibold text-gray-900">{rec.activity.title}</h4>
-                    <Badge 
-                      className={getDifficultyColor(rec.activity.estimatedDuration, rec.activity.totalMilestones)}
-                    >
-                      {getDifficultyLabel(rec.activity.estimatedDuration, rec.activity.totalMilestones)}
-                    </Badge>
-                    <div className="flex items-center text-purple-600">
-                      <TrendingUp className="w-4 h-4 mr-1" />
-                      <span className="text-sm font-medium text-[#04adbf]">{rec.recommendationScore}% match</span>
-                    </div>
-                  </div>
-                  
-                  <p className="text-gray-600 text-sm mb-5 line-clamp-2 leading-relaxed">
-                    {rec.activity.description}
-                  </p>
-                  
-                  <div className="flex items-center space-x-6 mb-5">
-                    <div className="flex items-center text-gray-500 text-sm">
-                      <Clock className="w-4 h-4 mr-1" />
-                      {rec.activity.estimatedDuration} days
-                    </div>
-                    <div className="flex items-center text-gray-500 text-sm">
-                      <Target className="w-4 h-4 mr-1" />
-                      {rec.activity.totalMilestones} milestones
-                    </div>
-                    <Badge className="text-xs bg-[#04adbf] text-white">
-                      {rec.activity.focusArea}
-                    </Badge>
-                  </div>
-
-                  {expandedCard === rec.id && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="mb-5"
-                    >
-                      <div className="bg-purple-50 rounded-lg p-4">
-                        <h5 className="text-sm font-medium text-purple-900 mb-3">
-                          Why this is perfect for you:
-                        </h5>
-                        <ul className="space-y-2">
-                          {rec.recommendationReasons.map((reason, index) => (
-                            <li key={index} className="text-sm text-purple-800 flex items-start leading-relaxed">
-                              <span className="w-1.5 h-1.5 bg-purple-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                              {reason}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </motion.div>
-                  )}
+              {/* Header with type and difficulty */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+                <div className="flex items-center flex-wrap gap-2">
+                  <Badge className="bg-nali-primary/10 text-nali-primary border-nali-primary/20 text-xs font-medium px-2 py-1">
+                    <Target className="w-3 h-3" />
+                    <span className="ml-1">Challenge</span>
+                  </Badge>
+                  <Badge className={`${getDifficultyColor(rec.activity.estimatedDuration, rec.activity.totalMilestones)} px-2 py-1`}>
+                    {getDifficultyLabel(rec.activity.estimatedDuration, rec.activity.totalMilestones)}
+                  </Badge>
+                </div>
+                <div className="flex items-center text-xs text-nali-primary font-medium bg-nali-primary/5 px-2 py-1 rounded-full">
+                  <TrendingUp className="w-3 h-3 mr-1" />
+                  {rec.recommendationScore}% match
                 </div>
               </div>
 
-              <div className="mt-6 pt-6 border-t border-gray-100">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                  <Button
-                    onClick={() => setExpandedCard(expandedCard === rec.id ? null : rec.id)}
-                    variant="ghost"
-                    size="sm"
-                    className="text-purple-600 hover:text-purple-700 hover:bg-purple-50 self-start"
-                  >
-                    {expandedCard === rec.id ? 'Show Less' : 'Why This?'}
-                  </Button>
-                  
-                  <div className="flex gap-3 sm:ml-auto">
-                    <Button
-                      onClick={() => handleResponse(rec.id, 'declined')}
-                      disabled={respondMutation.isPending}
-                      variant="outline"
-                      size="sm"
-                      className="hover:text-gray-700 hover:bg-gray-50 border-gray-300 flex-1 sm:flex-initial text-[#000000] bg-[#d9d9d9]"
-                    >
-                      <X className="w-4 h-4 mr-2" />
-                      Not Now
-                    </Button>
-                    <Button
-                      onClick={() => handleResponse(rec.id, 'accepted')}
-                      disabled={respondMutation.isPending}
-                      size="sm"
-                      className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0 shadow-sm flex-1 sm:flex-initial"
-                    >
-                      <CheckCircle className="w-4 h-4 mr-2" />
-                      Start Challenge
-                    </Button>
-                  </div>
+              {/* Title and Description */}
+              <h3 className="font-semibold text-gray-900 mb-3 leading-tight text-base sm:text-lg">
+                {rec.activity.title}
+              </h3>
+              <p className="text-sm sm:text-base text-gray-600 mb-4 leading-relaxed line-clamp-3">
+                {rec.activity.description}
+              </p>
+
+              {/* Stats Section */}
+              <div className="flex flex-wrap items-center gap-3 mb-4 text-xs text-gray-500">
+                <div className="flex items-center bg-gray-50 px-2 py-1 rounded-lg">
+                  <Clock className="w-3 h-3 mr-1" />
+                  {rec.activity.estimatedDuration} days
                 </div>
+                <div className="flex items-center bg-gray-50 px-2 py-1 rounded-lg">
+                  <Target className="w-3 h-3 mr-1" />
+                  {rec.activity.totalMilestones} milestones
+                </div>
+                <div className="flex items-center bg-nali-primary/5 px-2 py-1 rounded-lg">
+                  <span className="w-2 h-2 bg-nali-primary rounded-full mr-1"></span>
+                  {rec.activity.focusArea}
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-col sm:flex-row gap-3 pt-3 border-t border-gray-100">
+                <Button
+                  onClick={() => handleResponse(rec.id, 'declined')}
+                  disabled={respondMutation.isPending}
+                  variant="outline"
+                  className="w-full sm:w-auto flex-1 bg-white border-gray-300 hover:bg-gray-50 text-gray-700 py-3 sm:py-2 text-sm font-medium rounded-xl transition-colors touch-manipulation"
+                >
+                  <X className="w-4 h-4 mr-2" />
+                  Skip
+                </Button>
+                <Button
+                  onClick={() => handleResponse(rec.id, 'accepted')}
+                  disabled={respondMutation.isPending}
+                  className="w-full sm:w-auto flex-1 bg-nali-primary hover:bg-nali-primary/90 text-white py-3 sm:py-2 text-sm font-medium rounded-xl transition-colors touch-manipulation shadow-sm"
+                >
+                  Start Challenge
+                </Button>
               </div>
             </motion.div>
           ))}
-        </AnimatePresence>
+        </div>
       </CardContent>
     </Card>
   );

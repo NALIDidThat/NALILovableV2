@@ -291,6 +291,25 @@ export const insertUserPreferenceSchema = createInsertSchema(userPreferences).om
   updatedAt: true,
 });
 
+// Activity history tracking for comprehensive user journey documentation
+export const activityHistory = pgTable("activity_history", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  activityId: integer("activity_id").references(() => activities.id),
+  userActivityId: integer("user_activity_id").references(() => userActivity.id),
+  actionType: text("action_type", { 
+    enum: ["activity_started", "milestone_completed", "activity_completed", "activity_paused", "activity_resumed"] 
+  }).notNull(),
+  actionDescription: text("action_description").notNull(),
+  metadata: jsonb("metadata"), // Additional data like milestone details, XP earned, etc.
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
+export const insertActivityHistorySchema = createInsertSchema(activityHistory).omit({
+  id: true,
+  timestamp: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -332,3 +351,6 @@ export type InsertChallengeRecommendation = z.infer<typeof insertChallengeRecomm
 
 export type UserPreference = typeof userPreferences.$inferSelect;
 export type InsertUserPreference = z.infer<typeof insertUserPreferenceSchema>;
+
+export type ActivityHistory = typeof activityHistory.$inferSelect;
+export type InsertActivityHistory = z.infer<typeof insertActivityHistorySchema>;

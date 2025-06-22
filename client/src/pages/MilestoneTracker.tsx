@@ -211,17 +211,101 @@ export default function MilestoneTracker() {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-center p-8"
+                className="space-y-6"
               >
-                <PlayCircle className="mx-auto mb-4 text-gray-400" size={48} />
-                <h2 className="text-xl font-semibold text-gray-900 mb-2">No Active Activity</h2>
-                <p className="text-gray-600 mb-6">Start your first activity to begin tracking progress</p>
-                <Button 
-                  onClick={() => setLocation('/activity-assignment')}
-                  className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
-                >
-                  Start Activity
-                </Button>
+                {/* Getting Started Guide */}
+                <Card className="border-purple-200 bg-gradient-to-r from-purple-50 to-pink-50">
+                  <CardContent className="p-6">
+                    <div className="text-center mb-4">
+                      <PlayCircle className="mx-auto mb-3 text-purple-600" size={48} />
+                      <h2 className="text-xl font-semibold text-gray-900 mb-2">Ready to Start Your Journey?</h2>
+                      <p className="text-gray-600">Choose an activity and begin building your personal growth habits</p>
+                    </div>
+                    <Button 
+                      onClick={() => setLocation('/activity-assignment')}
+                      className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 h-12"
+                    >
+                      <PlayCircle className="mr-2" size={20} />
+                      Start Your First Activity
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                {/* Quick Start Options */}
+                <div className="grid gap-4">
+                  <h3 className="text-lg font-semibold text-gray-900">Quick Start Options</h3>
+                  
+                  {allActivities && allActivities.length > 0 ? (
+                    allActivities.slice(0, 3).map((activity: any, index: number) => (
+                      <motion.div
+                        key={activity.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.1 }}
+                      >
+                        <Card className="hover:shadow-md transition-shadow cursor-pointer border-l-4 border-l-blue-500" 
+                              onClick={() => setLocation('/activity-assignment')}>
+                          <CardContent className="p-4">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center space-x-3">
+                                <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
+                                  <BookOpen className="text-white" size={20} />
+                                </div>
+                                <div>
+                                  <h4 className="font-medium text-gray-900">{activity.title}</h4>
+                                  <p className="text-sm text-gray-600 line-clamp-2">{activity.description}</p>
+                                  <div className="flex items-center mt-1 space-x-2">
+                                    <Badge variant="outline" className="text-xs">
+                                      {activity.focusArea}
+                                    </Badge>
+                                    <span className="text-xs text-gray-500">
+                                      {activity.estimatedDuration} days
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                              <Button size="sm" variant="outline">
+                                Start
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </motion.div>
+                    ))
+                  ) : (
+                    <Card>
+                      <CardContent className="p-6 text-center">
+                        <BookOpen className="mx-auto mb-3 text-gray-400" size={40} />
+                        <p className="text-gray-600">Loading available activities...</p>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+
+                {/* Benefits Preview */}
+                <Card className="bg-gradient-to-r from-green-50 to-blue-50 border-green-200">
+                  <CardContent className="p-6">
+                    <h3 className="font-semibold text-gray-900 mb-4">What You'll Track</h3>
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div className="flex items-center space-x-2">
+                        <CheckCircle className="text-green-600" size={16} />
+                        <span>Daily milestones</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Trophy className="text-yellow-600" size={16} />
+                        <span>XP rewards</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Target className="text-blue-600" size={16} />
+                        <span>Progress tracking</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Calendar className="text-purple-600" size={16} />
+                        <span>Activity history</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
               </motion.div>
             </TabsContent>
 
@@ -708,34 +792,107 @@ export default function MilestoneTracker() {
               <Badge variant="outline">1 In Progress</Badge>
             </div>
             
-            {/* Current activity in history view */}
-            <Card className="border-orange-200 bg-orange-50">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
-                      <Clock className="text-orange-600" size={20} />
+            {/* Activity Timeline */}
+            <div className="space-y-4">
+              {/* Current Activity - Started */}
+              <Card className="border-l-4 border-l-blue-500 bg-blue-50">
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-start space-x-3">
+                      <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mt-0.5">
+                        <PlayCircle className="text-blue-600" size={20} />
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-medium text-gray-900 mb-1">Started Activity</h4>
+                        <p className="font-semibold text-blue-900">{(userActivity as any)?.activity?.title}</p>
+                        <p className="text-sm text-gray-600 mt-1">{(userActivity as any)?.activity?.description}</p>
+                        <div className="flex items-center mt-2 space-x-4">
+                          <div className="flex items-center text-xs text-gray-500">
+                            <Calendar size={12} className="mr-1" />
+                            Started {(userActivity as any)?.startDate ? new Date((userActivity as any).startDate).toLocaleDateString() : 'recently'}
+                          </div>
+                          <Badge variant="outline" className="text-xs">
+                            {(userActivity as any)?.activity?.focusArea}
+                          </Badge>
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <h4 className="font-medium text-gray-900">{(userActivity as any)?.activity?.title}</h4>
-                      <p className="text-sm text-gray-600">Started recently</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <Badge className="bg-orange-500 text-white mb-1">
-                      In Progress
+                    <Badge className="bg-blue-500 text-white">
+                      Active
                     </Badge>
-                    <p className="text-xs text-gray-500">{completedMilestones}/{totalMilestones} milestones</p>
                   </div>
-                </div>
-                <Progress value={progressPercentage} className="mt-3 h-2" />
-              </CardContent>
-            </Card>
-            
-            <div className="text-center p-8">
-              <BarChart3 className="mx-auto mb-4 text-gray-400" size={48} />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">More History Coming</h3>
-              <p className="text-gray-600">Complete activities to build your progress history</p>
+                </CardContent>
+              </Card>
+
+              {/* Progress Milestones */}
+              {((userActivity as any)?.milestones || [])
+                .filter((m: any) => m.status === 'completed')
+                .slice(0, 3)
+                .map((milestone: any, index: number) => (
+                <motion.div
+                  key={milestone.id}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                >
+                  <Card className="border-l-4 border-l-green-500 bg-green-50">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-start space-x-3">
+                          <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mt-0.5">
+                            <CheckCircle className="text-green-600" size={20} />
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="font-medium text-gray-900 mb-1">Milestone Completed</h4>
+                            <p className="font-semibold text-green-900">{milestone.title}</p>
+                            <p className="text-sm text-gray-600 mt-1">{milestone.description}</p>
+                            <div className="flex items-center mt-2 space-x-4">
+                              <div className="flex items-center text-xs text-gray-500">
+                                <Calendar size={12} className="mr-1" />
+                                {milestone.completedAt ? new Date(milestone.completedAt).toLocaleDateString() : 'Recently'}
+                              </div>
+                              <Badge variant="outline" className="text-xs">
+                                Day {milestone.dayNumber}
+                              </Badge>
+                            </div>
+                          </div>
+                        </div>
+                        <Badge className="bg-green-500 text-white">
+                          +{milestone.xpReward || 50} XP
+                        </Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+
+              {/* Activity Statistics */}
+              <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
+                <CardContent className="p-4">
+                  <h4 className="font-semibold text-purple-900 mb-3">Your Journey So Far</h4>
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-purple-700">{completedMilestones}</div>
+                      <div className="text-xs text-purple-600">Milestones</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-purple-700">{Math.round(progressPercentage)}%</div>
+                      <div className="text-xs text-purple-600">Complete</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-purple-700">{(userActivity as any)?.activity?.estimatedDuration || 30}</div>
+                      <div className="text-xs text-purple-600">Days Goal</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Upcoming Activities Placeholder */}
+              <div className="text-center p-6 border-2 border-dashed border-gray-300 rounded-lg">
+                <BarChart3 className="mx-auto mb-3 text-gray-400" size={40} />
+                <h4 className="font-medium text-gray-700 mb-1">More Activities Coming</h4>
+                <p className="text-sm text-gray-500">Complete your current activity to unlock more achievements</p>
+              </div>
             </div>
           </TabsContent>
         </Tabs>

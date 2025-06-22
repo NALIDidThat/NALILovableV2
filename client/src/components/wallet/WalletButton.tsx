@@ -149,9 +149,9 @@ export function WalletButton({ variant = 'default', size = 'default', className 
                   };
                 case 'backpack':
                   return {
-                    gradient: 'from-black to-gray-800',
-                    hover: 'hover:from-gray-900 hover:to-black',
-                    shadow: 'shadow-gray-200'
+                    gradient: 'from-[#EB4646] to-red-700',
+                    hover: 'hover:from-red-600 hover:to-red-800',
+                    shadow: 'shadow-red-200'
                   };
                 default:
                   return {

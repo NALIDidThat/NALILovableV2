@@ -37,7 +37,8 @@ export default function Profile() {
     queryKey: [`/api/users/${userId}`],
     enabled: !!userId,
     refetchOnWindowFocus: true,
-    refetchInterval: 30000, // Refetch every 30 seconds to show updated XP
+    refetchInterval: 15000, // Refetch every 15 seconds to show updated XP quickly
+    staleTime: 0, // Always fetch fresh data to ensure XP is current
   });
 
   const { data: userActivity } = useQuery({
@@ -50,13 +51,8 @@ export default function Profile() {
     refetchOnWindowFocus: true,
   });
 
-  // Calculate total XP from completed milestones
-  const totalXP = userActivity?.milestones?.reduce((total: number, milestone: any) => {
-    if (milestone.status === 'completed' && milestone.xpReward) {
-      return total + milestone.xpReward;
-    }
-    return total;
-  }, 0) || 0;
+  // Use stored XP from user data (updated by backend when XP is earned)
+  const totalXP = userData?.naliXP || 0;
 
   const nicknameMutation = useMutation({
     mutationFn: async (newNickname: string) => {

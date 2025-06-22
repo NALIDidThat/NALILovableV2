@@ -82,7 +82,7 @@ export default function SoundSettings() {
 
       <div className="p-4 max-w-md mx-auto space-y-6">
         {/* Main Sound Settings Card */}
-        <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border-0 shadow-lg">
+        <Card className="bg-white/90 backdrop-blur-sm border-0 shadow-lg">
           <CardHeader>
             <CardTitle className="flex items-center space-x-2 text-gray-800 dark:text-gray-200">
               {isEnabled ? <Volume2 size={24} className="text-[#f20789]" /> : <VolumeX size={24} className="text-gray-400" />}
@@ -124,7 +124,7 @@ export default function SoundSettings() {
 
         {/* Sound Test Card */}
         {isEnabled && (
-          <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border-0 shadow-lg">
+          <Card className="bg-white/90 backdrop-blur-sm border-0 shadow-lg">
             <CardHeader>
               <CardTitle className="text-gray-800 dark:text-gray-200">Test Sounds</CardTitle>
             </CardHeader>
@@ -148,7 +148,7 @@ export default function SoundSettings() {
         )}
 
         {/* Info Card */}
-        <Card className="bg-gradient-to-r from-pink-50 to-purple-50 dark:from-pink-900/20 dark:to-purple-900/20 border-0 shadow-lg">
+        <Card className="bg-gradient-to-r from-pink-50 to-purple-50 border-0 shadow-lg">
           <CardContent className="p-4">
             <div className="flex items-start space-x-3">
               <div className="w-2 h-2 rounded-full bg-[#f20789] mt-2 flex-shrink-0"></div>

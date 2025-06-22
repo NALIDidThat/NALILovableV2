@@ -48,8 +48,8 @@ interface SettingsItem {
   id: string;
   title: string;
   description?: string;
-  type: 'toggle' | 'select' | 'action' | 'navigation';
-  value?: boolean | string;
+  type: 'toggle' | 'select' | 'action' | 'navigation' | 'slider';
+  value?: boolean | string | number;
   options?: { label: string; value: string }[];
   action?: () => void;
   path?: string;
@@ -306,13 +306,13 @@ export default function Settings() {
           type: 'toggle',
           value: settings.accessibility.soundEffects
         },
-        {
+        ...(settings.accessibility.soundEffects ? [{
           id: 'soundVolume',
           title: 'Sound Volume',
           description: 'Adjust the volume of sound effects',
-          type: 'slider',
+          type: 'slider' as const,
           value: settings.accessibility.soundVolume
-        },
+        }] : []),
         {
           id: 'highContrast',
           title: 'High Contrast',

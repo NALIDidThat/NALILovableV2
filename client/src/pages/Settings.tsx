@@ -33,6 +33,8 @@ import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { useTelegram } from '@/hooks/use-telegram';
 import { triggerHapticFeedback } from '@/lib/telegram';
+import { soundManager, playSound } from '@/lib/sounds';
+import { Slider } from '@/components/ui/slider';
 
 interface SettingsSection {
   id: string;
@@ -84,7 +86,8 @@ export default function Settings() {
     },
     accessibility: {
       hapticFeedback: true,
-      soundEffects: true,
+      soundEffects: soundManager.isAudioEnabled(),
+      soundVolume: soundManager.getVolume() * 100,
       highContrast: false,
       largeText: false,
       voiceAssistant: false
@@ -111,6 +114,20 @@ export default function Settings() {
         }
       };
     });
+    
+    // Handle sound settings specifically
+    if (section === 'accessibility') {
+      if (key === 'soundEffects') {
+        soundManager.setEnabled(value);
+        localStorage.setItem('soundEnabled', value.toString());
+        if (value) {
+          playSound.success();
+        }
+      } else if (key === 'soundVolume') {
+        soundManager.setVolume(value / 100);
+        localStorage.setItem('soundVolume', (value / 100).toString());
+      }
+    }
     
     triggerHapticFeedback('light');
     toast({
@@ -290,6 +307,13 @@ export default function Settings() {
           value: settings.accessibility.soundEffects
         },
         {
+          id: 'soundVolume',
+          title: 'Sound Volume',
+          description: 'Adjust the volume of sound effects',
+          type: 'slider',
+          value: settings.accessibility.soundVolume
+        },
+        {
           id: 'highContrast',
           title: 'High Contrast',
           description: 'Increase contrast for better visibility',
@@ -408,6 +432,39 @@ export default function Settings() {
   ];
 
   const renderSettingItem = (section: SettingsSection, item: SettingsItem) => {
+    // Special handling for sound volume slider
+    if (item.id === 'soundVolume') {
+      return (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Label className="text-sm font-medium text-gray-900">{item.title}</Label>
+            <span className="text-sm text-gray-600">{Math.round(settings.accessibility.soundVolume)}%</span>
+          </div>
+          {item.description && (
+            <p className="text-xs text-gray-500">{item.description}</p>
+          )}
+          <Slider
+            value={[settings.accessibility.soundVolume]}
+            onValueChange={(value) => handleSettingChange(section.id, item.id, value[0])}
+            max={100}
+            min={0}
+            step={5}
+            className="w-full"
+          />
+          <div className="flex space-x-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => playSound.click()}
+              className="text-xs px-3 py-1 h-7"
+            >
+              Test Sound
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
     switch (item.type) {
       case 'toggle':
         return (

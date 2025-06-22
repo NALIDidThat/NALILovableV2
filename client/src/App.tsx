@@ -153,7 +153,6 @@ function Router() {
           <Route path="/ai-agent" component={AIAgent} />
           <Route path="/wallet" component={Wallet} />
           <Route path="/settings" component={Settings} />
-          <Route path="/sound-settings" component={SoundSettings} />
           <Route path="/experience/:id" component={ExperienceDetails} />
           <Route path="/welcome/:inviteCode" component={WelcomeInvite} />
           <Route component={NotFound} />

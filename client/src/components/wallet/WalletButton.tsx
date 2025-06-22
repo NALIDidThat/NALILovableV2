@@ -38,23 +38,53 @@ export function WalletButton({ variant = 'default', size = 'default', className 
   };
 
   const openMobileWallet = (walletName: string) => {
-    const walletUrls: Record<string, string> = {
-      phantom: 'https://phantom.app/ul/browse/https%3A//nali.fun?ref=https%3A//nali.fun',
-      backpack: 'https://backpack.app'
+    const walletApps: Record<string, { deepLink: string; appStore: string; playStore: string }> = {
+      phantom: {
+        deepLink: 'phantom://browse/https://nali.fun',
+        appStore: 'https://apps.apple.com/app/phantom-solana-wallet/id1598432977',
+        playStore: 'https://play.google.com/store/apps/details?id=app.phantom'
+      },
+      backpack: {
+        deepLink: 'backpack://open',
+        appStore: 'https://apps.apple.com/app/backpack-crypto-wallet/id1614646645',
+        playStore: 'https://play.google.com/store/apps/details?id=com.backpack'
+      }
     };
     
-    const url = walletUrls[walletName.toLowerCase()] || walletUrls.phantom;
+    const wallet = walletApps[walletName.toLowerCase()] || walletApps.phantom;
     
     if (isTelegramMiniApp() && window.Telegram?.WebApp) {
-      // Use Telegram's API to open external link
+      // Try to open app directly first
       try {
-        (window.Telegram.WebApp as any).openLink(url);
+        (window.Telegram.WebApp as any).openLink(wallet.deepLink);
+        
+        // After a short delay, offer app store link if app didn't open
+        setTimeout(() => {
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+          const storeUrl = isIOS ? wallet.appStore : wallet.playStore;
+          
+          window.Telegram?.WebApp && (window.Telegram.WebApp as any).showPopup({
+            title: `${walletName} Not Installed?`,
+            message: `If ${walletName} didn't open, tap OK to download it from the app store.`,
+            buttons: [
+              { id: 'download', type: 'default', text: 'Download App' },
+              { id: 'cancel', type: 'cancel', text: 'Cancel' }
+            ]
+          }, (buttonId: string) => {
+            if (buttonId === 'download') {
+              (window.Telegram.WebApp as any).openLink(storeUrl);
+            }
+          });
+        }, 2000);
+        
       } catch (error) {
-        // Fallback to regular window.open
-        window.open(url, '_blank');
+        // Fallback to app store
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        const storeUrl = isIOS ? wallet.appStore : wallet.playStore;
+        (window.Telegram.WebApp as any).openLink(storeUrl);
       }
     } else {
-      window.open(url, '_blank');
+      window.open(wallet.deepLink, '_blank');
     }
   };
 

@@ -110,11 +110,11 @@ export default function Wallet() {
                   
                   <div className="space-y-2">
                     <div className="text-3xl font-bold">
-                      {connected ? '0.0000' : '--'} SOL
+                      {connected ? `${balanceData.balance.toFixed(4)} SOL` : '-- SOL'}
                     </div>
                     <div className="text-white/80 text-sm">
                       {connected 
-                        ? 'Connect to Solana RPC for live balance' 
+                        ? `$${balanceData.usdValue.toFixed(2)} USD` 
                         : 'Connect wallet to view balance'
                       }
                     </div>

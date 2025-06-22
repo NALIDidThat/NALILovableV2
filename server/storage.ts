@@ -584,7 +584,22 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error('Error generating AI activities:', error);
       
-      // Fallback to existing method if AI fails
+      // Fallback to existing activities from database
+      const existingActivities = await this.getAllActivities();
+      
+      if (existingActivities.length > 0) {
+        // Return a subset of existing activities based on user preferences
+        const filteredActivities = existingActivities.filter(activity => {
+          if (user.focusArea) {
+            return activity.focusArea === user.focusArea;
+          }
+          return true;
+        });
+        
+        return filteredActivities.length > 0 ? filteredActivities.slice(0, 5) : existingActivities.slice(0, 5);
+      }
+      
+      // Only create new activities if database is completely empty
       const activities = [];
       
       const primaryGoalActivity = this.createGoalBasedActivity(user);
@@ -1125,7 +1140,7 @@ export class DatabaseStorage implements IStorage {
         for (const milestone of aiMilestones) {
           const [created] = await db.insert(milestones).values({
             userActivityId,
-            dayNumber: milestone.orderIndex,
+            dayNumber: (milestone as any).orderIndex || (milestone as any).dayNumber || 1,
             title: milestone.title,
             description: milestone.description,
             xpReward: milestone.xpReward,

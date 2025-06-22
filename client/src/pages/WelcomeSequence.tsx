@@ -31,7 +31,7 @@ const welcomeSteps: WelcomeStep[] = [
     subtitle: "Your Personal Growth Companion",
     description: "Transform your daily habits into meaningful achievements with AI-powered guidance and accountability.",
     icon: Bot,
-    color: "from-purple-500 to-pink-500",
+    color: "from-[#f20789] to-[#04adbf]",
     features: [
       "Personalized development plans",
       "AI coaching with NALI assistant", 
@@ -44,7 +44,7 @@ const welcomeSteps: WelcomeStep[] = [
     subtitle: "Define Your Success",
     description: "Create SMART goals that align with your values and aspirations. Our AI helps break them into actionable steps.",
     icon: Target,
-    color: "from-blue-500 to-cyan-500",
+    color: "from-[#04adbf] to-[#f20789]",
     features: [
       "SMART goal framework",
       "Milestone tracking",
@@ -57,7 +57,7 @@ const welcomeSteps: WelcomeStep[] = [
     subtitle: "Small Steps, Big Changes",
     description: "Develop sustainable habits through structured routines and consistent practice with gentle reminders.",
     icon: Brain,
-    color: "from-green-500 to-emerald-500",
+    color: "from-[#f20789] to-[#04adbf]",
     features: [
       "Daily habit tracking",
       "Streak counters",
@@ -70,7 +70,7 @@ const welcomeSteps: WelcomeStep[] = [
     subtitle: "Accountability Partners",
     description: "Join forces with like-minded individuals for mutual support, motivation, and shared growth experiences.",
     icon: Users,
-    color: "from-orange-500 to-red-500",
+    color: "from-[#04adbf] to-[#f20789]",
     features: [
       "Partner matching",
       "Shared challenges",
@@ -103,7 +103,7 @@ export default function WelcomeSequence() {
 
   if (isComplete) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-600 via-pink-600 to-blue-600 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-[#f20789] via-[#04adbf] to-[#f20789] flex items-center justify-center p-4">
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -115,7 +115,7 @@ export default function WelcomeSequence() {
             transition={{ delay: 0.2, type: "spring", duration: 0.8 }}
             className="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-6"
           >
-            <CheckCircle className="w-12 h-12 text-green-500" />
+            <CheckCircle className="w-12 h-12 text-[#f20789]" />
           </motion.div>
           <motion.h1
             initial={{ y: 20, opacity: 0 }}
@@ -123,7 +123,7 @@ export default function WelcomeSequence() {
             transition={{ delay: 0.4 }}
             className="text-3xl font-bold text-white mb-4"
           >
-            Welcome Aboard! 🎉
+            Welcome Aboard!
           </motion.h1>
           <motion.p
             initial={{ y: 20, opacity: 0 }}
@@ -144,7 +144,7 @@ export default function WelcomeSequence() {
       <div className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-200">
         <div className="h-1 bg-gray-200">
           <motion.div
-            className="h-full bg-gradient-to-r from-purple-500 to-pink-500"
+            className="h-full bg-gradient-to-r from-[#f20789] to-[#04adbf]"
             initial={{ width: "0%" }}
             animate={{ width: `${((currentStep + 1) / welcomeSteps.length) * 100}%` }}
             transition={{ duration: 0.5, ease: "easeInOut" }}
@@ -252,7 +252,7 @@ export default function WelcomeSequence() {
                     delay: i * 0.2,
                     ease: "easeInOut"
                   }}
-                  className="w-2 h-2 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full"
+                  className="w-2 h-2 bg-gradient-to-r from-[#f20789] to-[#04adbf] rounded-full"
                 />
               ))}
             </motion.div>
@@ -303,7 +303,7 @@ export default function WelcomeSequence() {
                   index === currentStep
                     ? `bg-gradient-to-r ${currentWelcomeStep.color}`
                     : index < currentStep
-                    ? 'bg-green-400'
+                    ? 'bg-[#04adbf]'
                     : 'bg-gray-300'
                 }`}
               />

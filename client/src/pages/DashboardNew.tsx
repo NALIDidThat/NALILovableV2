@@ -268,7 +268,7 @@ export default function DashboardNew() {
 
         {/* Daily Check-In Section */}
         <DailyCheckIn 
-          user={user} 
+          user={currentUser} 
           onCheckInSuccess={(data) => {
             // Refresh user data after successful check-in
             queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
@@ -282,50 +282,83 @@ export default function DashboardNew() {
           transition={{ delay: 0.3, duration: 0.5 }}
         >
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">Accountability Partners</h3>
-            <Button variant="ghost" size="sm" onClick={() => setLocation('/partner-profile')}>
-              View All
-            </Button>
+            <h3 className="text-lg font-semibold text-gray-900">Accountability Partner</h3>
+            {partnershipData && (
+              <Button variant="ghost" size="sm" onClick={handlePartnerClick}>
+                View Profile
+              </Button>
+            )}
           </div>
 
-          {/* Category Tabs */}
-          <div className="flex space-x-2 mb-4">
-            <Badge className="bg-nali-primary text-white px-4 py-2 rounded-full">All</Badge>
-            <Badge variant="secondary" className="px-4 py-2 rounded-full">Fitness</Badge>
-            <Badge variant="secondary" className="px-4 py-2 rounded-full">Learning</Badge>
-            <Badge variant="secondary" className="px-4 py-2 rounded-full">Career</Badge>
-          </div>
-
-          {/* Partner Card */}
-          <Card className="rounded-2xl border-0 shadow-lg" style={{ background: '#f20789' }}>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <Avatar className="h-12 w-12">
-                    <AvatarFallback className="bg-white/20 text-white">
-                      AP
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <h4 className="font-semibold text-white">Alex Partner</h4>
-                    <p className="text-sm text-white/80">Fitness Coach</p>
-                    <div className="flex items-center space-x-1 mt-1">
-                      <div className="flex">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <Award key={star} size={12} className="text-yellow-400 fill-current" />
-                        ))}
+          {partnershipLoading ? (
+            <Card className="rounded-2xl border-0 shadow-lg">
+              <CardContent className="p-4 text-center">
+                <div className="w-8 h-8 border-4 border-gray-300 border-t-[#f20789] rounded-full animate-spin mx-auto mb-2"></div>
+                <p className="text-gray-600">Loading partner...</p>
+              </CardContent>
+            </Card>
+          ) : partnershipData ? (
+            <Card className="rounded-2xl border-0 shadow-lg" style={{ background: '#f20789' }}>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <Avatar className="h-12 w-12">
+                      <AvatarImage src={(partnershipData as any)?.partner?.profileImageUrl} />
+                      <AvatarFallback className="bg-white/20 text-white">
+                        {(partnershipData as any)?.partner?.fullName?.charAt(0) || 
+                         (partnershipData as any)?.partner?.username?.charAt(0) || 'P'}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <h4 className="font-semibold text-white">
+                        {(partnershipData as any)?.partner?.fullName || 
+                         (partnershipData as any)?.partner?.username || 'Partner'}
+                      </h4>
+                      <p className="text-sm text-white/80">
+                        Connected {new Date((partnershipData as any)?.connectedAt).toLocaleDateString()}
+                      </p>
+                      <div className="flex items-center space-x-2 mt-1">
+                        <span className="text-xs text-white/80">
+                          Level {(partnershipData as any)?.partner?.level || 1}
+                        </span>
+                        <span className="text-xs text-white/80">•</span>
+                        <span className="text-xs text-white/80">
+                          {(partnershipData as any)?.partner?.naliXP || 0} XP
+                        </span>
                       </div>
-                      <span className="text-xs text-white/80">4.9</span>
-                      <span className="text-xs text-white/80">150 Reviews</span>
                     </div>
                   </div>
+                  <button 
+                    className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center"
+                    onClick={handlePartnerClick}
+                  >
+                    <Users className="text-white" size={20} />
+                  </button>
                 </div>
-                <button className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
-                  <Users className="text-white" size={20} />
-                </button>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card className="rounded-2xl border-0 shadow-lg bg-gradient-to-r from-gray-50 to-gray-100">
+              <CardContent className="p-6 text-center">
+                <div className="mb-4">
+                  <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <Users className="text-gray-400" size={24} />
+                  </div>
+                  <h4 className="font-semibold text-gray-900 mb-2">No Partner Yet</h4>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Connect with someone to stay accountable and achieve your goals together
+                  </p>
+                </div>
+                <Button 
+                  onClick={handleInvitePartner}
+                  className="w-full bg-[#f20789] hover:bg-[#d1056f] text-white"
+                >
+                  <Plus className="mr-2" size={16} />
+                  Invite Partner
+                </Button>
+              </CardContent>
+            </Card>
+          )}
         </motion.div>
 
         {/* Quick Stats */}
@@ -344,7 +377,7 @@ export default function DashboardNew() {
               <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
                 <TrendingUp className="text-white" size={24} />
               </div>
-              <p className="text-2xl font-bold text-white">{user?.naliXP || 0}</p>
+              <p className="text-2xl font-bold text-white">{currentUser?.naliXP || 0}</p>
               <p className="text-sm text-white/80">Total XP</p>
             </CardContent>
           </Card>
@@ -354,7 +387,7 @@ export default function DashboardNew() {
               <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
                 <Zap className="text-white" size={24} />
               </div>
-              <p className="text-2xl font-bold text-white">{user?.currentStreak || 0}</p>
+              <p className="text-2xl font-bold text-white">{currentUser?.currentStreak || 0}</p>
               <p className="text-sm text-white/80">Day Streak</p>
             </CardContent>
           </Card>

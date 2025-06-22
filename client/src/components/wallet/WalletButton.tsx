@@ -143,8 +143,8 @@ export function WalletButton({ variant = 'default', size = 'default', className 
               switch (name.toLowerCase()) {
                 case 'phantom':
                   return {
-                    gradient: 'from-purple-500 to-purple-700',
-                    hover: 'hover:from-purple-600 hover:to-purple-800',
+                    gradient: '',
+                    hover: 'hover:bg-purple-400',
                     shadow: 'shadow-purple-200'
                   };
                 case 'backpack':
@@ -171,7 +171,13 @@ export function WalletButton({ variant = 'default', size = 'default', className 
                 onClick={() => handleWalletSelect(walletAdapter.name)}
               >
                 <CardContent className="p-0">
-                  <div className={`${walletAdapter.name.toLowerCase() === 'backpack' ? 'bg-[#EB4646]' : `bg-gradient-to-r ${colors.gradient}`} ${colors.hover} p-4 rounded-lg shadow-md ${colors.shadow} transition-all duration-200`}>
+                  <div className={`${
+                    walletAdapter.name.toLowerCase() === 'backpack' 
+                      ? 'bg-[#EB4646]' 
+                      : walletAdapter.name.toLowerCase() === 'phantom'
+                        ? 'bg-[#ACA0F2]'
+                        : `bg-gradient-to-r ${colors.gradient}`
+                  } ${colors.hover} p-4 rounded-lg shadow-md ${colors.shadow} transition-all duration-200`}>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm">

@@ -2016,6 +2016,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Activity history endpoint for tracking when users start challenges or experiences
+  app.get("/api/activity-history", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      const limit = parseInt(req.query.limit as string) || 50;
+      
+      const history = await storage.getActivityHistory(userId.toString(), limit);
+      
+      // Enrich history with activity details
+      const enrichedHistory = await Promise.all(
+        history.map(async (item) => {
+          let activityDetails = null;
+          if (item.activityId) {
+            activityDetails = await storage.getActivity(item.activityId);
+          }
+          return {
+            ...item,
+            activityDetails
+          };
+        })
+      );
+      
+      res.json(enrichedHistory);
+    } catch (error) {
+      console.error("Get activity history error:", error);
+      res.status(500).json({ error: "Failed to get activity history" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

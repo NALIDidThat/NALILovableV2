@@ -1,26 +1,54 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Send, QrCode, History, TrendingUp, Wallet as WalletIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useWallet } from '@/components/wallet/WalletProvider';
 import { WalletButton } from '@/components/wallet/WalletButton';
+import { SendTransaction } from '@/components/wallet/SendTransaction';
+import { ReceiveTransaction } from '@/components/wallet/ReceiveTransaction';
+import { SwapTransaction } from '@/components/wallet/SwapTransaction';
+import { transactionService } from '@/components/wallet/TransactionService';
 import { useLocation } from 'wouter';
 
 export default function Wallet() {
   const [, setLocation] = useLocation();
   const { wallet, connected, publicKey } = useWallet();
-  
-  // Mock wallet data for demonstration
-  const walletData = {
-    balance: 12.45,
-    usdValue: 1520.30,
-    recentTransactions: [
-      { id: '1', type: 'received', amount: 2.5, from: 'NALI Rewards', timestamp: '2 hours ago', status: 'completed' },
-      { id: '2', type: 'sent', amount: 0.1, to: 'Gas Fee', timestamp: '1 day ago', status: 'completed' },
-      { id: '3', type: 'received', amount: 5.0, from: 'Achievement Unlock', timestamp: '2 days ago', status: 'completed' },
-    ]
-  };
+  const [sendModalOpen, setSendModalOpen] = useState(false);
+  const [receiveModalOpen, setReceiveModalOpen] = useState(false);
+  const [swapModalOpen, setSwapModalOpen] = useState(false);
+  const [balanceData, setBalanceData] = useState({
+    balance: 0,
+    usdValue: 0,
+    naliBalance: 0
+  });
+  const [transactions, setTransactions] = useState<any[]>([]);
+
+  // Load real wallet data when connected
+  useEffect(() => {
+    const loadWalletData = async () => {
+      if (connected && publicKey) {
+        try {
+          const [balance, naliBalance, recentTxs] = await Promise.all([
+            transactionService.getBalance(publicKey),
+            transactionService.getTokenBalance(publicKey, 'NALI'),
+            transactionService.getRecentTransactions(publicKey)
+          ]);
+
+          setBalanceData({
+            balance,
+            usdValue: balance * 122, // Mock SOL price
+            naliBalance
+          });
+          setTransactions(recentTxs);
+        } catch (error) {
+          console.error('Failed to load wallet data:', error);
+        }
+      }
+    };
+
+    loadWalletData();
+  }, [connected, publicKey]);
 
   return (
     <div className="min-h-screen bg-white">
@@ -81,8 +109,8 @@ export default function Wallet() {
                   </div>
                   
                   <div className="space-y-2">
-                    <div className="text-3xl font-bold">{walletData.balance} SOL</div>
-                    <div className="text-white/80">${walletData.usdValue.toFixed(2)} USD</div>
+                    <div className="text-3xl font-bold">{balanceData.balance.toFixed(4)} SOL</div>
+                    <div className="text-white/80">${balanceData.usdValue.toFixed(2)} USD</div>
                   </div>
                 </CardContent>
               </Card>
@@ -95,7 +123,7 @@ export default function Wallet() {
               transition={{ delay: 0.1 }}
             >
               <div className="grid grid-cols-3 gap-4">
-                <Card className="hover:shadow-md transition-shadow cursor-pointer">
+                <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSendModalOpen(true)}>
                   <CardContent className="p-4 text-center">
                     <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
                       <Send className="w-6 h-6 text-green-600" />
@@ -104,7 +132,7 @@ export default function Wallet() {
                   </CardContent>
                 </Card>
                 
-                <Card className="hover:shadow-md transition-shadow cursor-pointer">
+                <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => setReceiveModalOpen(true)}>
                   <CardContent className="p-4 text-center">
                     <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
                       <QrCode className="w-6 h-6 text-blue-600" />
@@ -113,7 +141,7 @@ export default function Wallet() {
                   </CardContent>
                 </Card>
                 
-                <Card className="hover:shadow-md transition-shadow cursor-pointer">
+                <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSwapModalOpen(true)}>
                   <CardContent className="p-4 text-center">
                     <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
                       <TrendingUp className="w-6 h-6 text-purple-600" />
@@ -142,8 +170,8 @@ export default function Wallet() {
                 <CardContent>
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <p className="text-2xl font-bold text-gray-900">1,250 NALI</p>
-                      <p className="text-sm text-gray-600">≈ $125.00 USD</p>
+                      <p className="text-2xl font-bold text-gray-900">{balanceData.naliBalance.toFixed(0)} NALI</p>
+                      <p className="text-sm text-gray-600">≈ ${(balanceData.naliBalance * 0.1).toFixed(2)} USD</p>
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-green-600 font-medium">+5.2%</p>

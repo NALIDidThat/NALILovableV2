@@ -72,7 +72,7 @@ export function WalletButton({ variant = 'default', size = 'default', className 
             ]
           }, (buttonId: string) => {
             if (buttonId === 'download') {
-              (window.Telegram.WebApp as any).openLink(storeUrl);
+              window.Telegram?.WebApp && (window.Telegram.WebApp as any).openLink(storeUrl);
             }
           });
         }, 2000);

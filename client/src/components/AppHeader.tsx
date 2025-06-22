@@ -81,8 +81,8 @@ export default function AppHeader({ hideOnPaths = [] }: AppHeaderProps) {
                 className="text-gray-700 p-2"
                 onClick={() => {
                   triggerHapticFeedback('light');
-                  if (item.action) {
-                    item.action();
+                  if ((item as any).action) {
+                    (item as any).action();
                   } else if (item.path) {
                     setLocation(item.path);
                   }

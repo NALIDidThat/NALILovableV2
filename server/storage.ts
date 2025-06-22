@@ -1110,10 +1110,18 @@ export class DatabaseStorage implements IStorage {
         updatedAt: new Date()
       };
 
-      const aiMilestones = await aiContentGenerator.generateActivityMilestones(tempActivity, user);
+      let aiMilestones = [];
+      
+      try {
+        aiMilestones = await aiContentGenerator.generateActivityMilestones(tempActivity, user);
+      } catch (error) {
+        console.error("AI milestone generation failed, using fallback milestones:", error);
+        // Use fallback milestone generation based on focus area
+        aiMilestones = this.getFallbackMilestonesByFocus(focusArea, userActivityId);
+      }
       
       if (aiMilestones.length > 0) {
-        // Insert AI-generated milestones
+        // Insert generated milestones
         for (const milestone of aiMilestones) {
           const [created] = await db.insert(milestones).values({
             userActivityId,

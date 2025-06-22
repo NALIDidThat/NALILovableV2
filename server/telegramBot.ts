@@ -189,7 +189,23 @@ class TelegramBotService {
   private async handleCallbackQuery(callbackQuery: TelegramCallbackQuery) {
     const { data, from, message } = callbackQuery;
     
-    if (data.startsWith('accept_') || data.startsWith('decline_')) {
+    // Handle onboarding flow
+    if (data === 'start_onboarding') {
+      await this.startOnboardingFlow(from, message.chat.id);
+    } else if (data === 'skip_onboarding') {
+      await this.skipOnboarding(from, message.chat.id);
+    } else if (data.startsWith('focus_')) {
+      const focusArea = data.replace('focus_', '');
+      await this.handleFocusAreaSelection(from, message.chat.id, focusArea);
+    } else if (data.startsWith('level_')) {
+      const level = data.replace('level_', '');
+      await this.handleLevelSelection(from, message.chat.id, level);
+    } else if (data.startsWith('time_')) {
+      const timeCommitment = data.replace('time_', '');
+      await this.handleTimeCommitmentSelection(from, message.chat.id, timeCommitment);
+    } else if (data === 'complete_onboarding') {
+      await this.completeOnboarding(from, message.chat.id);
+    } else if (data.startsWith('accept_') || data.startsWith('decline_')) {
       const action = data.startsWith('accept_') ? 'accept' : 'decline';
       const invitationId = data.replace(`${action}_`, '');
       
@@ -229,16 +245,48 @@ class TelegramBotService {
       return this.handleInvitationLink(from, chatId, inviteCode);
     }
 
-    const welcomeMessage = `👋 Welcome to NALI!
+    // Check if user already exists
+    const existingUser = await storage.getUserByTelegramId(from.id.toString());
+    
+    if (existingUser && existingUser.hasCompletedOnboarding) {
+      const returningMessage = `Welcome back, ${existingUser.firstName}! 🎯
 
-I'm your accountability companion. I'll help you:
-• Receive milestone notifications
-• Connect with accountability partners
-• Track your progress together
+Your NALI journey continues. Use the commands below or visit the app:
+• /profile - View your profile
+• /progress - Check your milestones
+• /partner - Find accountability partners
 
-To get started, visit the NALI app and complete your profile setup.`;
+🚀 Ready to tackle your goals today?`;
 
-    await this.sendMessage(chatId, welcomeMessage);
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "📱 Open NALI App", url: process.env.FRONTEND_URL || "https://nali.fun" }
+          ]
+        ]
+      };
+
+      return this.sendMessage(chatId, returningMessage, keyboard);
+    }
+
+    const welcomeMessage = `👋 Welcome to NALI, ${from.first_name}!
+
+I'm your AI accountability companion. Let's set up your profile right here in Telegram.
+
+This will take just 2 minutes and will personalize your experience.
+
+Ready to get started?`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "🚀 Start Setup", callback_data: "start_onboarding" },
+          { text: "⏭️ Skip for Now", callback_data: "skip_onboarding" }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, welcomeMessage, keyboard);
     
     // Store or update user's Telegram ID
     try {
@@ -497,6 +545,190 @@ Maybe check in with them! 🤝`;
     }
   }
 
+  private async startOnboardingFlow(from: any, chatId: number) {
+    const message = `Great choice! Let's personalize your NALI experience.
+
+**Step 1/3: What's your main focus area?**
+
+This helps me recommend the right activities for you.`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "🎯 Productivity", callback_data: "focus_productivity" },
+          { text: "📚 Learning", callback_data: "focus_learning" }
+        ],
+        [
+          { text: "💪 Habits", callback_data: "focus_habits" },
+          { text: "🧠 Mindfulness", callback_data: "focus_mindfulness" }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+    
+    // Create user account
+    await this.createUserAccount(from);
+  }
+
+  private async skipOnboarding(from: any, chatId: number) {
+    const message = `No problem! I've created your account with default settings.
+
+You can always update your preferences later in the app.
+
+🚀 Ready to start your NALI journey?`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "📱 Open NALI App", url: process.env.FRONTEND_URL || "https://nali.fun" }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+    
+    // Create user account with defaults
+    await this.createUserAccount(from, { hasCompletedOnboarding: true });
+  }
+
+  private async handleFocusAreaSelection(from: any, chatId: number, focusArea: string) {
+    const message = `Perfect! I'll focus on **${focusArea}** activities for you.
+
+**Step 2/3: What's your experience level?**`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "🌱 Beginner", callback_data: "level_beginner" },
+          { text: "⚡ Intermediate", callback_data: "level_intermediate" }
+        ],
+        [
+          { text: "🚀 Advanced", callback_data: "level_advanced" }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+    
+    // Update user with focus area
+    await storage.updateUser(from.id.toString(), { focusArea });
+  }
+
+  private async handleLevelSelection(from: any, chatId: number, level: string) {
+    const message = `Got it! I'll match you with **${level}** level challenges.
+
+**Step 3/3: How much time can you commit daily?**`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "⏰ 15 mins", callback_data: "time_15" },
+          { text: "⏱️ 30 mins", callback_data: "time_30" }
+        ],
+        [
+          { text: "🕐 1 hour", callback_data: "time_60" },
+          { text: "⏳ 2+ hours", callback_data: "time_120" }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+    
+    // Update user with challenge level
+    await storage.updateUser(from.id.toString(), { challengeLevel: level });
+  }
+
+  private async handleTimeCommitmentSelection(from: any, chatId: number, timeCommitment: string) {
+    const message = `Perfect! Your profile is all set up! 🎉
+
+**Your NALI Profile:**
+• Focus: Your selected focus area
+• Level: Your selected level  
+• Daily Time: ${timeCommitment} minutes
+
+I'll send you personalized milestone notifications and help you stay accountable.
+
+Ready to start your first activity?`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "✅ Complete Setup", callback_data: "complete_onboarding" }
+        ],
+        [
+          { text: "📱 Open NALI App", url: process.env.FRONTEND_URL || "https://nali.fun" }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+    
+    // Update user with time commitment
+    await storage.updateUser(from.id.toString(), { 
+      availableTimePerDay: parseInt(timeCommitment),
+      preferredTime: 'flexible'
+    });
+  }
+
+  private async completeOnboarding(from: any, chatId: number) {
+    const message = `🎊 Welcome to NALI, ${from.first_name}!
+
+Your account is ready and I'll keep you motivated on your journey.
+
+**Next Steps:**
+• Check out activities in the app
+• Set your first milestone
+• Find an accountability partner
+
+Let's build great habits together! 💪`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "🚀 Start First Activity", url: process.env.FRONTEND_URL || "https://nali.fun" }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+    
+    // Mark onboarding as complete
+    await storage.updateUser(from.id.toString(), { 
+      hasCompletedOnboarding: true,
+      onboardingStep: 3
+    });
+  }
+
+  private async createUserAccount(from: any, overrides: any = {}) {
+    try {
+      const telegramId = from.id.toString();
+      const username = from.username || `user_${from.id}`;
+      
+      await storage.upsertUser({
+        id: telegramId,
+        telegramId: telegramId,
+        username: username,
+        fullName: `${from.first_name} ${from.last_name || ''}`.trim(),
+        firstName: from.first_name,
+        lastName: from.last_name || null,
+        telegramUsername: from.username || null,
+        userType: 'student',
+        focusArea: 'productivity',
+        challengeLevel: 'beginner',
+        availableTimePerDay: 30,
+        hasCompletedOnboarding: false,
+        onboardingStep: 0,
+        consentToShare: false,
+        motivationStyle: 'self-driven',
+        preferredTime: 'flexible',
+        ...overrides
+      });
+    } catch (error) {
+      console.error('Error creating user account from Telegram:', error);
+    }
+  }
+
   async setWebhook(webhookUrl: string) {
     try {
       const response = await fetch(`${this.baseUrl}/setWebhook`, {
@@ -513,6 +745,190 @@ Maybe check in with them! 🤝`;
     } catch (error) {
       console.error('Failed to set webhook:', error);
       throw error;
+    }
+  }
+
+  private async startOnboardingFlow(from: any, chatId: number) {
+    const message = `Great choice! Let's personalize your NALI experience.
+
+**Step 1/3: What's your main focus area?**
+
+This helps me recommend the right activities for you.`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "🎯 Productivity", callback_data: "focus_productivity" },
+          { text: "📚 Learning", callback_data: "focus_learning" }
+        ],
+        [
+          { text: "💪 Habits", callback_data: "focus_habits" },
+          { text: "🧠 Mindfulness", callback_data: "focus_mindfulness" }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+    
+    // Create user account
+    await this.createUserAccount(from);
+  }
+
+  private async skipOnboarding(from: any, chatId: number) {
+    const message = `No problem! I've created your account with default settings.
+
+You can always update your preferences later in the app.
+
+🚀 Ready to start your NALI journey?`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "📱 Open NALI App", url: process.env.FRONTEND_URL || "https://nali.fun" }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+    
+    // Create user account with defaults
+    await this.createUserAccount(from, { hasCompletedOnboarding: true });
+  }
+
+  private async handleFocusAreaSelection(from: any, chatId: number, focusArea: string) {
+    const message = `Perfect! I'll focus on **${focusArea}** activities for you.
+
+**Step 2/3: What's your experience level?**`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "🌱 Beginner", callback_data: "level_beginner" },
+          { text: "⚡ Intermediate", callback_data: "level_intermediate" }
+        ],
+        [
+          { text: "🚀 Advanced", callback_data: "level_advanced" }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+    
+    // Update user with focus area
+    await storage.updateUser(from.id.toString(), { focusArea });
+  }
+
+  private async handleLevelSelection(from: any, chatId: number, level: string) {
+    const message = `Got it! I'll match you with **${level}** level challenges.
+
+**Step 3/3: How much time can you commit daily?**`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "⏰ 15 mins", callback_data: "time_15" },
+          { text: "⏱️ 30 mins", callback_data: "time_30" }
+        ],
+        [
+          { text: "🕐 1 hour", callback_data: "time_60" },
+          { text: "⏳ 2+ hours", callback_data: "time_120" }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+    
+    // Update user with challenge level
+    await storage.updateUser(from.id.toString(), { challengeLevel: level });
+  }
+
+  private async handleTimeCommitmentSelection(from: any, chatId: number, timeCommitment: string) {
+    const message = `Perfect! Your profile is all set up! 🎉
+
+**Your NALI Profile:**
+• Focus: Your selected focus area
+• Level: Your selected level  
+• Daily Time: ${timeCommitment} minutes
+
+I'll send you personalized milestone notifications and help you stay accountable.
+
+Ready to start your first activity?`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "✅ Complete Setup", callback_data: "complete_onboarding" }
+        ],
+        [
+          { text: "📱 Open NALI App", url: process.env.FRONTEND_URL || "https://nali.fun" }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+    
+    // Update user with time commitment
+    await storage.updateUser(from.id.toString(), { 
+      availableTimePerDay: parseInt(timeCommitment),
+      preferredTime: 'flexible'
+    });
+  }
+
+  private async completeOnboarding(from: any, chatId: number) {
+    const message = `🎊 Welcome to NALI, ${from.first_name}!
+
+Your account is ready and I'll keep you motivated on your journey.
+
+**Next Steps:**
+• Check out activities in the app
+• Set your first milestone
+• Find an accountability partner
+
+Let's build great habits together! 💪`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "🚀 Start First Activity", url: process.env.FRONTEND_URL || "https://nali.fun" }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+    
+    // Mark onboarding as complete
+    await storage.updateUser(from.id.toString(), { 
+      hasCompletedOnboarding: true,
+      onboardingStep: 3
+    });
+  }
+
+  private async createUserAccount(from: any, overrides: any = {}) {
+    try {
+      const telegramId = from.id.toString();
+      const username = from.username || `user_${from.id}`;
+      
+      await storage.upsertUser({
+        id: telegramId,
+        telegramId: telegramId,
+        username: username,
+        fullName: `${from.first_name} ${from.last_name || ''}`.trim(),
+        firstName: from.first_name,
+        lastName: from.last_name || null,
+        telegramUsername: from.username || null,
+        userType: 'student',
+        focusArea: 'productivity',
+        challengeLevel: 'beginner',
+        availableTimePerDay: 30,
+        hasCompletedOnboarding: false,
+        onboardingStep: 0,
+        consentToShare: false,
+        motivationStyle: 'self-driven',
+        preferredTime: 'flexible',
+        ...overrides
+      });
+    } catch (error) {
+      console.error('Error creating user account from Telegram:', error);
     }
   }
 }

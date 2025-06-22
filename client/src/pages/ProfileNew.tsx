@@ -102,7 +102,7 @@ export default function Profile() {
     );
   }
 
-  const user = userData || {};
+  const user = userData as any || {};
   
   // Prioritize nickname if set, then Telegram name, then stored name
   const displayName = user?.nickname || 
@@ -133,39 +133,41 @@ export default function Profile() {
     setNickname('');
   };
 
-  // Sample timeline data for demonstration
+  // Fetch user achievements
+  const { data: userAchievements } = useQuery({
+    queryKey: [`/api/achievements/user/${userId}`],
+    queryFn: async () => {
+      const res = await apiRequest('GET', `/api/achievements/user/${userId}`);
+      return res.json();
+    },
+    enabled: !!userId,
+  });
+
+  // Create timeline entries from actual user data
   const timelineEntries = [
-    {
-      id: '1',
-      date: '2024-05-09',
-      type: 'achievement' as const,
-      title: 'Claimed 250 Points on offer',
-      description: 'Successfully completed morning workout challenge',
-      points: 250,
-      status: 'completed' as const,
-      category: 'Fitness'
-    },
-    {
-      id: '2',
-      date: '2024-01-26',
+    // Add completed milestones as experiences
+    ...(userActivity?.milestones?.filter((milestone: any) => milestone.status === 'completed').map((milestone: any) => ({
+      id: `milestone-${milestone.id}`,
+      date: milestone.completedAt || milestone.updatedAt,
       type: 'experience' as const,
-      title: 'Morning Meditation',
-      description: 'Completed 10-minute mindfulness session',
-      points: 50,
+      title: milestone.title,
+      description: milestone.description,
+      points: milestone.xpReward || 0,
       status: 'completed' as const,
-      category: 'Wellness'
-    },
-    {
-      id: '3',
-      date: '2024-01-25',
-      type: 'goal' as const,
-      title: 'Weekly Reading Goal',
-      description: 'Read 3 chapters of personal development book',
-      points: 100,
-      status: 'in_progress' as const,
-      category: 'Learning'
-    }
-  ];
+      category: userActivity.activity?.focusArea || 'General'
+    })) || []),
+    // Add user achievements
+    ...(userAchievements?.filter((achievement: any) => achievement.claimed).map((achievement: any) => ({
+      id: `achievement-${achievement.id}`,
+      date: achievement.claimedAt || achievement.unlockedAt,
+      type: 'achievement' as const,
+      title: achievement.achievement?.title || 'Achievement Unlocked',
+      description: achievement.achievement?.description || 'You earned a new achievement!',
+      points: achievement.achievement?.xpReward || 0,
+      status: 'completed' as const,
+      category: achievement.achievement?.category || 'Achievement'
+    })) || [])
+  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   if (isLoading) {
     return (
@@ -469,30 +471,53 @@ export default function Profile() {
               {/* Recently Completed Experiences */}
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Experiences</h3>
               
-              <Card 
-                className="bg-white border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
-                onClick={() => setLocation('/experience/1')}
-              >
-                <CardContent className="p-4">
-                  <div className="flex items-center space-x-4">
-                    <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                      <CheckCircle className="w-6 h-6 text-green-600" />
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-gray-900">Morning Workout Challenge</h4>
-                      <p className="text-gray-600 text-sm">Completed 7-day fitness routine</p>
-                      <p className="text-gray-500 text-xs mt-1">Completed 2 days ago</p>
-                    </div>
-                    <div className="text-right">
-                      <div className="flex items-center text-yellow-600">
-                        <Trophy className="w-4 h-4 mr-1" />
-                        <span className="font-bold">250</span>
-                      </div>
-                      <p className="text-gray-500 text-xs">XP earned</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              {userActivity?.milestones?.filter((milestone: any) => milestone.status === 'completed').length > 0 ? (
+                <div className="space-y-3">
+                  {userActivity.milestones
+                    .filter((milestone: any) => milestone.status === 'completed')
+                    .slice(0, 3)
+                    .map((milestone: any) => (
+                      <Card 
+                        key={milestone.id}
+                        className="bg-white border border-gray-200 hover:shadow-md transition-shadow"
+                      >
+                        <CardContent className="p-4">
+                          <div className="flex items-center space-x-4">
+                            <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                              <CheckCircle className="w-6 h-6 text-green-600" />
+                            </div>
+                            <div className="flex-1">
+                              <h4 className="font-semibold text-gray-900">{milestone.title}</h4>
+                              <p className="text-gray-600 text-sm">{milestone.description}</p>
+                              <p className="text-gray-500 text-xs mt-1">
+                                Completed {milestone.completedAt ? new Date(milestone.completedAt).toLocaleDateString() : 'recently'}
+                              </p>
+                            </div>
+                            <div className="text-right">
+                              <div className="flex items-center text-yellow-600">
+                                <Trophy className="w-4 h-4 mr-1" />
+                                <span className="font-bold">{milestone.xpReward || 0}</span>
+                              </div>
+                              <p className="text-gray-500 text-xs">XP earned</p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                </div>
+              ) : (
+                <div className="text-center py-8 bg-gray-50 rounded-xl">
+                  <Trophy className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                  <h4 className="text-lg font-semibold text-gray-700 mb-2">No Experiences Yet</h4>
+                  <p className="text-gray-600 mb-4">Start your first activity to begin earning experiences and XP!</p>
+                  <Button 
+                    onClick={() => setLocation('/activity-assignment')}
+                    className="bg-gradient-to-r from-[#f20789] to-purple-500 hover:from-[#d1066f] hover:to-purple-600 text-white"
+                  >
+                    Start Your Journey
+                  </Button>
+                </div>
+              )}
             </div>
           </motion.div>
         )}
@@ -505,11 +530,19 @@ export default function Profile() {
             transition={{ delay: 0.1 }}
             className="space-y-4"
           >
-            <Timeline 
-              entries={timelineEntries.filter(entry => entry.type === 'achievement')}
-              user={user}
-              showDateHeaders={false}
-            />
+            {timelineEntries.filter(entry => entry.type === 'achievement').length > 0 ? (
+              <Timeline 
+                entries={timelineEntries.filter(entry => entry.type === 'achievement')}
+                userXP={userData?.naliXP || 0}
+                userLevel={userData?.level || 1}
+              />
+            ) : (
+              <div className="text-center py-12">
+                <Trophy className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-gray-900 mb-2">No Achievements Yet</h3>
+                <p className="text-gray-600">Complete activities and milestones to unlock achievements!</p>
+              </div>
+            )}
           </motion.div>
         )}
 

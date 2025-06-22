@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { playSound } from "@/lib/sounds";
 
 interface WelcomeStep {
   id: number;
@@ -85,9 +86,12 @@ export default function WelcomeSequence() {
   const [, setLocation] = useLocation();
 
   const handleNext = () => {
+    playSound.click();
     if (currentStep < welcomeSteps.length - 1) {
+      playSound.pageTransition();
       setCurrentStep(currentStep + 1);
     } else {
+      playSound.success();
       setIsComplete(true);
       setTimeout(() => {
         setLocation('/auth');
@@ -96,6 +100,7 @@ export default function WelcomeSequence() {
   };
 
   const handleSkip = () => {
+    playSound.click();
     setLocation('/auth');
   };
 

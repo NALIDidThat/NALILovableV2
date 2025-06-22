@@ -29,6 +29,7 @@ import { triggerHapticFeedback } from '@/lib/telegram';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import XPEarnedAnimation from '@/components/XPEarnedAnimation';
+import { playSound } from '@/lib/sounds';
 
 interface Milestone {
   id: number;
@@ -109,17 +110,20 @@ export default function MilestoneTracker() {
       
       if (data.goalCompleted) {
         // Goal completed - show special notification
+        playSound.levelUp();
         if (data.nextGoalInfo?.activity) {
           setXpAnimation({ show: true, amount: data.xpAwarded || 100 });
+          playSound.coinsEarned();
           toast({
-            title: "🎉 Goal Completed!",
+            title: "Goal Completed!",
             description: `Amazing! Starting next goal: ${data.nextGoalInfo.activity.title}`,
             duration: 5000,
           });
         } else if (data.nextGoalInfo?.suggestNewGoal) {
           setXpAnimation({ show: true, amount: data.xpAwarded || 100 });
+          playSound.achievementUnlock();
           toast({
-            title: "🎉 All Goals Completed!",
+            title: "All Goals Completed!",
             description: "You've completed all available goals in this area. Time to explore new challenges!",
             duration: 5000,
           });
@@ -130,12 +134,15 @@ export default function MilestoneTracker() {
         }
       } else if (data.xpAwarded > 0) {
         setXpAnimation({ show: true, amount: data.xpAwarded });
+        playSound.milestoneComplete();
+        setTimeout(() => playSound.coinsEarned(), 300);
         toast({
           title: "Milestone Completed!",
           description: `Great job! You earned ${data.xpAwarded} XP`,
           duration: 3000,
         });
       } else {
+        playSound.success();
         toast({
           title: "Milestone Completed!",
           description: "Keep up the great work!",
@@ -147,6 +154,7 @@ export default function MilestoneTracker() {
 
   const handleCompleteMilestone = (milestoneId: number) => {
     triggerHapticFeedback('light');
+    playSound.buttonPress();
     completeMilestoneMutation.mutate(milestoneId);
   };
 

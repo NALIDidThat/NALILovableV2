@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, Target, MapPin, BarChart3, User, Settings, HelpCircle, LogOut, Bot, Trophy, Brain } from 'lucide-react';
+import { Menu, X, Home, Target, MapPin, BarChart3, User, Settings, HelpCircle, LogOut, Bot, Trophy, Brain, Wallet } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { useMutation } from '@tanstack/react-query';
@@ -50,6 +50,7 @@ export default function AppHeader({ hideOnPaths = [] }: AppHeaderProps) {
   ];
 
   const bottomMenuItems = [
+    { icon: Wallet, label: 'Wallet', path: '/wallet' },
     { icon: Settings, label: 'Settings', path: '/settings' },
     { icon: HelpCircle, label: 'Help & Support', path: '/help' },
     { icon: LogOut, label: 'Sign Out', path: '/auth' },

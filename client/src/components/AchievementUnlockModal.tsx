@@ -150,7 +150,7 @@ export default function AchievementUnlockModal({
                     <Trophy className="w-12 h-12 text-yellow-400" />
                   </motion.div>
                   <h2 className="text-2xl font-bold text-white mb-2">
-                    Achievement Unlocked!
+                    {achievement.unlocked ? "Achievement Unlocked!" : "Achievement Preview"}
                   </h2>
                   <Badge className={`bg-gradient-to-r ${rarityData.accent} text-white text-sm px-3 py-1`}>
                     {achievement.rarity.charAt(0).toUpperCase() + achievement.rarity.slice(1)}
@@ -187,10 +187,41 @@ export default function AchievementUnlockModal({
                     </p>
                   </div>
 
+                  {/* Progress Information for Locked Achievements */}
+                  {!achievement.unlocked && achievement.progress !== undefined && achievement.maxProgress && (
+                    <div className="bg-white/10 rounded-lg p-4">
+                      <h4 className="text-white font-medium mb-3">Progress</h4>
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-white/80">Current Progress</span>
+                          <span className="text-white font-medium">
+                            {achievement.progress}/{achievement.maxProgress}
+                          </span>
+                        </div>
+                        <div className="w-full bg-white/20 rounded-full h-2">
+                          <motion.div 
+                            className="bg-white h-2 rounded-full"
+                            initial={{ width: 0 }}
+                            animate={{ width: `${(achievement.progress / achievement.maxProgress) * 100}%` }}
+                            transition={{ duration: 1.5, ease: "easeOut" }}
+                          />
+                        </div>
+                        <div className="text-xs text-white/70">
+                          {achievement.progress >= achievement.maxProgress 
+                            ? "Ready to unlock!" 
+                            : `${achievement.maxProgress - achievement.progress} more to go`
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Requirements */}
                   {achievement.requirements.length > 0 && (
                     <div className="bg-white/10 rounded-lg p-4">
-                      <h4 className="text-white font-medium mb-2">Requirements:</h4>
+                      <h4 className="text-white font-medium mb-2">
+                        {achievement.unlocked ? "You completed:" : "How to earn:"}
+                      </h4>
                       <ul className="space-y-1">
                         {achievement.requirements.map((req, index) => (
                           <li key={index} className="text-white/80 text-sm flex items-center">
@@ -212,9 +243,17 @@ export default function AchievementUnlockModal({
                     <div className="flex items-center justify-center space-x-2">
                       <Zap className="w-6 h-6 text-white" />
                       <span className="text-white font-bold text-lg">
-                        +{achievement.xpReward} XP Earned!
+                        {achievement.unlocked 
+                          ? `+${achievement.xpReward} XP Earned!`
+                          : `${achievement.xpReward} XP Reward`
+                        }
                       </span>
                     </div>
+                    {!achievement.unlocked && (
+                      <div className="text-center text-white/70 text-sm mt-2">
+                        Complete this achievement to earn XP
+                      </div>
+                    )}
                   </motion.div>
 
                   {/* Continue Button */}

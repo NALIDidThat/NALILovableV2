@@ -20,11 +20,13 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Configured embedded wallet creation to use Solana mainnet-beta network
 - Removed Ethereum wallet support to focus on Solana ecosystem
 
-### ✓ Achievement Badge System Implementation
+### ✓ Achievement Badge System with Preview Functionality
 - Added comprehensive achievement badge component with visual effects
-- Implemented achievement modal with detailed information display
+- Implemented achievement modal with detailed information display for both locked and unlocked achievements
+- Added progress preview for locked achievements showing current progress, requirements, and XP rewards
+- Enhanced achievement badges to display progress bars and XP previews for locked achievements
 - Moved achievement system from dashboard to profile page for better UX
-- Added achievement statistics and progress tracking
+- Added achievement statistics and progress tracking with motivational messaging
 
 ### ✓ StreakTracker UI Updates
 - Changed dark backgrounds to white for better visibility

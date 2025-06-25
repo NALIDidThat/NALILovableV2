@@ -12,6 +12,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { usePrivy } from "@privy-io/react-auth";
 import { useTelegram } from "@/hooks/use-telegram";
+import { solanaWalletManager } from "@/lib/solanaWallet";
 
 export default function Auth() {
   const [, setLocation] = useLocation();
@@ -274,7 +275,7 @@ export default function Auth() {
                 {/* Wallet Connection Buttons */}
                 <div className="grid grid-cols-2 gap-3">
                   <Button
-                    onClick={() => login()}
+                    onClick={() => login({ walletChainType: 'solana-only' })}
                     disabled={!ready}
                     className="h-12 bg-white border-2 border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl font-medium text-sm transition-all duration-300"
                   >
@@ -284,7 +285,7 @@ export default function Auth() {
                     Phantom
                   </Button>
                   <Button
-                    onClick={() => login()}
+                    onClick={() => login({ walletChainType: 'solana-only' })}
                     disabled={!ready}
                     className="h-12 bg-white border-2 border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl font-medium text-sm transition-all duration-300"
                   >

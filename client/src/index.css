@@ -49,6 +49,34 @@
     opacity: 1 !important;
   }
   
+  /* Text truncation utilities */
+  .line-clamp-1 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+  
+  .line-clamp-2 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  
+  /* Achievement card height consistency */
+  .achievement-card {
+    min-height: 120px;
+  }
+  
+  .achievement-card-medium {
+    min-height: 140px;
+  }
+  
+  .achievement-card-large {
+    min-height: 160px;
+  }
+  
   /* Ensure proper spacing for content */
   .content-with-nav {
     padding-top: 80px;

@@ -161,17 +161,18 @@ export default function AchievementBadge({
       )}
 
       <Card className={`
-        relative h-full transition-all duration-300 
+        relative transition-all duration-300 
         ${achievement.unlocked 
           ? `bg-gradient-to-br ${colors.bg} ${colors.border} border-2 ${colors.glow} shadow-lg` 
           : 'bg-gray-100 border-gray-300 border-2'
         }
         ${achievement.unlocked ? 'hover:shadow-xl' : ''}
+        ${size === 'small' ? 'achievement-card' : size === 'medium' ? 'achievement-card-medium' : 'achievement-card-large'}
       `}>
-        <CardContent className="p-3 flex flex-col items-center justify-center h-full text-center">
+        <CardContent className="p-2.5 sm:p-3 flex flex-col items-center justify-between text-center h-full">
           {/* Achievement Icon */}
           <div className={`
-            relative mb-2 p-2 rounded-full
+            relative mb-2 p-1.5 sm:p-2 rounded-full flex-shrink-0
             ${achievement.unlocked 
               ? 'bg-white/20 backdrop-blur-sm' 
               : 'bg-gray-200'
@@ -185,20 +186,20 @@ export default function AchievementBadge({
             
             {/* Rarity Indicator */}
             {achievement.unlocked && achievement.rarity !== 'common' && (
-              <div className="absolute -top-1 -right-1">
+              <div className="absolute -top-0.5 -right-0.5">
                 {achievement.rarity === 'legendary' && (
                   <motion.div
                     animate={{ rotate: 360 }}
                     transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
                   >
-                    <Crown className="w-4 h-4 text-yellow-300" />
+                    <Crown className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-300" />
                   </motion.div>
                 )}
                 {achievement.rarity === 'epic' && (
-                  <Gem className="w-4 h-4 text-purple-300" />
+                  <Gem className="w-3 h-3 sm:w-4 sm:h-4 text-purple-300" />
                 )}
                 {achievement.rarity === 'rare' && (
-                  <Star className="w-4 h-4 text-blue-300" />
+                  <Star className="w-3 h-3 sm:w-4 sm:h-4 text-blue-300" />
                 )}
               </div>
             )}
@@ -206,66 +207,53 @@ export default function AchievementBadge({
 
           {/* Achievement Name */}
           <h4 className={`
-            ${sizeClasses.title} font-semibold leading-tight mb-1
+            ${sizeClasses.title} font-semibold leading-tight mb-1.5 flex-grow flex items-center justify-center min-h-0
             ${achievement.unlocked ? colors.text : 'text-gray-600'}
           `}>
-            {achievement.name}
+            <span className="line-clamp-2">{achievement.name}</span>
           </h4>
 
-          {/* Progress Bar for Unlocked Achievements */}
-          {showProgress && achievement.progress !== undefined && achievement.maxProgress && (
-            <div className="w-full mb-2">
-              <div className="w-full bg-white/30 rounded-full h-1.5">
-                <motion.div 
-                  className="bg-white h-1.5 rounded-full"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${progressPercentage}%` }}
-                  transition={{ duration: 1, ease: "easeOut" }}
-                />
+          {/* Progress Section - Bottom Area */}
+          <div className="w-full space-y-1.5 mt-auto">
+            {/* Progress Bar for Both Locked and Unlocked */}
+            {showProgress && achievement.progress !== undefined && achievement.maxProgress && (
+              <div className="w-full">
+                <div className={`w-full rounded-full h-1.5 ${achievement.unlocked ? 'bg-white/30' : 'bg-gray-300'}`}>
+                  <motion.div 
+                    className={`h-1.5 rounded-full ${achievement.unlocked ? 'bg-white' : 'bg-gray-600'}`}
+                    initial={{ width: 0 }}
+                    animate={{ width: `${progressPercentage}%` }}
+                    transition={{ duration: 1, ease: "easeOut" }}
+                  />
+                </div>
+                <div className="text-xs mt-1 flex justify-between items-center">
+                  <span className={achievement.unlocked ? colors.text : 'text-gray-600'}>
+                    {achievement.progress}/{achievement.maxProgress}
+                  </span>
+                  {!achievement.unlocked && (
+                    <span className="text-xs text-gray-500">
+                      {progressPercentage >= 100 ? "Ready!" : `${Math.round(progressPercentage)}%`}
+                    </span>
+                  )}
+                </div>
               </div>
-              <span className={`text-xs ${colors.text} mt-1`}>
-                {achievement.progress}/{achievement.maxProgress}
-              </span>
-            </div>
-          )}
+            )}
 
-          {/* XP Reward */}
-          {achievement.unlocked && (
-            <Badge className="bg-white/20 text-white text-xs">
-              <Zap className="w-3 h-3 mr-1" />
-              {achievement.xpReward} XP
-            </Badge>
-          )}
-
-          {/* Progress Bar for Locked Achievements */}
-          {!achievement.unlocked && showProgress && achievement.progress !== undefined && achievement.maxProgress && (
-            <div className="w-full mb-2">
-              <div className="w-full bg-gray-300 rounded-full h-1.5">
-                <motion.div 
-                  className="bg-gray-600 h-1.5 rounded-full"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${progressPercentage}%` }}
-                  transition={{ duration: 1, ease: "easeOut" }}
-                />
-              </div>
-              <span className="text-xs text-gray-600 mt-1">
-                {achievement.progress}/{achievement.maxProgress}
-              </span>
+            {/* XP Badge */}
+            <div className="flex justify-center">
+              {achievement.unlocked ? (
+                <Badge className="bg-white/20 text-white text-xs px-2 py-0.5">
+                  <Zap className="w-3 h-3 mr-1" />
+                  {achievement.xpReward} XP
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="text-xs border-gray-300 text-gray-600 px-2 py-0.5">
+                  <Zap className="w-3 h-3 mr-1" />
+                  {achievement.xpReward} XP
+                </Badge>
+              )}
             </div>
-          )}
-
-          {/* XP Preview for Locked Achievements */}
-          {!achievement.unlocked && (
-            <div className="flex flex-col items-center space-y-1">
-              <Badge variant="outline" className="text-xs border-gray-300 text-gray-600">
-                <Zap className="w-3 h-3 mr-1" />
-                {achievement.xpReward} XP
-              </Badge>
-              <div className="text-xs text-gray-500">
-                {progressPercentage >= 100 ? "Ready to unlock!" : "In progress"}
-              </div>
-            </div>
-          )}
+          </div>
         </CardContent>
       </Card>
 

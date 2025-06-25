@@ -167,7 +167,7 @@ export default function Auth() {
         description: "Successfully connected with Phantom wallet.",
       });
 
-      triggerHapticFeedback('success');
+      triggerHapticFeedback('light');
       setLocation('/dashboard');
     } catch (error) {
       console.error('Phantom connection error:', error);
@@ -176,7 +176,7 @@ export default function Auth() {
         description: error instanceof Error ? error.message : "Failed to connect to Phantom wallet.",
         variant: "destructive",
       });
-      triggerHapticFeedback('error');
+      triggerHapticFeedback('heavy');
     }
   };
 
@@ -219,7 +219,7 @@ export default function Auth() {
         description: "Successfully connected with Backpack wallet.",
       });
 
-      triggerHapticFeedback('success');
+      triggerHapticFeedback('light');
       setLocation('/dashboard');
     } catch (error) {
       console.error('Backpack connection error:', error);
@@ -228,7 +228,7 @@ export default function Auth() {
         description: error instanceof Error ? error.message : "Failed to connect to Backpack wallet.",
         variant: "destructive",
       });
-      triggerHapticFeedback('error');
+      triggerHapticFeedback('heavy');
     }
   };
 

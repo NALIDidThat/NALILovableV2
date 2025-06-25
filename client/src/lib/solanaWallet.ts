@@ -90,8 +90,6 @@ export class SolanaWalletManager {
         publicKey: response.publicKey,
         connected: true,
         connecting: false,
-        connect: () => this.connectBackpack(),
-        disconnect: () => this.disconnect(),
         signTransaction: provider.signTransaction?.bind(provider),
         signAllTransactions: provider.signAllTransactions?.bind(provider)
       };
@@ -111,7 +109,10 @@ export class SolanaWalletManager {
     this.provider = null;
   }
 
-  getWallet(): SolanaWallet | null {
+  getWallet(): SolanaWallet {
+    if (!this.wallet) {
+      throw new Error('No wallet connected');
+    }
     return this.wallet;
   }
 

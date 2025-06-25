@@ -237,10 +237,33 @@ export default function AchievementBadge({
             </Badge>
           )}
 
-          {/* Locked State */}
+          {/* Progress Bar for Locked Achievements */}
+          {!achievement.unlocked && showProgress && achievement.progress !== undefined && achievement.maxProgress && (
+            <div className="w-full mb-2">
+              <div className="w-full bg-gray-300 rounded-full h-1.5">
+                <motion.div 
+                  className="bg-gray-600 h-1.5 rounded-full"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${progressPercentage}%` }}
+                  transition={{ duration: 1, ease: "easeOut" }}
+                />
+              </div>
+              <span className="text-xs text-gray-600 mt-1">
+                {achievement.progress}/{achievement.maxProgress}
+              </span>
+            </div>
+          )}
+
+          {/* XP Preview for Locked Achievements */}
           {!achievement.unlocked && (
-            <div className="text-xs text-gray-500 mt-1">
-              Locked
+            <div className="flex flex-col items-center space-y-1">
+              <Badge variant="outline" className="text-xs border-gray-300 text-gray-600">
+                <Zap className="w-3 h-3 mr-1" />
+                {achievement.xpReward} XP
+              </Badge>
+              <div className="text-xs text-gray-500">
+                {progressPercentage >= 100 ? "Ready to unlock!" : "In progress"}
+              </div>
             </div>
           )}
         </CardContent>

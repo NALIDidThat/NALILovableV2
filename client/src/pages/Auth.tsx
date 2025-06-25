@@ -218,333 +218,328 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col">
-      {/* Mobile-first responsive container */}
-      <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div className="w-full max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-xl">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6 sm:space-y-8"
-          >
-            {/* Header */}
-            <div className="flex items-center space-x-4 mb-2 sm:mb-4">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setLocation('/')}
-              className="text-gray-600 hover:text-gray-900"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
+    <div className="min-h-screen bg-white flex flex-col">
+      {/* Header with back button */}
+      <div className="flex items-center justify-between p-4 sm:p-6">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setLocation('/')}
+          className="text-gray-600 hover:text-gray-900 p-2"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </Button>
+        <div className="text-center flex-1">
+          <h1 className="text-xl font-semibold text-gray-900">Welcome to NALI</h1>
+        </div>
+        <div className="w-9"></div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col justify-center px-4 sm:px-6 max-w-md mx-auto w-full">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="space-y-8"
+        >
+          {/* Logo/Brand Area */}
+          <div className="text-center space-y-4">
+            <div className="w-20 h-20 mx-auto bg-gradient-to-br from-nali-primary to-purple-500 rounded-2xl flex items-center justify-center shadow-lg">
+              <span className="text-white font-bold text-2xl">N</span>
+            </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Sign In</h1>
-              <p className="text-gray-600 text-sm sm:text-base">Welcome to NALI</p>
+              <h2 className="text-2xl font-bold text-gray-900">Get Started</h2>
+              <p className="text-gray-600 text-sm mt-1">Choose your preferred sign-in method</p>
             </div>
           </div>
-
-          <Card className="bg-white border border-gray-200 shadow-xl rounded-2xl">
-            <CardContent className="p-6 sm:p-8 space-y-6 sm:space-y-8">
-              {/* Authentication Method Selection */}
-              {authMode === 'selection' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="space-y-6"
+            {/* Authentication Method Selection */}
+            {authMode === 'selection' && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="space-y-4"
+              >
+                {/* Telegram Authentication - Primary */}
+                <Button
+                  onClick={handleTelegramAuth}
+                  disabled={!ready}
+                  className="w-full h-14 bg-gradient-to-r from-[#0088cc] to-[#229ED9] hover:from-[#0077b3] hover:to-[#1e8bc3] text-white rounded-2xl font-medium text-base transition-all duration-300 shadow-lg hover:shadow-xl"
                 >
-                  <div className="text-center space-y-3">
-                    <h2 className="text-xl sm:text-2xl font-semibold text-gray-900">Welcome to NALI</h2>
-                    <p className="text-gray-600 text-sm sm:text-base leading-relaxed">Sign up for a new account or sign in to continue</p>
-                  </div>
+                  <MessageSquare className="w-5 h-5 mr-3" />
+                  Continue with Telegram
+                </Button>
 
-                  {/* Telegram Authentication */}
+                {/* Wallet Connection Buttons */}
+                <div className="grid grid-cols-2 gap-3">
                   <Button
-                    onClick={handleTelegramAuth}
+                    onClick={() => login()}
                     disabled={!ready}
-                    className="w-full h-14 sm:h-16 bg-[#000000] hover:bg-[#0077b3] text-white rounded-xl font-medium text-base sm:text-lg transition-all duration-300 shadow-lg hover:shadow-xl"
+                    className="h-12 bg-white border-2 border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl font-medium text-sm transition-all duration-300"
                   >
-                    <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6 mr-3" />
-                    Continue with Telegram
+                    <div className="w-5 h-5 mr-2 bg-purple-600 rounded-full flex items-center justify-center">
+                      <span className="text-white font-bold text-xs">P</span>
+                    </div>
+                    Phantom
                   </Button>
-
-                  {/* Wallet Connection Buttons */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <Button
-                      onClick={() => login()}
-                      disabled={!ready}
-                      className="h-14 sm:h-16 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-medium text-sm sm:text-base transition-all duration-300 shadow-lg hover:shadow-xl"
-                    >
-                      <div className="w-6 h-6 mr-2 bg-white rounded-full flex items-center justify-center">
-                        <span className="text-purple-600 font-bold text-xs">P</span>
-                      </div>
-                      Phantom
-                    </Button>
-                    <Button
-                      onClick={() => login()}
-                      disabled={!ready}
-                      className="h-14 sm:h-16 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-xl font-medium text-sm sm:text-base transition-all duration-300 shadow-lg hover:shadow-xl"
-                    >
-                      <div className="w-6 h-6 mr-2 bg-white rounded-full flex items-center justify-center">
-                        <span className="text-orange-500 font-bold text-xs">B</span>
-                      </div>
-                      Backpack
-                    </Button>
-                  </div>
-
-                  <div className="relative my-6 sm:my-8">
-                    <div className="absolute inset-0 flex items-center">
-                      <span className="w-full border-t border-gray-300" />
+                  <Button
+                    onClick={() => login()}
+                    disabled={!ready}
+                    className="h-12 bg-white border-2 border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl font-medium text-sm transition-all duration-300"
+                  >
+                    <div className="w-5 h-5 mr-2 bg-orange-500 rounded-full flex items-center justify-center">
+                      <span className="text-white font-bold text-xs">B</span>
                     </div>
-                    <div className="relative flex justify-center text-sm sm:text-base">
-                      <span className="px-4 bg-white text-gray-500 font-medium">or</span>
-                    </div>
-                  </div>
+                    Backpack
+                  </Button>
+                </div>
 
-                  {/* Sign Up Button */}
+                <div className="relative my-6">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t border-gray-200" />
+                  </div>
+                  <div className="relative flex justify-center text-sm">
+                    <span className="px-4 bg-white text-gray-500">or</span>
+                  </div>
+                </div>
+
+                {/* Manual Entry Options */}
+                <div className="space-y-3">
                   <Button
                     onClick={() => setAuthMode('credentials')}
-                    className="w-full h-14 sm:h-16 bg-gradient-to-r from-[#f20789] to-purple-500 hover:from-[#d1066f] hover:to-purple-600 text-white rounded-xl font-medium text-base sm:text-lg transition-all duration-300 shadow-lg hover:shadow-xl"
+                    variant="outline"
+                    className="w-full h-12 border-2 border-gray-200 hover:bg-gray-50 rounded-xl font-medium bg-white text-gray-700 text-base transition-all duration-300"
                   >
-                    <User className="w-5 h-5 sm:w-6 sm:h-6 mr-3" />
-                    Sign Up
+                    <User className="w-4 h-4 mr-2" />
+                    Create Account
                   </Button>
 
-                  {/* Sign In Link */}
                   <Button
                     onClick={() => setAuthMode('password')}
-                    variant="outline"
-                    className="w-full h-14 sm:h-16 border-2 border-gray-300 hover:bg-gray-50 rounded-xl font-medium bg-white text-gray-700 text-base sm:text-lg transition-all duration-300 shadow-lg hover:shadow-xl"
+                    variant="ghost"
+                    className="w-full h-12 text-gray-600 hover:bg-gray-50 rounded-xl font-medium text-base transition-all duration-300"
                   >
-                    <User className="w-5 h-5 sm:w-6 sm:h-6 mr-3" />
-                    Sign In with Email/Phone
+                    Already have an account? Sign In
                   </Button>
-                </motion.div>
-              )}
+                </div>
+              </motion.div>
+            )}
 
               {/* Back button and Tab Navigation for Manual Entry */}
-              {authMode !== 'selection' && (
-                <div className="space-y-6">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setAuthMode('selection')}
-                    className="text-gray-600 hover:text-gray-900 p-0 text-sm sm:text-base"
-                  >
-                    <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
-                    Back to sign in options
-                  </Button>
-                  
-                  <div className="flex bg-gray-100 rounded-xl p-1.5 shadow-inner">
-                    <button
-                      onClick={() => setAuthMode('credentials')}
-                      className={`flex-1 py-3 px-4 text-sm sm:text-base font-medium rounded-lg transition-all duration-200 ${
-                        authMode === 'credentials' 
-                          ? 'bg-white text-gray-900 shadow-sm transform scale-[0.98]' 
-                          : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
-                      }`}
-                    >
-                      Quick Access
-                    </button>
-                    <button
-                      onClick={() => setAuthMode('password')}
-                      className={`flex-1 py-3 px-4 text-sm sm:text-base font-medium rounded-lg transition-all duration-200 ${
-                        authMode === 'password' 
-                          ? 'bg-white text-gray-900 shadow-sm transform scale-[0.98]' 
-                          : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
-                      }`}
-                    >
-                      Password Login
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Credentials Tab */}
-              {authMode === 'credentials' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="space-y-4"
+            {authMode !== 'selection' && (
+              <div className="space-y-6">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setAuthMode('selection')}
+                  className="text-gray-600 hover:text-gray-900 p-0 text-sm"
                 >
-                  {/* Login Method Selection */}
-                  <div className="grid grid-cols-3 gap-3 mb-6">
-                    <Button
-                      onClick={() => setLoginMethod('email')}
-                      variant={loginMethod === 'email' ? 'default' : 'outline'}
-                      size="lg"
-                      className={`h-12 sm:h-14 transition-all duration-200 ${
-                        loginMethod !== 'email' 
-                          ? 'bg-[#ffffff] hover:bg-gray-50 border-2' 
-                          : 'bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0 shadow-lg'
-                      }`}
-                    >
-                      <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </Button>
-                    <Button
-                      onClick={() => setLoginMethod('phone')}
-                      variant={loginMethod === 'phone' ? 'default' : 'outline'}
-                      size="lg"
-                      className={`h-12 sm:h-14 transition-all duration-200 ${
-                        loginMethod !== 'phone' 
-                          ? 'bg-[#ffffff] hover:bg-gray-50 border-2' 
-                          : 'bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0 shadow-lg'
-                      }`}
-                    >
-                      <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </Button>
-                    <Button
-                      onClick={() => setLoginMethod('username')}
-                      variant={loginMethod === 'username' ? 'default' : 'outline'}
-                      size="lg"
-                      className={`h-12 sm:h-14 transition-all duration-200 ${
-                        loginMethod !== 'username' 
-                          ? 'bg-[#ffffff] hover:bg-gray-50 border-2' 
-                          : 'bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0 shadow-lg'
-                      }`}
-                    >
-                      <User className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </Button>
-                  </div>
-
-                  {/* Full Name Field */}
-                  <div className="space-y-3">
-                    <Label htmlFor="fullName" className="text-sm sm:text-base font-medium text-gray-700">
-                      Full Name (optional)
-                    </Label>
-                    <Input
-                      id="fullName"
-                      placeholder="Enter your full name"
-                      value={formData.fullName}
-                      onChange={(e) => handleInputChange('fullName', e.target.value)}
-                      className="h-12 sm:h-14 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 bg-white"
-                    />
-                  </div>
-
-                  {/* Dynamic Field Based on Login Method */}
-                  {loginMethod === 'email' && (
-                    <div className="space-y-3">
-                      <Label htmlFor="email" className="text-sm sm:text-base font-medium text-gray-700">
-                        Email Address
-                      </Label>
-                      <Input
-                        id="email"
-                        type="email"
-                        placeholder="Enter your email address"
-                        value={formData.email}
-                        onChange={(e) => handleInputChange('email', e.target.value)}
-                        className="h-12 sm:h-14 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 bg-white"
-                      />
-                    </div>
-                  )}
-
-                  {loginMethod === 'phone' && (
-                    <div className="space-y-3">
-                      <Label htmlFor="phone" className="text-sm sm:text-base font-medium text-gray-700">
-                        Phone Number
-                      </Label>
-                      <Input
-                        id="phone"
-                        type="tel"
-                        placeholder="Enter your phone number"
-                        value={formData.phone}
-                        onChange={(e) => handleInputChange('phone', e.target.value)}
-                        className="h-12 sm:h-14 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 bg-white"
-                      />
-                    </div>
-                  )}
-
-                  {loginMethod === 'username' && (
-                    <div className="space-y-3">
-                      <Label htmlFor="username" className="text-sm sm:text-base font-medium text-gray-700">
-                        Username
-                      </Label>
-                      <Input
-                        id="username"
-                        placeholder="Enter your username"
-                        value={formData.username}
-                        onChange={(e) => handleInputChange('username', e.target.value)}
-                        className="h-12 sm:h-14 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 bg-white"
-                      />
-                    </div>
-                  )}
-                </motion.div>
-              )}
-
-              {/* Password Tab */}
-              {authMode === 'password' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="space-y-6"
-                >
-                  {/* Username/Email/Phone Field */}
-                  <div className="space-y-3">
-                    <Label htmlFor="identifier" className="text-sm sm:text-base font-medium text-gray-700">
-                      Username, Email, or Phone
-                    </Label>
-                    <Input
-                      id="identifier"
-                      placeholder="Enter your username, email, or phone"
-                      value={formData.username || formData.email || formData.phone}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        if (value.includes('@')) {
-                          handleInputChange('email', value);
-                          handleInputChange('username', '');
-                          handleInputChange('phone', '');
-                        } else if (/^\d+$/.test(value)) {
-                          handleInputChange('phone', value);
-                          handleInputChange('username', '');
-                          handleInputChange('email', '');
-                        } else {
-                          handleInputChange('username', value);
-                          handleInputChange('email', '');
-                          handleInputChange('phone', '');
-                        }
-                      }}
-                      className="h-12 sm:h-14 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 bg-white"
-                    />
-                  </div>
-
-                  {/* Password Field */}
-                  <div className="space-y-3">
-                    <Label htmlFor="password" className="text-sm sm:text-base font-medium text-gray-700">
-                      Password
-                    </Label>
-                    <Input
-                      id="password"
-                      type="password"
-                      placeholder="Enter your password"
-                      value={formData.password}
-                      onChange={(e) => handleInputChange('password', e.target.value)}
-                      className="h-12 sm:h-14 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 bg-white"
-                    />
-                  </div>
-                </motion.div>
-              )}
-
-              {/* Submit Button */}
-              {authMode !== 'selection' && (
-                <div className="pt-4 sm:pt-6">
-                  <Button
-                    onClick={handleSubmit}
-                    disabled={authMutation.isPending}
-                    className="w-full h-14 sm:h-16 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white text-base sm:text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none"
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Back to sign in options
+                </Button>
+                
+                <div className="flex bg-gray-100 rounded-xl p-1">
+                  <button
+                    onClick={() => setAuthMode('credentials')}
+                    className={`flex-1 py-2 px-3 text-sm font-medium rounded-lg transition-all duration-200 ${
+                      authMode === 'credentials' 
+                        ? 'bg-white text-gray-900 shadow-sm' 
+                        : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
+                    }`}
                   >
-                    {authMutation.isPending 
-                      ? (authMode === 'credentials' ? 'Setting up...' : 'Signing in...')
-                      : (authMode === 'credentials' ? 'Get Started' : 'Sign In')
-                    }
-                  </Button>
-                  
-                  {/* Additional spacing for mobile */}
-                  <div className="h-4 sm:h-6"></div>
+                    Create Account
+                  </button>
+                  <button
+                    onClick={() => setAuthMode('password')}
+                    className={`flex-1 py-2 px-3 text-sm font-medium rounded-lg transition-all duration-200 ${
+                      authMode === 'password' 
+                        ? 'bg-white text-gray-900 shadow-sm' 
+                        : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
+                    }`}
+                  >
+                    Sign In
+                  </button>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-          </motion.div>
-        </div>
+              </div>
+            )}
+
+            {/* Credentials Tab */}
+            {authMode === 'credentials' && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="space-y-4"
+              >
+                {/* Login Method Selection */}
+                <div className="grid grid-cols-3 gap-3 mb-4">
+                  <Button
+                    onClick={() => setLoginMethod('email')}
+                    variant={loginMethod === 'email' ? 'default' : 'outline'}
+                    className={`h-12 transition-all duration-200 ${
+                      loginMethod !== 'email' 
+                        ? 'bg-white hover:bg-gray-50 border-2' 
+                        : 'bg-gradient-to-r from-nali-primary to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0'
+                    }`}
+                  >
+                    <Mail className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    onClick={() => setLoginMethod('phone')}
+                    variant={loginMethod === 'phone' ? 'default' : 'outline'}
+                    className={`h-12 transition-all duration-200 ${
+                      loginMethod !== 'phone' 
+                        ? 'bg-white hover:bg-gray-50 border-2' 
+                        : 'bg-gradient-to-r from-nali-primary to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0'
+                    }`}
+                  >
+                    <Phone className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    onClick={() => setLoginMethod('username')}
+                    variant={loginMethod === 'username' ? 'default' : 'outline'}
+                    className={`h-12 transition-all duration-200 ${
+                      loginMethod !== 'username' 
+                        ? 'bg-white hover:bg-gray-50 border-2' 
+                        : 'bg-gradient-to-r from-nali-primary to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0'
+                    }`}
+                  >
+                    <User className="w-4 h-4" />
+                  </Button>
+                </div>
+
+                {/* Full Name Field */}
+                <div className="space-y-2">
+                  <Label htmlFor="fullName" className="text-sm font-medium text-gray-700">
+                    Full Name (optional)
+                  </Label>
+                  <Input
+                    id="fullName"
+                    placeholder="Enter your full name"
+                    value={formData.fullName}
+                    onChange={(e) => handleInputChange('fullName', e.target.value)}
+                    className="h-12 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
+                  />
+                </div>
+
+                {/* Dynamic Field Based on Login Method */}
+                {loginMethod === 'email' && (
+                  <div className="space-y-2">
+                    <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+                      Email Address
+                    </Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="Enter your email address"
+                      value={formData.email}
+                      onChange={(e) => handleInputChange('email', e.target.value)}
+                      className="h-12 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
+                    />
+                  </div>
+                )}
+
+                {loginMethod === 'phone' && (
+                  <div className="space-y-2">
+                    <Label htmlFor="phone" className="text-sm font-medium text-gray-700">
+                      Phone Number
+                    </Label>
+                    <Input
+                      id="phone"
+                      type="tel"
+                      placeholder="Enter your phone number"
+                      value={formData.phone}
+                      onChange={(e) => handleInputChange('phone', e.target.value)}
+                      className="h-12 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
+                    />
+                  </div>
+                )}
+
+                {loginMethod === 'username' && (
+                  <div className="space-y-2">
+                    <Label htmlFor="username" className="text-sm font-medium text-gray-700">
+                      Username
+                    </Label>
+                    <Input
+                      id="username"
+                      placeholder="Enter your username"
+                      value={formData.username}
+                      onChange={(e) => handleInputChange('username', e.target.value)}
+                      className="h-12 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
+                    />
+                  </div>
+                )}
+              </motion.div>
+            )}
+
+            {/* Password Tab */}
+            {authMode === 'password' && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="space-y-4"
+              >
+                {/* Username/Email/Phone Field */}
+                <div className="space-y-2">
+                  <Label htmlFor="identifier" className="text-sm font-medium text-gray-700">
+                    Username, Email, or Phone
+                  </Label>
+                  <Input
+                    id="identifier"
+                    placeholder="Enter your username, email, or phone"
+                    value={formData.username || formData.email || formData.phone}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (value.includes('@')) {
+                        handleInputChange('email', value);
+                        handleInputChange('username', '');
+                        handleInputChange('phone', '');
+                      } else if (/^\d+$/.test(value)) {
+                        handleInputChange('phone', value);
+                        handleInputChange('username', '');
+                        handleInputChange('email', '');
+                      } else {
+                        handleInputChange('username', value);
+                        handleInputChange('email', '');
+                        handleInputChange('phone', '');
+                      }
+                    }}
+                    className="h-12 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
+                  />
+                </div>
+
+                {/* Password Field */}
+                <div className="space-y-2">
+                  <Label htmlFor="password" className="text-sm font-medium text-gray-700">
+                    Password
+                  </Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="Enter your password"
+                    value={formData.password}
+                    onChange={(e) => handleInputChange('password', e.target.value)}
+                    className="h-12 text-base border-2 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"
+                  />
+                </div>
+              </motion.div>
+            )}
+
+            {/* Submit Button */}
+            {authMode !== 'selection' && (
+              <div className="pt-4">
+                <Button
+                  onClick={handleSubmit}
+                  disabled={authMutation.isPending}
+                  className="w-full h-14 bg-gradient-to-r from-nali-primary to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white text-base font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none"
+                >
+                  {authMutation.isPending 
+                    ? (authMode === 'credentials' ? 'Setting up...' : 'Signing in...')
+                    : (authMode === 'credentials' ? 'Get Started' : 'Sign In')
+                  }
+                </Button>
+              </div>
+            )}
+          </div>
+        </motion.div>
       </div>
     </div>
   );

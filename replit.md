@@ -27,6 +27,9 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Enhanced achievement badges to display progress bars and XP previews for locked achievements
 - Moved achievement system from dashboard to profile page for better UX
 - Added achievement statistics and progress tracking with motivational messaging
+- Optimized responsive layout and spacing for achievement grids across all devices
+- Improved visual hierarchy with proper grid breakpoints (2-3-4 columns based on screen size)
+- Enhanced card hover effects and transitions for better user interaction
 
 ### ✓ StreakTracker UI Updates
 - Changed dark backgrounds to white for better visibility

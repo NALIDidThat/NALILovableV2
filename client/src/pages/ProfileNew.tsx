@@ -268,7 +268,7 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-md mx-auto p-6 pb-24">
+      <div className="max-w-lg mx-auto p-4 sm:p-6 pb-24">
         
         {/* Profile Header */}
         <motion.div
@@ -614,35 +614,35 @@ export default function Profile() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="space-y-6"
+            className="space-y-5 sm:space-y-6"
           >
             {/* Achievement Stats */}
-            <div className="grid grid-cols-3 gap-4">
-              <Card className="text-center">
-                <CardContent className="p-4">
-                  <Trophy className="w-8 h-8 text-nali-primary mx-auto mb-2" />
-                  <p className="text-2xl font-bold text-gray-900">{unlockedAchievements.length}</p>
-                  <p className="text-sm text-gray-600">Unlocked</p>
+            <div className="grid grid-cols-3 gap-3 sm:gap-4">
+              <Card className="text-center bg-white shadow-sm hover:shadow-md transition-shadow duration-200">
+                <CardContent className="p-3 sm:p-4 bg-white">
+                  <Trophy className="w-6 h-6 sm:w-8 sm:h-8 text-nali-primary mx-auto mb-2" />
+                  <p className="text-lg sm:text-2xl font-bold text-gray-900">{unlockedAchievements.length}</p>
+                  <p className="text-xs sm:text-sm text-gray-600">Unlocked</p>
                 </CardContent>
               </Card>
               
-              <Card className="text-center">
-                <CardContent className="p-4">
-                  <Award className="w-8 h-8 text-yellow-500 mx-auto mb-2" />
-                  <p className="text-2xl font-bold text-gray-900">
+              <Card className="text-center bg-white shadow-sm hover:shadow-md transition-shadow duration-200">
+                <CardContent className="p-3 sm:p-4 bg-white">
+                  <Award className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-500 mx-auto mb-2" />
+                  <p className="text-lg sm:text-2xl font-bold text-gray-900">
                     {unlockedAchievements.reduce((sum, a) => sum + a.xpReward, 0)}
                   </p>
-                  <p className="text-sm text-gray-600">XP from Achievements</p>
+                  <p className="text-xs sm:text-sm text-gray-600">XP Earned</p>
                 </CardContent>
               </Card>
               
-              <Card className="text-center">
-                <CardContent className="p-4">
-                  <BarChart3 className="w-8 h-8 text-purple-500 mx-auto mb-2" />
-                  <p className="text-2xl font-bold text-gray-900">
+              <Card className="text-center bg-white shadow-sm hover:shadow-md transition-shadow duration-200">
+                <CardContent className="p-3 sm:p-4 bg-white">
+                  <BarChart3 className="w-6 h-6 sm:w-8 sm:h-8 text-purple-500 mx-auto mb-2" />
+                  <p className="text-lg sm:text-2xl font-bold text-gray-900">
                     {Math.round((unlockedAchievements.length / allAchievements.length) * 100)}%
                   </p>
-                  <p className="text-sm text-gray-600">Complete</p>
+                  <p className="text-xs sm:text-sm text-gray-600">Complete</p>
                 </CardContent>
               </Card>
             </div>
@@ -656,12 +656,13 @@ export default function Profile() {
                     variant="ghost" 
                     size="sm" 
                     onClick={() => setLocation('/achievements')}
+                    className="text-nali-primary hover:text-nali-primary/80"
                   >
                     View All
                   </Button>
                 </div>
                 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
                   {recentAchievements.map((achievement) => (
                     <AchievementBadge
                       key={achievement.id}
@@ -676,11 +677,23 @@ export default function Profile() {
 
             {/* All Achievements */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-900">All Achievements</h3>
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-gray-900">All Achievements</h3>
+                {allAchievements.length > 6 && (
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={() => setLocation('/achievements')}
+                    className="text-nali-primary hover:text-nali-primary/80"
+                  >
+                    View All
+                  </Button>
+                )}
+              </div>
               
               {allAchievements.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {allAchievements.map((achievement) => (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                  {allAchievements.slice(0, 8).map((achievement) => (
                     <AchievementBadge
                       key={achievement.id}
                       achievement={achievement}
@@ -691,14 +704,14 @@ export default function Profile() {
                   ))}
                 </div>
               ) : (
-                <Card className="border-2 border-dashed border-gray-300">
-                  <CardContent className="p-6 text-center">
-                    <Trophy className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                <Card className="border-2 border-dashed border-gray-300 bg-white shadow-sm">
+                  <CardContent className="p-6 sm:p-8 text-center bg-white">
+                    <Trophy className="w-12 h-12 sm:w-16 sm:h-16 text-gray-400 mx-auto mb-4" />
                     <h4 className="font-semibold text-gray-900 mb-2">No Achievements Yet</h4>
                     <p className="text-gray-600 text-sm mb-4">Complete activities to unlock your first achievement</p>
                     <Button 
                       onClick={() => setLocation('/activity-assignment')}
-                      className="bg-nali-primary hover:bg-nali-primary/90"
+                      className="bg-nali-primary hover:bg-nali-primary/90 transition-colors duration-200"
                     >
                       Start Activities
                     </Button>

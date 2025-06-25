@@ -241,7 +241,7 @@ export default function StreakTracker({ userId, streakData, onStreakUpdate }: St
             exit={{ scale: 0, opacity: 0 }}
             className="fixed inset-0 flex items-center justify-center z-50 pointer-events-none"
           >
-            <div className="bg-gradient-to-r from-orange-500 to-red-500 text-white px-8 py-4 rounded-full shadow-lg">
+            <div className="bg-white text-gray-900 px-8 py-4 rounded-full shadow-lg border-2 border-orange-200">
               <div className="flex items-center space-x-2">
                 <Flame className="w-6 h-6" />
                 <span className="font-bold text-lg">Streak Bonus!</span>

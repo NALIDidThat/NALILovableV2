@@ -22,12 +22,16 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useTelegram } from "@/hooks/use-telegram";
 import BottomNavigation from "@/components/BottomNavigation";
 import Timeline from "@/components/Timeline";
+import AchievementBadge, { Achievement } from "@/components/AchievementBadge";
+import AchievementUnlockModal from "@/components/AchievementUnlockModal";
 
 export default function Profile() {
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState<'experiences' | 'achievements' | 'redeem' | 'claimed'>('experiences');
   const [isEditingNickname, setIsEditingNickname] = useState(false);
   const [nickname, setNickname] = useState('');
+  const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null);
+  const [showAchievementModal, setShowAchievementModal] = useState(false);
   const { toast } = useToast();
   const { user: telegramUser } = useTelegram();
   const userId = localStorage.getItem('nali_user_id');
@@ -53,6 +57,92 @@ export default function Profile() {
 
   // Use stored XP from user data (updated by backend when XP is earned)
   const totalXP = (userData as any)?.naliXP || 0;
+
+  // Achievement data - in real app this would come from API
+  const allAchievements: Achievement[] = [
+    {
+      id: '1',
+      name: 'First Steps',
+      description: 'Complete your first daily activity',
+      icon: 'target',
+      category: 'milestone',
+      rarity: 'common',
+      xpReward: 50,
+      unlocked: true,
+      unlockedAt: '2025-06-20',
+      requirements: ['Complete any daily activity']
+    },
+    {
+      id: '2',
+      name: 'Goal Setter',
+      description: 'Create your first personal goal',
+      icon: 'target',
+      category: 'milestone',
+      rarity: 'common',
+      xpReward: 75,
+      unlocked: true,
+      unlockedAt: '2025-06-19',
+      requirements: ['Create a personal development goal']
+    },
+    {
+      id: '3',
+      name: 'Streak Starter',
+      description: 'Maintain a 3-day activity streak',
+      icon: 'flame',
+      category: 'streak',
+      rarity: 'rare',
+      xpReward: 100,
+      unlocked: true,
+      unlockedAt: '2025-06-21',
+      requirements: ['Complete activities for 3 consecutive days']
+    },
+    {
+      id: '4',
+      name: 'Early Adopter',
+      description: 'Join NALI during beta launch',
+      icon: 'sparkles',
+      category: 'special',
+      rarity: 'legendary',
+      xpReward: 500,
+      unlocked: true,
+      unlockedAt: '2025-06-15',
+      requirements: ['Register during NALI beta period']
+    },
+    {
+      id: '5',
+      name: 'Weekly Warrior',
+      description: 'Complete activities for 7 consecutive days',
+      icon: 'flame',
+      category: 'streak',
+      rarity: 'epic',
+      xpReward: 250,
+      unlocked: false,
+      progress: 5,
+      maxProgress: 7,
+      requirements: ['Complete activities for 7 consecutive days']
+    },
+    {
+      id: '6',
+      name: 'Social Butterfly',
+      description: 'Connect with your first accountability partner',
+      icon: 'users',
+      category: 'social',
+      rarity: 'rare',
+      xpReward: 150,
+      unlocked: false,
+      requirements: ['Find and connect with an accountability partner']
+    }
+  ];
+
+  const unlockedAchievements = allAchievements.filter(a => a.unlocked);
+  const recentAchievements = unlockedAchievements.slice(0, 6);
+
+  const handleAchievementClick = (achievement: Achievement) => {
+    if (achievement.unlocked) {
+      setSelectedAchievement(achievement);
+      setShowAchievementModal(true);
+    }
+  };
 
   const nicknameMutation = useMutation({
     mutationFn: async (newNickname: string) => {
@@ -524,21 +614,98 @@ export default function Profile() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="space-y-4"
+            className="space-y-6"
           >
-            {timelineEntries.filter(entry => entry.type === 'achievement').length > 0 ? (
-              <Timeline 
-                entries={timelineEntries.filter(entry => entry.type === 'achievement')}
-                userXP={(userData as any)?.naliXP || 0}
-                userLevel={(userData as any)?.level || 1}
-              />
-            ) : (
-              <div className="text-center py-12">
-                <Trophy className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">No Achievements Yet</h3>
-                <p className="text-gray-600">Complete activities and milestones to unlock achievements!</p>
+            {/* Achievement Stats */}
+            <div className="grid grid-cols-3 gap-4">
+              <Card className="text-center">
+                <CardContent className="p-4">
+                  <Trophy className="w-8 h-8 text-nali-primary mx-auto mb-2" />
+                  <p className="text-2xl font-bold text-gray-900">{unlockedAchievements.length}</p>
+                  <p className="text-sm text-gray-600">Unlocked</p>
+                </CardContent>
+              </Card>
+              
+              <Card className="text-center">
+                <CardContent className="p-4">
+                  <Award className="w-8 h-8 text-yellow-500 mx-auto mb-2" />
+                  <p className="text-2xl font-bold text-gray-900">
+                    {unlockedAchievements.reduce((sum, a) => sum + a.xpReward, 0)}
+                  </p>
+                  <p className="text-sm text-gray-600">XP from Achievements</p>
+                </CardContent>
+              </Card>
+              
+              <Card className="text-center">
+                <CardContent className="p-4">
+                  <BarChart3 className="w-8 h-8 text-purple-500 mx-auto mb-2" />
+                  <p className="text-2xl font-bold text-gray-900">
+                    {Math.round((unlockedAchievements.length / allAchievements.length) * 100)}%
+                  </p>
+                  <p className="text-sm text-gray-600">Complete</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Recent Achievements */}
+            {recentAchievements.length > 0 && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-semibold text-gray-900">Recent Achievements</h3>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={() => setLocation('/achievements')}
+                  >
+                    View All
+                  </Button>
+                </div>
+                
+                <div className="grid grid-cols-3 gap-3">
+                  {recentAchievements.map((achievement) => (
+                    <AchievementBadge
+                      key={achievement.id}
+                      achievement={achievement}
+                      size="medium"
+                      onClick={() => handleAchievementClick(achievement)}
+                    />
+                  ))}
+                </div>
               </div>
             )}
+
+            {/* All Achievements */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-gray-900">All Achievements</h3>
+              
+              {allAchievements.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {allAchievements.map((achievement) => (
+                    <AchievementBadge
+                      key={achievement.id}
+                      achievement={achievement}
+                      size="medium"
+                      showProgress={true}
+                      onClick={() => handleAchievementClick(achievement)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <Card className="border-2 border-dashed border-gray-300">
+                  <CardContent className="p-6 text-center">
+                    <Trophy className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                    <h4 className="font-semibold text-gray-900 mb-2">No Achievements Yet</h4>
+                    <p className="text-gray-600 text-sm mb-4">Complete activities to unlock your first achievement</p>
+                    <Button 
+                      onClick={() => setLocation('/activity-assignment')}
+                      className="bg-nali-primary hover:bg-nali-primary/90"
+                    >
+                      Start Activities
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
           </motion.div>
         )}
 

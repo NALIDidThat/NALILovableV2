@@ -252,6 +252,8 @@ export default function Auth() {
               <p className="text-gray-600 text-sm mt-1">Choose your preferred sign-in method</p>
             </div>
           </div>
+
+          <div className="space-y-6">
             {/* Authentication Method Selection */}
             {authMode === 'selection' && (
               <motion.div

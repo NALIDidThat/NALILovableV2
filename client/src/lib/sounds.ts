@@ -171,44 +171,35 @@ export class SoundManager {
 
   async playOnboardingProgress() {
     await this.resumeAudioContext();
-    // NALI personal growth sound - inspiring, gentle upward progression
-    // Based on achievement and progress motifs
-    const baseFreq = 220; // A3 - warmer, more grounded feeling
+    // Ambient haptic-inspired sound - subtle and modern
+    // Single gentle pulse with soft reverb-like effect
+    this.createTone(400, 0.2, 'sine', 0.05);
     
-    // Create a motivational ascending chord progression
-    const progression = [
-      // First chord - foundation (Am)
-      { freq: baseFreq, delay: 0, duration: 0.4, volume: 0.08 },      // A3
-      { freq: baseFreq * 1.2, delay: 50, duration: 0.4, volume: 0.06 }, // C4
-      { freq: baseFreq * 1.5, delay: 100, duration: 0.4, volume: 0.05 }, // E4
-      
-      // Second chord - growth (F)
-      { freq: baseFreq * 1.33, delay: 300, duration: 0.4, volume: 0.09 }, // F4
-      { freq: baseFreq * 1.6, delay: 350, duration: 0.4, volume: 0.07 },  // A4
-      { freq: baseFreq * 2, delay: 400, duration: 0.4, volume: 0.06 },    // C5
-      
-      // Final chord - achievement (G)
-      { freq: baseFreq * 1.5, delay: 600, duration: 0.6, volume: 0.1 },   // G4
-      { freq: baseFreq * 1.87, delay: 650, duration: 0.6, volume: 0.08 }, // B4
-      { freq: baseFreq * 2.25, delay: 700, duration: 0.6, volume: 0.07 }, // D5
-    ];
-
-    progression.forEach(({ freq, delay, duration, volume }) => {
-      setTimeout(() => {
-        this.createTone(freq, duration, 'sine', volume);
-        // Add subtle bell-like overtone for warmth
-        this.createTone(freq * 2.5, duration * 0.3, 'triangle', volume * 0.2);
-      }, delay);
-    });
-
-    // Add a gentle sparkle effect for the "progress achieved" feeling
+    // Add subtle harmonic for warmth without being musical
     setTimeout(() => {
-      for (let i = 0; i < 3; i++) {
-        setTimeout(() => {
-          this.createTone(baseFreq * 3 + (i * 50), 0.15, 'sine', 0.04);
-        }, i * 80);
-      }
-    }, 900);
+      this.createTone(600, 0.15, 'sine', 0.03);
+    }, 100);
+  }
+
+  async playWelcomeStepForward() {
+    await this.resumeAudioContext();
+    // Soft ambient pulse for step progression
+    this.createTone(320, 0.15, 'sine', 0.04);
+  }
+
+  async playWelcomeComplete() {
+    await this.resumeAudioContext();
+    // Gentle completion tone - not musical, just satisfying
+    this.createTone(500, 0.3, 'sine', 0.06);
+    setTimeout(() => {
+      this.createTone(380, 0.2, 'sine', 0.04);
+    }, 150);
+  }
+
+  async playAmbientPulse() {
+    await this.resumeAudioContext();
+    // Very subtle ambient pulse for background feedback
+    this.createTone(200, 0.08, 'sine', 0.02);
   }
 
   // Utility methods
@@ -241,6 +232,9 @@ export const playSound = {
   hover: () => soundManager.playHover(),
   swipe: () => soundManager.playSwipe(),
   onboardingProgress: () => soundManager.playOnboardingProgress(),
+  welcomeStepForward: () => soundManager.playWelcomeStepForward(),
+  welcomeComplete: () => soundManager.playWelcomeComplete(),
+  ambientPulse: () => soundManager.playAmbientPulse(),
   milestoneComplete: () => soundManager.playMilestoneComplete(),
   levelUp: () => soundManager.playLevelUp(),
   buttonPress: () => soundManager.playButtonPress(),

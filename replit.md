@@ -1,0 +1,62 @@
+# NALI Personal Growth Platform
+
+## Overview
+A dynamic Telegram mini-app that transforms personal growth into an engaging, blockchain-powered social challenge platform. Features comprehensive accountability tracking, XP-based gamification, milestone progression, and AI-driven coaching through NALI assistant.
+
+## Tech Stack
+- React TypeScript frontend with Wouter routing
+- Express.js backend with PostgreSQL database
+- Privy authentication with Telegram integration
+- Solana blockchain wallet integration (Phantom, Solflare, Backpack)
+- Framer Motion animations
+- Tailwind CSS with mobile-first responsive design
+- Web Audio API for ambient sound feedback
+
+## Recent Changes (June 25, 2025)
+
+### ✓ Achievement Badge System Implementation
+- Added comprehensive achievement badge component with visual effects
+- Implemented achievement modal with detailed information display
+- Moved achievement system from dashboard to profile page for better UX
+- Added achievement statistics and progress tracking
+
+### ✓ StreakTracker UI Updates
+- Changed dark backgrounds to white for better visibility
+- Updated streak bonus animation to use white background with orange border
+- Maintained visual hierarchy while improving readability
+
+### ✓ Ambient Sound System
+- Replaced musical welcome-sequence sounds with subtle ambient alternatives
+- Added haptic-inspired sound effects for better mobile experience
+- Implemented gentle pulse tones instead of chord progressions
+- New sound methods: `welcomeStepForward`, `welcomeComplete`, `ambientPulse`
+
+## User Preferences
+- Prefers ambient/haptic sounds over musical tones for UI feedback
+- Wants clean white backgrounds instead of dark theme elements
+- Values mobile-first design with proper touch targets
+- Appreciates subtle, modern UI interactions
+
+## Project Architecture
+
+### Frontend Structure
+- `client/src/pages/` - Main application pages
+- `client/src/components/` - Reusable UI components
+- `client/src/lib/` - Utility libraries (sounds, query client)
+- Achievement system centralized in profile page
+
+### Backend Structure
+- `server/routes.ts` - API endpoints
+- `server/storage.ts` - Database operations
+- `server/aiContentGenerator.ts` - AI-powered content generation
+- `shared/schema.ts` - Database schema and types
+
+### Key Features
+- Real-time streak tracking with visual feedback
+- Achievement badge system with rarity-based effects
+- Telegram mini-app integration with wallet deep linking
+- AI-powered personalized activity recommendations
+- Partnership system for accountability tracking
+
+## Current Status
+The application is fully functional with comprehensive gamification features. Achievement system successfully moved to profile page with proper badge display and modal interactions. Sound system updated to provide ambient feedback that aligns with modern mobile app standards.

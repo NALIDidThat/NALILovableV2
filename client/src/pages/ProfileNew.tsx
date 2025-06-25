@@ -739,6 +739,16 @@ export default function Profile() {
 
       </div>
       <BottomNavigation />
+      
+      {/* Achievement Modal */}
+      <AchievementUnlockModal
+        achievement={selectedAchievement}
+        isOpen={showAchievementModal}
+        onClose={() => {
+          setShowAchievementModal(false);
+          setSelectedAchievement(null);
+        }}
+      />
     </div>
   );
 }

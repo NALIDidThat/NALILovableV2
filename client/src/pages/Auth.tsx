@@ -128,110 +128,6 @@ export default function Auth() {
     },
   });
 
-  const handlePhantomConnect = async () => {
-    try {
-      triggerHapticFeedback('light');
-      
-      if (!window.phantom?.solana) {
-        toast({
-          title: "Phantom Not Found",
-          description: "Please install the Phantom wallet to continue.",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      const wallet = await solanaWalletManager.connectPhantom();
-      
-      const response = await fetch('/api/auth/wallet', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          walletAddress: wallet.publicKey?.toString(),
-          walletType: 'phantom',
-          privyUserId: user?.id || null
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Wallet authentication failed');
-      }
-
-      const result = await response.json();
-      localStorage.setItem('nali_user_id', result.user.id);
-      
-      toast({
-        title: "Connected!",
-        description: "Successfully connected with Phantom wallet.",
-      });
-
-      triggerHapticFeedback('light');
-      setLocation('/dashboard');
-    } catch (error) {
-      console.error('Phantom connection error:', error);
-      toast({
-        title: "Connection Error",
-        description: error instanceof Error ? error.message : "Failed to connect to Phantom wallet.",
-        variant: "destructive",
-      });
-      triggerHapticFeedback('heavy');
-    }
-  };
-
-  const handleBackpackConnect = async () => {
-    try {
-      triggerHapticFeedback('light');
-      
-      if (!window.backpack) {
-        toast({
-          title: "Backpack Not Found",
-          description: "Please install the Backpack wallet to continue.",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      const wallet = await solanaWalletManager.connectBackpack();
-      
-      const response = await fetch('/api/auth/wallet', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          walletAddress: wallet.publicKey?.toString(),
-          walletType: 'backpack',
-          privyUserId: user?.id || null
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Wallet authentication failed');
-      }
-
-      const result = await response.json();
-      localStorage.setItem('nali_user_id', result.user.id);
-      
-      toast({
-        title: "Connected!",
-        description: "Successfully connected with Backpack wallet.",
-      });
-
-      triggerHapticFeedback('light');
-      setLocation('/dashboard');
-    } catch (error) {
-      console.error('Backpack connection error:', error);
-      toast({
-        title: "Connection Error",
-        description: error instanceof Error ? error.message : "Failed to connect to Backpack wallet.",
-        variant: "destructive",
-      });
-      triggerHapticFeedback('heavy');
-    }
-  };
-
   const handleTelegramAuth = async () => {
     if (!ready) return;
     
@@ -379,7 +275,8 @@ export default function Auth() {
                 {/* Wallet Connection Buttons */}
                 <div className="grid grid-cols-2 gap-3">
                   <Button
-                    onClick={handlePhantomConnect}
+                    onClick={() => login({ walletChainType: 'solana-only' })}
+                    disabled={!ready}
                     className="h-12 bg-white border-2 border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl font-medium text-sm transition-all duration-300"
                   >
                     <div className="w-5 h-5 mr-2 bg-purple-600 rounded-full flex items-center justify-center">
@@ -388,7 +285,8 @@ export default function Auth() {
                     Phantom
                   </Button>
                   <Button
-                    onClick={handleBackpackConnect}
+                    onClick={() => login({ walletChainType: 'solana-only' })}
+                    disabled={!ready}
                     className="h-12 bg-white border-2 border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl font-medium text-sm transition-all duration-300"
                   >
                     <div className="w-5 h-5 mr-2 bg-orange-500 rounded-full flex items-center justify-center">

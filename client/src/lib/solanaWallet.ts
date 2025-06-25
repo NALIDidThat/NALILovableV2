@@ -4,6 +4,8 @@ export interface SolanaWallet {
   publicKey: PublicKey | null;
   connected: boolean;
   connecting: boolean;
+  connect: () => Promise<void>;
+  disconnect: () => Promise<void>;
   signTransaction?: (transaction: any) => Promise<any>;
   signAllTransactions?: (transactions: any[]) => Promise<any[]>;
 }
@@ -65,6 +67,8 @@ export class SolanaWalletManager {
         publicKey: response.publicKey,
         connected: true,
         connecting: false,
+        connect: async () => { await this.connectPhantom(); },
+        disconnect: () => this.disconnect(),
         signTransaction: provider.signTransaction?.bind(provider),
         signAllTransactions: provider.signAllTransactions?.bind(provider)
       };
@@ -90,6 +94,8 @@ export class SolanaWalletManager {
         publicKey: response.publicKey,
         connected: true,
         connecting: false,
+        connect: () => this.connectBackpack(),
+        disconnect: () => this.disconnect(),
         signTransaction: provider.signTransaction?.bind(provider),
         signAllTransactions: provider.signAllTransactions?.bind(provider)
       };
@@ -109,10 +115,7 @@ export class SolanaWalletManager {
     this.provider = null;
   }
 
-  getWallet(): SolanaWallet {
-    if (!this.wallet) {
-      throw new Error('No wallet connected');
-    }
+  getWallet(): SolanaWallet | null {
     return this.wallet;
   }
 

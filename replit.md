@@ -14,6 +14,12 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 25, 2025)
 
+### ✓ Solana Wallet Configuration
+- Updated Privy configuration to create Solana wallets instead of Ethereum wallets
+- Set Solana (chain ID 101) as the default blockchain for new user signups
+- Configured embedded wallet creation to use Solana mainnet-beta network
+- Removed Ethereum wallet support to focus on Solana ecosystem
+
 ### ✓ Achievement Badge System Implementation
 - Added comprehensive achievement badge component with visual effects
 - Implemented achievement modal with detailed information display

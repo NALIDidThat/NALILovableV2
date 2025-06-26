@@ -92,71 +92,39 @@ export default function DashboardNew() {
     enabled: !!userId
   });
 
+  // Get user's activity details with real streak data
+  const { data: userActivityData, isLoading: userActivityLoading } = useQuery({
+    queryKey: [`/api/user-activities/user/${userId}`],
+    enabled: !!userId
+  });
+
+  // Get user's weekly progress for streak calculation
+  const { data: weeklyProgressData, isLoading: weeklyProgressLoading } = useQuery({
+    queryKey: [`/api/weekly-progress/${userId}`],
+    enabled: !!userId
+  });
+
+  // Get user's achievements
+  const { data: achievementsData, isLoading: achievementsLoading } = useQuery({
+    queryKey: [`/api/achievements/user/${userId}`],
+    enabled: !!userId
+  });
+
   const goals = (goalsData as Goal[]) || [];
 
-  // Mock streak data - in real app this would come from API
+  // Real streak data from API
   const streakData = {
-    currentStreak: (userData as any)?.currentStreak || 5,
-    longestStreak: 14,
-    lastCheckIn: '2025-06-21',
-    todayComplete: true,
-    streakStartDate: '2025-06-17',
-    weeklyStreaks: [1, 1, 0, 1, 1, 1, 0]
+    currentStreak: (userData as any)?.currentStreak || 0,
+    longestStreak: (userData as any)?.longestStreak || 0,
+    lastCheckIn: (userData as any)?.lastCheckIn || null,
+    todayComplete: (weeklyProgressData as any)?.todayComplete || false,
+    streakStartDate: (userData as any)?.streakStartDate || null,
+    weeklyStreaks: (weeklyProgressData as any)?.weeklyStreaks || [0, 0, 0, 0, 0, 0, 0]
   };
 
-  // Mock achievement data - in real app this would come from API
-  const mockAchievements: Achievement[] = [
-    {
-      id: '1',
-      name: 'First Steps',
-      description: 'Complete your first daily activity',
-      icon: 'target',
-      category: 'milestone',
-      rarity: 'common',
-      xpReward: 50,
-      unlocked: true,
-      unlockedAt: '2025-06-20',
-      requirements: ['Complete any daily activity']
-    },
-    {
-      id: '2',
-      name: 'Streak Starter',
-      description: 'Maintain a 3-day activity streak',
-      icon: 'flame',
-      category: 'streak',
-      rarity: 'rare',
-      xpReward: 100,
-      unlocked: true,
-      unlockedAt: '2025-06-21',
-      requirements: ['Complete activities for 3 consecutive days']
-    },
-    {
-      id: '3',
-      name: 'Weekly Warrior',
-      description: 'Complete activities for 7 consecutive days',
-      icon: 'crown',
-      category: 'streak',
-      rarity: 'epic',
-      xpReward: 250,
-      unlocked: false,
-      progress: 5,
-      maxProgress: 7,
-      requirements: ['Complete activities for 7 consecutive days']
-    },
-    {
-      id: '4',
-      name: 'Social Butterfly',
-      description: 'Connect with your first accountability partner',
-      icon: 'users',
-      category: 'social',
-      rarity: 'rare',
-      xpReward: 150,
-      unlocked: false,
-      requirements: ['Find and connect with an accountability partner']
-    }
-  ];
-
-  const recentAchievements = mockAchievements.filter(a => a.unlocked).slice(0, 3);
+  // Real achievement data from API
+  const userAchievements = (achievementsData as Achievement[]) || [];
+  const recentAchievements = userAchievements.filter(a => a.unlocked).slice(0, 3);
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -172,9 +140,17 @@ export default function DashboardNew() {
     }
   };
 
-  const handleStreakUpdate = (newStreak: number) => {
-    // In real app, this would update the streak via API
-    console.log('Streak updated:', newStreak);
+  const handleStreakUpdate = async (newStreak: number) => {
+    if (!userId) return;
+    
+    try {
+      await apiRequest('PATCH', `/api/users/${userId}`, { currentStreak: newStreak });
+      // Invalidate queries to refresh data
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/weekly-progress/${userId}`] });
+    } catch (error) {
+      console.error('Failed to update streak:', error);
+    }
   };
 
   const handleGoalClick = (goalId: number) => {
@@ -197,7 +173,7 @@ export default function DashboardNew() {
     setLocation('/explore');
   };
 
-  if (userLoading) {
+  if (userLoading || userActivityLoading || weeklyProgressLoading || achievementsLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">

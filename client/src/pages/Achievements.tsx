@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useLocation } from 'wouter';
+import { useQuery } from '@tanstack/react-query';
 import { 
   ArrowLeft, 
   Trophy, 
@@ -25,8 +26,17 @@ export default function Achievements() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
-  // Mock achievement data - in real app this would come from API
-  const allAchievements: Achievement[] = [
+  const userId = localStorage.getItem('nali_user_id');
+
+  // Get real achievement data from API
+  const { data: allAchievements, isLoading } = useQuery({
+    queryKey: [`/api/achievements/user/${userId}`],
+    enabled: !!userId,
+    staleTime: 30000, // Cache for 30 seconds
+  });
+
+  // Fallback achievement data if API is unavailable
+  const fallbackAchievements: Achievement[] = [
     // Milestone Achievements
     {
       id: '1',
@@ -201,15 +211,29 @@ export default function Achievements() {
     }
   ];
 
-  const filteredAchievements = allAchievements.filter(achievement => {
+  // Use real data if available, otherwise fallback
+  const achievementsData = (allAchievements as Achievement[]) || fallbackAchievements;
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading achievements...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const filteredAchievements = achievementsData.filter((achievement: any) => {
     const matchesSearch = achievement.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          achievement.description.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || achievement.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
-  const unlockedCount = allAchievements.filter(a => a.unlocked).length;
-  const totalXP = allAchievements.filter(a => a.unlocked).reduce((sum, a) => sum + a.xpReward, 0);
+  const unlockedCount = achievementsData.filter((a: any) => a.unlocked).length;
+  const totalXP = achievementsData.filter((a: any) => a.unlocked).reduce((sum: number, a: any) => sum + a.xpReward, 0);
 
   const handleAchievementClick = (achievement: Achievement) => {
     if (achievement.unlocked) {
@@ -271,7 +295,7 @@ export default function Achievements() {
             <CardContent className="p-4">
               <Star className="w-8 h-8 text-purple-500 mx-auto mb-2" />
               <p className="text-2xl font-bold text-gray-900">
-                {Math.round((unlockedCount / allAchievements.length) * 100)}%
+                {Math.round((unlockedCount / achievementsData.length) * 100)}%
               </p>
               <p className="text-sm text-gray-600">Complete</p>
             </CardContent>

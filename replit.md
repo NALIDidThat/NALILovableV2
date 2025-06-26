@@ -14,6 +14,22 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 26, 2025)
 
+### ✓ AI-Powered Chat System Implementation
+- Created comprehensive AI chat endpoint with OpenAI GPT-4o integration
+- Added fallback rule-based responses for offline functionality
+- Implemented conversation context and history management
+- Enhanced NALI AI personality with personal development coaching focus
+- Added intelligent task suggestion system based on conversation content
+- Integrated with existing frontend chat interface for seamless user experience
+
+### ✓ Enhanced Profile Activity Feed Implementation  
+- Added real-time activity history query to Profile page Recent Experiences section
+- Integrated activity feed showing journey starts, milestone completions, and progress updates
+- Created dynamic activity type icons and color coding for different action types
+- Added timestamp display with formatted dates and times for all activities
+- Connected activity history backend data to frontend display replacing mock milestone data
+- Improved user engagement through comprehensive activity tracking visualization
+
 ### ✓ Enhanced Automatic Milestone Progression Logic
 - Fixed critical issue where "Complete" button appeared for all pending milestones instead of only the current available one
 - Added getCurrentMilestone helper function to determine which milestone should be completable based on sequential ordering

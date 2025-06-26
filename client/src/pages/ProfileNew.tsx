@@ -55,6 +55,17 @@ export default function Profile() {
     refetchOnWindowFocus: true,
   });
 
+  // Fetch activity history for the feed
+  const { data: activityHistory } = useQuery({
+    queryKey: ['/api/activity-history'],
+    queryFn: async () => {
+      const res = await apiRequest('GET', '/api/activity-history?limit=20');
+      return res.json();
+    },
+    enabled: !!userId,
+    refetchOnWindowFocus: true,
+  });
+
   // Use stored XP from user data (updated by backend when XP is earned)
   const totalXP = (userData as any)?.naliXP || 0;
 

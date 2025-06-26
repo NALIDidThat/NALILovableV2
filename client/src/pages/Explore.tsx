@@ -70,8 +70,36 @@ export default function Explore() {
     generateJourneyMutation.mutate({ theme, duration, difficulty });
   };
 
+  // Start journey mutation
+  const startJourneyMutation = useMutation({
+    mutationFn: async (activityId: number) => {
+      // First create the user activity
+      const userActivityResponse = await apiRequest('POST', '/api/user-activities', {
+        activityId,
+        status: 'active'
+      });
+      const userActivityData = await userActivityResponse.json();
+      
+      // Log the journey start in activity history
+      await apiRequest('POST', '/api/activity-history', {
+        actionType: 'activity_started',
+        actionDescription: `Started new journey`,
+        activityId: activityId,
+        userActivityId: userActivityData.id,
+        metadata: { source: 'explore_page', journey_type: 'template' }
+      });
+      
+      return userActivityData;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/user-activities'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/activity-history'] });
+      setLocation('/milestone-tracker');
+    },
+  });
+
   const handleStartJourney = (activityId: number) => {
-    setLocation(`/journey/${activityId}`);
+    startJourneyMutation.mutate(activityId);
   };
 
   const getCategoryIcon = (category: string) => {
@@ -251,8 +279,9 @@ export default function Explore() {
                           <Button 
                             className="w-full bg-pink-600 hover:bg-pink-700"
                             onClick={() => handleStartJourney(activity.id)}
+                            disabled={startJourneyMutation.isPending}
                           >
-                            Start Journey
+                            {startJourneyMutation.isPending ? 'Starting...' : 'Start Journey'}
                           </Button>
                         </div>
                       </CardContent>
@@ -367,8 +396,9 @@ export default function Explore() {
                                   handleStartJourney(generateJourneyMutation.data.journey.activities[0].id);
                                 }
                               }}
+                              disabled={startJourneyMutation.isPending}
                             >
-                              Start This Journey
+                              {startJourneyMutation.isPending ? 'Starting Journey...' : 'Start This Journey'}
                             </Button>
                           </div>
                         </CardContent>

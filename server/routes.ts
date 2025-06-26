@@ -2278,6 +2278,41 @@ To test: Send /start to @NALIDotFun_AI_Bot in Telegram`;
     }
   });
 
+  // Activity history endpoints
+  app.post("/api/activity-history", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      const { actionType, actionDescription, activityId, userActivityId, metadata } = req.body;
+      
+      const historyEntry = await storage.logActivityAction(
+        userId.toString(),
+        actionType,
+        actionDescription,
+        activityId,
+        userActivityId,
+        metadata
+      );
+      
+      res.json(historyEntry);
+    } catch (error) {
+      console.error("Log activity history error:", error);
+      res.status(500).json({ error: "Failed to log activity" });
+    }
+  });
+
+  app.get("/api/activity-history", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      const limit = parseInt(req.query.limit as string) || 50;
+      
+      const history = await storage.getActivityHistory(userId.toString(), limit);
+      res.json(history);
+    } catch (error) {
+      console.error("Get activity history error:", error);
+      res.status(500).json({ error: "Failed to get activity history" });
+    }
+  });
+
   // Partnership routes
   app.get("/api/partnerships/user/:userId", async (req, res) => {
     try {

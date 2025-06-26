@@ -100,7 +100,7 @@ export default function DashboardNew() {
 
   // Get user's weekly progress for streak calculation
   const { data: weeklyProgressData, isLoading: weeklyProgressLoading } = useQuery({
-    queryKey: [`/api/weekly-progress/${userId}`],
+    queryKey: [`/api/users/${userId}/weekly-progress`],
     enabled: !!userId
   });
 
@@ -114,12 +114,12 @@ export default function DashboardNew() {
 
   // Real streak data from API
   const streakData = {
-    currentStreak: (userData as any)?.currentStreak || 0,
+    currentStreak: (weeklyProgressData as any)?.progress?.currentStreak || (userData as any)?.currentStreak || 0,
     longestStreak: (userData as any)?.longestStreak || 0,
-    lastCheckIn: (userData as any)?.lastCheckIn || null,
-    todayComplete: (weeklyProgressData as any)?.todayComplete || false,
+    lastCheckIn: (weeklyProgressData as any)?.lastActive || (userData as any)?.lastCheckIn || null,
+    todayComplete: (weeklyProgressData as any)?.progress?.weeklyCompletedCount > 0,
     streakStartDate: (userData as any)?.streakStartDate || null,
-    weeklyStreaks: (weeklyProgressData as any)?.weeklyStreaks || [0, 0, 0, 0, 0, 0, 0]
+    weeklyStreaks: (weeklyProgressData as any)?.progress?.weeklyMilestones?.map((m: any) => 1) || [0, 0, 0, 0, 0, 0, 0]
   };
 
   // Real achievement data from API
@@ -147,7 +147,7 @@ export default function DashboardNew() {
       await apiRequest('PATCH', `/api/users/${userId}`, { currentStreak: newStreak });
       // Invalidate queries to refresh data
       queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/weekly-progress/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}/weekly-progress`] });
     } catch (error) {
       console.error('Failed to update streak:', error);
     }

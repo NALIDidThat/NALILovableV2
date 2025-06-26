@@ -104,49 +104,23 @@ export default function Profile() {
     authMutation.mutate();
   };
 
-  // Sample timeline data for demonstration
-  const timelineEntries = [
-    {
-      id: '1',
-      date: '2024-05-09',
-      type: 'achievement' as const,
-      title: 'Claimed 250 Points on offer',
-      description: 'Successfully completed morning workout challenge',
-      points: 250,
-      status: 'completed' as const,
-      category: 'Fitness'
-    },
-    {
-      id: '2',
-      date: '2024-01-26',
-      type: 'achievement' as const,
-      title: 'Claimed 3000 Points on offer',
-      description: 'Reached monthly fitness milestone',
-      points: 3000,
-      status: 'completed' as const,
-      category: 'Achievement'
-    },
-    {
-      id: '3',
-      date: '2024-01-20',
-      type: 'milestone' as const,
-      title: 'Claimed 50 Points on offer',
-      description: 'Daily check-in completed',
-      points: 50,
-      status: 'completed' as const,
-      category: 'Daily'
-    },
-    {
-      id: '4',
-      date: '2023-12-28',
-      type: 'achievement' as const,
-      title: 'Claimed 250 Points on offer',
-      description: 'Week streak achievement unlocked',
-      points: 250,
-      status: 'completed' as const,
-      category: 'Streak'
-    }
-  ];
+  // Get real activity history for timeline
+  const { data: activityHistory } = useQuery({
+    queryKey: [`/api/activity-history/${userId}`],
+    enabled: !!userId
+  });
+
+  // Convert activity history to timeline format
+  const timelineEntries = (activityHistory as any[])?.map(activity => ({
+    id: activity.id.toString(),
+    date: activity.timestamp,
+    type: activity.actionType === 'milestone_completed' ? 'milestone' as const : 'achievement' as const,
+    title: activity.actionDescription,
+    description: activity.metadata?.description || activity.actionDescription,
+    points: activity.metadata?.xpReward || 0,
+    status: 'completed' as const,
+    category: activity.metadata?.category || 'General'
+  })) || [];
 
   return (
     <div className="min-h-screen bg-black text-white">

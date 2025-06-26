@@ -37,6 +37,8 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Updated Content Security Policy to allow Telegram domains and API endpoints
 - Fixed CSP blocking issues for proper Telegram Web App integration
 - Added comprehensive debug logging for webhook message processing
+- Fixed /start command by removing problematic Markdown parsing causing HTTP 400 errors
+- Telegram bot now successfully processes webhook updates and responds correctly
 
 ### ✓ Solana Wallet Configuration
 - Updated Privy configuration to create Solana wallets instead of Ethereum wallets

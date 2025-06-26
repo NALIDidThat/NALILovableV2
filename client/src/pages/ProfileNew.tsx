@@ -148,9 +148,9 @@ export default function Profile() {
   const completeMilestoneMutation = useMutation({
     mutationFn: async (milestoneId: number) => {
       const res = await apiRequest('POST', `/api/milestones/${milestoneId}/complete`, {});
-      return res;
+      return res as any; // Type assertion to handle API response
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       // Immediately refresh all user-related data
       queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
       queryClient.invalidateQueries({ queryKey: [`/api/user-activities/user/${userId}`] });
@@ -158,10 +158,10 @@ export default function Profile() {
       queryClient.invalidateQueries({ queryKey: [`/api/achievements/user/${userId}`] });
       
       // Log successful completion and progression
-      if (data.nextMilestone) {
+      if (data?.nextMilestone) {
         console.log(`✓ Milestone completed! Next milestone "${data.nextMilestone.title}" is now available.`);
       }
-      if (data.xpAwarded > 0) {
+      if (data?.xpAwarded > 0) {
         console.log(`+${data.xpAwarded} XP earned from milestone completion!`);
       }
     },

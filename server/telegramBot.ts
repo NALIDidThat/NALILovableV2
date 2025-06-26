@@ -119,7 +119,17 @@ Ready to accept this partnership?`;
     const { from } = callbackQuery;
     const chatId = callbackQuery.message.chat.id;
 
-    if (data === 'start_onboarding') {
+    if (data === 'walkthrough_step2') {
+      await this.handleWalkthroughStep2(from, chatId);
+    } else if (data === 'walkthrough_step3') {
+      await this.handleWalkthroughStep3(from, chatId);
+    } else if (data === 'walkthrough_tips') {
+      await this.handleWalkthroughTips(from, chatId);
+    } else if (data === 'show_stats') {
+      await this.handleShowStats(from, chatId);
+    } else if (data === 'partner_status') {
+      await this.handlePartnerStatus(from, chatId);
+    } else if (data === 'start_onboarding') {
       await this.startOnboardingFlow(from, chatId);
     } else if (data === 'skip_onboarding') {
       await this.skipOnboarding(from, chatId);
@@ -210,39 +220,245 @@ What would you like to do?`;
     const existingUser = await storage.getUser(`tg_${from.id}`);
     
     if (existingUser) {
-      const returningMessage = `Welcome back, ${from.first_name}! 👋
+      const appUrl = `https://t.me/NALIDotFun_AI_Bot/app`;
+      
+      const returningMessage = `Welcome back, ${from.first_name}! 🌟
 
-Here's what you can do:
-• /activities - Browse new challenges
-• /progress - Check your milestones
-• /partner - Find accountability partners
+Your NALI dashboard is ready with:
+• Current XP: ${existingUser.naliXP || 0}
+• Active streak: ${existingUser.currentStreak || 0} days
+• Level: ${existingUser.level || 1}
 
-Ready to tackle your goals today?`;
+Open your personalized dashboard:`;
 
-      return this.sendMessage(chatId, returningMessage);
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "🚀 Open NALI App", web_app: { url: appUrl } }
+          ],
+          [
+            { text: "📊 Quick Stats", callback_data: "show_stats" },
+            { text: "🤝 Partner Status", callback_data: "partner_status" }
+          ]
+        ]
+      };
+
+      return this.sendMessage(chatId, returningMessage, keyboard);
     }
 
-    const welcomeMessage = `👋 Welcome to NALI, ${from.first_name}!
+    // New user walkthrough
+    await this.startWalkthrough(from, chatId);
+  }
 
-I'm your AI-powered personal development companion. I'll help you:
+  private async startWalkthrough(from: any, chatId: number) {
+    const step1Message = `👋 Hey ${from.first_name}! Welcome to NALI!
 
-✨ **Set meaningful goals**
-🎯 **Track your progress** 
-🏆 **Celebrate milestones**
-🤝 **Connect with accountability partners**
+I'm your AI-powered personal development companion. Think of me as your dedicated growth partner who never sleeps.
 
-Ready to start your growth journey?`;
+🎯 **What makes NALI special?**
 
-    const keyboard = {
+Unlike other apps that just track habits, NALI creates a personalized journey that adapts to YOU. Every milestone, every achievement, every challenge is designed around your unique goals and lifestyle.`;
+
+    const keyboard1 = {
       inline_keyboard: [
         [
-          { text: "🚀 Let's Begin!", callback_data: "start_onboarding" },
-          { text: "⏭️ Skip Setup", callback_data: "skip_onboarding" }
+          { text: "Tell me more! 🤔", callback_data: "walkthrough_step2" }
         ]
       ]
     };
 
-    await this.sendMessage(chatId, welcomeMessage, keyboard);
+    await this.sendMessage(chatId, step1Message, keyboard1);
+  }
+
+  private async handleWalkthroughStep2(from: any, chatId: number) {
+    const step2Message = `🎮 **Here's how NALI transforms your growth:**
+
+**1. Smart Personalization** 🧠
+I analyze your interests, schedule, and progress to create activities that actually fit your life.
+
+**2. XP & Achievement System** 🏆
+Turn every small win into XP points. Unlock badges as you hit milestones. Make progress feel like a game!
+
+**3. Accountability Partners** 🤝
+Connect with others on similar journeys. Share progress, celebrate wins together, and stay motivated.
+
+**4. AI Coaching** 💬
+I'm here 24/7 to answer questions, provide motivation, and adjust your plan based on how you're doing.`;
+
+    const keyboard2 = {
+      inline_keyboard: [
+        [
+          { text: "Sounds amazing! What's next? ✨", callback_data: "walkthrough_step3" }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, step2Message, keyboard2);
+  }
+
+  private async handleWalkthroughStep3(from: any, chatId: number) {
+    const step3Message = `🚀 **Ready to see it in action?**
+
+Your NALI app includes:
+
+📱 **Dashboard** - Track XP, streaks, and current activities
+🎯 **Activities** - Personalized challenges that grow with you  
+🏆 **Achievements** - Unlock badges and celebrate milestones
+🤝 **Partners** - Connect and stay accountable together
+💬 **AI Chat** - Get coaching and motivation anytime
+
+The best part? Everything syncs between this chat and your full app experience.
+
+Let's get you started!`;
+
+    const appUrl = `https://t.me/NALIDotFun_AI_Bot/app`;
+    
+    const keyboard3 = {
+      inline_keyboard: [
+        [
+          { text: "🎉 Open My NALI App", web_app: { url: appUrl } }
+        ],
+        [
+          { text: "💡 Quick setup tips first", callback_data: "walkthrough_tips" }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, step3Message, keyboard3);
+  }
+
+  private async handleWalkthroughTips(from: any, chatId: number) {
+    const tipsMessage = `💡 **Pro Tips for Getting Started:**
+
+**1. Take the Quick Setup** ⚡
+Tell NALI about your goals and preferences. Takes 2 minutes, saves hours of generic advice.
+
+**2. Start Small** 🌱
+Pick one focus area initially. Build momentum before expanding.
+
+**3. Find a Partner** 👥
+Accountability partners increase success rates by 65%. The app makes finding compatible partners easy.
+
+**4. Check in Daily** 📅
+Even 5 minutes daily keeps momentum strong. I'll remind you if you want.
+
+**5. Ask Questions** ❓
+I'm here in this chat anytime. No question is too small!
+
+Ready to transform your growth journey?`;
+
+    const appUrl = `https://t.me/NALIDotFun_AI_Bot/app`;
+    
+    const keyboardFinal = {
+      inline_keyboard: [
+        [
+          { text: "🚀 Let's Go! Open NALI", web_app: { url: appUrl } }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, tipsMessage, keyboardFinal);
+  }
+
+  private async handleShowStats(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please start your NALI journey first with /start");
+        return;
+      }
+
+      const userActivity = await storage.getUserActivityWithDetails(user.id);
+      const weeklyProgress = await storage.getUserWeeklyProgress(user.id);
+      
+      const statsMessage = `📊 **Your NALI Stats**
+
+🎯 **Current Progress:**
+• XP Points: ${user.naliXP || 0}
+• Current Level: ${user.level || 1}
+• Active Streak: ${user.currentStreak || 0} days
+• Longest Streak: ${user.longestStreak || 0} days
+
+⚡ **This Week:**
+• Days Active: ${weeklyProgress?.activeDays || 0}/7
+• XP Earned: ${weeklyProgress?.xpThisWeek || 0}
+• Milestones Hit: ${weeklyProgress?.milestonesCompleted || 0}
+
+${userActivity ? `🎯 **Current Activity:** ${userActivity.activity?.title || 'None'}` : '🎯 **Ready for your first activity!**'}`;
+
+      const appUrl = `https://t.me/NALIDotFun_AI_Bot/app`;
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "📱 Open Full Dashboard", web_app: { url: appUrl } }
+          ]
+        ]
+      };
+
+      await this.sendMessage(chatId, statsMessage, keyboard);
+    } catch (error) {
+      console.error('Error showing stats:', error);
+      await this.sendMessage(chatId, "Unable to load stats right now. Try again later!");
+    }
+  }
+
+  private async handlePartnerStatus(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please start your NALI journey first with /start");
+        return;
+      }
+
+      const partnership = await storage.getUserPartnership(user.id);
+      
+      if (partnership) {
+        const partner = partnership.partnerId === user.id ? partnership.inviter : partnership.partner;
+        const partnerName = partner?.fullName || partner?.username || 'Your Partner';
+        
+        const statusMessage = `🤝 **Partnership Status**
+
+✅ **Connected with:** ${partnerName}
+📅 **Since:** ${new Date(partnership.connectedAt).toLocaleDateString()}
+🔥 **Shared Streak:** ${partnership.sharedStreak || 0} days
+💬 **Messages Exchanged:** ${partnership.messagesExchanged || 0}
+
+Your accountability partner helps keep you motivated and on track!`;
+
+        const appUrl = `https://t.me/NALIDotFun_AI_Bot/app`;
+        const keyboard = {
+          inline_keyboard: [
+            [
+              { text: "🤝 View Partnership Dashboard", web_app: { url: `${appUrl}#/partnership` } }
+            ]
+          ]
+        };
+
+        await this.sendMessage(chatId, statusMessage, keyboard);
+      } else {
+        const noPartnerMessage = `🤝 **Partnership Status**
+
+❌ **No active partnership**
+
+Accountability partners increase success rates by 65%! Find someone to share your growth journey.
+
+Ready to connect with a partner?`;
+
+        const appUrl = `https://t.me/NALIDotFun_AI_Bot/app`;
+        const keyboard = {
+          inline_keyboard: [
+            [
+              { text: "🔍 Find a Partner", web_app: { url: `${appUrl}#/invite-partner` } }
+            ]
+          ]
+        };
+
+        await this.sendMessage(chatId, noPartnerMessage, keyboard);
+      }
+    } catch (error) {
+      console.error('Error checking partner status:', error);
+      await this.sendMessage(chatId, "Unable to check partnership status right now. Try again later!");
+    }
   }
 
   private async handleInvitationLink(from: any, chatId: number, inviteCode: string) {

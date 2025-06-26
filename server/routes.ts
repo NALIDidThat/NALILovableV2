@@ -1193,6 +1193,190 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Partnership communication endpoints
+  app.post("/api/partnerships/send-motivation", async (req, res) => {
+    try {
+      const { fromUserId, toUserId, message } = req.body;
+      
+      if (!fromUserId || !toUserId || !message) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+
+      // Verify partnership exists
+      const partnership = await storage.getUserPartnership(fromUserId);
+      if (!partnership) {
+        return res.status(404).json({ error: "No active partnership found" });
+      }
+
+      // Send motivational message via Telegram
+      await telegramBot.sendPartnerMotivationalMessage(fromUserId, toUserId, message);
+
+      // Log the communication
+      await storage.logActivityAction(
+        fromUserId,
+        'motivation_sent',
+        `Sent motivational message to partner`,
+        undefined,
+        undefined,
+        { message, toUserId }
+      );
+
+      res.json({ success: true, message: "Motivation sent successfully" });
+    } catch (error) {
+      console.error("Send motivation error:", error);
+      res.status(500).json({ error: "Failed to send motivation" });
+    }
+  });
+
+  app.get("/api/partnerships/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const partnershipDetails = await storage.getPartnershipWithDetails(userId);
+      
+      if (!partnershipDetails) {
+        return res.json(null);
+      }
+
+      res.json(partnershipDetails);
+    } catch (error) {
+      console.error("Get partnership error:", error);
+      res.status(500).json({ error: "Failed to get partnership details" });
+    }
+  });
+
+  app.get("/api/users/:userId/weekly-progress", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const weeklyProgress = await storage.getUserWeeklyProgress(userId);
+      
+      res.json(weeklyProgress);
+    } catch (error) {
+      console.error("Get weekly progress error:", error);
+      res.status(500).json({ error: "Failed to get weekly progress" });
+    }
+  });
+
+  // Milestone completion with partner notification
+  app.post("/api/milestones/:id/complete", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.headers['user-id'] || "demo_user_id";
+      
+      const milestone = await storage.getMilestone(parseInt(id));
+      if (!milestone) {
+        return res.status(404).json({ error: "Milestone not found" });
+      }
+
+      // Update milestone status
+      const updatedMilestone = await storage.updateMilestone(parseInt(id), {
+        completedAt: new Date()
+      });
+
+      // Get user activity details for notifications
+      const userActivity = await storage.getUserActivity(userId.toString());
+      if (userActivity) {
+        const activity = await storage.getActivity(userActivity.activityId);
+        
+        // Notify partner via Telegram
+        await telegramBot.notifyPartnerMilestoneCompletion(
+          userId.toString(),
+          milestone.title,
+          activity?.title || "Activity"
+        );
+
+        // Update user XP and check for achievements
+        const user = await storage.getUser(userId.toString());
+        if (user) {
+          await storage.updateUser(userId.toString(), {
+            naliXP: (user.naliXP || 0) + milestone.xpReward
+          });
+        }
+      }
+
+      // Log the milestone completion
+      await storage.logActivityAction(
+        userId.toString(),
+        'milestone_completed',
+        `Completed milestone: ${milestone.title}`,
+        userActivity?.activityId,
+        userActivity?.id,
+        { milestoneId: milestone.id, xpReward: milestone.xpReward }
+      );
+
+      res.json({ success: true, milestone: updatedMilestone });
+    } catch (error) {
+      console.error("Complete milestone error:", error);
+      res.status(500).json({ error: "Failed to complete milestone" });
+    }
+  });
+
+  // Achievement unlock with partner notification
+  app.post("/api/achievements/:id/unlock", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.headers['user-id'] || "demo_user_id";
+      
+      const achievement = await storage.getAchievement(parseInt(id));
+      if (!achievement) {
+        return res.status(404).json({ error: "Achievement not found" });
+      }
+
+      // Award achievement to user
+      const userAchievement = await storage.awardAchievement(userId.toString(), parseInt(id));
+
+      // Notify partner via Telegram
+      await telegramBot.notifyPartnerAchievementUnlocked(
+        userId.toString(),
+        achievement.name,
+        achievement.description
+      );
+
+      // Update user XP
+      const user = await storage.getUser(userId.toString());
+      if (user) {
+        await storage.updateUser(userId.toString(), {
+          naliXP: (user.naliXP || 0) + achievement.xpReward
+        });
+      }
+
+      // Log the achievement unlock
+      await storage.logActivityAction(
+        userId.toString(),
+        'achievement_unlocked',
+        `Unlocked achievement: ${achievement.name}`,
+        undefined,
+        undefined,
+        { achievementId: achievement.id, xpReward: achievement.xpReward }
+      );
+
+      res.json({ success: true, achievement: userAchievement });
+    } catch (error) {
+      console.error("Unlock achievement error:", error);
+      res.status(500).json({ error: "Failed to unlock achievement" });
+    }
+  });
+
+  // Weekly progress summary (can be called by cron job)
+  app.post("/api/partnerships/weekly-summary", async (req, res) => {
+    try {
+      const { userId } = req.body;
+      
+      if (!userId) {
+        return res.status(400).json({ error: "User ID is required" });
+      }
+
+      // Send weekly progress summary to partner
+      await telegramBot.sendWeeklyProgressSummary(userId);
+
+      res.json({ success: true, message: "Weekly summary sent" });
+    } catch (error) {
+      console.error("Send weekly summary error:", error);
+      res.status(500).json({ error: "Failed to send weekly summary" });
+    }
+  });
+
   // Update user nickname
   app.patch("/api/auth/nickname", async (req, res) => {
     try {

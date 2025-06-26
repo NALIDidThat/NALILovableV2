@@ -21,6 +21,7 @@ import Dashboard from "@/pages/DashboardNew";
 import TestBot from "@/pages/TestBot";
 import InvitationDemo from "@/pages/InvitationDemo";
 import PartnerProfile from "@/pages/PartnerProfile";
+import PartnershipDashboard from "@/pages/PartnershipDashboard";
 import Profile from "@/pages/ProfileNew";
 import ProfileTimeline from "@/pages/ProfileTimeline";
 import Insights from "@/pages/Insights";
@@ -142,6 +143,7 @@ function Router() {
 
           <Route path="/demo" component={InvitationDemo} />
           <Route path="/partner-profile" component={PartnerProfile} />
+          <Route path="/partnership" component={PartnershipDashboard} />
           <Route path="/profile" component={Profile} />
           <Route path="/profile-timeline" component={ProfileTimeline} />
           <Route path="/insights" component={Insights} />

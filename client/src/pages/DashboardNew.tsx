@@ -184,7 +184,7 @@ export default function DashboardNew() {
 
   const handlePartnerClick = () => {
     triggerHapticFeedback('light');
-    setLocation('/partner-profile');
+    setLocation('/partnership');
   };
 
   const handleInvitePartner = () => {

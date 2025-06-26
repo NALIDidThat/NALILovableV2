@@ -212,6 +212,44 @@ function getDifficultyLevel(dayNumber: number, totalMilestones: number): 'easy' 
   return 'hard';
 }
 
+// Enhanced function to generate AI response using OpenAI or fallback to rule-based
+async function generateNALIResponseAsync(message: string, systemPrompt?: string, conversationContext?: any[]): Promise<string> {
+  try {
+    // Try to use OpenAI API if available and system prompt provided
+    if (process.env.OPENAI_API_KEY && systemPrompt) {
+      const messages = [
+        { role: 'system', content: systemPrompt },
+        ...(conversationContext || []).slice(-5), // Keep last 5 messages for context
+        { role: 'user', content: message }
+      ];
+
+      const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o', // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+          messages: messages,
+          max_tokens: 300,
+          temperature: 0.7,
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        return data.choices[0].message.content;
+      }
+    }
+  } catch (error) {
+    console.error('OpenAI API error:', error);
+  }
+
+  // Fallback to rule-based responses
+  return generateNALIResponse(message);
+}
+
 function generateNALIResponse(message: string): string {
   const lowerMessage = message.toLowerCase();
   
@@ -265,6 +303,45 @@ function generateNALIResponse(message: string): string {
   ];
   
   return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+}
+
+// Helper function to extract task suggestions from AI responses
+function extractTaskSuggestion(aiResponse: string, userMessage: string): any {
+  const lowerResponse = aiResponse.toLowerCase();
+  const lowerMessage = userMessage.toLowerCase();
+  
+  // Simple task extraction based on keywords
+  if (lowerMessage.includes('goal') && (lowerResponse.includes('start') || lowerResponse.includes('begin'))) {
+    return {
+      title: 'Set a SMART Goal',
+      description: 'Create a specific, measurable, achievable, relevant, and time-bound goal',
+      priority: 'medium',
+      category: 'goals',
+      dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 1 week from now
+    };
+  }
+  
+  if (lowerMessage.includes('habit') && (lowerResponse.includes('daily') || lowerResponse.includes('routine'))) {
+    return {
+      title: 'Start a Daily Habit',
+      description: 'Begin a small, consistent daily habit to build momentum',
+      priority: 'high',
+      category: 'habits',
+      dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000) // 1 day from now
+    };
+  }
+  
+  if (lowerMessage.includes('productivity') || lowerMessage.includes('focus')) {
+    return {
+      title: 'Improve Focus Session',
+      description: 'Try a 25-minute focused work session using the Pomodoro Technique',
+      priority: 'medium',
+      category: 'productivity',
+      dueDate: new Date(Date.now() + 2 * 60 * 60 * 1000) // 2 hours from now
+    };
+  }
+  
+  return null;
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -2336,7 +2413,7 @@ Guidelines:
 Current conversation context: The user is chatting with you in their personal development app where they can track activities, milestones, and growth progress.`;
 
       // Generate AI response using OpenAI
-      const aiResponse = await generateNALIResponse(message, systemPrompt, conversationContext);
+      const aiResponse = await generateNALIResponseAsync(message, systemPrompt, conversationContext);
       
       // Check if we should suggest a task based on the conversation
       let suggestedTask = null;

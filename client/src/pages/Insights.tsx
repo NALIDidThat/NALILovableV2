@@ -396,41 +396,41 @@ export default function Insights() {
                 </div>
               </div>
             </div>
-            <CardContent className="p-6">
-              <div className="space-y-4">
+            <CardContent className="p-4 sm:p-6">
+              <div className="space-y-4 sm:space-y-6">
                 {/* Profile Building Actions */}
                 <div className="relative group">
                   <div className="absolute inset-0 bg-gradient-to-r from-[#f20789]/5 to-[#e91e63]/5 rounded-xl"></div>
-                  <div className="relative p-5 border border-pink-100 rounded-xl hover:shadow-md transition-all duration-200">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="p-2 bg-[#f20789]/10 rounded-lg">
-                            <User className="text-[#f20789]" size={20} />
+                  <div className="relative p-4 sm:p-6 border border-pink-100 rounded-xl hover:shadow-md transition-all duration-200">
+                    <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start gap-3 mb-4">
+                          <div className="p-2.5 bg-[#f20789]/10 rounded-xl flex-shrink-0">
+                            <User className="text-[#f20789]" size={22} />
                           </div>
-                          <div>
-                            <h3 className="text-lg font-semibold text-gray-900">Complete Your Profile</h3>
-                            <Badge className="bg-[#f20789]/10 text-[#f20789] border-[#f20789]/20 hover:bg-[#f20789]/20">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">Complete Your Profile</h3>
+                            <Badge className="bg-[#f20789]/10 text-[#f20789] border-[#f20789]/20 hover:bg-[#f20789]/20 text-xs sm:text-sm">
                               High Impact
                             </Badge>
                           </div>
                         </div>
-                        <p className="text-gray-600 leading-relaxed mb-3">
+                        <p className="text-gray-600 leading-relaxed mb-4 text-sm sm:text-base">
                           Add your goals, preferences, and availability to unlock personalized recommendations and better partnership matching.
                         </p>
                         <div className="flex flex-wrap gap-2">
-                          <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Goals</span>
-                          <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Availability</span>
-                          <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Preferences</span>
+                          <span className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-full text-xs sm:text-sm font-medium">Goals</span>
+                          <span className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-full text-xs sm:text-sm font-medium">Availability</span>
+                          <span className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-full text-xs sm:text-sm font-medium">Preferences</span>
                         </div>
                       </div>
                       <Button 
-                        size="sm"
                         onClick={() => setLocation('/profile')}
-                        className="ml-4 bg-[#f20789] hover:bg-[#e91e63] text-white shrink-0"
+                        className="w-full lg:w-auto lg:min-w-[140px] bg-[#f20789] hover:bg-[#e91e63] text-white font-medium py-2.5 px-4 rounded-lg transition-colors duration-200"
+                        size="default"
                       >
                         Update Profile
-                        <ArrowRight size={16} className="ml-1" />
+                        <ArrowRight size={16} className="ml-2 flex-shrink-0" />
                       </Button>
                     </div>
                   </div>
@@ -438,35 +438,35 @@ export default function Insights() {
 
                 <div className="relative group">
                   <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-xl"></div>
-                  <div className="relative p-5 border border-blue-100 rounded-xl hover:shadow-md transition-all duration-200">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="p-2 bg-blue-500/10 rounded-lg">
-                            <Target className="text-blue-600" size={20} />
+                  <div className="relative p-4 sm:p-6 border border-blue-100 rounded-xl hover:shadow-md transition-all duration-200">
+                    <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start gap-3 mb-4">
+                          <div className="p-2.5 bg-blue-500/10 rounded-xl flex-shrink-0">
+                            <Target className="text-blue-600" size={22} />
                           </div>
-                          <div>
-                            <h3 className="text-lg font-semibold text-gray-900">Start Your First Journey</h3>
-                            <Badge className="bg-blue-100 text-blue-700 border-blue-200">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">Start Your First Journey</h3>
+                            <Badge className="bg-blue-100 text-blue-700 border-blue-200 text-xs sm:text-sm">
                               Recommended
                             </Badge>
                           </div>
                         </div>
-                        <p className="text-gray-600 leading-relaxed mb-3">
+                        <p className="text-gray-600 leading-relaxed mb-4 text-sm sm:text-base">
                           Choose from personalized activities designed for your goals and experience level to begin building momentum.
                         </p>
                         <div className="flex flex-wrap gap-2">
-                          <span className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm">Beginner Friendly</span>
-                          <span className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm">5-15 min/day</span>
+                          <span className="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full text-xs sm:text-sm font-medium">Beginner Friendly</span>
+                          <span className="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full text-xs sm:text-sm font-medium">5-15 min/day</span>
                         </div>
                       </div>
                       <Button 
-                        size="sm"
                         onClick={() => setLocation('/explore')}
-                        className="ml-4 bg-blue-600 hover:bg-blue-700 text-white shrink-0"
+                        className="w-full lg:w-auto lg:min-w-[160px] bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors duration-200"
+                        size="default"
                       >
                         Explore Activities
-                        <ArrowRight size={16} className="ml-1" />
+                        <ArrowRight size={16} className="ml-2 flex-shrink-0" />
                       </Button>
                     </div>
                   </div>
@@ -474,35 +474,35 @@ export default function Insights() {
 
                 <div className="relative group">
                   <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 to-teal-500/5 rounded-xl"></div>
-                  <div className="relative p-5 border border-emerald-100 rounded-xl hover:shadow-md transition-all duration-200">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="p-2 bg-emerald-500/10 rounded-lg">
-                            <Users className="text-emerald-600" size={20} />
+                  <div className="relative p-4 sm:p-6 border border-emerald-100 rounded-xl hover:shadow-md transition-all duration-200">
+                    <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start gap-3 mb-4">
+                          <div className="p-2.5 bg-emerald-500/10 rounded-xl flex-shrink-0">
+                            <Users className="text-emerald-600" size={22} />
                           </div>
-                          <div>
-                            <h3 className="text-lg font-semibold text-gray-900">Find an Accountability Partner</h3>
-                            <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">Find an Accountability Partner</h3>
+                            <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200 text-xs sm:text-sm">
                               Social Support
                             </Badge>
                           </div>
                         </div>
-                        <p className="text-gray-600 leading-relaxed mb-3">
+                        <p className="text-gray-600 leading-relaxed mb-4 text-sm sm:text-base">
                           Connect with someone who shares similar goals to stay motivated and accountable on your journey together.
                         </p>
                         <div className="flex flex-wrap gap-2">
-                          <span className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-sm">Peer Support</span>
-                          <span className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-sm">Motivation</span>
+                          <span className="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-full text-xs sm:text-sm font-medium">Peer Support</span>
+                          <span className="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-full text-xs sm:text-sm font-medium">Motivation</span>
                         </div>
                       </div>
                       <Button 
-                        size="sm"
                         onClick={() => setLocation('/invite-partner')}
-                        className="ml-4 bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
+                        className="w-full lg:w-auto lg:min-w-[140px] bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors duration-200"
+                        size="default"
                       >
                         Find Partner
-                        <ArrowRight size={16} className="ml-1" />
+                        <ArrowRight size={16} className="ml-2 flex-shrink-0" />
                       </Button>
                     </div>
                   </div>
@@ -515,34 +515,34 @@ export default function Insights() {
                     className="relative group"
                   >
                     <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 to-red-500/5 rounded-xl"></div>
-                    <div className="relative p-5 border border-orange-100 rounded-xl hover:shadow-md transition-all duration-200">
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-3">
-                            <div className="p-2 bg-orange-500/10 rounded-lg">
-                              <Lightbulb className="text-orange-600" size={20} />
+                    <div className="relative p-4 sm:p-6 border border-orange-100 rounded-xl hover:shadow-md transition-all duration-200">
+                      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start gap-3 mb-4">
+                            <div className="p-2.5 bg-orange-500/10 rounded-xl flex-shrink-0">
+                              <Lightbulb className="text-orange-600" size={22} />
                             </div>
-                            <div>
-                              <h3 className="text-lg font-semibold text-gray-900">{action.title}</h3>
+                            <div className="flex-1 min-w-0">
+                              <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">{action.title}</h3>
                               <Badge 
-                                className={action.priority === 'high' 
+                                className={`text-xs sm:text-sm ${action.priority === 'high' 
                                   ? 'bg-red-100 text-red-700 border-red-200' 
                                   : 'bg-orange-100 text-orange-700 border-orange-200'
-                                }
+                                }`}
                               >
                                 {action.priority} priority
                               </Badge>
                             </div>
                           </div>
-                          <p className="text-gray-600 leading-relaxed">{action.description}</p>
+                          <p className="text-gray-600 leading-relaxed text-sm sm:text-base">{action.description}</p>
                         </div>
                         <Button 
-                          size="sm"
                           onClick={() => handleActionClick(action.type)}
-                          className="ml-4 bg-orange-600 hover:bg-orange-700 text-white shrink-0"
+                          className="w-full lg:w-auto lg:min-w-[120px] bg-orange-600 hover:bg-orange-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors duration-200"
+                          size="default"
                         >
                           Take Action
-                          <ArrowRight size={16} className="ml-1" />
+                          <ArrowRight size={16} className="ml-2 flex-shrink-0" />
                         </Button>
                       </div>
                     </div>

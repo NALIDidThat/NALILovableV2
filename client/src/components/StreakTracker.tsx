@@ -154,7 +154,7 @@ export default function StreakTracker({ userId, streakData, onStreakUpdate }: St
 
       {/* Weekly Progress */}
       <Card>
-        <CardContent className="p-4">
+        <CardContent className="p-4 bg-white">
           <div className="flex items-center justify-between mb-3">
             <h4 className="font-medium text-gray-900">This Week</h4>
             <span className="text-sm text-gray-600">
@@ -188,7 +188,7 @@ export default function StreakTracker({ userId, streakData, onStreakUpdate }: St
 
       {/* Streak Milestones */}
       <Card>
-        <CardContent className="p-4">
+        <CardContent className="p-4 bg-white">
           <h4 className="font-medium text-gray-900 mb-3">Streak Milestones</h4>
           <div className="space-y-2">
             {[
@@ -202,7 +202,7 @@ export default function StreakTracker({ userId, streakData, onStreakUpdate }: St
                 className={`flex items-center justify-between p-3 rounded-lg transition-colors ${
                   milestone.unlocked 
                     ? 'bg-green-50 border border-green-200' 
-                    : 'bg-gray-50 border border-gray-200'
+                    : 'bg-white border border-gray-200'
                 }`}
               >
                 <div className="flex items-center space-x-3">

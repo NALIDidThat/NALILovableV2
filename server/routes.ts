@@ -1195,8 +1195,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Start user activity
   app.post("/api/user-activities", async (req, res) => {
     try {
-      const { userId, activityId } = req.body;
-      const userActivity = await storage.createUserActivity(req.body);
+      const userId = req.headers['user-id'] || req.body.userId;
+      const { activityId } = req.body;
+      
+      if (!userId || !activityId) {
+        return res.status(400).json({ error: "Missing required fields: userId or activityId" });
+      }
+      
+      const userActivityData = {
+        ...req.body,
+        userId: userId.toString()
+      };
+      
+      const userActivity = await storage.createUserActivity(userActivityData);
       
       // Create detailed milestones for the activity
       const activity = await storage.getActivity(userActivity.activityId);

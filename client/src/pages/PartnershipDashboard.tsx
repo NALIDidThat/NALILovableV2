@@ -1,19 +1,32 @@
-import { useState, useEffect } from 'react';
-import { useLocation } from 'wouter';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { useToast } from '@/hooks/use-toast';
-import BottomNavigation from '@/components/BottomNavigation';
-import { apiRequest } from '@/lib/queryClient';
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { motion } from "framer-motion";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import BottomNavigation from "@/components/BottomNavigation";
+import { apiRequest } from "@/lib/queryClient";
 import {
-  Users, MessageSquare, Trophy, Calendar, TrendingUp,
-  ArrowLeft, Send, Heart, Target, Zap, Crown,
-  Activity, Clock, Star, CheckCircle2, Award
-} from 'lucide-react';
+  Users,
+  MessageSquare,
+  Trophy,
+  Calendar,
+  TrendingUp,
+  ArrowLeft,
+  Send,
+  Heart,
+  Target,
+  Zap,
+  Crown,
+  Activity,
+  Clock,
+  Star,
+  CheckCircle2,
+  Award,
+} from "lucide-react";
 
 interface Partnership {
   id: number;
@@ -46,37 +59,46 @@ interface Partnership {
 
 export default function PartnershipDashboard() {
   const [, setLocation] = useLocation();
-  const [activeTab, setActiveTab] = useState<'overview' | 'progress' | 'messages'>('overview');
-  const [motivationMessage, setMotivationMessage] = useState('');
+  const [activeTab, setActiveTab] = useState<
+    "overview" | "progress" | "messages"
+  >("overview");
+  const [motivationMessage, setMotivationMessage] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   // Get current user ID from localStorage or context
-  const currentUserId = localStorage.getItem('currentUserId') || 'demo_user_id';
+  const currentUserId = localStorage.getItem("currentUserId") || "demo_user_id";
 
   const { data: partnership, isLoading } = useQuery({
-    queryKey: ['partnership', currentUserId],
+    queryKey: ["partnership", currentUserId],
     queryFn: async () => {
-      const res = await apiRequest('GET', `/api/partnerships/${currentUserId}`);
+      const res = await apiRequest("GET", `/api/partnerships/${currentUserId}`);
       return await res.json();
     },
   });
 
   const { data: weeklyProgress } = useQuery({
-    queryKey: ['weekly-progress', currentUserId],
+    queryKey: ["weekly-progress", currentUserId],
     queryFn: async () => {
-      const res = await apiRequest('GET', `/api/users/${currentUserId}/weekly-progress`);
+      const res = await apiRequest(
+        "GET",
+        `/api/users/${currentUserId}/weekly-progress`,
+      );
       return await res.json();
     },
   });
 
   const sendMotivationMutation = useMutation({
     mutationFn: async (message: string) => {
-      const res = await apiRequest('POST', '/api/partnerships/send-motivation', {
-        fromUserId: currentUserId,
-        toUserId: partnership?.partner?.id,
-        message
-      });
+      const res = await apiRequest(
+        "POST",
+        "/api/partnerships/send-motivation",
+        {
+          fromUserId: currentUserId,
+          toUserId: partnership?.partner?.id,
+          message,
+        },
+      );
       return await res.json();
     },
     onSuccess: () => {
@@ -84,7 +106,7 @@ export default function PartnershipDashboard() {
         title: "Message Sent!",
         description: "Your motivational message has been sent to your partner.",
       });
-      setMotivationMessage('');
+      setMotivationMessage("");
     },
     onError: () => {
       toast({
@@ -117,12 +139,15 @@ export default function PartnershipDashboard() {
       <div className="min-h-screen bg-white flex items-center justify-center p-6">
         <div className="text-center max-w-md">
           <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">No Active Partnership</h3>
+          <h3 className="text-xl font-semibold text-gray-900 mb-2">
+            No Active Partnership
+          </h3>
           <p className="text-gray-600 mb-6">
-            Connect with an accountability partner to share your journey and stay motivated together.
+            Connect with an accountability partner to share your journey and
+            stay motivated together.
           </p>
-          <Button 
-            onClick={() => setLocation('/invite-partner')}
+          <Button
+            onClick={() => setLocation("/invite-partner")}
             className="bg-nali-primary hover:bg-nali-primary/90"
           >
             Find a Partner
@@ -133,39 +158,44 @@ export default function PartnershipDashboard() {
   }
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
+    return new Date(dateString).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
     });
   };
 
   const formatTimeAgo = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
-    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
-    
-    if (diffInHours < 1) return 'Just now';
+    const diffInHours = Math.floor(
+      (now.getTime() - date.getTime()) / (1000 * 60 * 60),
+    );
+
+    if (diffInHours < 1) return "Just now";
     if (diffInHours < 24) return `${diffInHours}h ago`;
     const diffInDays = Math.floor(diffInHours / 24);
     if (diffInDays < 7) return `${diffInDays}d ago`;
     return formatDate(dateString);
   };
 
-  const progressPercentage = partnership.partnerProgress 
-    ? Math.round((partnership.partnerProgress.milestonesCompleted / partnership.partnerProgress.totalMilestones) * 100)
+  const progressPercentage = partnership.partnerProgress
+    ? Math.round(
+        (partnership.partnerProgress.milestonesCompleted /
+          partnership.partnerProgress.totalMilestones) *
+          100,
+      )
     : 0;
 
   return (
     <div className="min-h-screen bg-white">
       <div className="max-w-lg mx-auto p-4 sm:p-6 pb-24">
-        
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setLocation('/dashboard')}
+            onClick={() => setLocation("/dashboard")}
             className="p-2"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -180,18 +210,22 @@ export default function PartnershipDashboard() {
             <div className="flex items-center space-x-4">
               <div className="relative">
                 <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
-                  {partnership.partner.fullName?.charAt(0) || partnership.partner.username?.charAt(0) || 'P'}
+                  {partnership.partner.fullName?.charAt(0) ||
+                    partnership.partner.username?.charAt(0) ||
+                    "P"}
                 </div>
                 <div className="absolute -bottom-1 -right-1 bg-green-500 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center">
                   <div className="w-2 h-2 bg-white rounded-full"></div>
                 </div>
               </div>
-              
+
               <div className="flex-1">
                 <h3 className="font-semibold text-gray-900 text-lg">
                   {partnership.partner.fullName || partnership.partner.username}
                 </h3>
-                <p className="text-purple-600 text-sm font-medium">Accountability Partner</p>
+                <p className="text-purple-600 text-sm font-medium">
+                  Accountability Partner
+                </p>
                 <p className="text-gray-600 text-sm">
                   Connected {formatTimeAgo(partnership.connectedAt)}
                 </p>
@@ -200,19 +234,27 @@ export default function PartnershipDashboard() {
               <div className="text-right">
                 <div className="flex items-center text-orange-600 mb-1">
                   <Crown className="w-4 h-4 mr-1" />
-                  <span className="font-semibold text-sm">Level {partnership.partner.level}</span>
+                  <span className="font-semibold text-sm">
+                    Level {partnership.partner.level}
+                  </span>
                 </div>
                 <div className="flex items-center text-purple-600">
                   <Zap className="w-4 h-4 mr-1" />
-                  <span className="font-semibold text-sm">{partnership.partner.naliXP} XP</span>
+                  <span className="font-semibold text-sm">
+                    {partnership.partner.naliXP} XP
+                  </span>
                 </div>
               </div>
             </div>
 
             <div className="mt-4 pt-4 border-t border-purple-200">
               <div className="text-center">
-                <h4 className="font-medium text-gray-900 mb-2">"{partnership.activity.title}"</h4>
-                <p className="text-gray-600 text-sm">{partnership.activity.description}</p>
+                <h4 className="font-medium text-gray-900 mb-2">
+                  "{partnership.activity.title}"
+                </h4>
+                <p className="text-gray-600 text-sm">
+                  {partnership.activity.description}
+                </p>
               </div>
             </div>
           </CardContent>
@@ -221,17 +263,17 @@ export default function PartnershipDashboard() {
         {/* Tab Navigation */}
         <div className="flex bg-gray-100 rounded-xl p-1 mb-6">
           {[
-            { id: 'overview', label: 'Overview', icon: Activity },
-            { id: 'progress', label: 'Progress', icon: TrendingUp },
-            { id: 'messages', label: 'Messages', icon: MessageSquare }
+            { id: "overview", label: "Overview", icon: Activity },
+            { id: "progress", label: "Progress", icon: TrendingUp },
+            { id: "messages", label: "Messages", icon: MessageSquare },
           ].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               onClick={() => setActiveTab(id as any)}
               className={`flex-1 flex items-center justify-center py-2 px-3 text-sm font-medium rounded-lg transition-all duration-200 ${
-                activeTab === id 
-                  ? 'bg-white text-gray-900 shadow-sm' 
-                  : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
+                activeTab === id
+                  ? "bg-white text-gray-900 shadow-sm"
+                  : "text-gray-600 hover:text-gray-900 hover:bg-white/50"
               }`}
             >
               <Icon className="w-4 h-4 mr-2" />
@@ -247,7 +289,7 @@ export default function PartnershipDashboard() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
         >
-          {activeTab === 'overview' && (
+          {activeTab === "overview" && (
             <div className="space-y-4">
               {/* Progress Comparison */}
               <Card>
@@ -262,14 +304,17 @@ export default function PartnershipDashboard() {
                   <div>
                     <div className="flex justify-between items-center mb-2">
                       <span className="text-sm font-medium text-gray-700">
-                        {partnership.partner.fullName || partnership.partner.username}
+                        {partnership.partner.fullName ||
+                          partnership.partner.username}
                       </span>
                       <span className="text-sm text-gray-600">
-                        {partnership.partnerProgress?.milestonesCompleted || 0} / {partnership.partnerProgress?.totalMilestones || 0} milestones
+                        {partnership.partnerProgress?.milestonesCompleted || 0}{" "}
+                        / {partnership.partnerProgress?.totalMilestones || 0}{" "}
+                        milestones
                       </span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div 
+                      <div
                         className="bg-purple-500 h-2 rounded-full transition-all duration-500"
                         style={{ width: `${progressPercentage}%` }}
                       />
@@ -279,15 +324,20 @@ export default function PartnershipDashboard() {
                   {/* Your Progress */}
                   <div>
                     <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm font-medium text-gray-700">You</span>
+                      <span className="text-sm font-medium text-gray-700">
+                        You
+                      </span>
                       <span className="text-sm text-gray-600">
-                        {weeklyProgress?.milestonesCompleted || 0} / {weeklyProgress?.totalMilestones || 0} milestones
+                        {weeklyProgress?.milestonesCompleted || 0} /{" "}
+                        {weeklyProgress?.totalMilestones || 0} milestones
                       </span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div 
+                      <div
                         className="bg-nali-primary h-2 rounded-full transition-all duration-500"
-                        style={{ width: `${weeklyProgress ? Math.round((weeklyProgress.milestonesCompleted / weeklyProgress.totalMilestones) * 100) : 0}%` }}
+                        style={{
+                          width: `${weeklyProgress ? Math.round((weeklyProgress.milestonesCompleted / weeklyProgress.totalMilestones) * 100) : 0}%`,
+                        }}
                       />
                     </div>
                   </div>
@@ -326,9 +376,12 @@ export default function PartnershipDashboard() {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="font-medium text-gray-900">Current Focus</h4>
+                      <h4 className="font-medium text-gray-900">
+                        Current Focus
+                      </h4>
                       <p className="text-gray-600 text-sm">
-                        {partnership.partnerProgress?.currentMilestone || "Getting started"}
+                        {partnership.partnerProgress?.currentMilestone ||
+                          "Getting started"}
                       </p>
                     </div>
                     <div className="text-right">
@@ -343,7 +396,7 @@ export default function PartnershipDashboard() {
             </div>
           )}
 
-          {activeTab === 'progress' && (
+          {activeTab === "progress" && (
             <div className="space-y-4">
               {/* Detailed Progress Chart */}
               <Card>
@@ -359,7 +412,10 @@ export default function PartnershipDashboard() {
                     <div className="flex justify-around">
                       <div className="text-center">
                         <div className="relative w-20 h-20 mx-auto mb-2">
-                          <svg className="w-20 h-20 transform -rotate-90" viewBox="0 0 36 36">
+                          <svg
+                            className="w-20 h-20 transform -rotate-90"
+                            viewBox="0 0 36 36"
+                          >
                             <path
                               d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                               fill="none"
@@ -375,15 +431,22 @@ export default function PartnershipDashboard() {
                             />
                           </svg>
                           <div className="absolute inset-0 flex items-center justify-center">
-                            <span className="text-sm font-semibold text-gray-900">{progressPercentage}%</span>
+                            <span className="text-sm font-semibold text-gray-900">
+                              {progressPercentage}%
+                            </span>
                           </div>
                         </div>
-                        <p className="text-sm text-gray-600">Partner Progress</p>
+                        <p className="text-sm text-gray-600">
+                          Partner Progress
+                        </p>
                       </div>
 
                       <div className="text-center">
                         <div className="relative w-20 h-20 mx-auto mb-2">
-                          <svg className="w-20 h-20 transform -rotate-90" viewBox="0 0 36 36">
+                          <svg
+                            className="w-20 h-20 transform -rotate-90"
+                            viewBox="0 0 36 36"
+                          >
                             <path
                               d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                               fill="none"
@@ -400,7 +463,14 @@ export default function PartnershipDashboard() {
                           </svg>
                           <div className="absolute inset-0 flex items-center justify-center">
                             <span className="text-sm font-semibold text-gray-900">
-                              {weeklyProgress ? Math.round((weeklyProgress.milestonesCompleted / weeklyProgress.totalMilestones) * 100) : 0}%
+                              {weeklyProgress
+                                ? Math.round(
+                                    (weeklyProgress.milestonesCompleted /
+                                      weeklyProgress.totalMilestones) *
+                                      100,
+                                  )
+                                : 0}
+                              %
                             </span>
                           </div>
                         </div>
@@ -410,17 +480,25 @@ export default function PartnershipDashboard() {
 
                     {/* Achievement Comparison */}
                     <div className="space-y-3">
-                      <h4 className="font-medium text-gray-900">Recent Achievements</h4>
+                      <h4 className="font-medium text-gray-900">
+                        Recent Achievements
+                      </h4>
                       <div className="space-y-2">
                         <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
                           <div className="flex items-center">
                             <Award className="w-5 h-5 text-purple-600 mr-3" />
                             <div>
-                              <p className="text-sm font-medium text-gray-900">First Milestone</p>
-                              <p className="text-xs text-gray-600">Completed by partner</p>
+                              <p className="text-sm font-medium text-gray-900">
+                                First Milestone
+                              </p>
+                              <p className="text-xs text-gray-600">
+                                Completed by partner
+                              </p>
                             </div>
                           </div>
-                          <span className="text-xs text-purple-600">2d ago</span>
+                          <span className="text-xs text-purple-600">
+                            2d ago
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -430,7 +508,7 @@ export default function PartnershipDashboard() {
             </div>
           )}
 
-          {activeTab === 'messages' && (
+          {activeTab === "messages" && (
             <div className="space-y-4">
               {/* Send Motivation Message */}
               <Card>
@@ -455,7 +533,10 @@ export default function PartnershipDashboard() {
                       </span>
                       <Button
                         onClick={handleSendMotivation}
-                        disabled={!motivationMessage.trim() || sendMotivationMutation.isPending}
+                        disabled={
+                          !motivationMessage.trim() ||
+                          sendMotivationMutation.isPending
+                        }
                         className="bg-nali-primary hover:bg-nali-primary/90"
                       >
                         <Send className="w-4 h-4 mr-2" />
@@ -477,7 +558,7 @@ export default function PartnershipDashboard() {
                       "Great job on completing that milestone! 🎉",
                       "You're doing amazing! Keep up the great work! 💪",
                       "I believe in you! You've got this! ✨",
-                      "Your progress is inspiring me too! 🚀"
+                      "Your progress is inspiring me too! 🚀",
                     ].map((message, index) => (
                       <Button
                         key={index}
@@ -506,14 +587,19 @@ export default function PartnershipDashboard() {
                       </div>
                       <div className="flex-1">
                         <p className="text-sm text-gray-900">
-                          <strong>NALI Bot:</strong> Partnership milestone notification sent
+                          <strong>NALI Bot:</strong> Partnership milestone
+                          notification sent
                         </p>
-                        <p className="text-xs text-gray-500">Yesterday at 2:30 PM</p>
+                        <p className="text-xs text-gray-500">
+                          Yesterday at 2:30 PM
+                        </p>
                       </div>
                     </div>
-                    
+
                     <div className="text-center py-4">
-                      <p className="text-sm text-gray-500">More communication features coming soon!</p>
+                      <p className="text-sm text-gray-500">
+                        More communication features coming soon!
+                      </p>
                     </div>
                   </div>
                 </CardContent>
@@ -521,7 +607,6 @@ export default function PartnershipDashboard() {
             </div>
           )}
         </motion.div>
-
       </div>
       <BottomNavigation />
     </div>

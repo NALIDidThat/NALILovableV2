@@ -52,13 +52,15 @@ class TelegramBotService {
         body: JSON.stringify({
           chat_id: chatId,
           text,
-          parse_mode: 'Markdown',
           reply_markup: replyMarkup,
         }),
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const errorText = await response.text();
+        console.error('Telegram API error response:', errorText);
+        console.error('Request data:', { chatId, text, replyMarkup });
+        throw new Error(`HTTP error! status: ${response.status}, details: ${errorText}`);
       }
 
       return await response.json();
@@ -215,7 +217,7 @@ Ready to accept this partnership?`;
         ]
       };
 
-      const message = `🤝 **Accountability Partners**
+      const message = `🤝 *Accountability Partners*
 
 Find someone to share your journey and stay motivated together!
 

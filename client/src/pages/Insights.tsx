@@ -379,41 +379,155 @@ export default function Insights() {
         </motion.div>
 
         {/* Recommended Actions */}
-        {(insights as any)?.recommendedActions && (insights as any).recommendedActions.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <Card className="bg-white shadow-lg border-0 overflow-hidden">
-              <div className="bg-gradient-to-r from-green-500 to-emerald-500 p-6 text-white">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-white/20 rounded-lg">
-                    <TrendingUp size={24} />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-semibold">Recommended Actions</h2>
-                    <p className="text-green-100">Personalized steps to accelerate your growth</p>
-                  </div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          <Card className="bg-white shadow-lg border-0 overflow-hidden">
+            <div className="bg-gradient-to-r from-[#f20789] to-[#e91e63] p-6 text-white">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-white/20 rounded-lg">
+                  <TrendingUp size={24} />
+                </div>
+                <div>
+                  <h2 className="text-xl font-semibold">Recommended Actions</h2>
+                  <p className="text-pink-100">Quick wins to enhance your profile and experience</p>
                 </div>
               </div>
-              <CardContent className="p-6">
-                <div className="grid gap-4">
-                  {(insights as any).recommendedActions.map((action: any, index: number) => (
-                    <div 
-                      key={index}
-                      className="group relative p-5 bg-gradient-to-r from-gray-50 to-green-50 rounded-xl border border-gray-100 hover:shadow-md transition-all duration-200"
-                    >
+            </div>
+            <CardContent className="p-6">
+              <div className="space-y-4">
+                {/* Profile Building Actions */}
+                <div className="relative group">
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#f20789]/5 to-[#e91e63]/5 rounded-xl"></div>
+                  <div className="relative p-5 border border-pink-100 rounded-xl hover:shadow-md transition-all duration-200">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="p-2 bg-[#f20789]/10 rounded-lg">
+                            <User className="text-[#f20789]" size={20} />
+                          </div>
+                          <div>
+                            <h3 className="text-lg font-semibold text-gray-900">Complete Your Profile</h3>
+                            <Badge className="bg-[#f20789]/10 text-[#f20789] border-[#f20789]/20 hover:bg-[#f20789]/20">
+                              High Impact
+                            </Badge>
+                          </div>
+                        </div>
+                        <p className="text-gray-600 leading-relaxed mb-3">
+                          Add your goals, preferences, and availability to unlock personalized recommendations and better partnership matching.
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Goals</span>
+                          <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Availability</span>
+                          <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Preferences</span>
+                        </div>
+                      </div>
+                      <Button 
+                        size="sm"
+                        onClick={() => setLocation('/profile')}
+                        className="ml-4 bg-[#f20789] hover:bg-[#e91e63] text-white shrink-0"
+                      >
+                        Update Profile
+                        <ArrowRight size={16} className="ml-1" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="relative group">
+                  <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-xl"></div>
+                  <div className="relative p-5 border border-blue-100 rounded-xl hover:shadow-md transition-all duration-200">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="p-2 bg-blue-500/10 rounded-lg">
+                            <Target className="text-blue-600" size={20} />
+                          </div>
+                          <div>
+                            <h3 className="text-lg font-semibold text-gray-900">Start Your First Journey</h3>
+                            <Badge className="bg-blue-100 text-blue-700 border-blue-200">
+                              Recommended
+                            </Badge>
+                          </div>
+                        </div>
+                        <p className="text-gray-600 leading-relaxed mb-3">
+                          Choose from personalized activities designed for your goals and experience level to begin building momentum.
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <span className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm">Beginner Friendly</span>
+                          <span className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm">5-15 min/day</span>
+                        </div>
+                      </div>
+                      <Button 
+                        size="sm"
+                        onClick={() => setLocation('/explore')}
+                        className="ml-4 bg-blue-600 hover:bg-blue-700 text-white shrink-0"
+                      >
+                        Explore Activities
+                        <ArrowRight size={16} className="ml-1" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="relative group">
+                  <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 to-teal-500/5 rounded-xl"></div>
+                  <div className="relative p-5 border border-emerald-100 rounded-xl hover:shadow-md transition-all duration-200">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="p-2 bg-emerald-500/10 rounded-lg">
+                            <Users className="text-emerald-600" size={20} />
+                          </div>
+                          <div>
+                            <h3 className="text-lg font-semibold text-gray-900">Find an Accountability Partner</h3>
+                            <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200">
+                              Social Support
+                            </Badge>
+                          </div>
+                        </div>
+                        <p className="text-gray-600 leading-relaxed mb-3">
+                          Connect with someone who shares similar goals to stay motivated and accountable on your journey together.
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <span className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-sm">Peer Support</span>
+                          <span className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-sm">Motivation</span>
+                        </div>
+                      </div>
+                      <Button 
+                        size="sm"
+                        onClick={() => setLocation('/invite-partner')}
+                        className="ml-4 bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
+                      >
+                        Find Partner
+                        <ArrowRight size={16} className="ml-1" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* API-based recommendations if available */}
+                {(insights as any)?.recommendedActions && (insights as any).recommendedActions.map((action: any, index: number) => (
+                  <div 
+                    key={`api-${index}`}
+                    className="relative group"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 to-red-500/5 rounded-xl"></div>
+                    <div className="relative p-5 border border-orange-100 rounded-xl hover:shadow-md transition-all duration-200">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-2">
-                            <div className="flex items-center gap-2">
-                              <span className="text-lg font-semibold text-gray-900">{action.title}</span>
+                          <div className="flex items-center gap-3 mb-3">
+                            <div className="p-2 bg-orange-500/10 rounded-lg">
+                              <Lightbulb className="text-orange-600" size={20} />
+                            </div>
+                            <div>
+                              <h3 className="text-lg font-semibold text-gray-900">{action.title}</h3>
                               <Badge 
-                                variant={action.priority === 'high' ? 'destructive' : 'secondary'}
                                 className={action.priority === 'high' 
                                   ? 'bg-red-100 text-red-700 border-red-200' 
-                                  : 'bg-blue-100 text-blue-700 border-blue-200'
+                                  : 'bg-orange-100 text-orange-700 border-orange-200'
                                 }
                               >
                                 {action.priority} priority
@@ -425,19 +539,19 @@ export default function Insights() {
                         <Button 
                           size="sm"
                           onClick={() => handleActionClick(action.type)}
-                          className="ml-4 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 shrink-0"
+                          className="ml-4 bg-orange-600 hover:bg-orange-700 text-white shrink-0"
                         >
                           Take Action
                           <ArrowRight size={16} className="ml-1" />
                         </Button>
                       </div>
                     </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        )}
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
 
         {/* Optimization Tips */}
         {(insights as any)?.optimizationTips && (insights as any).optimizationTips.length > 0 && (

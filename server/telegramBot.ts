@@ -254,7 +254,7 @@ What would you like to do?`;
     const existingUser = await storage.getUser(`tg_${from.id}`);
     
     if (existingUser) {
-      const appUrl = `https://t.me/NALIDotFun_AI_Bot/app`;
+      const appUrl = `https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev`;
       
       const returningMessage = `Welcome back, ${from.first_name}! 🌟
 
@@ -345,7 +345,7 @@ The best part? Everything syncs between this chat and your full app experience.
 
 Let's get you started!`;
 
-    const appUrl = `https://t.me/NALIDotFun_AI_Bot/app`;
+    const appUrl = `https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev`;
     
     const keyboard3 = {
       inline_keyboard: [
@@ -381,7 +381,7 @@ I'm here in this chat anytime. No question is too small!
 
 Ready to transform your growth journey?`;
 
-    const appUrl = `https://t.me/NALIDotFun_AI_Bot/app`;
+    const appUrl = `https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev`;
     
     const keyboardFinal = {
       inline_keyboard: [
@@ -420,7 +420,7 @@ Ready to transform your growth journey?`;
 
 ${userActivity ? `🎯 **Current Activity:** ${userActivity.activity?.title || 'None'}` : '🎯 **Ready for your first activity!**'}`;
 
-      const appUrl = `https://t.me/NALIDotFun_AI_Bot/app`;
+      const appUrl = `https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev`;
       const keyboard = {
         inline_keyboard: [
           [

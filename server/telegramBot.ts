@@ -68,6 +68,27 @@ class TelegramBotService {
     }
   }
 
+  async setWebhook(url: string) {
+    try {
+      const response = await fetch(`${this.baseUrl}/setWebhook`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          url: url,
+          allowed_updates: ['message', 'callback_query']
+        }),
+      });
+
+      const result = await response.json();
+      return result;
+    } catch (error) {
+      console.error('Error setting webhook:', error);
+      return { ok: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    }
+  }
+
   async sendAccountabilityPartnerInvitation(
     chatId: number,
     partnerName: string,

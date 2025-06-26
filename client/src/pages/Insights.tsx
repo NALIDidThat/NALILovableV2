@@ -474,64 +474,7 @@ export default function Insights() {
           </motion.div>
         )}
 
-        {/* Next Steps */}
-        {(insights as any)?.nextSteps && (insights as any).nextSteps.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-          >
-            <Card className="bg-white shadow-lg border-0 overflow-hidden">
-              <div className="bg-gradient-to-r from-green-500 to-teal-500 p-6 text-white">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-white/20 rounded-lg">
-                    <ArrowRight size={24} />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-semibold">Your Next Steps</h2>
-                    <p className="text-green-100">Ready to take action? Start here</p>
-                  </div>
-                </div>
-              </div>
-              <CardContent className="p-6">
-                <div className="space-y-4 mb-6">
-                  {(insights as any).nextSteps.map((step: any, index: number) => (
-                    <div key={index} className="relative">
-                      <div className="flex items-start gap-4 p-5 bg-gradient-to-r from-green-50 to-teal-50 rounded-xl border border-green-100 hover:shadow-md transition-all duration-200">
-                        <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-lg">
-                          {step.step}
-                        </div>
-                        <div className="flex-1">
-                          <h4 className="font-semibold text-gray-900 mb-2 text-lg">{step.action}</h4>
-                          <p className="text-gray-600 leading-relaxed">{step.description}</p>
-                        </div>
-                      </div>
-                      
-                      {/* Connector line for all but the last step */}
-                      {index < (insights as any).nextSteps.length - 1 && (
-                        <div className="absolute left-5 top-16 w-0.5 h-4 bg-green-200"></div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                
-                <div className="pt-6 border-t border-gray-100">
-                  <div className="text-center mb-4">
-                    <p className="text-gray-600 mb-2">Ready to begin your transformation?</p>
-                  </div>
-                  <Button 
-                    onClick={() => setLocation('/activity-selection')}
-                    className="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
-                    size="lg"
-                  >
-                    <ArrowRight className="mr-2" size={18} />
-                    Start Your Journey
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        )}
+
       </div>
     </div>
   );

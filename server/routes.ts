@@ -1587,7 +1587,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.headers['user-id'] || "demo_user_id";
       
-      const recommendations = await storage.getChallengeRecommendations(userId.toString());
+      // Check if user has recent recommendations (within last 24 hours)
+      let recommendations = await storage.getChallengeRecommendations(userId.toString());
+      
+      // If no recommendations or old ones, generate fresh personalized recommendations
+      if (recommendations.length === 0) {
+        recommendations = await storage.generateChallengeRecommendations(userId.toString());
+      }
       
       // Fetch activity details for each recommendation
       const recommendationsWithDetails = await Promise.all(
@@ -1604,6 +1610,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Get recommendations error:", error);
       res.status(500).json({ error: "Failed to get recommendations" });
+    }
+  });
+
+  // Generate fresh challenge recommendations
+  app.post("/api/recommendations/generate", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || "demo_user_id";
+      
+      // Clear old recommendations before generating new ones
+      await storage.clearOldRecommendations(userId.toString());
+      
+      const recommendations = await storage.generateChallengeRecommendations(userId.toString());
+      
+      res.json({ 
+        recommendations, 
+        message: "Fresh recommendations generated successfully" 
+      });
+    } catch (error) {
+      console.error("Generate recommendations error:", error);
+      res.status(500).json({ error: "Failed to generate recommendations" });
     }
   });
 

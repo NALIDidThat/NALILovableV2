@@ -2300,6 +2300,64 @@ To test: Send /start to @NALIDotFun_AI_Bot in Telegram`;
     }
   });
 
+  // AI Chat endpoint
+  app.post("/api/ai-chat", async (req, res) => {
+    try {
+      const { message, history } = req.body;
+      
+      if (!message || typeof message !== 'string') {
+        return res.status(400).json({ error: "Message is required" });
+      }
+
+      // Create conversation context from history
+      const conversationContext = history ? history.map((msg: any) => ({
+        role: msg.sender === 'user' ? 'user' : 'assistant',
+        content: msg.content
+      })) : [];
+
+      // System prompt for NALI AI coaching
+      const systemPrompt = `You are NALI, a personal development AI coach focused on helping users achieve meaningful growth through structured guidance. Your personality is supportive, motivational, and practical. You specialize in:
+
+- Goal setting and SMART objectives
+- Habit formation and productivity
+- Mindfulness and stress management
+- Communication and relationship building
+- Learning and skill development
+- Time management and focus strategies
+
+Guidelines:
+- Keep responses conversational and encouraging
+- Provide actionable advice and specific steps
+- Ask clarifying questions to understand user goals
+- Suggest concrete tasks or challenges when appropriate
+- Reference personal development principles and frameworks
+- Be empathetic and understanding of user challenges
+
+Current conversation context: The user is chatting with you in their personal development app where they can track activities, milestones, and growth progress.`;
+
+      // Generate AI response using OpenAI
+      const aiResponse = await generateNALIResponse(message, systemPrompt, conversationContext);
+      
+      // Check if we should suggest a task based on the conversation
+      let suggestedTask = null;
+      if (message.toLowerCase().includes('goal') || message.toLowerCase().includes('task') || 
+          message.toLowerCase().includes('habit') || message.toLowerCase().includes('challenge')) {
+        suggestedTask = extractTaskSuggestion(aiResponse, message);
+      }
+
+      res.json({ 
+        response: aiResponse,
+        suggestedTask 
+      });
+    } catch (error) {
+      console.error("AI chat error:", error);
+      res.status(500).json({ 
+        error: "Failed to get AI response",
+        response: "I'm sorry, I'm having trouble connecting right now. Please try again in a moment."
+      });
+    }
+  });
+
   app.get("/api/activity-history", async (req, res) => {
     try {
       const userId = req.headers['user-id'] || "demo_user_id";

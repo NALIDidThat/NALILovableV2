@@ -10,7 +10,8 @@ import {
   Edit,
   Users,
   UserPlus,
-  LogIn
+  LogIn,
+  Target
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -605,53 +606,109 @@ export default function Profile() {
                 )}
               </div>
 
-              {/* Recently Completed Experiences */}
+              {/* Recent Experiences & Activity Feed */}
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Experiences</h3>
               
-              {userActivity?.milestones?.filter((milestone: any) => milestone.status === 'completed').length > 0 ? (
+              {(activityHistory && activityHistory.length > 0) || 
+               (userActivity?.milestones?.filter((milestone: any) => milestone.status === 'completed').length > 0) ? (
                 <div className="space-y-3">
-                  {userActivity.milestones
-                    .filter((milestone: any) => milestone.status === 'completed')
-                    .slice(0, 3)
-                    .map((milestone: any) => (
+                  {/* Show recent activity history first */}
+                  {activityHistory?.slice(0, 5).map((activity: any) => {
+                    const getActivityIcon = (actionType: string) => {
+                      switch (actionType) {
+                        case 'activity_started': return <Target className="w-6 h-6 text-blue-600" />;
+                        case 'milestone_completed': return <CheckCircle className="w-6 h-6 text-green-600" />;
+                        case 'activity_completed': return <Trophy className="w-6 h-6 text-yellow-600" />;
+                        default: return <Target className="w-6 h-6 text-gray-600" />;
+                      }
+                    };
+
+                    const getActivityColor = (actionType: string) => {
+                      switch (actionType) {
+                        case 'activity_started': return 'bg-blue-100';
+                        case 'milestone_completed': return 'bg-green-100';
+                        case 'activity_completed': return 'bg-yellow-100';
+                        default: return 'bg-gray-100';
+                      }
+                    };
+
+                    return (
                       <Card 
-                        key={milestone.id}
+                        key={activity.id}
                         className="bg-white border border-gray-200 hover:shadow-md transition-shadow"
                       >
                         <CardContent className="p-4">
                           <div className="flex items-center space-x-4">
-                            <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                              <CheckCircle className="w-6 h-6 text-green-600" />
+                            <div className={`w-12 h-12 ${getActivityColor(activity.actionType)} rounded-full flex items-center justify-center`}>
+                              {getActivityIcon(activity.actionType)}
                             </div>
                             <div className="flex-1">
-                              <h4 className="font-semibold text-gray-900">{milestone.title}</h4>
-                              <p className="text-gray-600 text-sm">{milestone.description}</p>
+                              <h4 className="font-semibold text-gray-900">{activity.actionDescription}</h4>
+                              <p className="text-gray-600 text-sm">
+                                {activity.actionType === 'activity_started' && 'Started new journey'}
+                                {activity.actionType === 'milestone_completed' && 'Completed milestone'}
+                                {activity.actionType === 'activity_completed' && 'Finished activity'}
+                              </p>
                               <p className="text-gray-500 text-xs mt-1">
-                                Completed {milestone.completedAt ? new Date(milestone.completedAt).toLocaleDateString() : 'recently'}
+                                {new Date(activity.timestamp).toLocaleDateString()} at {new Date(activity.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
                               </p>
                             </div>
-                            <div className="text-right">
-                              <div className="flex items-center text-yellow-600">
-                                <Trophy className="w-4 h-4 mr-1" />
-                                <span className="font-bold">{milestone.xpReward || 0}</span>
+                            {activity.actionType === 'milestone_completed' && (
+                              <div className="text-right">
+                                <div className="flex items-center text-yellow-600">
+                                  <Trophy className="w-4 h-4 mr-1" />
+                                  <span className="font-bold">50</span>
+                                </div>
+                                <p className="text-gray-500 text-xs">XP earned</p>
                               </div>
-                              <p className="text-gray-500 text-xs">XP earned</p>
-                            </div>
+                            )}
                           </div>
                         </CardContent>
                       </Card>
-                    ))}
+                    );
+                  })}
+                  
+                  {/* Show recent completed milestones if no activity history */}
+                  {(!activityHistory || activityHistory.length === 0) && 
+                   userActivity?.milestones?.filter((milestone: any) => milestone.status === 'completed').slice(0, 3).map((milestone: any) => (
+                    <Card 
+                      key={milestone.id}
+                      className="bg-white border border-gray-200 hover:shadow-md transition-shadow"
+                    >
+                      <CardContent className="p-4">
+                        <div className="flex items-center space-x-4">
+                          <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                            <CheckCircle className="w-6 h-6 text-green-600" />
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-gray-900">{milestone.title}</h4>
+                            <p className="text-gray-600 text-sm">{milestone.description}</p>
+                            <p className="text-gray-500 text-xs mt-1">
+                              Completed {milestone.completedAt ? new Date(milestone.completedAt).toLocaleDateString() : 'recently'}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <div className="flex items-center text-yellow-600">
+                              <Trophy className="w-4 h-4 mr-1" />
+                              <span className="font-bold">{milestone.xpReward || 0}</span>
+                            </div>
+                            <p className="text-gray-500 text-xs">XP earned</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
                 </div>
               ) : (
                 <div className="text-center py-8 bg-gray-50 rounded-xl">
                   <Trophy className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                   <h4 className="text-lg font-semibold text-gray-700 mb-2">No Experiences Yet</h4>
-                  <p className="text-gray-600 mb-4">Start your first activity to begin earning experiences and XP!</p>
+                  <p className="text-gray-600 mb-4">Start your first journey to begin earning experiences and XP!</p>
                   <Button 
-                    onClick={() => setLocation('/activity-assignment')}
+                    onClick={() => setLocation('/explore')}
                     className="bg-gradient-to-r from-[#f20789] to-purple-500 hover:from-[#d1066f] hover:to-purple-600 text-white"
                   >
-                    Start Your Journey
+                    Explore Journeys
                   </Button>
                 </div>
               )}

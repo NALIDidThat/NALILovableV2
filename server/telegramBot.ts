@@ -331,15 +331,15 @@ I'm here 24/7 to answer questions, provide motivation, and adjust your plan base
   }
 
   private async handleWalkthroughStep3(from: any, chatId: number) {
-    const step3Message = `🚀 **Ready to see it in action?**
+    const step3Message = `🚀 Ready to see it in action?
 
 Your NALI app includes:
 
-📱 **Dashboard** - Track XP, streaks, and current activities
-🎯 **Activities** - Personalized challenges that grow with you  
-🏆 **Achievements** - Unlock badges and celebrate milestones
-🤝 **Partners** - Connect and stay accountable together
-💬 **AI Chat** - Get coaching and motivation anytime
+📱 Dashboard - Track XP, streaks, and current activities
+🎯 Activities - Personalized challenges that grow with you  
+🏆 Achievements - Unlock badges and celebrate milestones
+🤝 Partners - Connect and stay accountable together
+💬 AI Chat - Get coaching and motivation anytime
 
 The best part? Everything syncs between this chat and your full app experience.
 
@@ -362,21 +362,21 @@ Let's get you started!`;
   }
 
   private async handleWalkthroughTips(from: any, chatId: number) {
-    const tipsMessage = `💡 **Pro Tips for Getting Started:**
+    const tipsMessage = `💡 Pro Tips for Getting Started:
 
-**1. Take the Quick Setup** ⚡
+1. Take the Quick Setup ⚡
 Tell NALI about your goals and preferences. Takes 2 minutes, saves hours of generic advice.
 
-**2. Start Small** 🌱
+2. Start Small 🌱
 Pick one focus area initially. Build momentum before expanding.
 
-**3. Find a Partner** 👥
+3. Find a Partner 👥
 Accountability partners increase success rates by 65%. The app makes finding compatible partners easy.
 
-**4. Check in Daily** 📅
+4. Check in Daily 📅
 Even 5 minutes daily keeps momentum strong. I'll remind you if you want.
 
-**5. Ask Questions** ❓
+5. Ask Questions ❓
 I'm here in this chat anytime. No question is too small!
 
 Ready to transform your growth journey?`;

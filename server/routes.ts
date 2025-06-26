@@ -1890,6 +1890,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test Telegram bot functionality
+  app.post("/api/telegram/test", async (req, res) => {
+    try {
+      const { chatId, text } = req.body;
+      const result = await telegramBot.sendMessage(chatId, text || "Test message from NALI!");
+      res.json({ success: true, result });
+    } catch (error) {
+      console.error("Telegram test error:", error);
+      res.status(500).json({ error: "Test failed" });
+    }
+  });
+
   // Telegram webhook endpoint
   app.post("/api/telegram/webhook", async (req, res) => {
     try {

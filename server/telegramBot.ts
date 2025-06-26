@@ -125,10 +125,20 @@ Ready to accept this partnership?`;
 
   async handleWebhookUpdate(update: TelegramUpdate) {
     try {
+      console.log('Processing Telegram update:', {
+        hasMessage: !!update.message,
+        hasCallbackQuery: !!update.callback_query,
+        messageText: update.message?.text,
+        chatId: update.message?.chat?.id,
+        fromId: update.message?.from?.id
+      });
+
       if (update.callback_query) {
         await this.handleCallbackQuery(update.callback_query);
       } else if (update.message) {
         await this.handleMessage(update.message);
+      } else {
+        console.log('Unhandled update type:', update);
       }
     } catch (error) {
       console.error('Error handling Telegram update:', error);

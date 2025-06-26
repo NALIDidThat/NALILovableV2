@@ -14,6 +14,14 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 26, 2025)
 
+### ✓ Enhanced Automatic Milestone Progression Logic
+- Fixed critical issue where "Complete" button appeared for all pending milestones instead of only the current available one
+- Added getCurrentMilestone helper function to determine which milestone should be completable based on sequential ordering
+- Enhanced visual feedback: current milestone now shows yellow highlighting to distinguish from pending milestones
+- Updated milestone completion logic to only allow progression through milestones in proper sequential order
+- Improved user experience by preventing users from completing milestones out of order
+- Added loading state indicator on completion button during mutation processing
+
 ### ✓ Enhanced Interactive Journey Timeline Implementation
 - Created expandable milestone cards with comprehensive task breakdowns and tips
 - Added visual vertical timeline with status-based icons (completed, current, pending)

@@ -158,6 +158,17 @@ export default function MilestoneTracker() {
     completeMilestoneMutation.mutate(milestoneId);
   };
 
+  // Helper function to determine which milestone is currently available for completion
+  const getCurrentMilestone = (milestones: Milestone[]) => {
+    if (!milestones || milestones.length === 0) return null;
+    
+    // Sort milestones by day number to ensure proper order
+    const sortedMilestones = milestones.sort((a, b) => a.dayNumber - b.dayNumber);
+    
+    // Find the first milestone that isn't completed
+    return sortedMilestones.find(milestone => milestone.status !== 'completed');
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -565,83 +576,97 @@ export default function MilestoneTracker() {
             <div className="space-y-3">
               <h3 className="text-lg font-semibold text-gray-900">Daily Milestones</h3>
               
-              {((userActivity as any)?.milestones || []).map((milestone: any, index: number) => (
-                <motion.div
-                  key={milestone.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                >
-                  <Card className={`transition-colors ${
-                    milestone.status === 'completed' 
-                      ? 'bg-green-50 border-green-200' 
-                      : 'bg-white border-gray-200'
-                  }`}>
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-3">
-                          <div className="flex-shrink-0">
-                            {milestone.status === 'completed' ? (
-                              <CheckCircle className="text-green-500" size={24} />
-                            ) : (
-                              <Circle className="text-gray-400" size={24} />
-                            )}
+              {(() => {
+                const milestones = (userActivity as any)?.milestones || [];
+                const currentMilestone = getCurrentMilestone(milestones);
+                
+                return milestones.map((milestone: any, index: number) => (
+                  <motion.div
+                    key={milestone.id}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                  >
+                    <Card className={`transition-colors ${
+                      milestone.status === 'completed' 
+                        ? 'bg-green-50 border-green-200' 
+                        : currentMilestone?.id === milestone.id
+                        ? 'bg-yellow-50 border-yellow-200'
+                        : 'bg-white border-gray-200'
+                    }`}>
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-3">
+                            <div className="flex-shrink-0">
+                              {milestone.status === 'completed' ? (
+                                <CheckCircle className="text-green-500" size={24} />
+                              ) : currentMilestone?.id === milestone.id ? (
+                                <Circle className="text-yellow-500" size={24} />
+                              ) : (
+                                <Circle className="text-gray-400" size={24} />
+                              )}
+                            </div>
+                            <div className="flex-1">
+                              <h4 className={`font-medium ${
+                                milestone.status === 'completed' 
+                                  ? 'text-green-900 line-through' 
+                                  : currentMilestone?.id === milestone.id
+                                  ? 'text-yellow-900'
+                                  : 'text-gray-900'
+                              }`}>
+                                {milestone.title}
+                              </h4>
+                              <p className={`text-sm ${
+                                milestone.status === 'completed' 
+                                  ? 'text-green-600' 
+                                  : currentMilestone?.id === milestone.id
+                                  ? 'text-yellow-600'
+                                  : 'text-gray-600'
+                              }`}>
+                                {milestone.description}
+                              </p>
+                              {milestone.completedAt && (
+                                <div className="flex items-center mt-1">
+                                  <Calendar size={12} className="text-green-500 mr-1" />
+                                  <span className="text-xs text-green-600">
+                                    Completed {new Date(milestone.completedAt).toLocaleDateString()}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
                           </div>
-                          <div className="flex-1">
-                            <h4 className={`font-medium ${
-                              milestone.status === 'completed' 
-                                ? 'text-green-900 line-through' 
-                                : 'text-gray-900'
-                            }`}>
-                              {milestone.title}
-                            </h4>
-                            <p className={`text-sm ${
-                              milestone.status === 'completed' 
-                                ? 'text-green-600' 
-                                : 'text-gray-600'
-                            }`}>
-                              {milestone.description}
-                            </p>
-                            {milestone.completedAt && (
-                              <div className="flex items-center mt-1">
-                                <Calendar size={12} className="text-green-500 mr-1" />
-                                <span className="text-xs text-green-600">
-                                  Completed {new Date(milestone.completedAt).toLocaleDateString()}
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center space-x-2">
-                          <Badge variant="outline" className="text-xs">
-                            Day {milestone.dayNumber}
-                          </Badge>
                           
-                          {milestone.status === 'pending' && (
-                            <Button
-                              size="sm"
-                              onClick={() => handleCompleteMilestone(milestone.id)}
-                              disabled={completeMilestoneMutation.isPending}
-                              className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
-                            >
-                              <Zap size={14} className="mr-1" />
-                              Complete
-                            </Button>
-                          )}
-                          
-                          {milestone.status === 'completed' && (
-                            <Badge className="bg-green-500 text-white">
-                              <Trophy size={12} className="mr-1" />
-                              +{milestone.xpReward || 50} XP
+                          <div className="flex items-center space-x-2">
+                            <Badge variant="outline" className="text-xs">
+                              Day {milestone.dayNumber}
                             </Badge>
-                          )}
+                            
+                            {/* Only show Complete button for the current available milestone */}
+                            {currentMilestone?.id === milestone.id && (
+                              <Button
+                                size="sm"
+                                onClick={() => handleCompleteMilestone(milestone.id)}
+                                disabled={completeMilestoneMutation.isPending}
+                                className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+                              >
+                                <Zap size={14} className="mr-1" />
+                                {completeMilestoneMutation.isPending ? 'Completing...' : 'Complete'}
+                              </Button>
+                            )}
+                            
+                            {milestone.status === 'completed' && (
+                              <Badge className="bg-green-500 text-white">
+                                <Trophy size={12} className="mr-1" />
+                                +{milestone.xpReward || 50} XP
+                              </Badge>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ));
+              })()}
             </div>
 
             {/* Progress Summary */}

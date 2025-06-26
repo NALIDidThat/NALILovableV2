@@ -81,13 +81,24 @@ export default function JourneyTimeline() {
         headers: { 'Content-Type': 'application/json' },
       }).then(res => res.json()),
     onSuccess: (data) => {
+      // Invalidate journey data to refresh milestone statuses
       queryClient.invalidateQueries({ queryKey: ['/api/journey', journeyId] });
       queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
       queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/user-activities'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/users', 'weekly-progress'] });
       
-      // Log XP earned for debugging
+      // Close expanded milestone after completion
+      setSelectedMilestone(null);
+      
+      // Log completion success
       if (data.xpAwarded > 0) {
-        console.log(`+${data.xpAwarded} XP earned from milestone completion!`);
+        console.log(`Milestone completed! +${data.xpAwarded} XP earned. Next milestone now available.`);
+      }
+      
+      // Show completion feedback
+      if (data.milestone) {
+        console.log(`✓ "${data.milestone.title}" completed successfully!`);
       }
     },
   });

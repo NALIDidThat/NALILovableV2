@@ -1985,6 +1985,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      // Get all milestones in this user activity to check for next milestone
+      let nextMilestoneUnlocked = null;
+      if (milestone.userActivityId) {
+        const allMilestones = await storage.getMilestonesByUserActivity(milestone.userActivityId);
+        const sortedMilestones = allMilestones.sort((a, b) => a.dayNumber - b.dayNumber);
+        
+        // Find the next pending milestone and mark it as available
+        const currentIndex = sortedMilestones.findIndex(m => m.id === milestone.id);
+        if (currentIndex >= 0 && currentIndex < sortedMilestones.length - 1) {
+          const nextMilestone = sortedMilestones[currentIndex + 1];
+          if (nextMilestone.status === 'pending') {
+            // Next milestone is now available for completion
+            nextMilestoneUnlocked = {
+              id: nextMilestone.id,
+              title: nextMilestone.title,
+              dayNumber: nextMilestone.dayNumber
+            };
+          }
+        }
+      }
+
       // Check if all milestones in the user activity are completed
       let goalCompleted = false;
       let nextGoalInfo = null;
@@ -2054,11 +2075,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       res.json({
+        success: true,
         milestone,
         message: "Milestone completed successfully",
         xpAwarded: milestone.xpReward || 0,
         goalCompleted,
-        nextGoalInfo
+        nextGoalInfo,
+        nextMilestone: nextMilestoneUnlocked
       });
     } catch (error) {
       console.error("Complete milestone error:", error);

@@ -144,6 +144,33 @@ export default function Profile() {
     }
   };
 
+  // Milestone completion mutation for automatic progression
+  const completeMilestoneMutation = useMutation({
+    mutationFn: async (milestoneId: number) => {
+      const res = await apiRequest('POST', `/api/milestones/${milestoneId}/complete`, {});
+      return res;
+    },
+    onSuccess: (data) => {
+      // Immediately refresh all user-related data
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/user-activities/user/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/users/weekly-progress/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/achievements/user/${userId}`] });
+      
+      // Log successful completion and progression
+      if (data.nextMilestone) {
+        console.log(`✓ Milestone completed! Next milestone "${data.nextMilestone.title}" is now available.`);
+      }
+      if (data.xpAwarded > 0) {
+        console.log(`+${data.xpAwarded} XP earned from milestone completion!`);
+      }
+    },
+  });
+
+  const handleCompleteMilestone = (milestoneId: number) => {
+    completeMilestoneMutation.mutate(milestoneId);
+  };
+
   const nicknameMutation = useMutation({
     mutationFn: async (newNickname: string) => {
       const res = await apiRequest('PUT', `/api/users/${userId}`, {
@@ -509,6 +536,19 @@ export default function Profile() {
                                     {milestone.xpReward && (
                                       <div className="text-xs text-white/70 mt-1">
                                         +{milestone.xpReward} XP on completion
+                                      </div>
+                                    )}
+                                    {/* Complete Step Button for Current Milestone */}
+                                    {milestone.status === 'in_progress' && (
+                                      <div className="mt-3">
+                                        <Button
+                                          size="sm"
+                                          onClick={() => handleCompleteMilestone(milestone.id)}
+                                          disabled={completeMilestoneMutation.isPending}
+                                          className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white text-xs px-3 py-1 h-7"
+                                        >
+                                          {completeMilestoneMutation.isPending ? 'Completing...' : 'Complete Step'}
+                                        </Button>
                                       </div>
                                     )}
                                   </div>

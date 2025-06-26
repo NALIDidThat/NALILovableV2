@@ -93,7 +93,7 @@ export default function StreakTracker({ userId, streakData, onStreakUpdate }: St
       {/* Main Streak Display */}
       <Card className="overflow-hidden relative">
         <div className={`absolute inset-0 bg-gradient-to-r ${getStreakColor(streakData.currentStreak)} opacity-10`}></div>
-        <CardContent className="p-6 relative z-10">
+        <CardContent className="p-6 relative z-10 bg-white">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-3">
               <motion.div

@@ -64,6 +64,7 @@ class TelegramBotService {
       return await response.json();
     } catch (error) {
       console.error('Error sending Telegram message:', error);
+      console.error('Message data:', { chatId, text, replyMarkup });
       throw error;
     }
   }
@@ -286,7 +287,7 @@ Open your personalized dashboard:`;
 
 I'm your AI-powered personal development companion. Think of me as your dedicated growth partner who never sleeps.
 
-🎯 **What makes NALI special?**
+🎯 *What makes NALI special?*
 
 Unlike other apps that just track habits, NALI creates a personalized journey that adapts to YOU. Every milestone, every achievement, every challenge is designed around your unique goals and lifestyle.`;
 
@@ -302,18 +303,18 @@ Unlike other apps that just track habits, NALI creates a personalized journey th
   }
 
   private async handleWalkthroughStep2(from: any, chatId: number) {
-    const step2Message = `🎮 **Here's how NALI transforms your growth:**
+    const step2Message = `🎮 *Here's how NALI transforms your growth:*
 
-**1. Smart Personalization** 🧠
+*1. Smart Personalization* 🧠
 I analyze your interests, schedule, and progress to create activities that actually fit your life.
 
-**2. XP & Achievement System** 🏆
+*2. XP & Achievement System* 🏆
 Turn every small win into XP points. Unlock badges as you hit milestones. Make progress feel like a game!
 
-**3. Accountability Partners** 🤝
+*3. Accountability Partners* 🤝
 Connect with others on similar journeys. Share progress, celebrate wins together, and stay motivated.
 
-**4. AI Coaching** 💬
+*4. AI Coaching* 💬
 I'm here 24/7 to answer questions, provide motivation, and adjust your plan based on how you're doing.`;
 
     const keyboard2 = {

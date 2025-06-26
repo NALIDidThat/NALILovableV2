@@ -61,6 +61,7 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Changed dark backgrounds to white for better visibility
 - Updated streak bonus animation to use white background with orange border
 - Maintained visual hierarchy while improving readability
+- Updated CardContent in StreakTracker to use explicit white background (bg-white)
 
 ### ✓ Auth Page Input Field Styling
 - Updated all input fields in Create Account and Sign In forms to use white backgrounds

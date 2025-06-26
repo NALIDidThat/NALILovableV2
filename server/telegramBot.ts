@@ -459,7 +459,7 @@ ${userActivity ? `🎯 **Current Activity:** ${userActivity.activity?.title || '
 
 Your accountability partner helps keep you motivated and on track!`;
 
-        const appUrl = `https://t.me/NALIDotFun_AI_Bot/app`;
+        const appUrl = `https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev`;
         const keyboard = {
           inline_keyboard: [
             [
@@ -478,7 +478,7 @@ Accountability partners increase success rates by 65%! Find someone to share you
 
 Ready to connect with a partner?`;
 
-        const appUrl = `https://t.me/NALIDotFun_AI_Bot/app`;
+        const appUrl = `https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev`;
         const keyboard = {
           inline_keyboard: [
             [

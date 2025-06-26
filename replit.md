@@ -39,6 +39,9 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Added comprehensive debug logging for webhook message processing
 - Fixed /start command by removing problematic Markdown parsing causing HTTP 400 errors
 - Telegram bot now successfully processes webhook updates and responds correctly
+- Updated all app URLs from invalid Telegram Mini App links to correct Replit domain
+- Fixed BUTTON_URL_INVALID errors in walkthrough flow by correcting web_app URLs
+- Telegram bot fully functional with proper webhook configuration and message processing
 
 ### ✓ Solana Wallet Configuration
 - Updated Privy configuration to create Solana wallets instead of Ethereum wallets

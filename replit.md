@@ -43,6 +43,8 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Set Solana (chain ID 101) as the default blockchain for new user signups
 - Configured embedded wallet creation to use Solana mainnet-beta network
 - Removed Ethereum wallet support to focus on Solana ecosystem
+- Added explicit Solana embedded wallet configuration in PrivyProvider
+- Fixed CSP issues preventing Telegram Web App script loading
 
 ### ✓ Achievement Badge System with Preview Functionality
 - Added comprehensive achievement badge component with visual effects

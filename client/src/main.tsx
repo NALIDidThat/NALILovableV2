@@ -13,21 +13,22 @@ createRoot(document.getElementById("root")!).render(
       },
       embeddedWallets: {
         createOnLogin: "users-without-wallets",
-        requireUserPasswordOnCreate: false
+        requireUserPasswordOnCreate: false,
+        solana: {
+          createOnLogin: "users-without-wallets"
+        }
       },
       loginMethods: ["telegram", "wallet"],
-      supportedChains: [
-        {
-          id: 101,
-          name: "Solana",
-          network: "mainnet-beta",
-          nativeCurrency: { name: "Solana", symbol: "SOL", decimals: 9 },
-          rpcUrls: {
-            default: { http: ["https://api.mainnet-beta.solana.com"] },
-            public: { http: ["https://api.mainnet-beta.solana.com"] }
-          }
+      defaultChain: {
+        id: 101,
+        name: "Solana",
+        network: "mainnet-beta",
+        nativeCurrency: { name: "Solana", symbol: "SOL", decimals: 9 },
+        rpcUrls: {
+          default: { http: ["https://api.mainnet-beta.solana.com"] },
+          public: { http: ["https://api.mainnet-beta.solana.com"] }
         }
-      ]
+      }
     }}
   >
     <App />

@@ -14,7 +14,14 @@ import {
   Trophy,
   Zap,
   Calendar,
-  Play
+  Play,
+  ChevronDown,
+  ChevronRight,
+  BookOpen,
+  CheckSquare,
+  Star,
+  Users,
+  MessageCircle
 } from 'lucide-react';
 import { queryClient } from '@/lib/queryClient';
 
@@ -26,6 +33,10 @@ interface Milestone {
   status: 'pending' | 'completed';
   xpReward?: number;
   completedAt?: string;
+  tasks?: string[];
+  tips?: string[];
+  estimatedTime?: number;
+  difficulty?: 'easy' | 'medium' | 'hard';
 }
 
 interface Activity {
@@ -278,19 +289,27 @@ export default function JourneyTimeline() {
                     
                     {/* Milestone card */}
                     <Card 
-                      className={`flex-1 cursor-pointer transition-all ${
+                      className={`flex-1 transition-all ${
                         status === 'completed' 
                           ? 'bg-green-50 border-green-200' 
                           : status === 'current'
                           ? 'bg-[#f20789]/5 border-[#f20789]/20 shadow-lg'
                           : 'bg-white border-gray-200'
                       } ${isSelected ? 'ring-2 ring-[#f20789]/50' : ''}`}
-                      onClick={() => setSelectedMilestone(isSelected ? null : milestone.id)}
                     >
-                      <CardHeader className="pb-3">
+                      <CardHeader 
+                        className="pb-3 cursor-pointer hover:bg-gray-50/50 rounded-t-lg transition-colors"
+                        onClick={() => setSelectedMilestone(isSelected ? null : milestone.id)}
+                      >
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
-                            <CardTitle className="text-lg">{milestone.title}</CardTitle>
+                            <div className="flex items-center gap-2">
+                              <CardTitle className="text-lg">{milestone.title}</CardTitle>
+                              {isSelected ? 
+                                <ChevronDown className="h-4 w-4 text-gray-600" /> : 
+                                <ChevronRight className="h-4 w-4 text-gray-600" />
+                              }
+                            </div>
                             <CardDescription className="mt-1">
                               {milestone.description}
                             </CardDescription>
@@ -306,12 +325,21 @@ export default function JourneyTimeline() {
                                 {milestone.xpReward} XP
                               </Badge>
                             )}
+                            {milestone.difficulty && (
+                              <Badge 
+                                variant={milestone.difficulty === 'easy' ? 'default' : milestone.difficulty === 'medium' ? 'secondary' : 'destructive'}
+                                className="text-xs"
+                              >
+                                {milestone.difficulty}
+                              </Badge>
+                            )}
                           </div>
                         </div>
                       </CardHeader>
                       
+                      {/* Completion status */}
                       {milestone.status === 'completed' && milestone.completedAt && (
-                        <CardContent className="pt-0">
+                        <CardContent className="pt-0 pb-3">
                           <div className="flex items-center gap-2 text-sm text-green-600">
                             <CheckCircle2 className="h-4 w-4" />
                             Completed on {formatDate(milestone.completedAt)}
@@ -319,11 +347,109 @@ export default function JourneyTimeline() {
                         </CardContent>
                       )}
                       
-                      {status === 'current' && (
-                        <CardContent className="pt-0">
+                      {status === 'current' && !isSelected && (
+                        <CardContent className="pt-0 pb-3">
                           <div className="flex items-center gap-2 text-sm text-[#f20789]">
                             <Clock className="h-4 w-4" />
                             Ready to start
+                          </div>
+                        </CardContent>
+                      )}
+
+                      {/* Expanded content */}
+                      {isSelected && (
+                        <CardContent className="pt-0 space-y-4 border-t bg-gray-50/50">
+                          {/* Milestone details */}
+                          <div className="space-y-3">
+                            {milestone.estimatedTime && (
+                              <div className="flex items-center gap-2 text-sm text-gray-600">
+                                <Clock className="h-4 w-4" />
+                                Estimated time: {milestone.estimatedTime} minutes
+                              </div>
+                            )}
+
+                            {/* Tasks/Steps */}
+                            {milestone.tasks && milestone.tasks.length > 0 && (
+                              <div className="space-y-2">
+                                <h4 className="font-medium text-gray-900 flex items-center gap-2">
+                                  <CheckSquare className="h-4 w-4" />
+                                  Steps to Complete
+                                </h4>
+                                <ul className="space-y-2">
+                                  {milestone.tasks.map((task, taskIndex) => (
+                                    <li key={taskIndex} className="flex items-start gap-2 text-sm text-gray-700">
+                                      <Circle className="h-3 w-3 mt-1 flex-shrink-0" />
+                                      {task}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+
+                            {/* Tips */}
+                            {milestone.tips && milestone.tips.length > 0 && (
+                              <div className="space-y-2">
+                                <h4 className="font-medium text-gray-900 flex items-center gap-2">
+                                  <Star className="h-4 w-4" />
+                                  Tips for Success
+                                </h4>
+                                <ul className="space-y-1">
+                                  {milestone.tips.map((tip, tipIndex) => (
+                                    <li key={tipIndex} className="text-sm text-gray-600 flex items-start gap-2">
+                                      <span className="text-[#f20789] font-bold">•</span>
+                                      {tip}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Action buttons */}
+                          <div className="flex gap-3 pt-3 border-t">
+                            {status === 'current' && (
+                              <Button
+                                onClick={() => handleCompleteMilestone(milestone.id)}
+                                disabled={completeMilestoneMutation.isPending}
+                                className="bg-[#f20789] hover:bg-[#d1066d] text-white flex-1"
+                              >
+                                {completeMilestoneMutation.isPending ? (
+                                  <>
+                                    <Circle className="h-4 w-4 mr-2 animate-spin" />
+                                    Completing...
+                                  </>
+                                ) : (
+                                  <>
+                                    <CheckSquare className="h-4 w-4 mr-2" />
+                                    Complete Step
+                                  </>
+                                )}
+                              </Button>
+                            )}
+                            
+                            {status !== 'completed' && (
+                              <Button
+                                variant="outline"
+                                onClick={() => {
+                                  // Add to favorites or bookmark functionality
+                                }}
+                                className="border-[#f20789] text-[#f20789] hover:bg-[#f20789]/10"
+                              >
+                                <BookOpen className="h-4 w-4 mr-2" />
+                                Save for Later
+                              </Button>
+                            )}
+                            
+                            <Button
+                              variant="outline"
+                              onClick={() => {
+                                // Share or ask for help functionality
+                              }}
+                              className="border-gray-300 text-gray-600 hover:bg-gray-50"
+                            >
+                              <Users className="h-4 w-4 mr-2" />
+                              Get Help
+                            </Button>
                           </div>
                         </CardContent>
                       )}

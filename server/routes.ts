@@ -45,6 +45,173 @@ const naliPatterns = {
   ]
 };
 
+// Helper functions for enhanced milestone content
+function generateFallbackTasks(milestone: any, focusArea: string): string[] {
+  const tasksByFocus: Record<string, Record<string, string[]>> = {
+    'health': {
+      'morning': [
+        'Set alarm 15 minutes earlier than usual',
+        'Prepare workout clothes the night before',
+        'Start with 5 minutes of light stretching',
+        'Drink a glass of water immediately upon waking'
+      ],
+      'exercise': [
+        'Choose 3 basic exercises (push-ups, squats, planks)',
+        'Start with 2 sets of 5-10 repetitions each',
+        'Focus on proper form over speed',
+        'Rest 30-60 seconds between sets'
+      ],
+      'nutrition': [
+        'Plan meals for the next day',
+        'Include one serving of vegetables in each meal',
+        'Drink 8 glasses of water throughout the day',
+        'Avoid processed snacks after 8 PM'
+      ]
+    },
+    'productivity': {
+      'time': [
+        'List your top 3 priorities for the day',
+        'Block 2-hour focused work sessions',
+        'Eliminate one distraction from your workspace',
+        'Use a simple timer for 25-minute work blocks'
+      ],
+      'organization': [
+        'Clear your desk of unnecessary items',
+        'Create folders for different project types',
+        'Set up a simple filing system',
+        'Schedule 15 minutes daily for organizing'
+      ],
+      'goals': [
+        'Write down your main goal for this week',
+        'Break it into 3 smaller action steps',
+        'Identify potential obstacles and solutions',
+        'Set a specific deadline for completion'
+      ]
+    },
+    'mindfulness': {
+      'meditation': [
+        'Find a quiet space for 5-10 minutes',
+        'Sit comfortably with spine straight',
+        'Focus on your natural breathing rhythm',
+        'Gently return attention to breath when distracted'
+      ],
+      'reflection': [
+        'Write 3 things you are grateful for today',
+        'Identify one challenge you overcame recently',
+        'Set an intention for tomorrow',
+        'Reflect on one lesson learned this week'
+      ],
+      'awareness': [
+        'Practice mindful eating during one meal',
+        'Take three conscious deep breaths hourly',
+        'Notice your emotions without judgment',
+        'Observe your environment with fresh eyes'
+      ]
+    }
+  };
+
+  const defaultTasks = [
+    'Review the milestone description carefully',
+    'Set aside dedicated time for this activity',
+    'Gather any necessary materials or resources',
+    'Complete the task with full attention',
+    'Reflect on your progress and learnings'
+  ];
+
+  // Try to match milestone title keywords with task categories
+  const milestoneTitle = milestone.title.toLowerCase();
+  
+  for (const [focus, categories] of Object.entries(tasksByFocus)) {
+    if (focus === focusArea.toLowerCase()) {
+      for (const [category, tasks] of Object.entries(categories)) {
+        if (milestoneTitle.includes(category) || milestoneTitle.includes(focus)) {
+          return tasks.slice(0, 4); // Return first 4 tasks
+        }
+      }
+      // Return first category for the focus area
+      return Object.values(categories)[0]?.slice(0, 4) || defaultTasks;
+    }
+  }
+
+  return defaultTasks;
+}
+
+function generateFallbackTips(milestone: any, focusArea: string): string[] {
+  const tipsByFocus: Record<string, string[]> = {
+    'health': [
+      'Start small and build consistency rather than intensity',
+      'Listen to your body and rest when needed',
+      'Track your progress to stay motivated',
+      'Find an accountability partner or support group'
+    ],
+    'productivity': [
+      'Remove distractions from your environment',
+      'Use the two-minute rule: if it takes less than 2 minutes, do it now',
+      'Batch similar tasks together for efficiency',
+      'Celebrate small wins to maintain momentum'
+    ],
+    'mindfulness': [
+      'Be patient with yourself - mindfulness is a practice',
+      'Set reminders throughout the day to pause and breathe',
+      'Find what works for you - there is no one perfect method',
+      'Consistency matters more than duration'
+    ],
+    'learning': [
+      'Connect new information to what you already know',
+      'Teach someone else to reinforce your understanding',
+      'Take breaks to let information settle',
+      'Practice active recall rather than passive reading'
+    ]
+  };
+
+  const defaultTips = [
+    'Take your time and focus on quality over speed',
+    'Break the task into smaller, manageable steps',
+    'Celebrate your progress, no matter how small',
+    'Ask for help if you need support or guidance'
+  ];
+
+  return tipsByFocus[focusArea.toLowerCase()] || defaultTips;
+}
+
+function getEstimatedTime(title: string, focusArea: string): number {
+  const timeByActivity: Record<string, number> = {
+    'meditation': 15,
+    'exercise': 30,
+    'planning': 20,
+    'reflection': 10,
+    'reading': 25,
+    'writing': 30,
+    'practice': 45
+  };
+
+  const titleLower = title.toLowerCase();
+  
+  for (const [activity, time] of Object.entries(timeByActivity)) {
+    if (titleLower.includes(activity)) {
+      return time;
+    }
+  }
+
+  // Default times by focus area
+  const defaultTimes: Record<string, number> = {
+    'health': 30,
+    'productivity': 25,
+    'mindfulness': 15,
+    'learning': 30
+  };
+
+  return defaultTimes[focusArea.toLowerCase()] || 20;
+}
+
+function getDifficultyLevel(dayNumber: number, totalMilestones: number): 'easy' | 'medium' | 'hard' {
+  const progress = dayNumber / totalMilestones;
+  
+  if (progress <= 0.3) return 'easy';
+  if (progress <= 0.7) return 'medium';
+  return 'hard';
+}
+
 function generateNALIResponse(message: string): string {
   const lowerMessage = message.toLowerCase();
   
@@ -1766,9 +1933,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const totalMilestones = milestones.length;
       const percentage = totalMilestones > 0 ? Math.round((completedMilestones / totalMilestones) * 100) : 0;
 
+      // Enhance milestones with detailed task information
+      const enhancedMilestones = milestones.map(milestone => ({
+        ...milestone,
+        tasks: generateFallbackTasks(milestone, activity.focusArea),
+        tips: generateFallbackTips(milestone, activity.focusArea),
+        estimatedTime: getEstimatedTime(milestone.title, activity.focusArea),
+        difficulty: getDifficultyLevel(milestone.dayNumber, totalMilestones)
+      }));
+
       res.json({
         activity,
-        milestones: milestones.sort((a, b) => a.dayNumber - b.dayNumber),
+        milestones: enhancedMilestones.sort((a, b) => a.dayNumber - b.dayNumber),
         progress: {
           completed: completedMilestones,
           total: totalMilestones,

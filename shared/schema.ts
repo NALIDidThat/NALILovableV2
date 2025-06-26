@@ -199,7 +199,7 @@ export const challengeRecommendations = pgTable("challenge_recommendations", {
   activityId: integer("activity_id").references(() => activities.id).notNull(),
   recommendationScore: integer("recommendation_score").notNull(), // 0-100 confidence score
   recommendationReasons: text("recommendation_reasons").array(), // Why it was recommended
-  status: text("status", { enum: ["pending", "accepted", "declined", "completed"] }).default("pending").notNull(),
+  status: text("status", { enum: ["pending", "accepted", "declined", "completed", "expired"] }).default("pending").notNull(),
   presentedAt: timestamp("presented_at").defaultNow().notNull(),
   respondedAt: timestamp("responded_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),

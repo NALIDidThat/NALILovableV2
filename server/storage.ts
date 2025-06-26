@@ -107,6 +107,7 @@ export interface IStorage {
   generateChallengeRecommendations(userId: string): Promise<ChallengeRecommendation[]>;
   getChallengeRecommendations(userId: string): Promise<ChallengeRecommendation[]>;
   updateRecommendationStatus(recommendationId: number, status: string, userId: string): Promise<ChallengeRecommendation | undefined>;
+  clearOldRecommendations(userId: string): Promise<void>;
   
   // User preference operations
   getUserPreferences(userId: string): Promise<UserPreference[]>;
@@ -1490,6 +1491,21 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error('Error updating recommendation status:', error);
       return undefined;
+    }
+  }
+
+  async clearOldRecommendations(userId: string): Promise<void> {
+    try {
+      // Mark all old pending recommendations as expired
+      await db
+        .update(challengeRecommendations)
+        .set({ status: 'expired' })
+        .where(and(
+          eq(challengeRecommendations.userId, userId),
+          eq(challengeRecommendations.status, 'pending')
+        ));
+    } catch (error) {
+      console.error('Error clearing old recommendations:', error);
     }
   }
 

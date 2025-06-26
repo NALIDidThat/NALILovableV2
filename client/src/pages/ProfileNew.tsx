@@ -11,7 +11,9 @@ import {
   Users,
   UserPlus,
   LogIn,
-  Target
+  Target,
+  Calendar,
+  Plus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -444,166 +446,195 @@ export default function Profile() {
             <div className="space-y-3">
               {/* Current Progress Section */}
               <div className="mb-8">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Current Progress</h3>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900">Active Journeys</h3>
+                  {/* Navigation dots will be added here if multiple items */}
+                </div>
                 
-                {userActivity && userActivity.activity ? (
-                  <div className="rounded-2xl p-6 text-white mb-6 relative overflow-hidden" style={{ backgroundColor: '#f20789' }}>
-                    <div className="absolute top-4 right-4">
-                      <div className="relative w-16 h-16">
-                        <svg className="w-16 h-16 transform -rotate-90" viewBox="0 0 36 36">
-                          <path
-                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                            fill="none"
-                            stroke="rgba(255,255,255,0.2)"
-                            strokeWidth="2"
-                          />
-                          <path
-                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                            fill="none"
-                            stroke="#FFD700"
-                            strokeWidth="2"
-                            strokeDasharray={`${userActivity.progress || 0}, 100`}
-                          />
-                        </svg>
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <span className="text-lg font-bold">{userActivity.progress || 0}%</span>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="mb-4">
-                      <h4 className="text-xl font-bold mb-2">{userActivity.activity.title}</h4>
-                      <p className="text-purple-100 text-sm">{userActivity.status} • {userActivity.activity.focusArea}</p>
-                    </div>
-                    
-                    <div className="space-y-4">
-                      <div className="text-sm font-medium mb-3">
-                        {userActivity.milestones?.length || 0} Milestones • {userActivity.activity.estimatedDuration || 30} Days
-                      </div>
-                      
-                      {/* Interactive Vertical Milestone Stepper */}
-                      {userActivity.milestones && userActivity.milestones.length > 0 && (
-                        <div className="relative">
-                          {/* Vertical Connection Line */}
-                          <div className="absolute left-3 top-6 bottom-6 w-0.5 bg-purple-300/30"></div>
-                          
-                          <div className="space-y-4">
-                            {userActivity.milestones.slice(0, 3).map((milestone: any, index: number) => (
-                              <motion.div 
-                                key={milestone.id}
-                                className="relative cursor-pointer group"
-                                whileHover={{ scale: 1.02 }}
-                                whileTap={{ scale: 0.98 }}
-                                transition={{ duration: 0.2 }}
-                              >
-                                <div className="flex items-start space-x-4">
-                                  <div className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-200 ${
-                                    milestone.status === 'completed' 
-                                      ? 'bg-green-500' 
-                                      : milestone.status === 'in_progress'
-                                      ? 'bg-yellow-500'
-                                      : 'border-2 border-purple-300'
-                                  }`}>
-                                    {milestone.status === 'completed' ? (
-                                      <CheckCircle className="w-4 h-4 text-white" />
-                                    ) : milestone.status === 'in_progress' ? (
-                                      <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
-                                    ) : (
-                                      <div className="w-2 h-2 border border-purple-300 rounded-full"></div>
-                                    )}
-                                  </div>
-                                  <div className="flex-1 pb-2">
-                                    <div className="flex items-center justify-between mb-1">
-                                      <span className={`text-white font-medium transition-colors ${
-                                        milestone.status === 'completed' 
-                                          ? 'group-hover:text-green-200' 
-                                          : milestone.status === 'in_progress'
-                                          ? 'group-hover:text-yellow-200'
-                                          : 'group-hover:text-purple-200'
-                                      }`}>
-                                        {milestone.title}
-                                      </span>
-                                      <span className={`text-xs px-2 py-1 rounded-full ${
-                                        milestone.status === 'completed'
-                                          ? 'bg-green-500/20 text-green-200'
-                                          : milestone.status === 'in_progress'
-                                          ? 'bg-yellow-500/20 text-yellow-200'
-                                          : 'bg-purple-300/20 text-purple-200'
-                                      }`}>
-                                        {milestone.status === 'completed' ? 'Completed' : 
-                                         milestone.status === 'in_progress' ? 'In Progress' : 'Pending'}
-                                      </span>
-                                    </div>
-                                    <p className="text-purple-100 text-xs leading-relaxed">
-                                      {milestone.description}
-                                    </p>
-                                    {milestone.status === 'in_progress' && (
-                                      <div className="flex items-center mt-2 space-x-2">
-                                        <div className="flex-1 bg-purple-300/20 rounded-full h-1.5">
-                                          <div className="bg-yellow-400 h-1.5 rounded-full" style={{ width: '60%' }}></div>
-                                        </div>
-                                        <span className="text-xs text-yellow-200">60%</span>
-                                      </div>
-                                    )}
-                                    {milestone.xpReward && (
-                                      <div className="text-xs text-white/70 mt-1">
-                                        +{milestone.xpReward} XP on completion
-                                      </div>
-                                    )}
-                                    {/* Complete Step Button for Current Milestone */}
-                                    {milestone.status === 'in_progress' && (
-                                      <div className="mt-3">
-                                        <Button
-                                          size="sm"
-                                          onClick={() => handleCompleteMilestone(milestone.id)}
-                                          disabled={completeMilestoneMutation.isPending}
-                                          className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white text-xs px-3 py-1 h-7"
-                                        >
-                                          {completeMilestoneMutation.isPending ? 'Completing...' : 'Complete Step'}
-                                        </Button>
-                                      </div>
-                                    )}
-                                  </div>
+                {/* Horizontally Scrollable Progress Cards */}
+                <div className="relative">
+                  <div className="flex overflow-x-auto scrollbar-hide gap-4 pb-4 snap-x snap-mandatory">
+                    {userActivity && userActivity.activity ? (
+                      <>
+                        {/* Main Active Journey Card */}
+                        <div className="flex-none w-full sm:w-80 lg:w-96 snap-start">
+                          <motion.div 
+                            className="rounded-2xl p-6 text-white relative overflow-hidden h-full"
+                            style={{ backgroundColor: '#f20789' }}
+                            whileHover={{ scale: 1.02 }}
+                            transition={{ duration: 0.2 }}
+                          >
+                            {/* Progress Circle */}
+                            <div className="absolute top-4 right-4">
+                              <div className="relative w-16 h-16">
+                                <svg className="w-16 h-16 transform -rotate-90" viewBox="0 0 36 36">
+                                  <path
+                                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                    fill="none"
+                                    stroke="rgba(255,255,255,0.2)"
+                                    strokeWidth="2"
+                                  />
+                                  <path
+                                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                    fill="none"
+                                    stroke="#FFD700"
+                                    strokeWidth="2"
+                                    strokeDasharray={`${userActivity.progress || 0}, 100`}
+                                  />
+                                </svg>
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                  <span className="text-lg font-bold">{userActivity.progress || 0}%</span>
                                 </div>
-                              </motion.div>
-                            ))}
-                          </div>
+                              </div>
+                            </div>
+                            
+                            {/* Header */}
+                            <div className="mb-4 pr-20">
+                              <div className="flex items-center gap-2 mb-2">
+                                <Target className="w-5 h-5 text-white/80" />
+                                <span className="text-xs font-medium text-purple-200 uppercase tracking-wide">Active Journey</span>
+                              </div>
+                              <h4 className="text-xl font-bold mb-2">{userActivity.activity.title}</h4>
+                              <p className="text-purple-100 text-sm">{userActivity.status} • {userActivity.activity.focusArea}</p>
+                            </div>
+                            
+                            {/* Journey Stats */}
+                            <div className="mb-6">
+                              <div className="flex items-center gap-4 text-sm">
+                                <div className="flex items-center gap-1">
+                                  <CheckCircle className="w-4 h-4 text-green-300" />
+                                  <span className="text-white/90">{userActivity.milestones?.filter((m: any) => m.status === 'completed').length || 0} / {userActivity.milestones?.length || 0}</span>
+                                </div>
+                                <div className="flex items-center gap-1">
+                                  <Calendar className="w-4 h-4 text-blue-300" />
+                                  <span className="text-white/90">{userActivity.activity.estimatedDuration || 30} Days</span>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            {/* Current Milestone Preview */}
+                            {userActivity.milestones && userActivity.milestones.length > 0 && (
+                              <div className="mb-6">
+                                <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4">
+                                  <h5 className="text-sm font-semibold text-white mb-2">Current Milestone</h5>
+                                  {(() => {
+                                    const currentMilestone = userActivity.milestones.find((m: any) => m.status === 'in_progress') || 
+                                                           userActivity.milestones.find((m: any) => m.status === 'pending');
+                                    if (currentMilestone) {
+                                      return (
+                                        <div className="space-y-2">
+                                          <div className="flex items-center justify-between">
+                                            <span className="text-white text-sm font-medium">{currentMilestone.title}</span>
+                                            <span className={`text-xs px-2 py-1 rounded-full ${
+                                              currentMilestone.status === 'in_progress'
+                                                ? 'bg-yellow-500/20 text-yellow-200'
+                                                : 'bg-purple-300/20 text-purple-200'
+                                            }`}>
+                                              {currentMilestone.status === 'in_progress' ? 'In Progress' : 'Next'}
+                                            </span>
+                                          </div>
+                                          {currentMilestone.status === 'in_progress' && (
+                                            <Button
+                                              size="sm"
+                                              onClick={() => handleCompleteMilestone(currentMilestone.id)}
+                                              disabled={completeMilestoneMutation.isPending}
+                                              className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white text-xs px-3 py-1.5 w-full"
+                                            >
+                                              {completeMilestoneMutation.isPending ? 'Completing...' : 'Complete Step'}
+                                            </Button>
+                                          )}
+                                        </div>
+                                      );
+                                    }
+                                    return <span className="text-purple-200 text-sm">All milestones completed!</span>;
+                                  })()}
+                                </div>
+                              </div>
+                            )}
+                            
+                            {/* Action Buttons */}
+                            <div className="flex gap-3">
+                              <Button 
+                                className="flex-1 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0 text-sm"
+                                onClick={() => setLocation(`/task-details/${userActivity.id}`)}
+                              >
+                                View Details
+                              </Button>
+                              <Button 
+                                variant="ghost" 
+                                className="text-white hover:bg-white/10 text-sm px-4"
+                                onClick={() => setLocation('/milestones')}
+                              >
+                                All Steps
+                              </Button>
+                            </div>
+                          </motion.div>
                         </div>
-                      )}
-                    </div>
-                    
-                    <div className="mt-6 flex space-x-3">
-                      <Button 
-                        className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
-                        onClick={() => setLocation(`/task-details/${userActivity.id}`)}
-                      >
-                        View Details
-                      </Button>
-                      <Button 
-                        variant="ghost" 
-                        className="text-white hover:bg-white/10"
-                        onClick={() => setLocation('/milestones')}
-                      >
-                        All Milestones
-                      </Button>
-                    </div>
+
+                        {/* Additional Journey Cards - Placeholder for future multiple activities */}
+                        <div className="flex-none w-full sm:w-80 lg:w-96 snap-start">
+                          <motion.div 
+                            className="rounded-2xl p-6 border-2 border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-gray-100 h-full flex flex-col items-center justify-center text-center"
+                            whileHover={{ scale: 1.02 }}
+                            transition={{ duration: 0.2 }}
+                          >
+                            <div className="p-3 bg-[#f20789]/10 rounded-full mb-4">
+                              <Plus className="w-8 h-8 text-[#f20789]" />
+                            </div>
+                            <h4 className="text-lg font-semibold text-gray-900 mb-2">Start Another Journey</h4>
+                            <p className="text-gray-600 text-sm mb-4">Add more goals to accelerate your growth</p>
+                            <Button 
+                              className="bg-[#f20789] hover:bg-[#d1066f] text-white"
+                              onClick={() => setLocation('/explore')}
+                            >
+                              Explore Activities
+                            </Button>
+                          </motion.div>
+                        </div>
+                      </>
+                    ) : (
+                      /* Empty State Card */
+                      <div className="flex-none w-full sm:w-80 lg:w-96 snap-start">
+                        <motion.div 
+                          className="rounded-2xl p-8 text-white relative overflow-hidden text-center h-full flex flex-col justify-center"
+                          style={{ backgroundColor: '#f20789' }}
+                          whileHover={{ scale: 1.02 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <div className="mb-6">
+                            <div className="p-4 bg-white/10 rounded-full inline-flex mb-4">
+                              <Trophy className="w-12 h-12 text-white/80" />
+                            </div>
+                            <h4 className="text-2xl font-bold mb-3">Start Your First Journey</h4>
+                            <p className="text-purple-100">Begin your personal development adventure with guided activities</p>
+                          </div>
+                          
+                          <div className="space-y-3">
+                            <Button 
+                              className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
+                              onClick={() => setLocation('/activity-assignment')}
+                            >
+                              Create Your Goal
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              className="w-full text-white hover:bg-white/10"
+                              onClick={() => setLocation('/explore')}
+                            >
+                              Browse Activities
+                            </Button>
+                          </div>
+                        </motion.div>
+                      </div>
+                    )}
                   </div>
-                ) : (
-                  <div className="rounded-2xl p-6 text-white mb-6 relative overflow-hidden text-center" style={{ backgroundColor: '#f20789' }}>
-                    <div className="mb-4">
-                      <Trophy className="mx-auto mb-4 text-white/80" size={48} />
-                      <h4 className="text-xl font-bold mb-2">Start Your First Goal</h4>
-                      <p className="text-purple-100 text-sm">Begin your personal development journey by setting up an activity</p>
-                    </div>
-                    
-                    <Button 
-                      className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0"
-                      onClick={() => setLocation('/activity-assignment')}
-                    >
-                      Create Goal
-                    </Button>
+                  
+                  {/* Scroll Indicators */}
+                  <div className="flex justify-center mt-4 gap-2">
+                    <div className="w-2 h-2 rounded-full bg-[#f20789]"></div>
+                    <div className="w-2 h-2 rounded-full bg-gray-300"></div>
                   </div>
-                )}
+                </div>
               </div>
 
               {/* Recent Experiences & Activity Feed */}

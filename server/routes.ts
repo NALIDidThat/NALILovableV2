@@ -2280,6 +2280,21 @@ To test: Send /start to @NALIDotFun_AI_Bot in Telegram`;
     }
   });
 
+  // User-specific activity history
+  app.get("/api/activity-history/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const limit = parseInt(req.query.limit as string) || 50;
+      
+      const history = await storage.getActivityHistory(userId, limit);
+      
+      res.json(history);
+    } catch (error) {
+      console.error("Get user activity history error:", error);
+      res.status(500).json({ error: "Failed to get user activity history" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

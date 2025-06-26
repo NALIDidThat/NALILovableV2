@@ -95,7 +95,7 @@ Ready to accept this partnership?`;
 
   async findUserByUsername(username: string) {
     try {
-      return await storage.getUserByTelegramUsername(username);
+      return await storage.getUserByUsername(username);
     } catch (error) {
       console.error('Error finding user by username:', error);
       return null;
@@ -207,7 +207,7 @@ What would you like to do?`;
 
   private async handleStartCommand(from: any, chatId: number, messageText?: string) {
     // Check if user already exists
-    const existingUser = await storage.getUserById(from.id.toString());
+    const existingUser = await storage.getUser(`tg_${from.id}`);
     
     if (existingUser) {
       const returningMessage = `Welcome back, ${from.first_name}! 👋
@@ -271,18 +271,95 @@ Would you like to accept this partnership?`;
     inviteCode: string,
     accepted: boolean
   ) {
-    if (accepted) {
-      const message = `🎉 Partnership accepted! You're now connected as accountability partners.
-
-You'll receive updates about each other's progress and can send encouragement messages.
-
-Ready to start supporting each other's goals?`;
-
-      await this.sendMessage(chatId, message);
-    } else {
-      const message = `Partnership invitation declined. You can always find new accountability partners later using /partner.`;
+    try {
+      const invitation = await storage.getPartnershipInvitation(inviteCode);
       
-      await this.sendMessage(chatId, message);
+      if (!invitation || invitation.status !== 'pending') {
+        await this.sendMessage(chatId, '❌ This invitation is no longer valid.');
+        return;
+      }
+
+      if (accepted) {
+        // Create or find the responder user
+        let responder = await storage.getUserByTelegramId(from.id.toString());
+        if (!responder) {
+          responder = await storage.upsertUser({
+            id: `tg_${from.id}`,
+            telegramId: from.id.toString(),
+            username: from.username || `tg_${from.id}`,
+            fullName: `${from.first_name} ${from.last_name || ''}`.trim(),
+            telegramUsername: from.username,
+            firstName: from.first_name,
+            lastName: from.last_name,
+          });
+        }
+
+        // Update invitation status and create partnership
+        await storage.updatePartnershipInvitation(invitation.id, {
+          status: 'accepted',
+          responderId: responder.id,
+          respondedAt: new Date()
+        });
+
+        const partnership = await storage.createPartnership({
+          user1Id: invitation.requesterId!,
+          user2Id: responder.id,
+          activityId: invitation.activityId,
+          status: 'active'
+        });
+
+        // Get details for notifications
+        const requester = await storage.getUser(invitation.requesterId!);
+        const activity = await storage.getActivity(invitation.activityId);
+
+        // Send confirmation to accepter
+        await this.sendMessage(chatId, `✅ **Partnership Accepted!**
+
+You're now accountability partners with **${requester?.fullName || requester?.username}** for **${activity?.title}**!
+
+You'll receive updates when they complete milestones, and they'll get notified of your progress too.
+
+Good luck on your journey together! 🚀`);
+
+        // Notify the original requester
+        if (requester?.telegramId) {
+          await this.sendMessage(parseInt(requester.telegramId), `🎉 **Great news!**
+
+**${responder.fullName || responder.username}** has accepted your accountability partner invitation!
+
+You're now connected for **${activity?.title}**. You'll receive updates on each other's progress and can support each other throughout the journey.
+
+Let's achieve great things together! 💪`);
+        }
+
+        // Award partnership achievement to both users
+        try {
+          await storage.awardAchievement(invitation.requesterId!, 3);
+          await storage.awardAchievement(responder.id, 3);
+        } catch (error) {
+          console.error('Error awarding partnership achievements:', error);
+        }
+
+      } else {
+        // Handle decline
+        await storage.updatePartnershipInvitation(invitation.id, {
+          status: 'declined',
+          respondedAt: new Date()
+        });
+
+        await this.sendMessage(chatId, 'You have declined the accountability partner invitation.');
+
+        // Notify the requester
+        const requester = await storage.getUser(invitation.requesterId!);
+        if (requester?.telegramId) {
+          await this.sendMessage(parseInt(requester.telegramId), 
+            'Your accountability partner invitation was declined. You can try inviting someone else or continue your journey solo!');
+        }
+      }
+
+    } catch (error) {
+      console.error('Error handling partnership response:', error);
+      await this.sendMessage(chatId, '❌ An error occurred while processing your response. Please try again.');
     }
   }
 
@@ -301,6 +378,131 @@ Progress: ${progress}% complete
 Keep up the amazing work! What's your next target?`;
 
     return this.sendMessage(chatId, message);
+  }
+
+  // Real-time progress sharing methods
+  async notifyPartnerMilestoneCompletion(userId: string, milestoneTitle: string, activityTitle: string) {
+    try {
+      const partnership = await storage.getUserPartnership(userId);
+      if (!partnership) return;
+
+      const partnerId = partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
+      const partner = await storage.getUser(partnerId);
+      const user = await storage.getUser(userId);
+      
+      if (partner?.telegramId && user) {
+        const message = `🎉 **Milestone Completed!**
+
+Your accountability partner **${user.fullName || user.username}** just completed:
+
+**${milestoneTitle}** in *${activityTitle}*
+
+Way to go! 🚀 Keep supporting each other!`;
+
+        await this.sendMessage(parseInt(partner.telegramId), message);
+        
+        // Update last interaction timestamp
+        await storage.updatePartnership(partnership.id, {
+          lastInteractionAt: new Date()
+        });
+      }
+    } catch (error) {
+      console.error('Error notifying partner of milestone completion:', error);
+    }
+  }
+
+  async notifyPartnerAchievementUnlocked(userId: string, achievementName: string, achievementDescription: string) {
+    try {
+      const partnership = await storage.getUserPartnership(userId);
+      if (!partnership) return;
+
+      const partnerId = partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
+      const partner = await storage.getUser(partnerId);
+      const user = await storage.getUser(userId);
+      
+      if (partner?.telegramId && user) {
+        const message = `🏆 **Achievement Unlocked!**
+
+Your accountability partner **${user.fullName || user.username}** just earned:
+
+**${achievementName}**
+*${achievementDescription}*
+
+Celebrate this win together! 🎊`;
+
+        await this.sendMessage(parseInt(partner.telegramId), message);
+        
+        // Update last interaction timestamp
+        await storage.updatePartnership(partnership.id, {
+          lastInteractionAt: new Date()
+        });
+      }
+    } catch (error) {
+      console.error('Error notifying partner of achievement:', error);
+    }
+  }
+
+  async sendWeeklyProgressSummary(userId: string) {
+    try {
+      const partnership = await storage.getUserPartnership(userId);
+      if (!partnership) return;
+
+      const weeklyProgress = await storage.getUserWeeklyProgress(userId);
+      const user = await storage.getUser(userId);
+      const partnerId = partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
+      const partner = await storage.getUser(partnerId);
+      
+      if (partner?.telegramId && user && weeklyProgress) {
+        const message = `📊 **Weekly Progress Update**
+
+**${user.fullName || user.username}'s** progress this week:
+
+✅ **Milestones Completed:** ${weeklyProgress.milestonesCompleted || 0}
+🏆 **Achievements Earned:** ${weeklyProgress.achievementsEarned || 0}
+⚡ **XP Gained:** ${weeklyProgress.xpGained || 0}
+🔥 **Current Streak:** ${weeklyProgress.currentStreak || 0} days
+
+Keep up the great work together! 💪`;
+
+        await this.sendMessage(parseInt(partner.telegramId), message);
+        
+        // Update last interaction timestamp
+        await storage.updatePartnership(partnership.id, {
+          lastInteractionAt: new Date()
+        });
+      }
+    } catch (error) {
+      console.error('Error sending weekly progress summary:', error);
+    }
+  }
+
+  async sendPartnerMotivationalMessage(fromUserId: string, toUserId: string, message: string) {
+    try {
+      const partnership = await storage.getUserPartnership(fromUserId);
+      if (!partnership) return;
+
+      const fromUser = await storage.getUser(fromUserId);
+      const toUser = await storage.getUser(toUserId);
+      
+      if (toUser?.telegramId && fromUser) {
+        const motivationalMessage = `💌 **Message from your accountability partner**
+
+**${fromUser.fullName || fromUser.username}** sent you:
+
+"${message}"
+
+You've got this! 💪`;
+
+        await this.sendMessage(parseInt(toUser.telegramId), motivationalMessage);
+        
+        // Update last interaction timestamp
+        await storage.updatePartnership(partnership.id, {
+          lastInteractionAt: new Date()
+        });
+      }
+    } catch (error) {
+      console.error('Error sending partner motivational message:', error);
+    }
   }
 
   private async startOnboardingFlow(from: any, chatId: number) {

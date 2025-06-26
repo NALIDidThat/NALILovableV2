@@ -28,7 +28,19 @@ createRoot(document.getElementById("root")!).render(
           default: { http: ["https://api.mainnet-beta.solana.com"] },
           public: { http: ["https://api.mainnet-beta.solana.com"] }
         }
-      }
+      },
+      supportedChains: [
+        {
+          id: 101,
+          name: "Solana",
+          network: "mainnet-beta",
+          nativeCurrency: { name: "Solana", symbol: "SOL", decimals: 9 },
+          rpcUrls: {
+            default: { http: ["https://api.mainnet-beta.solana.com"] },
+            public: { http: ["https://api.mainnet-beta.solana.com"] }
+          }
+        }
+      ]
     }}
   >
     <App />

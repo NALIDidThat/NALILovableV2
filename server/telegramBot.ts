@@ -237,6 +237,22 @@ What would you like to do?`;
       return this.sendMessage(chatId, message, keyboard);
     } else if (text === '/invite') {
       await this.handleInviteCommand(from, chatId);
+    } else if (text === '/stats') {
+      await this.handleStatsCommand(from, chatId);
+    } else if (text === '/progress') {
+      await this.handleProgressCommand(from, chatId);
+    } else if (text === '/goals') {
+      await this.handleGoalsCommand(from, chatId);
+    } else if (text === '/checkin') {
+      await this.handleCheckinCommand(from, chatId);
+    } else if (text === '/help') {
+      await this.handleHelpCommand(from, chatId);
+    } else if (text === '/achievements') {
+      await this.handleAchievementsCommand(from, chatId);
+    } else if (text === '/streak') {
+      await this.handleStreakCommand(from, chatId);
+    } else if (text === '/tip') {
+      await this.handleTipCommand(from, chatId);
     } else {
       // Handle regular messages with NALI response
       const response = this.generateNALIResponse(text);
@@ -303,6 +319,403 @@ Once connected, you'll both be able to track each other's progress and stay moti
       console.error('Error handling invite command:', error);
       await this.sendMessage(chatId, "❌ Sorry, I couldn't create your invitation right now. Please try again later!");
     }
+  }
+
+  private async handleStatsCommand(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please start by using /start to register with NALI first!");
+        return;
+      }
+
+      const userActivity = await storage.getUserActivity(user.id);
+      const activity = userActivity ? await storage.getActivity(userActivity.activityId) : null;
+      const completedMilestones = userActivity ? await storage.getCompletedMilestones(user.id) : [];
+
+      const message = `📊 **Your NALI Stats**
+
+👤 **Profile**
+• Level: ${user.level || 1}
+• Total XP: ${user.naliXP || 0}
+• Current Streak: ${user.currentStreak || 0} days
+
+🎯 **Current Journey**
+${activity ? `• ${activity.title}
+• Progress: ${completedMilestones.length} milestones completed` : '• No active journey'}
+
+🏆 **Achievements**
+• Total Unlocked: Coming soon!
+
+Use /progress for detailed milestone tracking
+Use /achievements to see your badges`;
+
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "🚀 Open NALI App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev" } }
+          ]
+        ]
+      };
+
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error handling stats command:', error);
+      await this.sendMessage(chatId, "❌ Sorry, I couldn't fetch your stats right now. Please try again later!");
+    }
+  }
+
+  private async handleProgressCommand(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please start by using /start to register with NALI first!");
+        return;
+      }
+
+      const userActivity = await storage.getUserActivity(user.id);
+      if (!userActivity) {
+        await this.sendMessage(chatId, "🎯 You haven't started any journey yet! Use the NALI app to choose your first activity.");
+        return;
+      }
+
+      const activity = await storage.getActivity(userActivity.activityId);
+      const milestones = await storage.getMilestonesByActivity(userActivity.activityId);
+      const completedMilestones = await storage.getCompletedMilestones(user.id);
+
+      let progressText = `🎯 **${activity?.title || 'Your Journey'}**
+
+📈 **Progress Overview**
+• Completed: ${completedMilestones.length}/${milestones.length} milestones
+• Progress: ${Math.round((completedMilestones.length / milestones.length) * 100)}%
+
+📋 **Recent Milestones**`;
+
+      // Show last 3 completed milestones
+      const recentCompleted = completedMilestones.slice(-3);
+      if (recentCompleted.length > 0) {
+        progressText += `\n✅ **Completed:**`;
+        recentCompleted.forEach(milestone => {
+          progressText += `\n• ${milestone.title}`;
+        });
+      }
+
+      // Show next milestone
+      const nextMilestone = milestones.find(m => !completedMilestones.some(cm => cm.id === m.id));
+      if (nextMilestone) {
+        progressText += `\n\n🎯 **Next Up:**\n• ${nextMilestone.title}\n• Reward: ${nextMilestone.xpReward} XP`;
+      }
+
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "📱 View Journey Timeline", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev" } }
+          ]
+        ]
+      };
+
+      await this.sendMessage(chatId, progressText, keyboard);
+    } catch (error) {
+      console.error('Error handling progress command:', error);
+      await this.sendMessage(chatId, "❌ Sorry, I couldn't fetch your progress right now. Please try again later!");
+    }
+  }
+
+  private async handleGoalsCommand(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please start by using /start to register with NALI first!");
+        return;
+      }
+
+      const activities = await storage.getAllActivities();
+      const userActivity = await storage.getUserActivity(user.id);
+
+      let message = `🎯 **Available Goals & Activities**
+
+${userActivity ? `📍 **Current Journey:** ${(await storage.getActivity(userActivity.activityId))?.title}` : '🆕 **No active journey** - Choose one below!'}
+
+🌟 **Popular Activities:**`;
+
+      // Show top 5 activities by focus area
+      const topActivities = activities.slice(0, 5);
+      topActivities.forEach(activity => {
+        const emoji = this.getFocusAreaEmoji(activity.focusArea);
+        message += `\n${emoji} ${activity.title} (${activity.estimatedDuration}min)`;
+      });
+
+      message += `\n\n💡 **Tip:** Start a new journey to unlock milestones and earn XP!`;
+
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "🚀 Browse All Activities", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/explore" } }
+          ],
+          [
+            { text: "📱 Open NALI App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev" } }
+          ]
+        ]
+      };
+
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error handling goals command:', error);
+      await this.sendMessage(chatId, "❌ Sorry, I couldn't fetch goals right now. Please try again later!");
+    }
+  }
+
+  private async handleCheckinCommand(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please start by using /start to register with NALI first!");
+        return;
+      }
+
+      // Check if already checked in today
+      const now = new Date();
+      const today = now.toDateString();
+      const lastCheckIn = user.lastCheckInDate ? new Date(user.lastCheckInDate).toDateString() : null;
+
+      if (lastCheckIn === today) {
+        const message = `✅ **Already Checked In Today!**
+
+🔥 Current Streak: ${user.currentStreak} days
+🎯 Total XP: ${user.naliXP}
+
+Come back tomorrow to continue your streak! 💪`;
+
+        await this.sendMessage(chatId, message);
+        return;
+      }
+
+      // Perform check-in
+      const response = await fetch('http://localhost:5000/api/check-in', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'user-id': user.id
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Check-in failed');
+      }
+
+      const result = await response.json();
+      
+      const message = `🎉 **Daily Check-in Complete!**
+
++5 XP earned! 
+🔥 Streak: ${result.newStreak} days
+🎯 Total XP: ${result.totalXP}
+
+${result.newStreak > 1 ? '🚀 Keep the momentum going!' : '🌟 Great start! Check in daily to build your streak.'}`;
+
+      await this.sendMessage(chatId, message);
+    } catch (error) {
+      console.error('Error handling checkin command:', error);
+      await this.sendMessage(chatId, "❌ Sorry, I couldn't process your check-in right now. Please try again later!");
+    }
+  }
+
+  private async handleHelpCommand(from: any, chatId: number) {
+    const message = `🤖 **NALI Bot Commands**
+
+**📊 Progress & Stats**
+/stats - View your current level, XP, and streak
+/progress - See detailed journey progress
+/checkin - Daily check-in to maintain streak
+/achievements - View unlocked badges
+/streak - Check your current streak status
+
+**🎯 Goals & Activities**
+/goals - Browse available activities and journeys
+
+**🤝 Social Features**
+/partner - Accountability partner management
+/invite - Create partnership invitation
+
+**💡 Helpful**
+/tip - Get a random productivity tip
+/help - Show this help menu
+
+**🚀 Quick Actions**
+Just send me any message and I'll respond with personalized motivation!
+
+Need more features? Open the full NALI app below! ⬇️`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "📱 Open NALI App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev" } }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+  }
+
+  private async handleAchievementsCommand(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please start by using /start to register with NALI first!");
+        return;
+      }
+
+      const userAchievements = await storage.getUserAchievements(user.id);
+      const allAchievements = await storage.getAllAchievements();
+
+      let message = `🏆 **Your Achievements**
+
+📈 **Progress Overview**
+• Unlocked: ${userAchievements.length}/${allAchievements.length} badges
+• Completion: ${Math.round((userAchievements.length / allAchievements.length) * 100)}%
+
+🎖️ **Recent Unlocks:**`;
+
+      if (userAchievements.length > 0) {
+        const recentAchievements = userAchievements.slice(-3);
+        for (const userAch of recentAchievements) {
+          const achievement = allAchievements.find(a => a.id === userAch.achievementId);
+          if (achievement) {
+            message += `\n${achievement.icon} ${achievement.name}`;
+          }
+        }
+      } else {
+        message += `\n🌟 No achievements unlocked yet!`;
+      }
+
+      message += `\n\n💡 **Next Goals:**
+🎯 Complete your first milestone
+🔥 Maintain a 3-day streak
+🤝 Connect with an accountability partner`;
+
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "🏆 View All Achievements", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/achievements" } }
+          ]
+        ]
+      };
+
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error handling achievements command:', error);
+      await this.sendMessage(chatId, "❌ Sorry, I couldn't fetch your achievements right now. Please try again later!");
+    }
+  }
+
+  private async handleStreakCommand(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please start by using /start to register with NALI first!");
+        return;
+      }
+
+      const currentStreak = user.currentStreak || 0;
+      const lastCheckIn = user.lastCheckInDate ? new Date(user.lastCheckInDate) : null;
+      const today = new Date();
+      const canCheckInToday = !lastCheckIn || lastCheckIn.toDateString() !== today.toDateString();
+
+      let streakEmoji = '🌱';
+      let streakMessage = 'Just getting started!';
+
+      if (currentStreak >= 30) {
+        streakEmoji = '🔥🔥🔥';
+        streakMessage = 'Incredible dedication!';
+      } else if (currentStreak >= 14) {
+        streakEmoji = '🔥🔥';
+        streakMessage = 'Amazing consistency!';
+      } else if (currentStreak >= 7) {
+        streakEmoji = '🔥';
+        streakMessage = 'Great momentum!';
+      } else if (currentStreak >= 3) {
+        streakEmoji = '🌟';
+        streakMessage = 'Building the habit!';
+      }
+
+      const message = `${streakEmoji} **Streak Status**
+
+📅 **Current Streak:** ${currentStreak} days
+💪 **Status:** ${streakMessage}
+
+${canCheckInToday ? '✅ Ready for today\'s check-in!\nUse /checkin to continue your streak' : '🎯 Already checked in today!\nKeep up the great work!'}
+
+🏆 **Streak Milestones:**
+${currentStreak >= 3 ? '✅' : '⬜'} 3 days - Habit Former
+${currentStreak >= 7 ? '✅' : '⬜'} 7 days - Week Warrior  
+${currentStreak >= 14 ? '✅' : '⬜'} 14 days - Consistency Champion
+${currentStreak >= 30 ? '✅' : '⬜'} 30 days - Streak Master`;
+
+      await this.sendMessage(chatId, message);
+    } catch (error) {
+      console.error('Error handling streak command:', error);
+      await this.sendMessage(chatId, "❌ Sorry, I couldn't fetch your streak info right now. Please try again later!");
+    }
+  }
+
+  private async handleTipCommand(from: any, chatId: number) {
+    const tips = [
+      "🎯 **Focus Tip:** Break large goals into smaller, actionable milestones. Progress happens one step at a time!",
+      
+      "⏰ **Time Management:** Use the Pomodoro Technique - 25 minutes of focused work followed by a 5-minute break.",
+      
+      "🔥 **Habit Building:** Stack new habits onto existing ones. Want to meditate? Do it right after brushing your teeth!",
+      
+      "🧠 **Learning Tip:** Teach someone else what you've learned. It's the fastest way to cement knowledge.",
+      
+      "💪 **Motivation:** Remember your 'why'. Write down the reason you started and read it when motivation dips.",
+      
+      "📱 **Digital Wellness:** Use the 20-20-20 rule: Every 20 minutes, look at something 20 feet away for 20 seconds.",
+      
+      "🌅 **Morning Routine:** Start your day with 3 things: drink water, move your body, and set your top priority.",
+      
+      "🎨 **Creativity Boost:** Change your environment. Sometimes a new perspective is just a different room away!",
+      
+      "🤝 **Accountability:** Share your goals with someone you trust. External commitment increases success rates by 65%!",
+      
+      "🧘 **Mindfulness:** Take 3 deep breaths before starting any task. It centers your mind and improves focus.",
+      
+      "📊 **Progress Tracking:** Celebrate small wins! Acknowledging progress builds momentum for bigger achievements.",
+      
+      "⚡ **Energy Management:** Match high-energy tasks with your peak hours. Know when you're naturally most productive!"
+    ];
+
+    const randomTip = tips[Math.floor(Math.random() * tips.length)];
+    
+    const message = `💡 **Daily Wisdom**
+
+${randomTip}
+
+Want another tip? Just use /tip again!`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "🎯 Another Tip", callback_data: "get_tip" },
+          { text: "📱 Open NALI", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev" } }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+  }
+
+  private getFocusAreaEmoji(focusArea: string): string {
+    const emojiMap: { [key: string]: string } = {
+      'health': '💪',
+      'productivity': '⚡',
+      'learning': '📚',
+      'mindfulness': '🧘',
+      'creativity': '🎨',
+      'relationships': '👥',
+      'career': '💼'
+    };
+    return emojiMap[focusArea] || '🎯';
   }
 
   private async handleStartCommand(from: any, chatId: number, messageText?: string) {

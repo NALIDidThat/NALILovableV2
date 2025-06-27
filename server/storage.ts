@@ -85,6 +85,8 @@ export interface IStorage {
   // Milestone operations (updated)
   getMilestone(id: number): Promise<Milestone | undefined>;
   getMilestonesByUserActivity(userActivityId: number): Promise<Milestone[]>;
+  getMilestonesByActivity(activityId: number): Promise<Milestone[]>;
+  getCompletedMilestones(userId: string): Promise<Milestone[]>;
   createMilestone(milestone: InsertMilestone): Promise<Milestone>;
   updateMilestone(id: number, updates: Partial<Milestone>): Promise<Milestone | undefined>;
   getUserWeeklyProgress(userId: string): Promise<any>;

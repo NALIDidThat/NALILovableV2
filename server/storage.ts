@@ -387,17 +387,34 @@ export class DatabaseStorage implements IStorage {
 
   async getCompletedMilestones(userId: string): Promise<Milestone[]> {
     try {
-      // Get user challenges for this user and join with completed milestones
+      // Get user challenges for this user (handle both tg_ prefixed and numeric IDs)
+      let userIdNum: number;
+      if (userId.startsWith('tg_')) {
+        userIdNum = parseInt(userId.replace('tg_', ''));
+      } else {
+        userIdNum = parseInt(userId);
+      }
+      
+      // Skip if we couldn't parse a valid user ID
+      if (isNaN(userIdNum)) {
+        console.error('Invalid userId provided to getCompletedMilestones:', userId);
+        return [];
+      }
+      
       const userChallengesForUser = await db
         .select()
         .from(userChallenges)
-        .where(eq(userChallenges.userId, parseInt(userId)));
+        .where(eq(userChallenges.userId, userIdNum));
       
       if (userChallengesForUser.length === 0) {
         return [];
       }
       
       const userChallengeIds = userChallengesForUser.map(uc => uc.id);
+      
+      if (userChallengeIds.length === 0) {
+        return [];
+      }
       
       const completions = await db
         .select({

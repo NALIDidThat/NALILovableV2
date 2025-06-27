@@ -653,82 +653,91 @@ export default function Profile() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200 hover:shadow-lg transition-shadow duration-200">
-                      <CardContent className="p-6">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center space-x-4">
-                            <div className="relative">
-                              <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                    <Card className="bg-gradient-to-br from-purple-50 via-white to-pink-50 border-purple-200 hover:shadow-xl transition-all duration-300 overflow-hidden">
+                      <CardContent className="p-0">
+                        {/* Header Section with Partner Info */}
+                        <div className="p-6 pb-4 bg-gradient-to-r from-purple-500/5 to-pink-500/5">
+                          <div className="flex items-start space-x-4">
+                            <div className="relative shrink-0">
+                              <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center text-white font-bold text-2xl shadow-lg">
                                 {(partnership as any)?.partner?.fullName?.charAt(0) || 
                                  (partnership as any)?.partner?.username?.charAt(0) || 'P'}
                               </div>
-                              <div className="absolute -bottom-1 -right-1 bg-green-500 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center">
-                                <div className="w-2 h-2 bg-white rounded-full"></div>
+                              <div className="absolute -bottom-1 -right-1 bg-emerald-500 w-6 h-6 rounded-full border-2 border-white flex items-center justify-center shadow-sm">
+                                <div className="w-2.5 h-2.5 bg-white rounded-full"></div>
                               </div>
                             </div>
                             
-                            <div className="flex-1">
-                              <h4 className="text-lg font-semibold text-gray-900">
+                            <div className="flex-1 min-w-0">
+                              <h3 className="text-xl font-bold text-gray-900 truncate">
                                 {(partnership as any)?.partner?.fullName || 
                                  (partnership as any)?.partner?.username || 'Your Partner'}
-                              </h4>
-                              <p className="text-purple-600 text-sm font-medium">Accountability Partner</p>
-                              <div className="flex items-center text-gray-600 text-sm mt-1">
-                                <Trophy className="w-4 h-4 mr-1 text-yellow-500" />
-                                <span>Level {(partnership as any)?.partner?.level || 1}</span>
-                                <span className="mx-2">•</span>
-                                <span>{(partnership as any)?.partner?.naliXP || 0} XP</span>
-                              </div>
-                            </div>
-                          </div>
-                          
-                          <div className="text-center">
-                            <div className="flex items-center justify-center space-x-4 mb-3">
-                              <div className="text-center">
-                                <p className="text-2xl font-bold text-gray-900">
-                                  {(partnership as any)?.partnerProgress?.milestonesCompleted || 0}
-                                </p>
-                                <p className="text-xs text-gray-600">Milestones</p>
-                              </div>
-                              <div className="w-px h-8 bg-purple-300"></div>
-                              <div className="text-center">
-                                <p className="text-2xl font-bold text-gray-900">
-                                  {(partnership as any)?.sharedStreak || 0}
-                                </p>
-                                <p className="text-xs text-gray-600">Day Streak</p>
+                              </h3>
+                              <p className="text-purple-600 text-sm font-semibold mb-2">Accountability Partner</p>
+                              
+                              <div className="flex items-center text-gray-700 text-sm bg-white/60 rounded-lg px-3 py-1.5 inline-flex">
+                                <Trophy className="w-4 h-4 mr-2 text-yellow-500" />
+                                <span className="font-medium">Level {(partnership as any)?.partner?.level || 1}</span>
+                                <span className="mx-2 text-gray-400">•</span>
+                                <span className="font-medium">{(partnership as any)?.partner?.naliXP || 0} XP</span>
                               </div>
                             </div>
                           </div>
                         </div>
-                        
-                        <div className="mt-4 pt-4 border-t border-purple-200">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="text-sm font-medium text-gray-900">
-                                Shared Journey: {(partnership as any)?.activity?.title || 'Personal Growth'}
-                              </p>
-                              <p className="text-xs text-gray-600">
-                                Connected {new Date((partnership as any)?.connectedAt || Date.now()).toLocaleDateString()}
+
+                        {/* Stats Section */}
+                        <div className="px-6 py-4 bg-white/80">
+                          <div className="grid grid-cols-2 gap-6">
+                            <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl border border-purple-200">
+                              <div className="text-3xl font-bold text-purple-700 mb-1">
+                                {(partnership as any)?.partnerProgress?.milestonesCompleted || 0}
+                              </div>
+                              <div className="text-sm font-medium text-purple-600">Milestones Completed</div>
+                            </div>
+                            
+                            <div className="text-center p-4 bg-gradient-to-br from-pink-50 to-pink-100 rounded-xl border border-pink-200">
+                              <div className="text-3xl font-bold text-pink-700 mb-1">
+                                {(partnership as any)?.sharedStreak || 0}
+                              </div>
+                              <div className="text-sm font-medium text-pink-600">Day Streak</div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Journey Info Section */}
+                        <div className="px-6 py-4 bg-gray-50/50">
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex-1">
+                              <div className="flex items-center space-x-2 mb-1">
+                                <div className="w-2 h-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"></div>
+                                <p className="text-sm font-bold text-gray-900">
+                                  {(partnership as any)?.activity?.title || 'Personal Growth Journey'}
+                                </p>
+                              </div>
+                              <p className="text-xs text-gray-600 flex items-center">
+                                <span>Connected {new Date((partnership as any)?.connectedAt || Date.now()).toLocaleDateString()}</span>
                               </p>
                             </div>
-                            <div className="flex space-x-2">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => setLocation('/partnership-chat')}
-                                className="bg-white border-purple-200 hover:bg-purple-50 text-purple-700"
-                              >
-                                <Users className="w-4 h-4 mr-1" />
-                                Chat
-                              </Button>
-                              <Button
-                                size="sm"
-                                onClick={() => setLocation('/partnership')}
-                                className="bg-purple-600 hover:bg-purple-700 text-white"
-                              >
-                                View Progress
-                              </Button>
-                            </div>
+                          </div>
+                          
+                          {/* Action Buttons */}
+                          <div className="flex space-x-3">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setLocation('/partnership-chat')}
+                              className="flex-1 bg-white border-purple-300 hover:bg-purple-50 text-purple-700 font-medium"
+                            >
+                              <Users className="w-4 h-4 mr-2" />
+                              Communication
+                            </Button>
+                            <Button
+                              size="sm"
+                              onClick={() => setLocation('/partnership')}
+                              className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-medium shadow-md"
+                            >
+                              View Dashboard
+                            </Button>
                           </div>
                         </div>
                       </CardContent>

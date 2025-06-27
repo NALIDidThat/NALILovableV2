@@ -862,62 +862,115 @@ export default function Profile() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="space-y-5 sm:space-y-6"
+            className="space-y-6 sm:space-y-8"
           >
-            {/* Achievement Stats */}
-            <div className="grid grid-cols-3 gap-3 sm:gap-4">
-              <Card className="text-center bg-white shadow-sm hover:shadow-md transition-shadow duration-200">
-                <CardContent className="p-3 sm:p-4 bg-white">
-                  <Trophy className="w-6 h-6 sm:w-8 sm:h-8 text-nali-primary mx-auto mb-2" />
-                  <p className="text-lg sm:text-2xl font-bold text-gray-900">{unlockedAchievements.length}</p>
-                  <p className="text-xs sm:text-sm text-gray-600">Unlocked</p>
+            {/* Achievement Overview Header */}
+            <div className="text-center space-y-3">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-2xl shadow-lg mb-2">
+                <Trophy className="w-8 h-8 text-white" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-1">Achievement Center</h2>
+                <p className="text-gray-600 text-sm">Track your progress and celebrate your milestones</p>
+              </div>
+            </div>
+
+            {/* Achievement Stats - Enhanced Layout */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+              <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-[#f20789]/5 to-purple-50">
+                <CardContent className="p-6 text-center relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-[#f20789]/10 to-purple-500/10 rounded-full -translate-y-6 translate-x-6"></div>
+                  <div className="relative z-10">
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-xl mb-3 group-hover:scale-110 transition-transform duration-300">
+                      <Trophy className="w-6 h-6 text-white" />
+                    </div>
+                    <p className="text-3xl font-bold text-gray-900 mb-1">{unlockedAchievements.length}</p>
+                    <p className="text-sm font-medium text-gray-600">Achievements Unlocked</p>
+                  </div>
                 </CardContent>
               </Card>
               
-              <Card className="text-center bg-white shadow-sm hover:shadow-md transition-shadow duration-200">
-                <CardContent className="p-3 sm:p-4 bg-white">
-                  <Award className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-500 mx-auto mb-2" />
-                  <p className="text-lg sm:text-2xl font-bold text-gray-900">
-                    {unlockedAchievements.reduce((sum, a) => sum + a.xpReward, 0)}
-                  </p>
-                  <p className="text-xs sm:text-sm text-gray-600">XP Earned</p>
+              <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-yellow-50 to-amber-50">
+                <CardContent className="p-6 text-center relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-yellow-200/20 to-amber-200/20 rounded-full -translate-y-6 translate-x-6"></div>
+                  <div className="relative z-10">
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-yellow-500 to-amber-500 rounded-xl mb-3 group-hover:scale-110 transition-transform duration-300">
+                      <Award className="w-6 h-6 text-white" />
+                    </div>
+                    <p className="text-3xl font-bold text-gray-900 mb-1">
+                      {unlockedAchievements.reduce((sum, a) => sum + a.xpReward, 0)}
+                    </p>
+                    <p className="text-sm font-medium text-gray-600">Total XP Earned</p>
+                  </div>
                 </CardContent>
               </Card>
               
-              <Card className="text-center bg-white shadow-sm hover:shadow-md transition-shadow duration-200">
-                <CardContent className="p-3 sm:p-4 bg-white">
-                  <BarChart3 className="w-6 h-6 sm:w-8 sm:h-8 text-purple-500 mx-auto mb-2" />
-                  <p className="text-lg sm:text-2xl font-bold text-gray-900">
-                    {Math.round((unlockedAchievements.length / allAchievements.length) * 100)}%
-                  </p>
-                  <p className="text-xs sm:text-sm text-gray-600">Complete</p>
+              <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-purple-50 to-indigo-50">
+                <CardContent className="p-6 text-center relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-purple-200/20 to-indigo-200/20 rounded-full -translate-y-6 translate-x-6"></div>
+                  <div className="relative z-10">
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl mb-3 group-hover:scale-110 transition-transform duration-300">
+                      <BarChart3 className="w-6 h-6 text-white" />
+                    </div>
+                    <p className="text-3xl font-bold text-gray-900 mb-1">
+                      {allAchievements.length > 0 ? Math.round((unlockedAchievements.length / allAchievements.length) * 100) : 0}%
+                    </p>
+                    <p className="text-sm font-medium text-gray-600">Progress Complete</p>
+                  </div>
                 </CardContent>
               </Card>
             </div>
+
+            {/* Progress Bar */}
+            {allAchievements.length > 0 && (
+              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-lg font-semibold text-gray-900">Overall Progress</h3>
+                  <span className="text-sm font-medium text-gray-600">
+                    {unlockedAchievements.length} of {allAchievements.length}
+                  </span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-[#f20789] to-purple-500 rounded-full transition-all duration-1000 ease-out"
+                    style={{ width: `${(unlockedAchievements.length / allAchievements.length) * 100}%` }}
+                  ></div>
+                </div>
+              </div>
+            )}
 
             {/* Recent Achievements */}
             {recentAchievements.length > 0 && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold text-gray-900">Recent Achievements</h3>
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900">Recent Achievements</h3>
+                    <p className="text-sm text-gray-600">Your latest unlocked badges</p>
+                  </div>
                   <Button 
                     variant="ghost" 
                     size="sm" 
                     onClick={() => setLocation('/achievements')}
-                    className="text-nali-primary hover:text-nali-primary/80"
+                    className="text-[#f20789] hover:text-[#d1066f] hover:bg-[#f20789]/5 font-medium"
                   >
-                    View All
+                    View All →
                   </Button>
                 </div>
                 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
                   {recentAchievements.map((achievement) => (
-                    <AchievementBadge
+                    <motion.div
                       key={achievement.id}
-                      achievement={achievement}
-                      size="medium"
-                      onClick={() => handleAchievementClick(achievement)}
-                    />
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <AchievementBadge
+                        achievement={achievement}
+                        size="large"
+                        onClick={() => handleAchievementClick(achievement)}
+                      />
+                    </motion.div>
                   ))}
                 </div>
               </div>
@@ -926,46 +979,98 @@ export default function Profile() {
             {/* All Achievements */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-gray-900">All Achievements</h3>
-                {allAchievements.length > 6 && (
+                <div>
+                  <h3 className="text-xl font-bold text-gray-900">All Achievements</h3>
+                  <p className="text-sm text-gray-600">Discover all available badges and track your progress</p>
+                </div>
+                {allAchievements.length > 8 && (
                   <Button 
                     variant="ghost" 
                     size="sm" 
                     onClick={() => setLocation('/achievements')}
-                    className="text-nali-primary hover:text-nali-primary/80"
+                    className="text-[#f20789] hover:text-[#d1066f] hover:bg-[#f20789]/5 font-medium"
                   >
-                    View All
+                    View All →
                   </Button>
                 )}
               </div>
               
               {allAchievements.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                  {allAchievements.slice(0, 8).map((achievement) => (
-                    <AchievementBadge
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                  {allAchievements.slice(0, 8).map((achievement, index) => (
+                    <motion.div
                       key={achievement.id}
-                      achievement={achievement}
-                      size="medium"
-                      showProgress={true}
-                      onClick={() => handleAchievementClick(achievement)}
-                    />
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      <AchievementBadge
+                        achievement={achievement}
+                        size="large"
+                        showProgress={true}
+                        onClick={() => handleAchievementClick(achievement)}
+                      />
+                    </motion.div>
                   ))}
                 </div>
               ) : (
-                <Card className="border-2 border-dashed border-gray-300 bg-white shadow-sm">
-                  <CardContent className="p-6 sm:p-8 text-center bg-white">
-                    <Trophy className="w-12 h-12 sm:w-16 sm:h-16 text-gray-400 mx-auto mb-4" />
-                    <h4 className="font-semibold text-gray-900 mb-2">No Achievements Yet</h4>
-                    <p className="text-gray-600 text-sm mb-4">Complete activities to unlock your first achievement</p>
-                    <Button 
-                      onClick={() => setLocation('/activity-assignment')}
-                      className="bg-nali-primary hover:bg-nali-primary/90 transition-colors duration-200"
-                    >
-                      Start Activities
-                    </Button>
+                <Card className="border-2 border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-white shadow-sm hover:shadow-md transition-shadow duration-300">
+                  <CardContent className="p-8 sm:p-12 text-center">
+                    <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-gray-200 to-gray-300 rounded-2xl mb-6">
+                      <Trophy className="w-10 h-10 text-gray-500" />
+                    </div>
+                    <h4 className="text-2xl font-bold text-gray-900 mb-3">No Achievements Yet</h4>
+                    <p className="text-gray-600 text-base mb-6 max-w-sm mx-auto">
+                      Start your first journey to begin unlocking achievements and earning XP rewards
+                    </p>
+                    <div className="space-y-3 sm:space-y-0 sm:space-x-3 sm:flex sm:justify-center">
+                      <Button 
+                        onClick={() => setLocation('/activity-assignment')}
+                        className="bg-gradient-to-r from-[#f20789] to-purple-500 hover:from-[#d1066f] hover:to-purple-600 text-white font-medium px-6 py-2.5 w-full sm:w-auto"
+                      >
+                        Create Your Goal
+                      </Button>
+                      <Button 
+                        variant="outline"
+                        onClick={() => setLocation('/explore')}
+                        className="border-gray-300 text-gray-700 hover:bg-gray-50 w-full sm:w-auto"
+                      >
+                        Browse Activities
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               )}
+            </div>
+
+            {/* Achievement Tips Section */}
+            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-100">
+              <div className="flex items-start space-x-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center">
+                    <Trophy className="w-6 h-6 text-white" />
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <h4 className="text-lg font-semibold text-gray-900 mb-2">Pro Tips for Earning Achievements</h4>
+                  <ul className="space-y-2 text-sm text-gray-700">
+                    <li className="flex items-start space-x-2">
+                      <span className="text-blue-500 font-bold">•</span>
+                      <span>Complete milestones consistently to unlock streak-based achievements</span>
+                    </li>
+                    <li className="flex items-start space-x-2">
+                      <span className="text-blue-500 font-bold">•</span>
+                      <span>Invite accountability partners to unlock collaboration badges</span>
+                    </li>
+                    <li className="flex items-start space-x-2">
+                      <span className="text-blue-500 font-bold">•</span>
+                      <span>Try different focus areas to collect specialized achievement sets</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
             </div>
           </motion.div>
         )}

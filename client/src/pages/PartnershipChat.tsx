@@ -132,22 +132,22 @@ export default function PartnershipChat() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="text-center p-4 bg-blue-50 rounded-lg">
+                  <div className="text-center p-4 bg-white rounded-lg border border-blue-200">
                     <MessageCircle className="mx-auto mb-2 text-blue-600" size={32} />
                     <h4 className="font-medium text-gray-900">Real-time Chat</h4>
                     <p className="text-sm text-gray-600">Direct messaging with your partner</p>
                   </div>
-                  <div className="text-center p-4 bg-green-50 rounded-lg">
+                  <div className="text-center p-4 bg-white rounded-lg border border-green-200">
                     <TrendingUp className="mx-auto mb-2 text-green-600" size={32} />
                     <h4 className="font-medium text-gray-900">Progress Sharing</h4>
                     <p className="text-sm text-gray-600">Share milestones and achievements</p>
                   </div>
-                  <div className="text-center p-4 bg-purple-50 rounded-lg">
+                  <div className="text-center p-4 bg-white rounded-lg border border-purple-200">
                     <Heart className="mx-auto mb-2 text-purple-600" size={32} />
                     <h4 className="font-medium text-gray-900">Motivation</h4>
                     <p className="text-sm text-gray-600">Send encouraging messages</p>
                   </div>
-                  <div className="text-center p-4 bg-orange-50 rounded-lg">
+                  <div className="text-center p-4 bg-white rounded-lg border border-orange-200">
                     <Trophy className="mx-auto mb-2 text-orange-600" size={32} />
                     <h4 className="font-medium text-gray-900">Celebrations</h4>
                     <p className="text-sm text-gray-600">Celebrate wins together</p>
@@ -222,7 +222,7 @@ export default function PartnershipChat() {
               <CardContent>
                 <div className="space-y-4">
                   <motion.div 
-                    className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200"
+                    className="p-4 bg-white rounded-lg border border-blue-200"
                     whileHover={{ scale: 1.02 }}
                     transition={{ duration: 0.2 }}
                   >
@@ -238,7 +238,7 @@ export default function PartnershipChat() {
                   </motion.div>
                   
                   <motion.div 
-                    className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-200"
+                    className="p-4 bg-white rounded-lg border border-green-200"
                     whileHover={{ scale: 1.02 }}
                     transition={{ duration: 0.2 }}
                   >
@@ -254,7 +254,7 @@ export default function PartnershipChat() {
                   </motion.div>
                   
                   <motion.div 
-                    className="p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg border border-purple-200"
+                    className="p-4 bg-white rounded-lg border border-purple-200"
                     whileHover={{ scale: 1.02 }}
                     transition={{ duration: 0.2 }}
                   >

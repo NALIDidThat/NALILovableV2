@@ -75,7 +75,7 @@ export function WalletThemeSelector({ compact = false }: WalletThemeSelectorProp
   return (
     <div className="space-y-6">
       {/* Current Theme Preview */}
-      <Card className="overflow-hidden">
+      <Card className="bg-white overflow-hidden">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Palette className="w-5 h-5 text-pink-600" />
@@ -105,7 +105,7 @@ export function WalletThemeSelector({ compact = false }: WalletThemeSelectorProp
       </Card>
 
       {/* Theme Selection Grid */}
-      <Card>
+      <Card className="bg-white">
         <CardHeader>
           <CardTitle>Available Themes</CardTitle>
         </CardHeader>
@@ -149,7 +149,7 @@ function ThemeGrid({ themes, currentTheme, onThemeSelect, onPreview, previewThem
             className="relative"
           >
             <Card 
-              className={`cursor-pointer transition-all duration-200 ${
+              className={`bg-white cursor-pointer transition-all duration-200 ${
                 isActive 
                   ? 'ring-2 ring-pink-500 bg-pink-50' 
                   : isPreviewing

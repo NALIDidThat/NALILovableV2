@@ -76,9 +76,9 @@ export default function Profile() {
     refetchOnWindowFocus: true,
   });
 
-  // Fetch real user achievements data
+  // Fetch real user achievements data from the correct endpoint
   const { data: achievementsData, isLoading: achievementsLoading } = useQuery({
-    queryKey: [`/api/users/${userId}/achievements`],
+    queryKey: [`/api/achievements/user/${userId}`],
     enabled: !!userId,
     refetchOnWindowFocus: true,
   });
@@ -86,8 +86,8 @@ export default function Profile() {
   // Use stored XP from user data (updated by backend when XP is earned)
   const totalXP = (userData as any)?.naliXP || 0;
 
-  // Use real achievements data from API with proper type handling
-  const allAchievements: Achievement[] = Array.isArray(achievementsData?.userAchievements) ? achievementsData.userAchievements : [];
+  // Use real achievements data from API - this endpoint returns Achievement[] directly
+  const allAchievements: Achievement[] = Array.isArray(achievementsData) ? achievementsData : [];
 
   const unlockedAchievements = allAchievements.filter(a => a.unlocked);
   const recentAchievements = unlockedAchievements.slice(0, 6);

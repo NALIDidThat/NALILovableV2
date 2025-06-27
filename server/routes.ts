@@ -2583,6 +2583,43 @@ Current conversation context: The user is chatting with you in their personal de
     }
   });
 
+  // Enhanced endpoint that returns complete achievement data with user progress
+  app.get("/api/achievements/user/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      // Get all achievements
+      const allAchievements = await storage.getAllAchievements();
+      
+      // Get user's achievement progress
+      const userAchievements = await storage.getUserAchievements(userId);
+      const userAchievementMap = new Map(userAchievements.map(ua => [ua.achievementId, ua]));
+      
+      // Combine achievement data with user progress
+      const achievementsWithProgress = allAchievements.map(achievement => ({
+        id: achievement.id.toString(),
+        name: achievement.name,
+        description: achievement.description,
+        icon: achievement.icon,
+        category: achievement.category,
+        rarity: achievement.rarity,
+        xpReward: achievement.xpReward,
+        unlocked: userAchievementMap.has(achievement.id),
+        unlockedAt: userAchievementMap.get(achievement.id)?.unlockedAt || null,
+        claimed: userAchievementMap.get(achievement.id)?.claimed || false,
+        requirements: achievement.requirements || [],
+        progress: achievement.maxProgress ? 
+          Math.min(achievement.currentProgress || 0, achievement.maxProgress) : null,
+        maxProgress: achievement.maxProgress || null
+      }));
+      
+      res.json(achievementsWithProgress);
+    } catch (error) {
+      console.error("Get user achievements with details error:", error);
+      res.status(500).json({ error: "Failed to get user achievements with details" });
+    }
+  });
+
   app.get("/api/users/:userId/achievements/unclaimed", async (req, res) => {
     try {
       const { userId } = req.params;

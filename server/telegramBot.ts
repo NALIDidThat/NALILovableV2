@@ -553,25 +553,13 @@ Ready to connect with a partner?`;
 
   private async handleInvitationLink(from: any, chatId: number, inviteCode: string) {
     try {
-      console.log(`Handling invitation link with code: ${inviteCode}`);
-      
       // Get invitation details
       const invitation = await storage.getPartnershipInvitation(inviteCode);
-      console.log('Invitation retrieved:', invitation);
       
-      if (!invitation) {
-        console.log('No invitation found for code:', inviteCode);
+      if (!invitation || invitation.status !== 'pending') {
         await this.sendMessage(chatId, '❌ This invitation is no longer valid or has expired.');
         return;
       }
-      
-      if (invitation.status !== 'pending') {
-        console.log('Invitation status is not pending:', invitation.status);
-        await this.sendMessage(chatId, '❌ This invitation is no longer valid or has expired.');
-        return;
-      }
-      
-      console.log('Invitation is valid, proceeding with acceptance flow');
 
       // Get inviter information and activity details
       const inviter = await storage.getUser(invitation.requesterId!);

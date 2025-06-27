@@ -8,6 +8,9 @@ import {
   milestoneCompletions,
   partnershipInvitations,
   partnerships,
+  partnershipMessages,
+  partnershipActivities,
+  partnershipReminders,
   achievements,
   userAchievements,
   challengeRecommendations,
@@ -32,6 +35,12 @@ import {
   type InsertPartnershipInvitation,
   type Partnership,
   type InsertPartnership,
+  type PartnershipMessage,
+  type InsertPartnershipMessage,
+  type PartnershipActivity,
+  type InsertPartnershipActivity,
+  type PartnershipReminder,
+  type InsertPartnershipReminder,
   type Achievement,
   type InsertAchievement,
   type UserAchievement,
@@ -93,6 +102,27 @@ export interface IStorage {
   updatePartnership(id: number, updates: Partial<Partnership>): Promise<Partnership | undefined>;
   updateUserLastActivity(userId: string): Promise<void>;
   updateUserTelegramActivity(userId: string): Promise<void>;
+
+  // Partnership communication operations
+  sendPartnershipMessage(message: InsertPartnershipMessage): Promise<PartnershipMessage>;
+  getPartnershipMessages(partnershipId: number, limit?: number): Promise<PartnershipMessage[]>;
+  markMessageAsRead(messageId: number): Promise<PartnershipMessage | undefined>;
+  getUnreadMessageCount(userId: string): Promise<number>;
+  getPartnershipConversation(userId: string, partnerId: string): Promise<PartnershipMessage[]>;
+  
+  // Partnership activity tracking
+  logPartnershipActivity(activity: InsertPartnershipActivity): Promise<PartnershipActivity>;
+  getPartnershipActivities(partnershipId: number, limit?: number): Promise<PartnershipActivity[]>;
+  
+  // Partnership reminders and nudges
+  createPartnershipReminder(reminder: InsertPartnershipReminder): Promise<PartnershipReminder>;
+  getActiveReminders(userId: string): Promise<PartnershipReminder[]>;
+  markReminderAsSent(reminderId: number): Promise<PartnershipReminder | undefined>;
+  
+  // Motivational features
+  sendMotivationalNudge(partnershipId: number, targetUserId: string, message: string): Promise<PartnershipMessage>;
+  shareProgress(partnershipId: number, senderId: string, progressData: any): Promise<PartnershipMessage>;
+  celebrateMilestone(partnershipId: number, senderId: string, milestoneData: any): Promise<PartnershipMessage>;
 
   // Achievement operations
   getAchievement(id: number): Promise<Achievement | undefined>;
@@ -1914,6 +1944,203 @@ export class DatabaseStorage implements IStorage {
       .where(eq(activityHistory.userId, userId))
       .orderBy(desc(activityHistory.timestamp))
       .limit(limit);
+  }
+
+  // Partnership communication implementations
+  async sendPartnershipMessage(messageData: InsertPartnershipMessage): Promise<PartnershipMessage> {
+    const [message] = await db
+      .insert(partnershipMessages)
+      .values(messageData)
+      .returning();
+
+    // Update partnership last interaction
+    await db
+      .update(partnerships)
+      .set({ lastInteractionAt: new Date() })
+      .where(eq(partnerships.id, messageData.partnershipId));
+
+    return message;
+  }
+
+  async getPartnershipMessages(partnershipId: number, limit: number = 50): Promise<PartnershipMessage[]> {
+    return await db
+      .select()
+      .from(partnershipMessages)
+      .where(eq(partnershipMessages.partnershipId, partnershipId))
+      .orderBy(desc(partnershipMessages.createdAt))
+      .limit(limit);
+  }
+
+  async markMessageAsRead(messageId: number): Promise<PartnershipMessage | undefined> {
+    const [message] = await db
+      .update(partnershipMessages)
+      .set({ 
+        isRead: true, 
+        readAt: new Date() 
+      })
+      .where(eq(partnershipMessages.id, messageId))
+      .returning();
+
+    return message;
+  }
+
+  async getUnreadMessageCount(userId: string): Promise<number> {
+    const result = await db
+      .select({ count: partnershipMessages.id })
+      .from(partnershipMessages)
+      .where(
+        and(
+          eq(partnershipMessages.receiverId, userId),
+          eq(partnershipMessages.isRead, false)
+        )
+      );
+
+    return result.length;
+  }
+
+  async getPartnershipConversation(userId: string, partnerId: string): Promise<PartnershipMessage[]> {
+    return await db
+      .select()
+      .from(partnershipMessages)
+      .where(
+        or(
+          and(
+            eq(partnershipMessages.senderId, userId),
+            eq(partnershipMessages.receiverId, partnerId)
+          ),
+          and(
+            eq(partnershipMessages.senderId, partnerId),
+            eq(partnershipMessages.receiverId, userId)
+          )
+        )
+      )
+      .orderBy(desc(partnershipMessages.createdAt))
+      .limit(100);
+  }
+
+  async logPartnershipActivity(activityData: InsertPartnershipActivity): Promise<PartnershipActivity> {
+    const [activity] = await db
+      .insert(partnershipActivities)
+      .values(activityData)
+      .returning();
+
+    return activity;
+  }
+
+  async getPartnershipActivities(partnershipId: number, limit: number = 20): Promise<PartnershipActivity[]> {
+    return await db
+      .select()
+      .from(partnershipActivities)
+      .where(eq(partnershipActivities.partnershipId, partnershipId))
+      .orderBy(desc(partnershipActivities.createdAt))
+      .limit(limit);
+  }
+
+  async createPartnershipReminder(reminderData: InsertPartnershipReminder): Promise<PartnershipReminder> {
+    const [reminder] = await db
+      .insert(partnershipReminders)
+      .values(reminderData)
+      .returning();
+
+    return reminder;
+  }
+
+  async getActiveReminders(userId: string): Promise<PartnershipReminder[]> {
+    return await db
+      .select()
+      .from(partnershipReminders)
+      .where(
+        and(
+          eq(partnershipReminders.targetUserId, userId),
+          eq(partnershipReminders.isActive, true)
+        )
+      )
+      .orderBy(partnershipReminders.scheduledAt);
+  }
+
+  async markReminderAsSent(reminderId: number): Promise<PartnershipReminder | undefined> {
+    const [reminder] = await db
+      .update(partnershipReminders)
+      .set({ 
+        sentAt: new Date(),
+        isActive: false
+      })
+      .where(eq(partnershipReminders.id, reminderId))
+      .returning();
+
+    return reminder;
+  }
+
+  async sendMotivationalNudge(partnershipId: number, targetUserId: string, message: string): Promise<PartnershipMessage> {
+    // Get partnership to determine sender
+    const partnership = await db
+      .select()
+      .from(partnerships)
+      .where(eq(partnerships.id, partnershipId))
+      .limit(1);
+
+    if (partnership.length === 0) {
+      throw new Error('Partnership not found');
+    }
+
+    const senderId = partnership[0].user1Id === targetUserId ? partnership[0].user2Id : partnership[0].user1Id;
+
+    return await this.sendPartnershipMessage({
+      partnershipId,
+      senderId,
+      receiverId: targetUserId,
+      messageType: 'motivation',
+      content: message,
+      metadata: { type: 'nudge', automated: true }
+    });
+  }
+
+  async shareProgress(partnershipId: number, senderId: string, progressData: any): Promise<PartnershipMessage> {
+    // Get partnership to determine receiver
+    const partnership = await db
+      .select()
+      .from(partnerships)
+      .where(eq(partnerships.id, partnershipId))
+      .limit(1);
+
+    if (partnership.length === 0) {
+      throw new Error('Partnership not found');
+    }
+
+    const receiverId = partnership[0].user1Id === senderId ? partnership[0].user2Id : partnership[0].user1Id;
+
+    return await this.sendPartnershipMessage({
+      partnershipId,
+      senderId,
+      receiverId,
+      messageType: 'progress_share',
+      content: `Shared progress update: ${progressData.milestones || 0} milestones completed`,
+      metadata: progressData
+    });
+  }
+
+  async celebrateMilestone(partnershipId: number, senderId: string, milestoneData: any): Promise<PartnershipMessage> {
+    // Get partnership to determine receiver
+    const partnership = await db
+      .select()
+      .from(partnerships)
+      .where(eq(partnerships.id, partnershipId))
+      .limit(1);
+
+    if (partnership.length === 0) {
+      throw new Error('Partnership not found');
+    }
+
+    const receiverId = partnership[0].user1Id === senderId ? partnership[0].user2Id : partnership[0].user1Id;
+
+    return await this.sendPartnershipMessage({
+      partnershipId,
+      senderId,
+      receiverId,
+      messageType: 'milestone_celebration',
+      content: `🎉 Just completed: ${milestoneData.title}! ${milestoneData.xpReward}XP earned`,
+      metadata: milestoneData
+    });
   }
 }
 

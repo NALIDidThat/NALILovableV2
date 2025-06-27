@@ -170,6 +170,46 @@ export const partnerships = pgTable("partnerships", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Partnership messages table for in-app communication
+export const partnershipMessages = pgTable("partnership_messages", {
+  id: serial("id").primaryKey(),
+  partnershipId: integer("partnership_id").references(() => partnerships.id).notNull(),
+  senderId: varchar("sender_id").references(() => users.id).notNull(),
+  receiverId: varchar("receiver_id").references(() => users.id).notNull(),
+  messageType: text("message_type", { enum: ["text", "progress_share", "motivation", "milestone_celebration", "reminder"] }).notNull().default("text"),
+  content: text("content").notNull(),
+  metadata: jsonb("metadata"), // For progress data, milestone info, etc.
+  isRead: boolean("is_read").notNull().default(false),
+  readAt: timestamp("read_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Partnership activities table for shared progress tracking
+export const partnershipActivities = pgTable("partnership_activities", {
+  id: serial("id").primaryKey(),
+  partnershipId: integer("partnership_id").references(() => partnerships.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  activityType: text("activity_type", { enum: ["milestone_completed", "streak_achieved", "goal_reached", "check_in", "encouragement_sent"] }).notNull(),
+  description: text("description").notNull(),
+  metadata: jsonb("metadata"), // For detailed activity data
+  xpEarned: integer("xp_earned").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Partnership reminders and nudges
+export const partnershipReminders = pgTable("partnership_reminders", {
+  id: serial("id").primaryKey(),
+  partnershipId: integer("partnership_id").references(() => partnerships.id).notNull(),
+  targetUserId: varchar("target_user_id").references(() => users.id).notNull(),
+  reminderType: text("reminder_type", { enum: ["daily_check_in", "milestone_reminder", "motivation_boost", "progress_update"] }).notNull(),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  scheduledAt: timestamp("scheduled_at").notNull(),
+  sentAt: timestamp("sent_at"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Achievements table
 export const achievements = pgTable("achievements", {
   id: serial("id").primaryKey(),
@@ -269,6 +309,23 @@ export const insertPartnershipSchema = createInsertSchema(partnerships).omit({
   lastInteractionAt: true,
 });
 
+export const insertPartnershipMessageSchema = createInsertSchema(partnershipMessages).omit({
+  id: true,
+  createdAt: true,
+  readAt: true,
+});
+
+export const insertPartnershipActivitySchema = createInsertSchema(partnershipActivities).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertPartnershipReminderSchema = createInsertSchema(partnershipReminders).omit({
+  id: true,
+  createdAt: true,
+  sentAt: true,
+});
+
 export const insertAchievementSchema = createInsertSchema(achievements).omit({
   id: true,
   createdAt: true,
@@ -354,3 +411,12 @@ export type InsertUserPreference = z.infer<typeof insertUserPreferenceSchema>;
 
 export type ActivityHistory = typeof activityHistory.$inferSelect;
 export type InsertActivityHistory = z.infer<typeof insertActivityHistorySchema>;
+
+export type PartnershipMessage = typeof partnershipMessages.$inferSelect;
+export type InsertPartnershipMessage = z.infer<typeof insertPartnershipMessageSchema>;
+
+export type PartnershipActivity = typeof partnershipActivities.$inferSelect;
+export type InsertPartnershipActivity = z.infer<typeof insertPartnershipActivitySchema>;
+
+export type PartnershipReminder = typeof partnershipReminders.$inferSelect;
+export type InsertPartnershipReminder = z.infer<typeof insertPartnershipReminderSchema>;

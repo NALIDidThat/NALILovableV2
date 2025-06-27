@@ -202,8 +202,13 @@ Ready to accept this partnership?`;
       const args = text.split(' ');
       if (args.length > 1) {
         // Handle invitation link
-        const inviteCode = args[1];
-        await this.handleInvitationLink(from, chatId, inviteCode);
+        const inviteArg = args[1];
+        if (inviteArg.startsWith('invite_')) {
+          const inviteCode = inviteArg.replace('invite_', '');
+          await this.handleInvitationLink(from, chatId, inviteCode);
+        } else {
+          await this.handleStartCommand(from, chatId);
+        }
       } else {
         await this.handleStartCommand(from, chatId);
       }
@@ -548,13 +553,25 @@ Ready to connect with a partner?`;
 
   private async handleInvitationLink(from: any, chatId: number, inviteCode: string) {
     try {
+      console.log(`Handling invitation link with code: ${inviteCode}`);
+      
       // Get invitation details
       const invitation = await storage.getPartnershipInvitation(inviteCode);
+      console.log('Invitation retrieved:', invitation);
       
-      if (!invitation || invitation.status !== 'pending') {
+      if (!invitation) {
+        console.log('No invitation found for code:', inviteCode);
         await this.sendMessage(chatId, '❌ This invitation is no longer valid or has expired.');
         return;
       }
+      
+      if (invitation.status !== 'pending') {
+        console.log('Invitation status is not pending:', invitation.status);
+        await this.sendMessage(chatId, '❌ This invitation is no longer valid or has expired.');
+        return;
+      }
+      
+      console.log('Invitation is valid, proceeding with acceptance flow');
 
       // Get inviter information and activity details
       const inviter = await storage.getUser(invitation.requesterId!);

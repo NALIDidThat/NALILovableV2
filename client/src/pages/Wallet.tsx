@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Send, QrCode, History, TrendingUp, Wallet as WalletIcon } from 'lucide-react';
+import { ArrowLeft, Send, QrCode, History, TrendingUp, Wallet as WalletIcon, Settings, Palette } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useWallet } from '@/components/wallet/WalletProvider';
+import { useWalletTheme } from '@/components/wallet/WalletThemeProvider';
+import { WalletThemeSelector } from '@/components/wallet/WalletThemeSelector';
 import { WalletButton } from '@/components/wallet/WalletButton';
 import { SendTransaction } from '@/components/wallet/SendTransaction';
 import { ReceiveTransaction } from '@/components/wallet/ReceiveTransaction';
@@ -14,9 +16,11 @@ import { useLocation } from 'wouter';
 export default function Wallet() {
   const [, setLocation] = useLocation();
   const { wallet, connected, publicKey } = useWallet();
+  const { currentTheme } = useWalletTheme();
   const [sendModalOpen, setSendModalOpen] = useState(false);
   const [receiveModalOpen, setReceiveModalOpen] = useState(false);
   const [swapModalOpen, setSwapModalOpen] = useState(false);
+  const [showThemeSelector, setShowThemeSelector] = useState(false);
   const [balanceData, setBalanceData] = useState({
     balance: 0,
     usdValue: 0,

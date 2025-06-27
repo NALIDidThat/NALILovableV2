@@ -47,6 +47,7 @@ import SoundSettings from "@/pages/SoundSettings";
 import ExperienceDetails from "@/pages/ExperienceDetails";
 import PartnershipChat from "@/pages/PartnershipChat";
 import { WalletProvider } from "@/components/wallet/WalletProvider";
+import { WalletThemeProvider } from "@/components/wallet/WalletThemeProvider";
 
 function Router() {
   const [location] = useLocation();
@@ -174,12 +175,14 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TelegramProvider>
         <WalletProvider>
-          <TooltipProvider>
-            <div className="max-w-md mx-auto bg-white min-h-screen relative overflow-hidden">
-              <Toaster />
-              <Router />
-            </div>
-          </TooltipProvider>
+          <WalletThemeProvider>
+            <TooltipProvider>
+              <div className="max-w-md mx-auto bg-white min-h-screen relative overflow-hidden">
+                <Toaster />
+                <Router />
+              </div>
+            </TooltipProvider>
+          </WalletThemeProvider>
         </WalletProvider>
       </TelegramProvider>
     </QueryClientProvider>

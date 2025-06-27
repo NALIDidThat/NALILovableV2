@@ -45,6 +45,7 @@ import WelcomeSequence from "@/pages/WelcomeSequence";
 import Settings from "@/pages/Settings";
 import SoundSettings from "@/pages/SoundSettings";
 import ExperienceDetails from "@/pages/ExperienceDetails";
+import PartnershipChat from "@/pages/PartnershipChat";
 import { WalletProvider } from "@/components/wallet/WalletProvider";
 
 function Router() {
@@ -153,6 +154,7 @@ function Router() {
           <Route path="/milestones" component={MilestoneTracker} />
           <Route path="/task-details/:goalId?" component={TaskDetails} />
           <Route path="/ai-agent" component={AIAgent} />
+          <Route path="/partnership-chat" component={PartnershipChat} />
           <Route path="/wallet" component={Wallet} />
           <Route path="/settings" component={Settings} />
           <Route path="/experience/:id" component={ExperienceDetails} />

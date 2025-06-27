@@ -38,6 +38,7 @@ interface Partnership {
     currentStreak: number;
     naliXP: number;
     level: number;
+    lastActiveAt?: string;
   };
   activity: {
     id: number;
@@ -54,13 +55,22 @@ interface Partnership {
     currentMilestone?: string;
     weeklyXP: number;
     weeklyMilestones: number;
+    completionRate: number;
+    recentAchievements: string[];
+  };
+  sharedStats: {
+    combinedXP: number;
+    sharedStreak: number;
+    totalInteractions: number;
+    motivationalMessages: number;
+    milestonesCompleted: number;
   };
 }
 
 export default function PartnershipDashboard() {
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState<
-    "overview" | "progress" | "messages"
+    "overview" | "progress" | "challenges" | "messages"
   >("overview");
   const [motivationMessage, setMotivationMessage] = useState("");
   const { toast } = useToast();
@@ -261,10 +271,11 @@ export default function PartnershipDashboard() {
         </Card>
 
         {/* Tab Navigation */}
-        <div className="flex bg-gray-100 rounded-xl p-1 mb-6">
+        <div className="flex bg-gray-100 rounded-xl p-1 mb-6 overflow-x-auto">
           {[
             { id: "overview", label: "Overview", icon: Activity },
             { id: "progress", label: "Progress", icon: TrendingUp },
+            { id: "challenges", label: "Challenges", icon: Target },
             { id: "messages", label: "Messages", icon: MessageSquare },
           ].map(({ id, label, icon: Icon }) => (
             <button
@@ -291,103 +302,159 @@ export default function PartnershipDashboard() {
         >
           {activeTab === "overview" && (
             <div className="space-y-4">
+              {/* Shared Achievement Stats */}
+              <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 border-indigo-200">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-lg">
+                    <Award className="w-5 h-5 mr-2 text-indigo-600" />
+                    Partnership Power
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="text-center">
+                      <p className="text-3xl font-bold text-indigo-600">
+                        {partnership.sharedStats?.combinedXP || (partnership.partner.naliXP + (weeklyProgress?.user?.naliXP || 0))}
+                      </p>
+                      <p className="text-sm text-gray-600">Combined XP</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-3xl font-bold text-purple-600">
+                        {partnership.sharedStats?.sharedStreak || Math.min(partnership.partner.currentStreak, weeklyProgress?.user?.currentStreak || 0)}
+                      </p>
+                      <p className="text-sm text-gray-600">Shared Streak</p>
+                    </div>
+                  </div>
+                  <div className="mt-4 p-3 bg-white/50 rounded-lg">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-600">Partnership Level</span>
+                      <span className="font-semibold text-indigo-600">
+                        Level {Math.floor((partnership.sharedStats?.totalInteractions || 0) / 10) + 1}
+                      </span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
               {/* Progress Comparison */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center text-lg">
-                    <Trophy className="w-5 h-5 mr-2 text-nali-primary" />
-                    Progress Comparison
+                    <Trophy className="w-5 h-5 mr-2 text-[#f20789]" />
+                    Progress Race
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {/* Partner Progress */}
                   <div>
                     <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm font-medium text-gray-700">
-                        {partnership.partner.fullName ||
-                          partnership.partner.username}
-                      </span>
+                      <div className="flex items-center">
+                        <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold text-xs mr-2">
+                          {partnership.partner.fullName?.charAt(0) || 'P'}
+                        </div>
+                        <span className="text-sm font-medium text-gray-700">
+                          {partnership.partner.fullName || partnership.partner.username}
+                        </span>
+                      </div>
                       <span className="text-sm text-gray-600">
-                        {partnership.partnerProgress?.milestonesCompleted || 0}{" "}
-                        / {partnership.partnerProgress?.totalMilestones || 0}{" "}
-                        milestones
+                        {partnership.partnerProgress?.milestonesCompleted || 0} / {partnership.partnerProgress?.totalMilestones || 0}
                       </span>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="w-full bg-gray-200 rounded-full h-3">
                       <div
-                        className="bg-purple-500 h-2 rounded-full transition-all duration-500"
+                        className="bg-gradient-to-r from-purple-500 to-pink-500 h-3 rounded-full transition-all duration-700 relative"
                         style={{ width: `${progressPercentage}%` }}
-                      />
+                      >
+                        {progressPercentage > 15 && (
+                          <span className="absolute right-2 top-0 text-xs text-white font-medium leading-3">
+                            {Math.round(progressPercentage)}%
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
 
                   {/* Your Progress */}
                   <div>
                     <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm font-medium text-gray-700">
-                        You
-                      </span>
+                      <div className="flex items-center">
+                        <div className="w-8 h-8 bg-[#f20789] rounded-full flex items-center justify-center text-white font-bold text-xs mr-2">
+                          {weeklyProgress?.user?.fullName?.charAt(0) || 'Y'}
+                        </div>
+                        <span className="text-sm font-medium text-gray-700">You</span>
+                      </div>
                       <span className="text-sm text-gray-600">
-                        {weeklyProgress?.milestonesCompleted || 0} /{" "}
-                        {weeklyProgress?.totalMilestones || 0} milestones
+                        {weeklyProgress?.milestonesCompleted || 0} / {weeklyProgress?.totalMilestones || 0}
                       </span>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="w-full bg-gray-200 rounded-full h-3">
                       <div
-                        className="bg-nali-primary h-2 rounded-full transition-all duration-500"
+                        className="bg-gradient-to-r from-[#f20789] to-orange-500 h-3 rounded-full transition-all duration-700 relative"
                         style={{
                           width: `${weeklyProgress ? Math.round((weeklyProgress.milestonesCompleted / weeklyProgress.totalMilestones) * 100) : 0}%`,
                         }}
-                      />
+                      >
+                        {weeklyProgress && Math.round((weeklyProgress.milestonesCompleted / weeklyProgress.totalMilestones) * 100) > 15 && (
+                          <span className="absolute right-2 top-0 text-xs text-white font-medium leading-3">
+                            {Math.round((weeklyProgress.milestonesCompleted / weeklyProgress.totalMilestones) * 100)}%
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Weekly Stats */}
+              {/* Weekly Competition */}
               <div className="grid grid-cols-2 gap-4">
-                <Card className="text-center">
+                <Card className="text-center relative overflow-hidden">
                   <CardContent className="p-4">
                     <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                      <CheckCircle2 className="w-6 h-6 text-green-600" />
+                      <Target className="w-6 h-6 text-green-600" />
                     </div>
                     <p className="text-2xl font-bold text-gray-900">
                       {partnership.partnerProgress?.weeklyMilestones || 0}
                     </p>
-                    <p className="text-sm text-gray-600">This Week</p>
+                    <p className="text-sm text-gray-600">Partner Milestones</p>
+                    <div className="text-xs text-green-600 font-medium mt-1">
+                      This Week
+                    </div>
                   </CardContent>
                 </Card>
 
-                <Card className="text-center">
+                <Card className="text-center relative overflow-hidden">
                   <CardContent className="p-4">
-                    <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                      <Zap className="w-6 h-6 text-yellow-600" />
+                    <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                      <Star className="w-6 h-6 text-blue-600" />
                     </div>
                     <p className="text-2xl font-bold text-gray-900">
-                      {partnership.partnerProgress?.weeklyXP || 0}
+                      {weeklyProgress?.milestonesCompleted || 0}
                     </p>
-                    <p className="text-sm text-gray-600">XP Gained</p>
+                    <p className="text-sm text-gray-600">Your Milestones</p>
+                    <div className="text-xs text-blue-600 font-medium mt-1">
+                      This Week
+                    </div>
                   </CardContent>
                 </Card>
               </div>
 
-              {/* Current Status */}
+              {/* Motivation & Activity Status */}
               <Card>
                 <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between mb-4">
                     <div>
-                      <h4 className="font-medium text-gray-900">
+                      <h4 className="font-medium text-gray-900 flex items-center">
+                        <Activity className="w-4 h-4 mr-2 text-[#f20789]" />
                         Current Focus
                       </h4>
                       <p className="text-gray-600 text-sm">
-                        {partnership.partnerProgress?.currentMilestone ||
-                          "Getting started"}
+                        {partnership.partnerProgress?.currentMilestone || "Getting started"}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm text-gray-500">Last activity</p>
+                      <p className="text-sm text-gray-500">Last seen</p>
                       <p className="text-sm font-medium text-gray-900">
-                        {formatTimeAgo(partnership.lastInteractionAt)}
+                        {formatTimeAgo(partnership.partner.lastActiveAt || partnership.lastInteractionAt)}
                       </p>
                     </div>
                   </div>
@@ -499,6 +566,199 @@ export default function PartnershipDashboard() {
                           <span className="text-xs text-purple-600">
                             2d ago
                           </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {activeTab === "challenges" && (
+            <div className="space-y-4">
+              {/* Active Challenge */}
+              <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-lg">
+                    <Target className="w-5 h-5 mr-2 text-orange-600" />
+                    Weekly Challenge
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="text-center p-4 bg-white/50 rounded-lg">
+                      <h3 className="font-semibold text-gray-900 mb-2">
+                        🏃‍♀️ Most Milestones This Week
+                      </h3>
+                      <p className="text-sm text-gray-600 mb-4">
+                        See who can complete the most milestones by Sunday!
+                      </p>
+                      
+                      <div className="flex justify-center items-center space-x-8">
+                        <div className="text-center">
+                          <div className="w-12 h-12 bg-[#f20789] rounded-full flex items-center justify-center text-white font-bold text-lg mb-2">
+                            {weeklyProgress?.milestonesCompleted || 0}
+                          </div>
+                          <p className="text-sm font-medium text-gray-900">You</p>
+                        </div>
+                        
+                        <div className="text-2xl font-bold text-gray-400">VS</div>
+                        
+                        <div className="text-center">
+                          <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg mb-2">
+                            {partnership.partnerProgress?.weeklyMilestones || 0}
+                          </div>
+                          <p className="text-sm font-medium text-gray-900">
+                            {partnership.partner.fullName?.split(' ')[0] || 'Partner'}
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <div className="mt-4 pt-4 border-t border-orange-200">
+                        <p className="text-xs text-gray-500">
+                          Challenge ends in {7 - new Date().getDay()} days • Winner gets 50 bonus XP
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Mini Challenges */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center text-lg">
+                    <Zap className="w-5 h-5 mr-2 text-yellow-600" />
+                    Daily Mini-Challenges
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {[
+                      {
+                        title: "Morning Check-in",
+                        description: "Both complete morning routines before 10 AM",
+                        reward: "10 XP each",
+                        status: "active",
+                        progress: { you: true, partner: false }
+                      },
+                      {
+                        title: "Support Message",
+                        description: "Send an encouraging message to your partner",
+                        reward: "5 XP each",
+                        status: "completed",
+                        progress: { you: true, partner: true }
+                      },
+                      {
+                        title: "Sync Progress",
+                        description: "Both update progress within 2 hours of each other",
+                        reward: "15 XP each",
+                        status: "pending",
+                        progress: { you: false, partner: false }
+                      }
+                    ].map((challenge, index) => (
+                      <div key={index} className={`p-4 rounded-lg border-2 ${
+                        challenge.status === 'completed' ? 'bg-green-50 border-green-200' :
+                        challenge.status === 'active' ? 'bg-blue-50 border-blue-200' :
+                        'bg-gray-50 border-gray-200'
+                      }`}>
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <h4 className="font-medium text-gray-900 mb-1">
+                              {challenge.title}
+                            </h4>
+                            <p className="text-sm text-gray-600 mb-2">
+                              {challenge.description}
+                            </p>
+                            <div className="flex items-center space-x-4">
+                              <div className="flex items-center space-x-2">
+                                <div className={`w-4 h-4 rounded-full ${challenge.progress.you ? 'bg-green-500' : 'bg-gray-300'}`} />
+                                <span className="text-xs text-gray-600">You</span>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                <div className={`w-4 h-4 rounded-full ${challenge.progress.partner ? 'bg-green-500' : 'bg-gray-300'}`} />
+                                <span className="text-xs text-gray-600">Partner</span>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                              challenge.status === 'completed' ? 'bg-green-100 text-green-800' :
+                              challenge.status === 'active' ? 'bg-blue-100 text-blue-800' :
+                              'bg-gray-100 text-gray-800'
+                            }`}>
+                              {challenge.status === 'completed' ? 'Completed' :
+                               challenge.status === 'active' ? 'Active' : 'Pending'}
+                            </span>
+                            <p className="text-xs text-gray-500 mt-1">
+                              {challenge.reward}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Partnership Goals */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center text-lg">
+                    <Heart className="w-5 h-5 mr-2 text-pink-600" />
+                    Partnership Goals
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="p-4 bg-pink-50 rounded-lg border border-pink-200">
+                      <h4 className="font-medium text-gray-900 mb-2">
+                        🎯 30-Day Milestone Streak
+                      </h4>
+                      <p className="text-sm text-gray-600 mb-3">
+                        Complete at least one milestone every day for 30 days together
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <div className="flex justify-between text-sm text-gray-600 mb-1">
+                            <span>Progress</span>
+                            <span>{Math.min(partnership.partner.currentStreak, weeklyProgress?.user?.currentStreak || 0)}/30 days</span>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div 
+                              className="bg-gradient-to-r from-pink-500 to-purple-500 h-2 rounded-full transition-all duration-500"
+                              style={{ width: `${Math.min(partnership.partner.currentStreak, weeklyProgress?.user?.currentStreak || 0) / 30 * 100}%` }}
+                            />
+                          </div>
+                        </div>
+                        <div className="ml-4">
+                          <span className="text-sm font-medium text-pink-600">
+                            {partnership.sharedStats?.combinedXP ? '+500 XP' : 'Reward: 500 XP each'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                      <h4 className="font-medium text-gray-900 mb-2">
+                        🚀 Level Up Together
+                      </h4>
+                      <p className="text-sm text-gray-600 mb-3">
+                        Both reach the next level within the same week
+                      </p>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="text-center">
+                          <p className="text-sm text-gray-600">Your Level</p>
+                          <p className="text-2xl font-bold text-blue-600">
+                            {weeklyProgress?.user?.level || 1}
+                          </p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-sm text-gray-600">Partner Level</p>
+                          <p className="text-2xl font-bold text-purple-600">
+                            {partnership.partner.level}
+                          </p>
                         </div>
                       </div>
                     </div>

@@ -168,7 +168,7 @@ export default function PartnershipChat() {
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => setLocation('/partnership-dashboard')}
+                    onClick={() => setLocation('/partnership')}
                     className="bg-white border-blue-200 hover:bg-blue-50"
                   >
                     <TrendingUp size={14} className="mr-2" />

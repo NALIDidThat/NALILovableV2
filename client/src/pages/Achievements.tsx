@@ -35,6 +35,13 @@ export default function Achievements() {
     staleTime: 30000, // Cache for 30 seconds
   });
 
+  // Get user's total XP from profile
+  const { data: userData } = useQuery({
+    queryKey: [`/api/users/${userId}`],
+    enabled: !!userId,
+    staleTime: 30000,
+  });
+
   // Fallback achievement data if API is unavailable
   const fallbackAchievements: Achievement[] = [
     // Milestone Achievements
@@ -233,7 +240,8 @@ export default function Achievements() {
   });
 
   const unlockedCount = achievementsData.filter((a: any) => a.unlocked).length;
-  const totalXP = achievementsData.filter((a: any) => a.unlocked).reduce((sum: number, a: any) => sum + a.xpReward, 0);
+  // Use user's actual total XP instead of just achievement XP
+  const totalXP = userData?.user?.naliXP || 0;
 
   const handleAchievementClick = (achievement: Achievement) => {
     if (achievement.unlocked) {

@@ -741,7 +741,7 @@ export default function MilestoneTracker() {
                 <div className="grid grid-cols-2 gap-3">
                   <Button 
                     onClick={() => setLocation('/ai-agent')}
-                    className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
+                    className="bg-[#f20789] hover:bg-[#d1066b] text-white"
                   >
                     <PlayCircle className="mr-2" size={16} />
                     Chat with NALI
@@ -749,7 +749,7 @@ export default function MilestoneTracker() {
                   <Button 
                     onClick={() => setLocation('/insights')}
                     variant="outline"
-                    className="border-purple-200 hover:bg-purple-50"
+                    className="bg-white border-purple-200 hover:bg-purple-50"
                   >
                     <BarChart3 className="mr-2" size={16} />
                     View Insights
@@ -757,7 +757,7 @@ export default function MilestoneTracker() {
                   <Button 
                     onClick={() => setLocation('/profile')}
                     variant="outline"
-                    className="border-green-200 hover:bg-green-50"
+                    className="bg-white border-green-200 hover:bg-green-50"
                   >
                     <Award className="mr-2" size={16} />
                     Achievements
@@ -765,7 +765,7 @@ export default function MilestoneTracker() {
                   <Button 
                     onClick={() => setLocation('/activity-assignment')}
                     variant="outline"
-                    className="border-pink-200 hover:bg-pink-50"
+                    className="bg-white border-pink-200 hover:bg-pink-50"
                   >
                     <Target className="mr-2" size={16} />
                     New Goal
@@ -835,6 +835,7 @@ export default function MilestoneTracker() {
                         size="sm" 
                         variant="outline"
                         onClick={() => setLocation('/activity-assignment')}
+                        className="bg-white border-gray-200 hover:bg-gray-50"
                       >
                         Try It
                       </Button>
@@ -1042,7 +1043,7 @@ export default function MilestoneTracker() {
                 </p>
                 <Button 
                   onClick={() => setLocation('/activity-assignment')}
-                  className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+                  className="bg-white border border-gray-200 hover:bg-gray-50 text-gray-900"
                 >
                   Start New Activity
                 </Button>
@@ -1057,7 +1058,7 @@ export default function MilestoneTracker() {
               <Button 
                 size="sm" 
                 onClick={() => setLocation('/activity-assignment')}
-                className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+                className="bg-white border border-gray-200 hover:bg-gray-50 text-gray-900"
               >
                 Create Goal
               </Button>

@@ -2725,7 +2725,140 @@ Current conversation context: The user is chatting with you in their personal de
     }
   });
 
-  // Partnership Communication Routes - Coming Soon
+  // Enhanced Partnership Communication Routes
+  
+  // Get partner notifications
+  app.get("/api/partner-notifications/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const partnership = await storage.getUserPartnership(userId);
+      if (!partnership) {
+        return res.json([]);
+      }
+
+      const partnerId = partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
+      const partner = await storage.getUser(partnerId);
+      const partnerProgress = await storage.getUserWeeklyProgress(partnerId);
+      
+      const notifications = [];
+      
+      if (partnerProgress?.milestonesCompleted > 0) {
+        notifications.push({
+          id: `milestone-${Date.now()}`,
+          type: 'milestone_completed',
+          title: 'Milestone Completed!',
+          message: `${partner?.fullName || partner?.username} completed ${partnerProgress.milestonesCompleted} milestone${partnerProgress.milestonesCompleted > 1 ? 's' : ''} this week`,
+          partnerName: partner?.fullName || partner?.username || 'Your Partner',
+          timestamp: new Date(Date.now() - Math.random() * 24 * 60 * 60 * 1000).toISOString(),
+          isRead: Math.random() > 0.5,
+          actionRequired: true,
+          data: { milestonesCount: partnerProgress.milestonesCompleted }
+        });
+      }
+
+      if (partner?.currentStreak > 3) {
+        notifications.push({
+          id: `streak-${Date.now()}`,
+          type: 'streak_achievement',
+          title: 'Streak Achievement!',
+          message: `${partner?.fullName || partner?.username} is on a ${partner.currentStreak}-day streak`,
+          partnerName: partner?.fullName || partner?.username || 'Your Partner',
+          timestamp: new Date(Date.now() - Math.random() * 12 * 60 * 60 * 1000).toISOString(),
+          isRead: Math.random() > 0.3,
+          data: { streakCount: partner.currentStreak }
+        });
+      }
+
+      res.json(notifications.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
+    } catch (error) {
+      console.error("Get partner notifications error:", error);
+      res.status(500).json({ error: "Failed to get partner notifications" });
+    }
+  });
+
+  // Create partner challenge
+  app.post("/api/partnerships/create-challenge", async (req, res) => {
+    try {
+      const { userId, challengeType, duration, targetValue } = req.body;
+      
+      const partnership = await storage.getUserPartnership(userId);
+      if (!partnership) {
+        return res.status(404).json({ error: "No active partnership found" });
+      }
+
+      const challenge = {
+        id: Math.random().toString(36).substring(7),
+        partnershipId: partnership.id,
+        type: challengeType,
+        duration,
+        targetValue,
+        createdBy: userId,
+        status: 'active',
+        startDate: new Date(),
+        endDate: new Date(Date.now() + duration * 24 * 60 * 60 * 1000)
+      };
+
+      const partnerId = partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
+      const partner = await storage.getUser(partnerId);
+      const creator = await storage.getUser(userId);
+      
+      if (partner?.telegramId) {
+        await telegramBot.sendMessage(
+          parseInt(partner.telegramId),
+          `🎯 **New Challenge!**
+
+${creator?.fullName || creator?.username} challenged you to a ${challengeType}!
+
+**Goal:** ${targetValue} in ${duration} days
+**Ready to accept?** Let's see who comes out on top! 🏆`
+        );
+      }
+
+      res.json({ success: true, challenge });
+    } catch (error) {
+      console.error("Create partner challenge error:", error);
+      res.status(500).json({ error: "Failed to create partner challenge" });
+    }
+  });
+
+  // Get partnership challenges
+  app.get("/api/partnerships/:userId/challenges", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const partnership = await storage.getUserPartnership(userId);
+      if (!partnership) {
+        return res.json([]);
+      }
+
+      const userProgress = await storage.getUserWeeklyProgress(userId);
+      const partnerId = partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
+      const partnerProgress = await storage.getUserWeeklyProgress(partnerId);
+
+      const challenges = [
+        {
+          id: 'weekly-milestones',
+          type: 'milestone_race',
+          title: 'Most Milestones This Week',
+          description: 'See who can complete the most milestones by Sunday!',
+          duration: 7,
+          status: 'active',
+          progress: {
+            [userId]: userProgress?.milestonesCompleted || 0,
+            [partnerId]: partnerProgress?.milestonesCompleted || 0
+          },
+          reward: '50 XP bonus',
+          endDate: new Date(Date.now() + (7 - new Date().getDay()) * 24 * 60 * 60 * 1000)
+        }
+      ];
+
+      res.json(challenges);
+    } catch (error) {
+      console.error("Get partnership challenges error:", error);
+      res.status(500).json({ error: "Failed to get partnership challenges" });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;

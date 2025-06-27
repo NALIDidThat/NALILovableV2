@@ -76,84 +76,18 @@ export default function Profile() {
     refetchOnWindowFocus: true,
   });
 
+  // Fetch real user achievements data
+  const { data: achievementsData, isLoading: achievementsLoading } = useQuery({
+    queryKey: [`/api/users/${userId}/achievements`],
+    enabled: !!userId,
+    refetchOnWindowFocus: true,
+  });
+
   // Use stored XP from user data (updated by backend when XP is earned)
   const totalXP = (userData as any)?.naliXP || 0;
 
-  // Achievement data - in real app this would come from API
-  const allAchievements: Achievement[] = [
-    {
-      id: '1',
-      name: 'First Steps',
-      description: 'Complete your first daily activity',
-      icon: 'target',
-      category: 'milestone',
-      rarity: 'common',
-      xpReward: 50,
-      unlocked: true,
-      unlockedAt: '2025-06-20',
-      requirements: ['Complete any daily activity']
-    },
-    {
-      id: '2',
-      name: 'Goal Setter',
-      description: 'Create your first personal goal',
-      icon: 'target',
-      category: 'milestone',
-      rarity: 'common',
-      xpReward: 75,
-      unlocked: true,
-      unlockedAt: '2025-06-19',
-      requirements: ['Create a personal development goal']
-    },
-    {
-      id: '3',
-      name: 'Streak Starter',
-      description: 'Maintain a 3-day activity streak',
-      icon: 'flame',
-      category: 'streak',
-      rarity: 'rare',
-      xpReward: 100,
-      unlocked: true,
-      unlockedAt: '2025-06-21',
-      requirements: ['Complete activities for 3 consecutive days']
-    },
-    {
-      id: '4',
-      name: 'Early Adopter',
-      description: 'Join NALI during beta launch',
-      icon: 'sparkles',
-      category: 'special',
-      rarity: 'legendary',
-      xpReward: 500,
-      unlocked: true,
-      unlockedAt: '2025-06-15',
-      requirements: ['Register during NALI beta period']
-    },
-    {
-      id: '5',
-      name: 'Weekly Warrior',
-      description: 'Complete activities for 7 consecutive days',
-      icon: 'flame',
-      category: 'streak',
-      rarity: 'epic',
-      xpReward: 250,
-      unlocked: false,
-      progress: 5,
-      maxProgress: 7,
-      requirements: ['Complete activities for 7 consecutive days']
-    },
-    {
-      id: '6',
-      name: 'Social Butterfly',
-      description: 'Connect with your first accountability partner',
-      icon: 'users',
-      category: 'social',
-      rarity: 'rare',
-      xpReward: 150,
-      unlocked: false,
-      requirements: ['Find and connect with an accountability partner']
-    }
-  ];
+  // Use real achievements data from API with proper type handling
+  const allAchievements: Achievement[] = Array.isArray(achievementsData?.userAchievements) ? achievementsData.userAchievements : [];
 
   const unlockedAchievements = allAchievements.filter(a => a.unlocked);
   const recentAchievements = unlockedAchievements.slice(0, 6);

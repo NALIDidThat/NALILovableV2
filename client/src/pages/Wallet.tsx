@@ -55,25 +55,59 @@ export default function Wallet() {
   }, [connected, publicKey]);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div 
+      className="min-h-screen transition-colors duration-300"
+      style={{ backgroundColor: currentTheme.backgroundColor }}
+    >
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+      <div 
+        className="border-b sticky top-0 z-10 transition-all duration-300"
+        style={{ 
+          backgroundColor: currentTheme.cardColor,
+          borderColor: `${currentTheme.accentColor}20`
+        }}
+      >
         <div className="flex items-center justify-between p-4">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setLocation('/dashboard')}
             className="flex items-center gap-2"
+            style={{ color: currentTheme.textColor }}
           >
             <ArrowLeft size={20} />
             Back
           </Button>
-          <h1 className="text-lg font-semibold">Wallet</h1>
-          <div className="w-16" /> {/* Spacer for centering */}
+          <h1 
+            className="text-lg font-semibold"
+            style={{ color: currentTheme.textColor }}
+          >
+            Wallet
+          </h1>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowThemeSelector(!showThemeSelector)}
+            className="flex items-center gap-1"
+            style={{ color: currentTheme.accentColor }}
+          >
+            <Palette size={16} />
+          </Button>
         </div>
       </div>
 
       <div className="p-6 max-w-2xl mx-auto space-y-6">
+        {/* Theme Selector */}
+        {showThemeSelector && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+          >
+            <WalletThemeSelector compact />
+          </motion.div>
+        )}
+
         {!connected ? (
           /* Connect Wallet Section */
           <motion.div
@@ -81,14 +115,28 @@ export default function Wallet() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-12"
           >
-            <div className="w-24 h-24 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-6">
+            <div 
+              className="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6"
+              style={{ background: currentTheme.primaryGradient }}
+            >
               <WalletIcon className="w-12 h-12 text-white" />
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Connect Your Wallet</h2>
-            <p className="text-gray-600 mb-8 max-w-md mx-auto">
+            <h2 
+              className="text-2xl font-bold mb-2"
+              style={{ color: currentTheme.textColor }}
+            >
+              Connect Your Wallet
+            </h2>
+            <p 
+              className="mb-8 max-w-md mx-auto opacity-70"
+              style={{ color: currentTheme.textColor }}
+            >
               Connect your Solana wallet to start earning, managing, and spending your NALI tokens.
             </p>
-            <WalletButton size="lg" className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600" />
+            <WalletButton 
+              size="lg" 
+              className="text-white"
+            />
           </motion.div>
         ) : (
           <>
@@ -97,26 +145,59 @@ export default function Wallet() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
             >
-              <Card className="bg-white border border-gray-200 shadow-sm">
+              <Card 
+                className="shadow-sm transition-all duration-300 border"
+                style={{ 
+                  backgroundColor: currentTheme.cardColor,
+                  borderColor: `${currentTheme.accentColor}20`
+                }}
+              >
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                      <div 
+                        className="w-10 h-10 rounded-full flex items-center justify-center"
+                        style={{ background: currentTheme.primaryGradient }}
+                      >
                         <WalletIcon className="w-5 h-5 text-white" />
                       </div>
                       <div>
-                        <p className="text-gray-600 text-sm">Total Balance</p>
-                        <p className="text-xs text-gray-400">{publicKey && `${publicKey.slice(0, 4)}...${publicKey.slice(-4)}`}</p>
+                        <p 
+                          className="text-sm opacity-70"
+                          style={{ color: currentTheme.textColor }}
+                        >
+                          Total Balance
+                        </p>
+                        <p 
+                          className="text-xs opacity-50"
+                          style={{ color: currentTheme.textColor }}
+                        >
+                          {publicKey && `${publicKey.slice(0, 4)}...${publicKey.slice(-4)}`}
+                        </p>
                       </div>
                     </div>
-                    <WalletButton variant="ghost" className="text-gray-700 border-gray-300 hover:bg-gray-50" />
+                    <div 
+                      className="px-3 py-1 rounded-full text-xs font-medium"
+                      style={{ 
+                        backgroundColor: `${currentTheme.accentColor}20`,
+                        color: currentTheme.accentColor 
+                      }}
+                    >
+                      {currentTheme.name}
+                    </div>
                   </div>
                   
                   <div className="space-y-2">
-                    <div className="text-3xl font-bold text-gray-900">
+                    <div 
+                      className="text-3xl font-bold"
+                      style={{ color: currentTheme.textColor }}
+                    >
                       {connected ? `${balanceData.balance.toFixed(4)} SOL` : '-- SOL'}
                     </div>
-                    <div className="text-gray-600 text-sm">
+                    <div 
+                      className="text-sm opacity-70"
+                      style={{ color: currentTheme.textColor }}
+                    >
                       {connected 
                         ? `$${balanceData.usdValue.toFixed(2)} USD` 
                         : 'Connect wallet to view balance'
@@ -134,30 +215,75 @@ export default function Wallet() {
               transition={{ delay: 0.1 }}
             >
               <div className="grid grid-cols-3 gap-4">
-                <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSendModalOpen(true)}>
+                <Card 
+                  className="shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer border"
+                  style={{ 
+                    backgroundColor: currentTheme.cardColor,
+                    borderColor: `${currentTheme.accentColor}20`
+                  }}
+                  onClick={() => setSendModalOpen(true)}
+                >
                   <CardContent className="p-4 text-center">
-                    <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                      <Send className="w-6 h-6 text-green-600" />
+                    <div 
+                      className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2"
+                      style={{ backgroundColor: `${currentTheme.accentColor}20` }}
+                    >
+                      <Send className="w-6 h-6" style={{ color: currentTheme.accentColor }} />
                     </div>
-                    <p className="text-sm font-medium text-gray-900">Send</p>
+                    <p 
+                      className="text-sm font-medium"
+                      style={{ color: currentTheme.textColor }}
+                    >
+                      Send
+                    </p>
                   </CardContent>
                 </Card>
                 
-                <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => setReceiveModalOpen(true)}>
+                <Card 
+                  className="shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer border"
+                  style={{ 
+                    backgroundColor: currentTheme.cardColor,
+                    borderColor: `${currentTheme.accentColor}20`
+                  }}
+                  onClick={() => setReceiveModalOpen(true)}
+                >
                   <CardContent className="p-4 text-center">
-                    <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                      <QrCode className="w-6 h-6 text-blue-600" />
+                    <div 
+                      className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2"
+                      style={{ backgroundColor: `${currentTheme.accentColor}20` }}
+                    >
+                      <QrCode className="w-6 h-6" style={{ color: currentTheme.accentColor }} />
                     </div>
-                    <p className="text-sm font-medium text-gray-900">Receive</p>
+                    <p 
+                      className="text-sm font-medium"
+                      style={{ color: currentTheme.textColor }}
+                    >
+                      Receive
+                    </p>
                   </CardContent>
                 </Card>
                 
-                <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSwapModalOpen(true)}>
+                <Card 
+                  className="shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer border"
+                  style={{ 
+                    backgroundColor: currentTheme.cardColor,
+                    borderColor: `${currentTheme.accentColor}20`
+                  }}
+                  onClick={() => setSwapModalOpen(true)}
+                >
                   <CardContent className="p-4 text-center">
-                    <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                      <TrendingUp className="w-6 h-6 text-purple-600" />
+                    <div 
+                      className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2"
+                      style={{ backgroundColor: `${currentTheme.accentColor}20` }}
+                    >
+                      <TrendingUp className="w-6 h-6" style={{ color: currentTheme.accentColor }} />
                     </div>
-                    <p className="text-sm font-medium text-gray-900">Swap</p>
+                    <p 
+                      className="text-sm font-medium"
+                      style={{ color: currentTheme.textColor }}
+                    >
+                      Swap
+                    </p>
                   </CardContent>
                 </Card>
               </div>

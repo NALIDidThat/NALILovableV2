@@ -94,6 +94,18 @@ export default function MilestoneTracker() {
     enabled: !!userId,
   });
 
+  // Fetch user activity history for comprehensive tracking
+  const { data: activityHistory } = useQuery({
+    queryKey: [`/api/activity-history/${userId}`],
+    enabled: !!userId,
+  });
+
+  // Fetch user achievements for progress tracking
+  const { data: userAchievements } = useQuery({
+    queryKey: [`/api/achievements/user/${userId}`],
+    enabled: !!userId,
+  });
+
   const completeMilestoneMutation = useMutation({
     mutationFn: async (milestoneId: number) => {
       const response = await apiRequest('POST', `/api/milestones/${milestoneId}/complete`, {
@@ -328,7 +340,7 @@ export default function MilestoneTracker() {
               </motion.div>
             </TabsContent>
 
-            {/* Goals Tab */}
+            {/* Goals Tab - Enhanced Goal Tracking */}
             <TabsContent value="goals" className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-gray-900">Your Goals</h3>
@@ -340,44 +352,169 @@ export default function MilestoneTracker() {
                   Create Goal
                 </Button>
               </div>
+
+              {/* Goal Progress Overview */}
+              {goals && goals.length > 0 && (
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <Card className="bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
+                    <CardContent className="p-3 text-center">
+                      <Trophy className="mx-auto mb-1 text-green-600" size={20} />
+                      <p className="text-sm font-bold text-green-800">
+                        {goals.filter((g: any) => g.progress === 100).length}
+                      </p>
+                      <p className="text-xs text-green-600">Completed</p>
+                    </CardContent>
+                  </Card>
+                  <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+                    <CardContent className="p-3 text-center">
+                      <TrendingUp className="mx-auto mb-1 text-blue-600" size={20} />
+                      <p className="text-sm font-bold text-blue-800">
+                        {Math.round(goals.reduce((acc: number, g: any) => acc + g.progress, 0) / goals.length)}%
+                      </p>
+                      <p className="text-xs text-blue-600">Avg Progress</p>
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
               
               {goals && goals.length > 0 ? (
-                goals.map((goal: any, index: number) => (
-                  <motion.div
-                    key={goal.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                  >
-                    <Card className="hover:shadow-md transition-shadow">
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                              <Target className="text-blue-600" size={20} />
+                <div className="space-y-3">
+                  {goals.map((goal: any, index: number) => (
+                    <motion.div
+                      key={goal.id}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                    >
+                      <Card className={`hover:shadow-md transition-shadow ${
+                        goal.progress === 100 ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-200' : 
+                        goal.progress > 50 ? 'bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200' :
+                        'bg-white border-gray-200'
+                      }`}>
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center space-x-3">
+                              <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                                goal.progress === 100 ? 'bg-green-100' :
+                                goal.progress > 50 ? 'bg-blue-100' :
+                                'bg-gray-100'
+                              }`}>
+                                {goal.progress === 100 ? (
+                                  <Trophy className="text-green-600" size={24} />
+                                ) : (
+                                  <Target className={`${
+                                    goal.progress > 50 ? 'text-blue-600' : 'text-gray-600'
+                                  }`} size={24} />
+                                )}
+                              </div>
+                              <div>
+                                <h4 className="font-medium text-gray-900">{goal.title}</h4>
+                                <p className="text-sm text-gray-600">{goal.category}</p>
+                                {goal.description && (
+                                  <p className="text-xs text-gray-500 mt-1 line-clamp-2">{goal.description}</p>
+                                )}
+                              </div>
                             </div>
-                            <div>
-                              <h4 className="font-medium text-gray-900">{goal.title}</h4>
-                              <p className="text-sm text-gray-600">{goal.category}</p>
+                            <div className="text-right">
+                              <Badge 
+                                className={`mb-2 ${
+                                  goal.progress === 100 ? 'bg-green-500 text-white' :
+                                  goal.progress > 75 ? 'bg-blue-500 text-white' :
+                                  goal.progress > 50 ? 'bg-yellow-500 text-white' :
+                                  'bg-gray-500 text-white'
+                                }`}
+                              >
+                                {goal.progress}% Complete
+                              </Badge>
+                              {goal.dueDate && (
+                                <p className="text-xs text-gray-500 flex items-center">
+                                  <Calendar size={10} className="mr-1" />
+                                  {goal.dueDate}
+                                </p>
+                              )}
                             </div>
                           </div>
-                          <div className="text-right">
-                            <Badge variant="outline" className="mb-1">
-                              {goal.progress}% Complete
-                            </Badge>
-                            <p className="text-xs text-gray-500">{goal.dueDate}</p>
+                          
+                          <div className="space-y-2">
+                            <Progress 
+                              value={goal.progress} 
+                              className={`h-2 ${
+                                goal.progress === 100 ? 'bg-green-100' :
+                                goal.progress > 50 ? 'bg-blue-100' :
+                                'bg-gray-100'
+                              }`}
+                            />
+                            
+                            {/* Goal-specific metrics */}
+                            <div className="flex items-center justify-between text-xs text-gray-600">
+                              <span>
+                                {goal.milestones ? `${goal.milestonesCompleted || 0} / ${goal.milestones} milestones` : 'Progress tracking'}
+                              </span>
+                              {goal.streak && (
+                                <span className="flex items-center">
+                                  <Flame size={12} className="mr-1 text-orange-500" />
+                                  {goal.streak} day streak
+                                </span>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                        <Progress value={goal.progress} className="mt-3 h-2" />
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))
+
+                          {/* Action buttons for active goals */}
+                          {goal.progress < 100 && (
+                            <div className="flex gap-2 mt-3">
+                              <Button 
+                                size="sm" 
+                                variant="outline"
+                                onClick={() => setLocation('/milestones')}
+                                className="text-xs"
+                              >
+                                View Progress
+                              </Button>
+                              <Button 
+                                size="sm" 
+                                variant="outline"
+                                onClick={() => setLocation('/ai-agent')}
+                                className="text-xs"
+                              >
+                                Get Help
+                              </Button>
+                            </div>
+                          )}
+
+                          {/* Completion celebration */}
+                          {goal.progress === 100 && (
+                            <div className="mt-3 p-2 bg-green-50 rounded-lg text-center">
+                              <Trophy className="mx-auto mb-1 text-green-600" size={16} />
+                              <p className="text-xs text-green-700 font-medium">Goal Completed!</p>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  ))}
+                </div>
               ) : (
                 <div className="text-center p-8">
                   <Target className="mx-auto mb-4 text-gray-400" size={48} />
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">No Goals Yet</h3>
-                  <p className="text-gray-600">Create your first goal to start tracking progress</p>
+                  <p className="text-gray-600 mb-4">Create your first goal to start tracking progress</p>
+                  
+                  {/* Suggested goal types */}
+                  <div className="space-y-2 max-w-sm mx-auto">
+                    <p className="text-sm font-medium text-gray-700">Popular Goal Types:</p>
+                    <div className="flex flex-wrap gap-2 justify-center">
+                      <Badge variant="outline" className="text-xs">Health & Fitness</Badge>
+                      <Badge variant="outline" className="text-xs">Learning</Badge>
+                      <Badge variant="outline" className="text-xs">Productivity</Badge>
+                      <Badge variant="outline" className="text-xs">Mindfulness</Badge>
+                    </div>
+                    <Button 
+                      className="mt-4 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+                      onClick={() => setLocation('/activity-assignment')}
+                    >
+                      Create Your First Goal
+                    </Button>
+                  </div>
                 </div>
               )}
             </TabsContent>
@@ -436,20 +573,237 @@ export default function MilestoneTracker() {
               )}
             </TabsContent>
 
-            {/* History Tab */}
+            {/* History Tab - Comprehensive Activity Tracking */}
             <TabsContent value="history" className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-gray-900">Activity History</h3>
-                <Badge variant="outline">0 Completed</Badge>
+                <Badge variant="outline">
+                  {activityHistory ? activityHistory.length : 0} Activities
+                </Badge>
               </div>
               
-              <div className="text-center p-8">
-                <BarChart3 className="mx-auto mb-4 text-gray-400" size={48} />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">No History Yet</h3>
-                <p className="text-gray-600">Complete activities to build your progress history</p>
-              </div>
+              {activityHistory && activityHistory.length > 0 ? (
+                <div className="space-y-3">
+                  {/* Recent Activity Stats */}
+                  <div className="grid grid-cols-3 gap-3 mb-4">
+                    <Card className="bg-green-50 border-green-200">
+                      <CardContent className="p-3 text-center">
+                        <CheckCircle className="mx-auto mb-1 text-green-600" size={20} />
+                        <p className="text-sm font-bold text-green-800">
+                          {activityHistory.filter((h: any) => h.actionType === 'milestone_completed').length}
+                        </p>
+                        <p className="text-xs text-green-600">Milestones</p>
+                      </CardContent>
+                    </Card>
+                    <Card className="bg-blue-50 border-blue-200">
+                      <CardContent className="p-3 text-center">
+                        <PlayCircle className="mx-auto mb-1 text-blue-600" size={20} />
+                        <p className="text-sm font-bold text-blue-800">
+                          {activityHistory.filter((h: any) => h.actionType === 'journey_started').length}
+                        </p>
+                        <p className="text-xs text-blue-600">Journeys</p>
+                      </CardContent>
+                    </Card>
+                    <Card className="bg-purple-50 border-purple-200">
+                      <CardContent className="p-3 text-center">
+                        <Award className="mx-auto mb-1 text-purple-600" size={20} />
+                        <p className="text-sm font-bold text-purple-800">
+                          {activityHistory.filter((h: any) => h.actionType === 'achievement_unlocked').length}
+                        </p>
+                        <p className="text-xs text-purple-600">Achievements</p>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Activity Timeline */}
+                  <div className="space-y-2">
+                    <h4 className="font-semibold text-gray-900 mb-3">Recent Activities</h4>
+                    {activityHistory.map((activity: any, index: number) => (
+                      <motion.div
+                        key={activity.id}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: index * 0.05 }}
+                      >
+                        <Card className="hover:shadow-sm transition-shadow">
+                          <CardContent className="p-4">
+                            <div className="flex items-start space-x-3">
+                              <div className="flex-shrink-0 mt-1">
+                                {activity.actionType === 'milestone_completed' && (
+                                  <CheckCircle className="text-green-500" size={20} />
+                                )}
+                                {activity.actionType === 'journey_started' && (
+                                  <PlayCircle className="text-blue-500" size={20} />
+                                )}
+                                {activity.actionType === 'activity_created' && (
+                                  <Target className="text-purple-500" size={20} />
+                                )}
+                                {activity.actionType === 'achievement_unlocked' && (
+                                  <Award className="text-yellow-500" size={20} />
+                                )}
+                                {activity.actionType === 'progress_updated' && (
+                                  <TrendingUp className="text-orange-500" size={20} />
+                                )}
+                                {!['milestone_completed', 'journey_started', 'activity_created', 'achievement_unlocked', 'progress_updated'].includes(activity.actionType) && (
+                                  <Circle className="text-gray-400" size={20} />
+                                )}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between">
+                                  <p className="font-medium text-gray-900 truncate">
+                                    {activity.actionDescription}
+                                  </p>
+                                  <div className="flex items-center text-xs text-gray-500">
+                                    <Calendar size={12} className="mr-1" />
+                                    {new Date(activity.createdAt).toLocaleDateString('en-US', {
+                                      month: 'short',
+                                      day: 'numeric',
+                                      hour: '2-digit',
+                                      minute: '2-digit'
+                                    })}
+                                  </div>
+                                </div>
+                                <div className="flex items-center justify-between mt-1">
+                                  <Badge 
+                                    variant="outline" 
+                                    className={`text-xs ${
+                                      activity.actionType === 'milestone_completed' ? 'bg-green-50 text-green-700 border-green-200' :
+                                      activity.actionType === 'journey_started' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                                      activity.actionType === 'achievement_unlocked' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
+                                      'bg-gray-50 text-gray-700 border-gray-200'
+                                    }`}
+                                  >
+                                    {activity.actionType.replace('_', ' ').toUpperCase()}
+                                  </Badge>
+                                  {activity.metadata?.xpEarned && (
+                                    <Badge className="bg-[#f20789] text-white text-xs">
+                                      +{activity.metadata.xpEarned} XP
+                                    </Badge>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </motion.div>
+                    ))}
+                  </div>
+
+                  {/* View More Button */}
+                  {activityHistory.length > 10 && (
+                    <div className="text-center mt-4">
+                      <Button 
+                        variant="outline" 
+                        onClick={() => setLocation('/profile')}
+                        className="w-full"
+                      >
+                        View Complete History
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-center p-8">
+                  <BarChart3 className="mx-auto mb-4 text-gray-400" size={48} />
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">No History Yet</h3>
+                  <p className="text-gray-600">Start your first activity to begin tracking your progress</p>
+                  <Button 
+                    className="mt-4 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+                    onClick={() => setLocation('/activity-assignment')}
+                  >
+                    Start Your Journey
+                  </Button>
+                </div>
+              )}
             </TabsContent>
           </Tabs>
+
+          {/* Quick Actions Panel - Activity Hub Controls */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <Card className="bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 border-indigo-200">
+              <CardHeader>
+                <CardTitle className="flex items-center text-indigo-800">
+                  <Target className="mr-2" size={20} />
+                  Quick Actions
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {/* Action buttons grid */}
+                <div className="grid grid-cols-2 gap-3">
+                  <Button 
+                    onClick={() => setLocation('/ai-agent')}
+                    className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
+                  >
+                    <PlayCircle className="mr-2" size={16} />
+                    Chat with NALI
+                  </Button>
+                  <Button 
+                    onClick={() => setLocation('/insights')}
+                    variant="outline"
+                    className="border-purple-200 hover:bg-purple-50"
+                  >
+                    <BarChart3 className="mr-2" size={16} />
+                    View Insights
+                  </Button>
+                  <Button 
+                    onClick={() => setLocation('/profile')}
+                    variant="outline"
+                    className="border-green-200 hover:bg-green-50"
+                  >
+                    <Award className="mr-2" size={16} />
+                    Achievements
+                  </Button>
+                  <Button 
+                    onClick={() => setLocation('/activity-assignment')}
+                    variant="outline"
+                    className="border-pink-200 hover:bg-pink-50"
+                  >
+                    <Target className="mr-2" size={16} />
+                    New Goal
+                  </Button>
+                </div>
+
+                {/* Real-time activity insights */}
+                <div className="bg-white/70 rounded-lg p-3 border border-indigo-100">
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="font-medium text-indigo-900 text-sm">Today's Activity</h4>
+                    <Badge variant="outline" className="text-xs bg-indigo-50 text-indigo-700 border-indigo-200">
+                      Live
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 text-center">
+                    <div>
+                      <p className="text-lg font-bold text-indigo-600">
+                        {activityHistory ? 
+                          activityHistory.filter((h: any) => {
+                            const today = new Date().toDateString();
+                            return new Date(h.createdAt).toDateString() === today;
+                          }).length : 0
+                        }
+                      </p>
+                      <p className="text-xs text-indigo-600">Actions Today</p>
+                    </div>
+                    <div>
+                      <p className="text-lg font-bold text-green-600">
+                        {userAchievements ? userAchievements.filter((a: any) => !a.claimedAt).length : 0}
+                      </p>
+                      <p className="text-xs text-green-600">Unclaimed</p>
+                    </div>
+                    <div>
+                      <p className="text-lg font-bold text-purple-600">
+                        {completedMilestones}
+                      </p>
+                      <p className="text-xs text-purple-600">Milestones</p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
 
           {/* Recommendations Section */}
           {recommendations && recommendations.length > 0 && (

@@ -106,6 +106,11 @@ export default function MilestoneTracker() {
     enabled: !!userId,
   });
 
+  // Calculate milestone progress variables early
+  const completedMilestones = (userActivity as any)?.milestones?.filter((m: any) => m.status === 'completed').length || 0;
+  const totalMilestones = (userActivity as any)?.activity?.totalMilestones || 0;
+  const progressPercentage = totalMilestones > 0 ? (completedMilestones / totalMilestones) * 100 : 0;
+
   const completeMilestoneMutation = useMutation({
     mutationFn: async (milestoneId: number) => {
       const response = await apiRequest('POST', `/api/milestones/${milestoneId}/complete`, {
@@ -844,9 +849,7 @@ export default function MilestoneTracker() {
     );
   }
 
-  const completedMilestones = (userActivity as any)?.milestones?.filter((m: any) => m.status === 'completed').length || 0;
-  const totalMilestones = (userActivity as any)?.activity?.totalMilestones || 0;
-  const progressPercentage = (completedMilestones / totalMilestones) * 100;
+
 
   return (
     <div className="min-h-screen bg-white pb-20">

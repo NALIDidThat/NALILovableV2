@@ -230,6 +230,8 @@ Partners can:
 What would you like to do?`;
 
       return this.sendMessage(chatId, message, keyboard);
+    } else if (text === '/invite') {
+      await this.handleInviteCommand(from, chatId);
     } else {
       // Handle regular messages with NALI response
       const response = this.generateNALIResponse(text);

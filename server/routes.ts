@@ -751,11 +751,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create partnership invitation
   app.post('/api/partnership/invite', async (req, res) => {
     try {
-      const { userId } = req.body;
+      const { userId, activityId, inviteMessage } = req.body;
       
       if (!userId) {
         return res.status(400).json({ message: "User ID is required" });
       }
+
+      // Get requester details for invitation context
+      const requester = await storage.getUser(userId);
+      if (!requester) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Get user's current activity if activityId not provided
+      let finalActivityId = activityId;
+      if (!finalActivityId) {
+        const userActivity = await storage.getUserActivity(userId);
+        finalActivityId = userActivity?.activityId || 1; // Default to activity 1
+      }
+
+      const activity = await storage.getActivity(finalActivityId);
 
       // Generate unique invitation code
       const invitationCode = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
@@ -763,13 +778,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const invitation = await storage.createPartnershipInvitation({
         invitationCode: invitationCode,
         requesterId: userId,
-        activityId: 1, // Default activity ID
+        activityId: finalActivityId,
         invitationType: 'link',
         status: 'pending',
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
       });
 
-      res.json({ invitationCode: invitation.invitationCode });
+      const botUsername = process.env.TELEGRAM_BOT_TOKEN ? 'NALIDotFun_AI_Bot' : 'your_bot';
+      const shareLink = `https://t.me/${botUsername}?start=invite_${invitationCode}`;
+
+      res.json({ 
+        invitationCode: invitation.invitationCode,
+        shareLink,
+        inviterName: requester.fullName || requester.username,
+        activityTitle: activity?.title || 'Personal Growth',
+        message: `Invitation created! Share the link with your potential accountability partner.`
+      });
     } catch (error) {
       console.error("Create invitation error:", error);
       res.status(500).json({ message: "Failed to create invitation" });

@@ -111,6 +111,10 @@ export default function DashboardNew() {
   });
 
   const goals = (goalsData as Goal[]) || [];
+  
+  // Get active user activities (challenges, tasks, journeys)
+  const userActivity = (userActivityData as any) || null;
+  const hasActiveActivity = userActivity && (userActivity.status === 'active' || userActivity.status === 'in_progress');
 
   // Real streak data from API
   const streakData = {
@@ -251,7 +255,7 @@ export default function DashboardNew() {
             </Button>
           </div>
 
-          {goals.length > 0 ? (
+          {hasActiveActivity || goals.length > 0 ? (
             <Card className="text-white rounded-2xl border-0 shadow-lg" style={{ background: '#f20789' }}>
               <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-4">
@@ -262,8 +266,18 @@ export default function DashboardNew() {
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <h4 className="font-semibold">{goals[0]?.title || 'Learning Goals'}</h4>
-                      <p className="text-white/80 text-sm">{goals[0]?.category || 'Personal Development'}</p>
+                      <h4 className="font-semibold">
+                        {hasActiveActivity 
+                          ? (userActivity?.activity?.title || 'Active Journey') 
+                          : (goals[0]?.title || 'Learning Goals')
+                        }
+                      </h4>
+                      <p className="text-white/80 text-sm">
+                        {hasActiveActivity 
+                          ? (userActivity?.activity?.focusArea || 'Personal Development')
+                          : (goals[0]?.category || 'Personal Development')
+                        }
+                      </p>
                     </div>
                   </div>
                   <button className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
@@ -275,15 +289,27 @@ export default function DashboardNew() {
                   <div className="flex items-center space-x-2">
                     <Calendar className="text-white/80" size={16} />
                     <div>
-                      <p className="text-xs text-white/80">Due Date</p>
-                      <p className="font-medium">{goals[0]?.dueDate || 'This Week'}</p>
+                      <p className="text-xs text-white/80">
+                        {hasActiveActivity ? 'Started' : 'Due Date'}
+                      </p>
+                      <p className="font-medium">
+                        {hasActiveActivity 
+                          ? (userActivity?.startedAt ? new Date(userActivity.startedAt).toLocaleDateString() : 'Recently')
+                          : (goals[0]?.dueDate || 'This Week')
+                        }
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-center space-x-2">
                     <Clock className="text-white/80" size={16} />
                     <div>
                       <p className="text-xs text-white/80">Progress</p>
-                      <p className="font-medium">{goals[0]?.progress || 75}% Complete</p>
+                      <p className="font-medium">
+                        {hasActiveActivity 
+                          ? (userActivity?.progressPercentage ? `${userActivity.progressPercentage}%` : 'In Progress')
+                          : `${goals[0]?.progress || 75}% Complete`
+                        }
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -291,14 +317,26 @@ export default function DashboardNew() {
                 <div className="flex space-x-3">
                   <Button 
                     className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-primary/90 h-10 px-4 py-2 from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 border-0 bg-[#ffffff] text-[#000000]"
-                    onClick={() => handleGoalClick(goals[0]?.id || 1)}
+                    onClick={() => {
+                      if (hasActiveActivity) {
+                        setLocation(`/activity-details/${userActivity?.id || 1}`);
+                      } else {
+                        handleGoalClick(goals[0]?.id || 1);
+                      }
+                    }}
                   >
-                    Update Progress
+                    {hasActiveActivity ? 'Continue Journey' : 'Update Progress'}
                   </Button>
                   <Button 
                     variant="ghost" 
                     className="text-white hover:bg-white/10"
-                    onClick={() => setLocation(`/task-details/${goals[0]?.id || 1}`)}
+                    onClick={() => {
+                      if (hasActiveActivity) {
+                        setLocation(`/activity-details/${userActivity?.id || 1}`);
+                      } else {
+                        setLocation(`/task-details/${goals[0]?.id || 1}`);
+                      }
+                    }}
                   >
                     View Details
                   </Button>

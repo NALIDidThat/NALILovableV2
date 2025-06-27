@@ -14,6 +14,20 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 27, 2025)
 
+### ✓ Enhanced Dashboard Active Content Display
+- Modified dashboard to display any active user challenges, tasks, activities, or journeys prominently
+- Added intelligent content detection that prioritizes active user activities over placeholder content
+- Updated card content to dynamically show activity title, focus area, and start date vs goal information
+- Enhanced action buttons with context-aware labels: "Continue Journey" for activities, "Update Progress" for goals
+- Implemented proper navigation routing to activity details pages for active content
+- Maintains fallback to existing goal functionality while enhancing user engagement with active content
+
+### ✓ Updated WalletThemeSelector with White Background Styling
+- Applied consistent white background styling to all Card components in wallet theme selector
+- Updated current theme preview card, available themes card, and individual theme selection cards
+- Maintained visual hierarchy while ensuring clean, bright interface that matches user preferences
+- Preserved theme-specific coloring for active and preview states while using white base backgrounds
+
 ### ✓ Comprehensive Wallet Theme Customization System Implementation
 - Created complete WalletThemeProvider context system with five distinct themes (NALI Classic, Midnight Ocean, Sunset Glow, Forest Green, Royal Purple)
 - Implemented WalletThemeSelector component with theme preview functionality and grid-based selection interface

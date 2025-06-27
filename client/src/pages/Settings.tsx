@@ -64,7 +64,7 @@ export default function Settings() {
       </div>
 
       {/* Profile Section */}
-      <Card>
+      <Card className="bg-white">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <User className="w-5 h-5 text-blue-600" />
@@ -92,7 +92,7 @@ export default function Settings() {
       </Card>
 
       {/* Wallet Theme Customization */}
-      <Card>
+      <Card className="bg-white">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Palette className="w-5 h-5 text-pink-600" />
@@ -130,7 +130,7 @@ export default function Settings() {
       </Card>
 
       {/* Preferences */}
-      <Card>
+      <Card className="bg-white">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <SettingsIcon className="w-5 h-5 text-gray-600" />
@@ -231,7 +231,7 @@ export default function Settings() {
       </Card>
 
       {/* Security */}
-      <Card>
+      <Card className="bg-white">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Shield className="w-5 h-5 text-green-600" />
@@ -265,7 +265,7 @@ export default function Settings() {
       </Card>
 
       {/* Logout */}
-      <Card className="border-red-200">
+      <Card className="bg-white border-red-200">
         <CardContent className="pt-6">
           <Button
             variant="destructive"

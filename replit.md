@@ -230,7 +230,7 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## User Preferences
 - Prefers ambient/haptic sounds over musical tones for UI feedback
-- Wants clean white backgrounds instead of dark theme elements
+- Wants clean white backgrounds instead of dark theme elements (updated Settings page to use bg-white)
 - Values mobile-first design with proper touch targets
 - Appreciates subtle, modern UI interactions
 

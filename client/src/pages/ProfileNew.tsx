@@ -69,6 +69,13 @@ export default function Profile() {
     refetchOnWindowFocus: true,
   });
 
+  // Fetch partnership data
+  const { data: partnership } = useQuery({
+    queryKey: [`/api/partnerships/${userId}`],
+    enabled: !!userId,
+    refetchOnWindowFocus: true,
+  });
+
   // Use stored XP from user data (updated by backend when XP is earned)
   const totalXP = (userData as any)?.naliXP || 0;
 
@@ -636,6 +643,99 @@ export default function Profile() {
                   </div>
                 </div>
               </div>
+
+              {/* Accountability Partner Section */}
+              {partnership && (
+                <div className="mb-8">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Accountability Partner</h3>
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200 hover:shadow-lg transition-shadow duration-200">
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-4">
+                            <div className="relative">
+                              <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                                {(partnership as any)?.partner?.fullName?.charAt(0) || 
+                                 (partnership as any)?.partner?.username?.charAt(0) || 'P'}
+                              </div>
+                              <div className="absolute -bottom-1 -right-1 bg-green-500 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center">
+                                <div className="w-2 h-2 bg-white rounded-full"></div>
+                              </div>
+                            </div>
+                            
+                            <div className="flex-1">
+                              <h4 className="text-lg font-semibold text-gray-900">
+                                {(partnership as any)?.partner?.fullName || 
+                                 (partnership as any)?.partner?.username || 'Your Partner'}
+                              </h4>
+                              <p className="text-purple-600 text-sm font-medium">Accountability Partner</p>
+                              <div className="flex items-center text-gray-600 text-sm mt-1">
+                                <Trophy className="w-4 h-4 mr-1 text-yellow-500" />
+                                <span>Level {(partnership as any)?.partner?.level || 1}</span>
+                                <span className="mx-2">•</span>
+                                <span>{(partnership as any)?.partner?.naliXP || 0} XP</span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="text-center">
+                            <div className="flex items-center justify-center space-x-4 mb-3">
+                              <div className="text-center">
+                                <p className="text-2xl font-bold text-gray-900">
+                                  {(partnership as any)?.partnerProgress?.milestonesCompleted || 0}
+                                </p>
+                                <p className="text-xs text-gray-600">Milestones</p>
+                              </div>
+                              <div className="w-px h-8 bg-purple-300"></div>
+                              <div className="text-center">
+                                <p className="text-2xl font-bold text-gray-900">
+                                  {(partnership as any)?.sharedStreak || 0}
+                                </p>
+                                <p className="text-xs text-gray-600">Day Streak</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div className="mt-4 pt-4 border-t border-purple-200">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="text-sm font-medium text-gray-900">
+                                Shared Journey: {(partnership as any)?.activity?.title || 'Personal Growth'}
+                              </p>
+                              <p className="text-xs text-gray-600">
+                                Connected {new Date((partnership as any)?.connectedAt || Date.now()).toLocaleDateString()}
+                              </p>
+                            </div>
+                            <div className="flex space-x-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setLocation('/partnership-chat')}
+                                className="bg-white border-purple-200 hover:bg-purple-50 text-purple-700"
+                              >
+                                <Users className="w-4 h-4 mr-1" />
+                                Chat
+                              </Button>
+                              <Button
+                                size="sm"
+                                onClick={() => setLocation('/partnership')}
+                                className="bg-purple-600 hover:bg-purple-700 text-white"
+                              >
+                                View Progress
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                </div>
+              )}
 
               {/* Recent Experiences & Activity Feed */}
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Experiences</h3>

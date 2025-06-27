@@ -832,7 +832,7 @@ export default function Profile() {
                       <Award className="w-6 h-6 text-white" />
                     </div>
                     <p className="text-3xl font-bold text-gray-900 mb-1">
-                      {unlockedAchievements.reduce((sum, a) => sum + a.xpReward, 0)}
+                      {user?.naliXP || 0}
                     </p>
                     <p className="text-sm font-medium text-gray-600">Total XP Earned</p>
                   </div>

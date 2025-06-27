@@ -126,7 +126,7 @@ export default function PartnershipChat() {
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-4">
-            <Card>
+            <Card className="rounded-lg border text-card-foreground shadow-sm bg-[#ffffff]">
               <CardHeader>
                 <CardTitle className="text-lg font-semibold text-gray-900">Partnership Communication</CardTitle>
               </CardHeader>
@@ -159,7 +159,7 @@ export default function PartnershipChat() {
 
           {/* Features Tab */}
           <TabsContent value="features" className="space-y-4">
-            <Card>
+            <Card className="rounded-lg border text-card-foreground shadow-sm bg-[#ffffff]">
               <CardHeader>
                 <CardTitle className="text-sm font-medium text-gray-900">Available Actions</CardTitle>
               </CardHeader>
@@ -215,7 +215,7 @@ export default function PartnershipChat() {
 
           {/* Coming Soon Tab */}
           <TabsContent value="coming-soon" className="space-y-4">
-            <Card>
+            <Card className="rounded-lg border text-card-foreground shadow-sm bg-[#ffffff]">
               <CardHeader>
                 <CardTitle className="text-sm font-medium text-gray-900">Upcoming Features</CardTitle>
               </CardHeader>

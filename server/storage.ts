@@ -53,7 +53,7 @@ import {
   type InsertActivityHistory,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, or, notInArray, desc } from "drizzle-orm";
+import { eq, and, or, notInArray, desc, sql } from "drizzle-orm";
 import { aiContentGenerator } from './aiContentGenerator';
 
 export interface IStorage {
@@ -358,6 +358,60 @@ export class DatabaseStorage implements IStorage {
       .where(eq(milestones.id, id))
       .returning();
     return milestone || undefined;
+  }
+
+  async getMilestonesByActivity(activityId: number): Promise<Milestone[]> {
+    try {
+      // Get user activities for this activity and then get milestones
+      const userActivities = await db
+        .select()
+        .from(userActivity)
+        .where(eq(userActivity.activityId, activityId));
+      
+      if (userActivities.length === 0) {
+        return [];
+      }
+      
+      const userActivityIds = userActivities.map(ua => ua.id);
+      const result = await db
+        .select()
+        .from(milestones)
+        .where(or(...userActivityIds.map(id => eq(milestones.userActivityId, id))));
+      
+      return result;
+    } catch (error) {
+      console.error('Error getting milestones by activity:', error);
+      return [];
+    }
+  }
+
+  async getCompletedMilestones(userId: string): Promise<Milestone[]> {
+    try {
+      // Get user challenges for this user and join with completed milestones
+      const userChallengesForUser = await db
+        .select()
+        .from(userChallenges)
+        .where(eq(userChallenges.userId, parseInt(userId)));
+      
+      if (userChallengesForUser.length === 0) {
+        return [];
+      }
+      
+      const userChallengeIds = userChallengesForUser.map(uc => uc.id);
+      
+      const completions = await db
+        .select({
+          milestone: milestones
+        })
+        .from(milestoneCompletions)
+        .innerJoin(milestones, eq(milestoneCompletions.milestoneId, milestones.id))
+        .where(or(...userChallengeIds.map(id => eq(milestoneCompletions.userChallengeId, id))));
+      
+      return completions.map(c => c.milestone);
+    } catch (error) {
+      console.error('Error getting completed milestones:', error);
+      return [];
+    }
   }
 
   // Legacy challenge operations for backward compatibility

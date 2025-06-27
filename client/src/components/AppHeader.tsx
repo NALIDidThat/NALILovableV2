@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, Target, MapPin, BarChart3, User, Settings, HelpCircle, LogOut, Bot, Trophy, Brain, Wallet } from 'lucide-react';
+import { Menu, X, Home, Target, MapPin, BarChart3, User, Settings, HelpCircle, LogOut, Bot, Trophy, Brain, Wallet, MessageCircle } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { useMutation } from '@tanstack/react-query';
@@ -42,6 +42,7 @@ export default function AppHeader({ hideOnPaths = [] }: AppHeaderProps) {
     { icon: Bot, label: 'NALI Agent', path: '/ai-agent' },
     { icon: Target, label: 'Explore', path: '/explore' },
     { icon: BarChart3, label: 'Insights', path: '/insights' },
+    { icon: MessageCircle, label: 'Partner Chat', path: '/partnership-chat' },
     { icon: User, label: 'Profile', path: '/profile' },
   ];
 

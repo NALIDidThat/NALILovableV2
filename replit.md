@@ -14,6 +14,21 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 27, 2025)
 
+### ✓ Fixed XP Data Consistency Across Application
+- Resolved critical XP inconsistency where achievements page showed 50 XP while profile showed 170 XP
+- Created new API endpoint `/api/achievements/user/${userId}` combining achievement details with user progress
+- Updated achievements page to use user's actual total XP from profile instead of achievement-only calculation
+- Updated profile page achievement cards to consistently use user's total XP from database
+- Ensured all XP displays throughout app show same authentic value (170 XP) from single source of truth
+- Fixed calculation to include XP from all sources: achievements, daily check-ins, milestone completions
+
+### ✓ Enhanced Profile Achievement Cards with Soft Pink Color Theme
+- Updated all three achievement stat cards to use consistent soft pink color scheme
+- Applied pink-50 to rose-50 gradient backgrounds for warm, welcoming aesthetic
+- Updated decorative elements and icon containers with matching pink-500 to rose-500 gradients
+- Maintained excellent readability and contrast with new color scheme
+- Created cohesive visual identity across achievement statistics section
+
 ### ✓ Enhanced Achievements Section Layout for Better Accessibility and Visual Appeal
 - Redesigned achievements section with improved visual hierarchy and modern card-based layout
 - Added Achievement Center header with branded icon and clear section description

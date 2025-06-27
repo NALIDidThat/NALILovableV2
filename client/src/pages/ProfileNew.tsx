@@ -811,11 +811,11 @@ export default function Profile() {
 
             {/* Achievement Stats - Enhanced Layout */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-              <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-[#f20789]/5 to-purple-50">
+              <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-pink-50 to-rose-50">
                 <CardContent className="p-6 text-center relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-[#f20789]/10 to-purple-500/10 rounded-full -translate-y-6 translate-x-6"></div>
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-pink-200/20 to-rose-200/20 rounded-full -translate-y-6 translate-x-6"></div>
                   <div className="relative z-10">
-                    <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-xl mb-3 group-hover:scale-110 transition-transform duration-300">
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-xl mb-3 group-hover:scale-110 transition-transform duration-300">
                       <Trophy className="w-6 h-6 text-white" />
                     </div>
                     <p className="text-3xl font-bold text-gray-900 mb-1">{unlockedAchievements.length}</p>
@@ -824,11 +824,11 @@ export default function Profile() {
                 </CardContent>
               </Card>
               
-              <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-yellow-50 to-amber-50">
+              <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-pink-50 to-rose-50">
                 <CardContent className="p-6 text-center relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-yellow-200/20 to-amber-200/20 rounded-full -translate-y-6 translate-x-6"></div>
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-pink-200/20 to-rose-200/20 rounded-full -translate-y-6 translate-x-6"></div>
                   <div className="relative z-10">
-                    <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-yellow-500 to-amber-500 rounded-xl mb-3 group-hover:scale-110 transition-transform duration-300">
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-xl mb-3 group-hover:scale-110 transition-transform duration-300">
                       <Award className="w-6 h-6 text-white" />
                     </div>
                     <p className="text-3xl font-bold text-gray-900 mb-1">
@@ -839,11 +839,11 @@ export default function Profile() {
                 </CardContent>
               </Card>
               
-              <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-purple-50 to-indigo-50">
+              <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-pink-50 to-rose-50">
                 <CardContent className="p-6 text-center relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-purple-200/20 to-indigo-200/20 rounded-full -translate-y-6 translate-x-6"></div>
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-pink-200/20 to-rose-200/20 rounded-full -translate-y-6 translate-x-6"></div>
                   <div className="relative z-10">
-                    <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl mb-3 group-hover:scale-110 transition-transform duration-300">
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-xl mb-3 group-hover:scale-110 transition-transform duration-300">
                       <BarChart3 className="w-6 h-6 text-white" />
                     </div>
                     <p className="text-3xl font-bold text-gray-900 mb-1">

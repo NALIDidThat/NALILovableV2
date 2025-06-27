@@ -14,6 +14,15 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 27, 2025)
 
+### ✓ Enhanced Telegram Bot Partnership Invitation System
+- Added `/invite` command to Telegram bot for direct partnership invitation creation through chat
+- Enhanced invitation link handling to display comprehensive inviter information and activity details
+- Improved partnership invitation acceptance flow with detailed partner and activity information
+- Updated invitation messages to show who is inviting and for which specific activity/journey
+- Added error handling and validation for invitation code processing in Telegram bot
+- Enhanced partnership invitation display with proper formatting and action buttons
+- Integrated real-time partnership creation workflow with proper user account handling
+
 ### ✓ Partnership Communication System Implementation
 - Created comprehensive Partnership Communication page accessible via app header menu
 - Added real-time partnership status display with active partner information

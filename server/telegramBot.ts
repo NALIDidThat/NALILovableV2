@@ -251,6 +251,55 @@ What would you like to do?`;
     return responses[Math.floor(Math.random() * responses.length)];
   }
 
+  private async handleInviteCommand(from: any, chatId: number) {
+    try {
+      // Get user info
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please start by using /start to register with NALI first!");
+        return;
+      }
+
+      // Get user's current activity
+      const userActivity = await storage.getUserActivity(user.id);
+      const activity = userActivity ? await storage.getActivity(userActivity.activityId) : null;
+
+      // Create invitation
+      const response = await fetch('http://localhost:5000/api/partnership/invite', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: user.id })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to create invitation');
+      }
+
+      const data = await response.json();
+      
+      const message = `🤝 **Partnership Invitation Created!**
+
+You can now invite someone to be your accountability partner for:
+**${activity?.title || 'Personal Growth'}**
+
+Share this link with them:
+${data.shareLink}
+
+Or send them this invitation code: \`${data.invitationCode}\`
+
+Partners can accept by:
+• Clicking the link above
+• Using /start invite_${data.invitationCode} in this bot
+
+Once connected, you'll both be able to track each other's progress and stay motivated together! 🚀`;
+
+      await this.sendMessage(chatId, message);
+    } catch (error) {
+      console.error('Error handling invite command:', error);
+      await this.sendMessage(chatId, "❌ Sorry, I couldn't create your invitation right now. Please try again later!");
+    }
+  }
+
   private async handleStartCommand(from: any, chatId: number, messageText?: string) {
     // Check if user already exists
     const existingUser = await storage.getUser(`tg_${from.id}`);
@@ -498,23 +547,49 @@ Ready to connect with a partner?`;
   }
 
   private async handleInvitationLink(from: any, chatId: number, inviteCode: string) {
-    // Handle partnership invitation
-    const message = `🤝 You've been invited to join as an accountability partner!
+    try {
+      // Get invitation details
+      const invitation = await storage.getPartnershipInvitation(inviteCode);
+      
+      if (!invitation || invitation.status !== 'pending') {
+        await this.sendMessage(chatId, '❌ This invitation is no longer valid or has expired.');
+        return;
+      }
 
-Invitation code: \`${inviteCode}\`
+      // Get inviter information and activity details
+      const inviter = await storage.getUser(invitation.requesterId!);
+      const activity = await storage.getActivity(invitation.activityId);
 
-Would you like to accept this partnership?`;
+      const inviterName = inviter?.fullName || inviter?.username || 'Someone';
+      const activityName = activity?.title || 'Personal Growth';
 
-    const keyboard = {
-      inline_keyboard: [
-        [
-          { text: "✅ Accept", callback_data: `accept_partner_${inviteCode}` },
-          { text: "❌ Decline", callback_data: `decline_partner_${inviteCode}` }
+      const message = `🤝 **Partnership Invitation**
+
+**${inviterName}** has invited you to be accountability partners for:
+**${activityName}**
+
+As partners, you'll:
+• Track each other's progress
+• Celebrate milestone achievements together
+• Send motivational messages
+• Keep each other accountable
+
+Ready to accept this partnership?`;
+
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "✅ Accept Partnership", callback_data: `accept_partner_${inviteCode}` },
+            { text: "❌ Decline", callback_data: `decline_partner_${inviteCode}` }
+          ]
         ]
-      ]
-    };
+      };
 
-    await this.sendMessage(chatId, message, keyboard);
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error handling invitation link:', error);
+      await this.sendMessage(chatId, '❌ Unable to process this invitation. Please try again later.');
+    }
   }
 
   private async handlePartnershipResponse(

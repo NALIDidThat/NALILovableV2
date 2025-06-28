@@ -2871,6 +2871,51 @@ Current conversation context: The user is chatting with you in their personal de
     }
   });
 
+  // Send motivational message to partner via Telegram
+  app.post("/api/partnerships/send-message", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || req.body.userId;
+      const { partnerTelegramId, message } = req.body;
+
+      if (!userId || !partnerTelegramId || !message) {
+        return res.status(400).json({ error: "User ID, partner Telegram ID, and message are required" });
+      }
+
+      // Get sender's name for the message
+      const sender = await storage.getUser(userId.toString());
+      const senderName = sender?.fullName || sender?.username || 'Your accountability partner';
+
+      // Format message for Telegram
+      const telegramMessage = `💌 Message from ${senderName}:\n\n${message}\n\n✨ Sent via NALI Partnership`;
+
+      // Send via Telegram bot
+      const telegramResponse = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          chat_id: partnerTelegramId,
+          text: telegramMessage,
+          parse_mode: 'HTML'
+        }),
+      });
+
+      if (telegramResponse.ok) {
+        res.json({ 
+          success: true,
+          message: "Message sent successfully" 
+        });
+      } else {
+        console.error('Telegram API error:', await telegramResponse.text());
+        res.status(500).json({ error: "Failed to send message via Telegram" });
+      }
+    } catch (error) {
+      console.error("Send message error:", error);
+      res.status(500).json({ error: "Failed to send message" });
+    }
+  });
+
   // Create partnership invitation
   app.post("/api/partnerships/invite", async (req, res) => {
     try {

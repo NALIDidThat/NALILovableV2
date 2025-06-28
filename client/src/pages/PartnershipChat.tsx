@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
 import { 
   ArrowLeft, 
   MessageCircle, 
@@ -15,10 +16,217 @@ import {
   User,
   CheckCircle2,
   Activity,
-  AlertCircle
+  AlertCircle,
+  Send,
+  Sparkles,
+  ExternalLink
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLocation } from 'wouter';
+
+// Motivational message templates
+const motivationalTemplates = [
+  {
+    id: 1,
+    title: "Daily Encouragement",
+    message: "🌟 Just checking in! Remember that every small step counts toward your goals. You've got this! 💪",
+    icon: "✨",
+    category: "encouragement"
+  },
+  {
+    id: 2,
+    title: "Progress Check",
+    message: "Hey! How's your journey going today? I believe in you and know you're making amazing progress! 🚀",
+    icon: "📈",
+    category: "check-in"
+  },
+  {
+    id: 3,
+    title: "Milestone Celebration",
+    message: "🎉 Congratulations on your recent achievement! Your dedication is truly inspiring. Keep up the excellent work! 🏆",
+    icon: "🎯",
+    category: "celebration"
+  },
+  {
+    id: 4,
+    title: "Motivation Boost",
+    message: "Sometimes we need a reminder of how far we've come. You're stronger than you think and capable of amazing things! 💫",
+    icon: "⚡",
+    category: "motivation"
+  },
+  {
+    id: 5,
+    title: "Weekly Support",
+    message: "New week, new opportunities! I'm here to support you every step of the way. Let's make this week count! 🌱",
+    icon: "🌿",
+    category: "support"
+  }
+];
+
+interface MotivationalMessagingProps {
+  partnership: any;
+}
+
+function MotivationalMessaging({ partnership }: MotivationalMessagingProps) {
+  const [selectedTemplate, setSelectedTemplate] = useState<number | null>(null);
+  const [customMessage, setCustomMessage] = useState('');
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+
+  const sendMessage = async (message: string) => {
+    if (!partnership?.partner?.telegramId || !message.trim()) return;
+    
+    setIsSending(true);
+    
+    try {
+      const response = await fetch('/api/partnerships/send-message', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'user-id': localStorage.getItem('nali_user_id') || '',
+        },
+        body: JSON.stringify({
+          partnerTelegramId: partnership.partner.telegramId,
+          message: message.trim()
+        }),
+      });
+
+      if (response.ok) {
+        alert('Message sent successfully via Telegram! 🎉');
+        setCustomMessage('');
+        setSelectedTemplate(null);
+        setIsExpanded(false);
+      } else {
+        alert('Failed to send message. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error sending message:', error);
+      alert('Failed to send message. Please try again.');
+    }
+    
+    setIsSending(false);
+  };
+
+  const sendTemplateMessage = (template: typeof motivationalTemplates[0]) => {
+    sendMessage(template.message);
+  };
+
+  const sendCustomMessage = () => {
+    if (customMessage.trim()) {
+      sendMessage(customMessage);
+    }
+  };
+
+  if (!isExpanded) {
+    return (
+      <div 
+        className="text-center p-4 bg-white rounded-lg border border-purple-200 cursor-pointer hover:border-purple-300 transition-colors"
+        onClick={() => setIsExpanded(true)}
+      >
+        <Heart className="mx-auto mb-2 text-purple-600" size={32} />
+        <h4 className="font-medium text-gray-900">Motivation</h4>
+        <p className="text-sm text-gray-600">Send encouraging messages</p>
+        <Button size="sm" className="mt-2 bg-purple-500 hover:bg-purple-600">
+          <Sparkles size={14} className="mr-1" />
+          Send Message
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="col-span-2 p-4 bg-white rounded-lg border border-purple-200">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center space-x-2">
+          <Heart className="text-purple-600" size={24} />
+          <h4 className="font-medium text-gray-900">Send Motivation</h4>
+        </div>
+        <Button 
+          size="sm" 
+          variant="ghost" 
+          onClick={() => setIsExpanded(false)}
+          className="text-gray-500 hover:text-gray-700"
+        >
+          ×
+        </Button>
+      </div>
+
+      {/* Template Messages */}
+      <div className="space-y-3 mb-4">
+        <h5 className="text-sm font-medium text-gray-700">Quick Templates</h5>
+        <div className="grid gap-2">
+          {motivationalTemplates.slice(0, 3).map((template) => (
+            <motion.div
+              key={template.id}
+              className={`p-3 rounded-lg border cursor-pointer transition-all ${
+                selectedTemplate === template.id
+                  ? 'border-purple-300 bg-purple-50'
+                  : 'border-gray-200 hover:border-purple-200 hover:bg-purple-25'
+              }`}
+              onClick={() => setSelectedTemplate(selectedTemplate === template.id ? null : template.id)}
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+            >
+              <div className="flex items-start space-x-3">
+                <span className="text-lg">{template.icon}</span>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <h6 className="text-sm font-medium text-gray-900">{template.title}</h6>
+                    <Button
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        sendTemplateMessage(template);
+                      }}
+                      disabled={isSending}
+                      className="bg-purple-500 hover:bg-purple-600 h-7"
+                    >
+                      <Send size={12} className="mr-1" />
+                      Send
+                    </Button>
+                  </div>
+                  <p className="text-xs text-gray-600 mt-1">{template.message}</p>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+
+      {/* Custom Message */}
+      <div className="space-y-3">
+        <h5 className="text-sm font-medium text-gray-700">Custom Message</h5>
+        <Textarea
+          placeholder="Write your own encouraging message..."
+          value={customMessage}
+          onChange={(e) => setCustomMessage(e.target.value)}
+          className="min-h-[80px] bg-white"
+        />
+        <div className="flex items-center justify-between">
+          <span className="text-xs text-gray-500">
+            {customMessage.length}/500 characters
+          </span>
+          <Button
+            onClick={sendCustomMessage}
+            disabled={!customMessage.trim() || isSending}
+            className="bg-purple-500 hover:bg-purple-600"
+          >
+            <Send size={14} className="mr-2" />
+            {isSending ? 'Sending...' : 'Send Custom Message'}
+          </Button>
+        </div>
+      </div>
+
+      {!partnership && (
+        <div className="mt-4 p-3 bg-gray-50 rounded-lg border">
+          <p className="text-sm text-gray-600">
+            Connect with an accountability partner to send motivational messages!
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function PartnershipChat() {
   const [, setLocation] = useLocation();
@@ -142,11 +350,7 @@ export default function PartnershipChat() {
                     <h4 className="font-medium text-gray-900">Progress Sharing</h4>
                     <p className="text-sm text-gray-600">Share milestones and achievements</p>
                   </div>
-                  <div className="text-center p-4 bg-white rounded-lg border border-purple-200">
-                    <Heart className="mx-auto mb-2 text-purple-600" size={32} />
-                    <h4 className="font-medium text-gray-900">Motivation</h4>
-                    <p className="text-sm text-gray-600">Send encouraging messages</p>
-                  </div>
+                  <MotivationalMessaging partnership={partnership} />
                   <div className="text-center p-4 bg-white rounded-lg border border-orange-200">
                     <Trophy className="mx-auto mb-2 text-orange-600" size={32} />
                     <h4 className="font-medium text-gray-900">Celebrations</h4>

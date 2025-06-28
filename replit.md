@@ -24,6 +24,17 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Fallback to GMT timezone if user location cannot be determined or timezone detection fails
 - Server endpoint `/api/users/timezone` for storing user timezone preferences
 
+### ✓ Pre-built Motivational Message Templates and Custom Message Functionality Implementation
+- Enhanced PartnershipChat page with interactive motivational messaging system
+- Added 5 pre-built message templates: Daily Encouragement, Progress Check, Milestone Celebration, Motivation Boost, and Weekly Support
+- Implemented expandable messaging interface with template selection and custom message creation
+- Added custom message textarea with character counter (500 character limit) for personalized communication
+- Created server endpoint `/api/partnerships/send-message` for sending messages via Telegram bot
+- Messages include sender name and "Sent via NALI Partnership" branding for professional presentation
+- Enhanced user experience with loading states, success notifications, and proper error handling
+- Motivational templates feature emoji icons and categorized messaging for different support scenarios
+- Expandable interface allows users to view templates compactly or expand for full messaging capabilities
+
 ### ✓ Challenge Detail Page with Confirmation Flow Implementation
 - Created comprehensive ChallengeDetail page for challenge overview before starting challenges
 - Added visual challenge preview with activity details, milestones breakdown, and XP rewards

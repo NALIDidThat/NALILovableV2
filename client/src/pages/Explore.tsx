@@ -405,162 +405,115 @@ export default function Explore() {
                       </Card>
                     ) : (
                       <div className="space-y-6">
-                        {/* Template Categories */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          {/* Learning Journeys */}
-                          <div className="space-y-4">
-                            <h4 className="font-semibold text-gray-900 flex items-center gap-2">
-                              <Brain className="h-5 w-5 text-blue-600" />
-                              Learning Journeys
-                            </h4>
+                        {/* Template Category Buttons */}
+                        <div className="text-center space-y-4">
+                          <h3 className="text-lg font-semibold text-gray-900">Choose Your Journey Type</h3>
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                             {[
-                              { theme: 'AI & Machine Learning Fundamentals', duration: 30, difficulty: 'beginner', description: 'Master the basics of AI and ML' },
-                              { theme: 'Data Science Bootcamp', duration: 45, difficulty: 'intermediate', description: 'Comprehensive data analysis skills' },
-                              { theme: 'Web Development Mastery', duration: 60, difficulty: 'intermediate', description: 'Full-stack development journey' },
-                              { theme: 'Digital Marketing Strategy', duration: 21, difficulty: 'beginner', description: 'Modern marketing techniques' }
-                            ].map((template, index) => (
-                              <Card key={index} className="cursor-pointer hover:shadow-md transition-all bg-white border border-blue-200">
-                                <CardContent className="p-4">
-                                  <h5 className="font-medium text-sm">{template.theme}</h5>
-                                  <p className="text-xs text-gray-600 mt-1">{template.description}</p>
-                                  <div className="flex items-center gap-2 text-xs text-gray-500 mt-2">
-                                    <Clock className="h-3 w-3" />
-                                    {template.duration} days
-                                    <Badge variant="outline" className="text-xs">
-                                      {template.difficulty}
-                                    </Badge>
-                                  </div>
-                                  <Button 
-                                    size="sm" 
-                                    className="w-full mt-3 bg-blue-600 hover:bg-blue-700 text-xs"
-                                    onClick={() => handleGenerateJourney(template.theme, template.duration, template.difficulty)}
-                                    disabled={generateJourneyMutation.isPending}
-                                  >
-                                    Start Learning
-                                  </Button>
-                                </CardContent>
-                              </Card>
-                            ))}
-                          </div>
-
-                          {/* Productivity Challenges */}
-                          <div className="space-y-4">
-                            <h4 className="font-semibold text-gray-900 flex items-center gap-2">
-                              <Target className="h-5 w-5 text-green-600" />
-                              Productivity Challenges
-                            </h4>
-                            {[
-                              { theme: '30-Day Productivity Reset', duration: 30, difficulty: 'intermediate', description: 'Transform your daily workflow' },
-                              { theme: 'Time Management Mastery', duration: 14, difficulty: 'beginner', description: 'Master your schedule and priorities' },
-                              { theme: 'Deep Work Challenge', duration: 21, difficulty: 'intermediate', description: 'Develop focused work sessions' },
-                              { theme: 'Digital Minimalism', duration: 7, difficulty: 'beginner', description: 'Declutter your digital life' }
-                            ].map((template, index) => (
-                              <Card key={index} className="cursor-pointer hover:shadow-md transition-all bg-white border border-green-200">
-                                <CardContent className="p-4">
-                                  <h5 className="font-medium text-sm">{template.theme}</h5>
-                                  <p className="text-xs text-gray-600 mt-1">{template.description}</p>
-                                  <div className="flex items-center gap-2 text-xs text-gray-500 mt-2">
-                                    <Clock className="h-3 w-3" />
-                                    {template.duration} days
-                                    <Badge variant="outline" className="text-xs">
-                                      {template.difficulty}
-                                    </Badge>
-                                  </div>
-                                  <Button 
-                                    size="sm" 
-                                    className="w-full mt-3 bg-green-600 hover:bg-green-700 text-xs"
-                                    onClick={() => handleGenerateJourney(template.theme, template.duration, template.difficulty)}
-                                    disabled={generateJourneyMutation.isPending}
-                                  >
-                                    Take Challenge
-                                  </Button>
-                                </CardContent>
-                              </Card>
-                            ))}
+                              { icon: Brain, label: 'Learning', color: 'blue', themes: [
+                                { theme: 'AI & Machine Learning Fundamentals', duration: 30, difficulty: 'beginner' },
+                                { theme: 'Data Science Bootcamp', duration: 45, difficulty: 'intermediate' },
+                                { theme: 'Web Development Mastery', duration: 60, difficulty: 'intermediate' }
+                              ]},
+                              { icon: Target, label: 'Productivity', color: 'green', themes: [
+                                { theme: '30-Day Productivity Reset', duration: 30, difficulty: 'intermediate' },
+                                { theme: 'Time Management Mastery', duration: 14, difficulty: 'beginner' },
+                                { theme: 'Deep Work Challenge', duration: 21, difficulty: 'intermediate' }
+                              ]},
+                              { icon: Sparkles, label: 'Wellness', color: 'purple', themes: [
+                                { theme: 'Mindfulness & Meditation Journey', duration: 21, difficulty: 'beginner' },
+                                { theme: 'Stress Management Mastery', duration: 14, difficulty: 'intermediate' },
+                                { theme: 'Sleep Optimization Challenge', duration: 30, difficulty: 'beginner' }
+                              ]},
+                              { icon: Zap, label: 'Creative', color: 'orange', themes: [
+                                { theme: '30-Day Creative Writing Sprint', duration: 30, difficulty: 'beginner' },
+                                { theme: 'Design Thinking Workshop', duration: 7, difficulty: 'intermediate' },
+                                { theme: 'Innovation Challenge', duration: 14, difficulty: 'advanced' }
+                              ]}
+                            ].map((category, index) => {
+                              const IconComponent = category.icon;
+                              const colorClasses = {
+                                blue: 'bg-blue-100 text-blue-600 border-blue-200 hover:bg-blue-200',
+                                green: 'bg-green-100 text-green-600 border-green-200 hover:bg-green-200',
+                                purple: 'bg-purple-100 text-purple-600 border-purple-200 hover:bg-purple-200',
+                                orange: 'bg-orange-100 text-orange-600 border-orange-200 hover:bg-orange-200'
+                              };
+                              return (
+                                <Card key={index} className={`cursor-pointer transition-all border-2 ${colorClasses[category.color]}`}>
+                                  <CardContent className="p-6 text-center">
+                                    <IconComponent className="h-8 w-8 mx-auto mb-2" />
+                                    <h4 className="font-semibold">{category.label}</h4>
+                                    <p className="text-xs mt-1 opacity-75">{category.themes.length} journeys</p>
+                                  </CardContent>
+                                </Card>
+                              );
+                            })}
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          {/* Wellness Experiences */}
-                          <div className="space-y-4">
-                            <h4 className="font-semibold text-gray-900 flex items-center gap-2">
-                              <Sparkles className="h-5 w-5 text-purple-600" />
-                              Wellness Experiences
-                            </h4>
-                            {[
-                              { theme: 'Mindfulness & Meditation Journey', duration: 21, difficulty: 'beginner', description: 'Develop inner peace and focus' },
-                              { theme: 'Stress Management Mastery', duration: 14, difficulty: 'intermediate', description: 'Learn effective stress techniques' },
-                              { theme: 'Sleep Optimization Challenge', duration: 30, difficulty: 'beginner', description: 'Improve your sleep quality' },
-                              { theme: 'Emotional Intelligence Builder', duration: 28, difficulty: 'intermediate', description: 'Master emotional awareness' }
-                            ].map((template, index) => (
-                              <Card key={index} className="cursor-pointer hover:shadow-md transition-all bg-white border border-purple-200">
-                                <CardContent className="p-4">
-                                  <h5 className="font-medium text-sm">{template.theme}</h5>
-                                  <p className="text-xs text-gray-600 mt-1">{template.description}</p>
-                                  <div className="flex items-center gap-2 text-xs text-gray-500 mt-2">
-                                    <Clock className="h-3 w-3" />
-                                    {template.duration} days
-                                    <Badge variant="outline" className="text-xs">
-                                      {template.difficulty}
-                                    </Badge>
-                                  </div>
-                                  <Button 
-                                    size="sm" 
-                                    className="w-full mt-3 bg-purple-600 hover:bg-purple-700 text-xs"
-                                    onClick={() => handleGenerateJourney(template.theme, template.duration, template.difficulty)}
-                                    disabled={generateJourneyMutation.isPending}
-                                  >
-                                    Begin Experience
-                                  </Button>
-                                </CardContent>
-                              </Card>
-                            ))}
+                        {/* Popular Templates Section */}
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between">
+                            <h4 className="font-semibold text-gray-900">Popular Templates</h4>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => setActiveTab('browse')}
+                              className="text-xs"
+                            >
+                              View All
+                            </Button>
                           </div>
-
-                          {/* Creative Tasks */}
-                          <div className="space-y-4">
-                            <h4 className="font-semibold text-gray-900 flex items-center gap-2">
-                              <Zap className="h-5 w-5 text-orange-600" />
-                              Creative Tasks
-                            </h4>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             {[
-                              { theme: '30-Day Creative Writing Sprint', duration: 30, difficulty: 'beginner', description: 'Unlock your creative writing potential' },
-                              { theme: 'Design Thinking Workshop', duration: 7, difficulty: 'intermediate', description: 'Master creative problem solving' },
-                              { theme: 'Innovation Challenge', duration: 14, difficulty: 'advanced', description: 'Develop groundbreaking ideas' },
-                              { theme: 'Art & Creativity Exploration', duration: 21, difficulty: 'beginner', description: 'Discover your artistic side' }
-                            ].map((template, index) => (
-                              <Card key={index} className="cursor-pointer hover:shadow-md transition-all bg-white border border-orange-200">
-                                <CardContent className="p-4">
-                                  <h5 className="font-medium text-sm">{template.theme}</h5>
-                                  <p className="text-xs text-gray-600 mt-1">{template.description}</p>
-                                  <div className="flex items-center gap-2 text-xs text-gray-500 mt-2">
-                                    <Clock className="h-3 w-3" />
-                                    {template.duration} days
-                                    <Badge variant="outline" className="text-xs">
-                                      {template.difficulty}
-                                    </Badge>
-                                  </div>
-                                  <Button 
-                                    size="sm" 
-                                    className="w-full mt-3 bg-orange-600 hover:bg-orange-700 text-xs"
-                                    onClick={() => handleGenerateJourney(template.theme, template.duration, template.difficulty)}
-                                    disabled={generateJourneyMutation.isPending}
-                                  >
-                                    Start Creating
-                                  </Button>
-                                </CardContent>
-                              </Card>
-                            ))}
+                              { theme: 'Productivity Mastery', duration: 14, difficulty: 'intermediate', color: 'green', popular: true },
+                              { theme: 'Mindfulness & Focus', duration: 7, difficulty: 'beginner', color: 'purple', popular: true },
+                              { theme: 'Creative Thinking', duration: 21, difficulty: 'intermediate', color: 'orange', popular: true }
+                            ].map((template, index) => {
+                              const colorClasses = {
+                                green: 'border-green-200 bg-green-50',
+                                purple: 'border-purple-200 bg-purple-50',
+                                orange: 'border-orange-200 bg-orange-50'
+                              };
+                              const buttonClasses = {
+                                green: 'bg-green-600 hover:bg-green-700',
+                                purple: 'bg-purple-600 hover:bg-purple-700',
+                                orange: 'bg-orange-600 hover:bg-orange-700'
+                              };
+                              return (
+                                <Card key={index} className={`cursor-pointer hover:shadow-md transition-all ${colorClasses[template.color]}`}>
+                                  <CardContent className="p-4">
+                                    <div className="flex items-start justify-between mb-2">
+                                      <h5 className="font-medium text-sm">{template.theme}</h5>
+                                      <Badge className="bg-pink-100 text-pink-600 text-xs">Popular</Badge>
+                                    </div>
+                                    <div className="flex items-center gap-2 text-xs text-gray-600 mb-3">
+                                      <Clock className="h-3 w-3" />
+                                      {template.duration} days
+                                      <Badge variant="outline" className="text-xs">
+                                        {template.difficulty}
+                                      </Badge>
+                                    </div>
+                                    <Button 
+                                      size="sm" 
+                                      className={`w-full text-xs ${buttonClasses[template.color]}`}
+                                      onClick={() => handleGenerateJourney(template.theme, template.duration, template.difficulty)}
+                                      disabled={generateJourneyMutation.isPending}
+                                    >
+                                      {generateJourneyMutation.isPending ? 'Creating...' : 'Start Journey'}
+                                    </Button>
+                                  </CardContent>
+                                </Card>
+                              );
+                            })}
                           </div>
                         </div>
 
-                        {/* Additional Quick Access Section */}
+                        {/* Quick Actions */}
                         <div className="text-center py-6 border-t border-gray-200">
-                          <h4 className="font-semibold text-gray-900 mb-3">Can't find what you're looking for?</h4>
-                          <p className="text-gray-600 text-sm mb-4">
-                            Browse our complete library or create a custom journey from scratch
-                          </p>
-                          <div className="flex gap-3 justify-center">
+                          <h4 className="font-semibold text-gray-900 mb-3">Need something specific?</h4>
+                          <div className="flex gap-3 justify-center flex-wrap">
                             <Button 
                               variant="outline" 
                               onClick={() => setActiveTab('browse')}

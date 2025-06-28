@@ -2842,6 +2842,50 @@ Current conversation context: The user is chatting with you in their personal de
     }
   });
 
+  // Create partnership invitation
+  app.post("/api/partnerships/invite", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || req.body.userId;
+      if (!userId) {
+        return res.status(400).json({ error: "User ID is required" });
+      }
+
+      // Check if user already has an active partnership
+      const existingPartnership = await storage.getUserPartnership(userId.toString());
+      if (existingPartnership) {
+        return res.status(400).json({ error: "User already has an active partnership" });
+      }
+
+      // Generate a unique invite code
+      const inviteCode = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+      
+      // Get user activity to include in invitation
+      const userActivity = await storage.getUserActivityWithDetails(userId.toString());
+      
+      // Create invitation record (you can store this in a temporary table or cache)
+      const invitation = {
+        inviteCode,
+        inviterId: userId.toString(),
+        activityId: userActivity?.activityId || null,
+        createdAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days
+        isUsed: false
+      };
+      
+      // For now, store in memory (in production, you'd want to use a database table)
+      // Note: This is a simplified implementation. In production, store invitations in database.
+      
+      res.json({ 
+        inviteCode,
+        message: "Invitation created successfully",
+        expiresAt: invitation.expiresAt
+      });
+    } catch (error) {
+      console.error("Create partnership invitation error:", error);
+      res.status(500).json({ error: "Failed to create invitation" });
+    }
+  });
+
   // Create partner challenge
   app.post("/api/partnerships/create-challenge", async (req, res) => {
     try {

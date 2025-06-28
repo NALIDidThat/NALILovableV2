@@ -26,6 +26,9 @@ import {
   Star,
   CheckCircle2,
   Award,
+  Share,
+  Copy,
+  CheckCircle,
 } from "lucide-react";
 
 interface Partnership {
@@ -65,6 +68,149 @@ interface Partnership {
     motivationalMessages: number;
     milestonesCompleted: number;
   };
+}
+
+// Invite Partner Button Component
+function InvitePartnerButton() {
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
+  const [inviteCode, setInviteCode] = useState<string | null>(null);
+
+  const createInviteMutation = useMutation({
+    mutationFn: async () => {
+      const userId = localStorage.getItem('nali_user_id');
+      const response = await fetch('/api/partnerships/invite', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'user-id': userId || '',
+        },
+        body: JSON.stringify({}),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to create invitation');
+      }
+      
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setInviteCode(data.inviteCode);
+      toast({
+        title: "Invitation Created!",
+        description: "Share this invite code with a friend to become accountability partners.",
+      });
+    },
+    onError: (error) => {
+      console.error('Failed to create invite:', error);
+      toast({
+        title: "Error",
+        description: "Failed to create invitation. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({
+        title: "Copied!",
+        description: "Invite link copied to clipboard.",
+      });
+    } catch (error) {
+      console.error('Failed to copy:', error);
+      toast({
+        title: "Error",
+        description: "Failed to copy link. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const shareViaTelegram = () => {
+    if (!inviteCode) return;
+    
+    const inviteUrl = `https://t.me/${process.env.NODE_ENV === 'development' ? 'nali_development_bot' : 'nali_official_bot'}?start=invite_${inviteCode}`;
+    const message = `🌟 Join me on NALI for accountability! Let's achieve our goals together.\n\nUse this link to become my accountability partner: ${inviteUrl}`;
+    
+    // Open Telegram share
+    const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(message)}`;
+    window.open(telegramUrl, '_blank');
+  };
+
+  if (inviteCode) {
+    const inviteUrl = `https://t.me/${process.env.NODE_ENV === 'development' ? 'nali_development_bot' : 'nali_official_bot'}?start=invite_${inviteCode}`;
+    
+    return (
+      <Card className="w-full max-w-md bg-gradient-to-br from-[#f20789]/10 to-purple-50 border-[#f20789]/20">
+        <CardContent className="p-4">
+          <div className="text-center space-y-4">
+            <div className="w-16 h-16 bg-[#f20789] rounded-full flex items-center justify-center mx-auto">
+              <Share className="w-8 h-8 text-white" />
+            </div>
+            
+            <div>
+              <h3 className="font-semibold text-gray-900 mb-2">
+                Invitation Created!
+              </h3>
+              <p className="text-sm text-gray-600 mb-4">
+                Share this link with a friend to become accountability partners
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <div className="p-3 bg-white rounded-lg border border-gray-200">
+                <p className="text-xs text-gray-500 mb-1">Invite Code</p>
+                <code className="text-sm font-mono text-gray-900 break-all">
+                  {inviteCode}
+                </code>
+              </div>
+
+              <div className="flex space-x-2">
+                <Button
+                  onClick={shareViaTelegram}
+                  className="flex-1 bg-[#f20789] hover:bg-[#f20789]/90"
+                  size="sm"
+                >
+                  <Send className="w-4 h-4 mr-2" />
+                  Share via Telegram
+                </Button>
+                
+                <Button
+                  onClick={() => copyToClipboard(inviteUrl)}
+                  variant="outline"
+                  size="sm"
+                >
+                  <Copy className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Button
+      onClick={() => createInviteMutation.mutate()}
+      disabled={createInviteMutation.isPending}
+      className="w-full bg-[#f20789] hover:bg-[#f20789]/90"
+    >
+      {createInviteMutation.isPending ? (
+        <>
+          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
+          Creating Invite...
+        </>
+      ) : (
+        <>
+          <Send className="w-4 h-4 mr-2" />
+          Invite via Telegram
+        </>
+      )}
+    </Button>
+  );
 }
 
 export default function PartnershipDashboard() {
@@ -156,12 +302,18 @@ export default function PartnershipDashboard() {
             Connect with an accountability partner to share your journey and
             stay motivated together.
           </p>
-          <Button
-            onClick={() => setLocation("/invite-partner")}
-            className="bg-nali-primary hover:bg-nali-primary/90"
-          >
-            Find a Partner
-          </Button>
+          
+          <div className="space-y-3">
+            <InvitePartnerButton />
+            
+            <Button
+              onClick={() => setLocation("/invite-partner")}
+              variant="outline"
+              className="w-full"
+            >
+              Find a Partner
+            </Button>
+          </div>
         </div>
       </div>
     );

@@ -69,16 +69,21 @@ export default function ChallengeDetail({ params }: ChallengeDetailProps) {
       });
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       triggerHapticFeedback();
       toast({
         title: "Challenge Started!",
         description: "Your personal growth challenge has begun. Track your progress in the dashboard.",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/user-activities'] });
+      // Invalidate all related queries
+      const userId = localStorage.getItem('nali_user_id');
+      queryClient.invalidateQueries({ queryKey: [`/api/user-activities/user/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/goals/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
       setLocation('/dashboard');
     },
-    onError: () => {
+    onError: (error) => {
+      console.error('Challenge start error:', error);
       toast({
         title: "Error",
         description: "Failed to start challenge. Please try again.",

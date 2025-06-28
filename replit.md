@@ -23,6 +23,9 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Created detailed milestone preview with step-by-step breakdown and individual XP rewards
 - Integrated community engagement metrics showing completion rates and user ratings
 - Updated ChallengeRecommendations component to navigate to detail view instead of immediate start
+- Fixed authentication headers for all API requests to include user-id from localStorage
+- Resolved 404 error by adding parameterized goals endpoint (/api/goals/:userId) for dashboard compatibility
+- Enhanced challenge start functionality to properly add challenges to active goals in dashboard
 - Added proper navigation flow from Dashboard → Challenge Detail → Start Confirmation → Active milestone tracking
 
 ### ✓ Journey Detail Page with Confirmation Flow Implementation

@@ -14,6 +14,17 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 27, 2025)
 
+### ✓ Challenge Detail Page with Confirmation Flow Implementation
+- Created comprehensive ChallengeDetail page for challenge overview before starting challenges
+- Added visual challenge preview with activity details, milestones breakdown, and XP rewards
+- Implemented confirmation flow where users can review challenge requirements before committing
+- Enhanced user experience with expandable descriptions, community stats, and estimated time commitments
+- Added challenge overview cards showing duration, difficulty, total XP, and milestone count
+- Created detailed milestone preview with step-by-step breakdown and individual XP rewards
+- Integrated community engagement metrics showing completion rates and user ratings
+- Updated ChallengeRecommendations component to navigate to detail view instead of immediate start
+- Added proper navigation flow from Dashboard → Challenge Detail → Start Confirmation → Active milestone tracking
+
 ### ✓ Journey Detail Page with Confirmation Flow Implementation
 - Created comprehensive JourneyDetail page for activity overview before starting journeys
 - Added visual journey preview with activity details, milestones breakdown, and XP rewards

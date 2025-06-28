@@ -34,6 +34,9 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Enhanced user experience with loading states, success notifications, and proper error handling
 - Motivational templates feature emoji icons and categorized messaging for different support scenarios
 - Expandable interface allows users to view templates compactly or expand for full messaging capabilities
+- Enhanced UX with NALI brand colors (#f20789), improved spacing, gradient backgrounds, and refined visual hierarchy
+- Added visual feedback for character count, better button styling, and professional card layouts with rounded corners
+- Improved template cards with icon containers, hover effects, and clear action buttons using brand color scheme
 
 ### ✓ Challenge Detail Page with Confirmation Flow Implementation
 - Created comprehensive ChallengeDetail page for challenge overview before starting challenges

@@ -120,13 +120,13 @@ function MotivationalMessaging({ partnership }: MotivationalMessagingProps) {
   if (!isExpanded) {
     return (
       <div 
-        className="text-center p-4 bg-white rounded-lg border border-purple-200 cursor-pointer hover:border-purple-300 transition-colors"
+        className="text-center p-4 bg-white rounded-lg border border-pink-200 cursor-pointer hover:border-[#f20789] transition-colors"
         onClick={() => setIsExpanded(true)}
       >
-        <Heart className="mx-auto mb-2 text-purple-600" size={32} />
+        <Heart className="mx-auto mb-2 text-[#f20789]" size={32} />
         <h4 className="font-medium text-gray-900">Motivation</h4>
         <p className="text-sm text-gray-600">Send encouraging messages</p>
-        <Button size="sm" className="mt-2 bg-purple-500 hover:bg-purple-600">
+        <Button size="sm" className="mt-2 bg-[#f20789] hover:bg-[#d1066b] text-white">
           <Sparkles size={14} className="mr-1" />
           Send Message
         </Button>
@@ -135,43 +135,53 @@ function MotivationalMessaging({ partnership }: MotivationalMessagingProps) {
   }
 
   return (
-    <div className="col-span-2 p-4 bg-white rounded-lg border border-purple-200">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center space-x-2">
-          <Heart className="text-purple-600" size={24} />
-          <h4 className="font-medium text-gray-900">Send Motivation</h4>
+    <div className="col-span-2 p-6 bg-white rounded-xl border border-pink-200 shadow-sm">
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center space-x-3">
+          <div className="w-10 h-10 bg-gradient-to-r from-[#f20789] to-pink-500 rounded-full flex items-center justify-center">
+            <Heart className="text-white" size={20} />
+          </div>
+          <div>
+            <h4 className="font-semibold text-gray-900">Send Motivation</h4>
+            <p className="text-xs text-gray-500">Share encouragement with your partner</p>
+          </div>
         </div>
         <Button 
           size="sm" 
           variant="ghost" 
           onClick={() => setIsExpanded(false)}
-          className="text-gray-500 hover:text-gray-700"
+          className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full w-8 h-8 p-0"
         >
           ×
         </Button>
       </div>
 
       {/* Template Messages */}
-      <div className="space-y-3 mb-4">
-        <h5 className="text-sm font-medium text-gray-700">Quick Templates</h5>
-        <div className="grid gap-2">
+      <div className="space-y-4 mb-6">
+        <div className="flex items-center space-x-2">
+          <Sparkles className="text-[#f20789]" size={16} />
+          <h5 className="text-sm font-semibold text-gray-800">Quick Templates</h5>
+        </div>
+        <div className="space-y-3">
           {motivationalTemplates.slice(0, 3).map((template) => (
             <motion.div
               key={template.id}
-              className={`p-3 rounded-lg border cursor-pointer transition-all ${
+              className={`p-4 rounded-xl border transition-all duration-200 ${
                 selectedTemplate === template.id
-                  ? 'border-purple-300 bg-purple-50'
-                  : 'border-gray-200 hover:border-purple-200 hover:bg-purple-25'
+                  ? 'border-[#f20789] bg-gradient-to-r from-pink-50 to-rose-50 shadow-md'
+                  : 'border-gray-200 hover:border-pink-300 hover:bg-gradient-to-r hover:from-pink-25 hover:to-rose-25 hover:shadow-sm'
               }`}
               onClick={() => setSelectedTemplate(selectedTemplate === template.id ? null : template.id)}
-              whileHover={{ scale: 1.01 }}
-              whileTap={{ scale: 0.99 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
             >
-              <div className="flex items-start space-x-3">
-                <span className="text-lg">{template.icon}</span>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <h6 className="text-sm font-medium text-gray-900">{template.title}</h6>
+              <div className="flex items-start space-x-4">
+                <div className="flex-shrink-0 w-8 h-8 bg-white rounded-lg border border-gray-200 flex items-center justify-center">
+                  <span className="text-lg">{template.icon}</span>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between mb-2">
+                    <h6 className="text-sm font-semibold text-gray-900">{template.title}</h6>
                     <Button
                       size="sm"
                       onClick={(e) => {
@@ -179,13 +189,13 @@ function MotivationalMessaging({ partnership }: MotivationalMessagingProps) {
                         sendTemplateMessage(template);
                       }}
                       disabled={isSending}
-                      className="bg-purple-500 hover:bg-purple-600 h-7"
+                      className="bg-[#f20789] hover:bg-[#d1066b] text-white h-8 px-3 rounded-lg font-medium transition-colors"
                     >
                       <Send size={12} className="mr-1" />
                       Send
                     </Button>
                   </div>
-                  <p className="text-xs text-gray-600 mt-1">{template.message}</p>
+                  <p className="text-xs text-gray-600 leading-relaxed">{template.message}</p>
                 </div>
               </div>
             </motion.div>
@@ -194,34 +204,49 @@ function MotivationalMessaging({ partnership }: MotivationalMessagingProps) {
       </div>
 
       {/* Custom Message */}
-      <div className="space-y-3">
-        <h5 className="text-sm font-medium text-gray-700">Custom Message</h5>
-        <Textarea
-          placeholder="Write your own encouraging message..."
-          value={customMessage}
-          onChange={(e) => setCustomMessage(e.target.value)}
-          className="min-h-[80px] bg-white"
-        />
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-500">
-            {customMessage.length}/500 characters
-          </span>
-          <Button
-            onClick={sendCustomMessage}
-            disabled={!customMessage.trim() || isSending}
-            className="bg-purple-500 hover:bg-purple-600"
-          >
-            <Send size={14} className="mr-2" />
-            {isSending ? 'Sending...' : 'Send Custom Message'}
-          </Button>
+      <div className="space-y-4">
+        <div className="flex items-center space-x-2">
+          <Send className="text-[#f20789]" size={16} />
+          <h5 className="text-sm font-semibold text-gray-800">Custom Message</h5>
+        </div>
+        <div className="space-y-3">
+          <Textarea
+            placeholder="Write your own encouraging message to inspire your partner..."
+            value={customMessage}
+            onChange={(e) => setCustomMessage(e.target.value)}
+            maxLength={500}
+            className="min-h-[100px] bg-white border-gray-200 focus:border-[#f20789] focus:ring-[#f20789] rounded-xl p-4 text-sm leading-relaxed resize-none"
+          />
+          <div className="flex items-center justify-between">
+            <span className={`text-xs transition-colors ${
+              customMessage.length > 450 ? 'text-orange-500' : 
+              customMessage.length > 400 ? 'text-yellow-600' : 'text-gray-500'
+            }`}>
+              {customMessage.length}/500 characters
+            </span>
+            <Button
+              onClick={sendCustomMessage}
+              disabled={!customMessage.trim() || isSending}
+              className="bg-[#f20789] hover:bg-[#d1066b] text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Send size={14} className="mr-2" />
+              {isSending ? 'Sending...' : 'Send Message'}
+            </Button>
+          </div>
         </div>
       </div>
 
       {!partnership && (
-        <div className="mt-4 p-3 bg-gray-50 rounded-lg border">
-          <p className="text-sm text-gray-600">
-            Connect with an accountability partner to send motivational messages!
-          </p>
+        <div className="mt-6 p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl border border-gray-200">
+          <div className="flex items-center space-x-3">
+            <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+              <AlertCircle className="text-gray-500" size={16} />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-gray-800">Partner Required</p>
+              <p className="text-xs text-gray-600">Connect with an accountability partner to send messages</p>
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Sparkles, 
@@ -36,6 +37,7 @@ interface Recommendation {
 
 export default function ChallengeRecommendations() {
   const [expandedCard, setExpandedCard] = useState<number | null>(null);
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
 
   const { data: recommendations = [], isLoading, refetch } = useQuery<Recommendation[]>({
@@ -96,6 +98,11 @@ export default function ChallengeRecommendations() {
 
   const handleResponse = (id: number, status: string) => {
     respondMutation.mutate({ id, status });
+  };
+
+  const handleViewChallenge = (activityId: number) => {
+    triggerHapticFeedback();
+    setLocation(`/challenge/${activityId}`);
   };
 
   const getDifficultyColor = (duration: number, milestones: number) => {
@@ -258,11 +265,11 @@ export default function ChallengeRecommendations() {
                   Skip
                 </Button>
                 <Button
-                  onClick={() => handleResponse(rec.id, 'accepted')}
+                  onClick={() => handleViewChallenge(rec.activity.id)}
                   disabled={respondMutation.isPending}
                   className="w-full sm:w-auto flex-1 bg-nali-primary hover:bg-nali-primary/90 text-white py-3 sm:py-2 text-sm font-medium rounded-xl transition-colors touch-manipulation shadow-sm"
                 >
-                  Start Challenge
+                  View Challenge
                 </Button>
               </div>
             </motion.div>

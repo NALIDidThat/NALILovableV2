@@ -14,6 +14,16 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 27, 2025)
 
+### ✓ User Timezone Detection and Time Display Implementation
+- Added automatic timezone detection using Intl.DateTimeFormat API with GMT fallback
+- Implemented real-time clock display showing hours, minutes, and seconds in user's local timezone
+- Enhanced StreakTracker component with live time updates every second
+- Added timezone persistence to localStorage and server API endpoint for user preferences
+- Updated getDaysOfWeek function to use user's timezone for accurate day calculation
+- Visual time indicator shows current time with timezone abbreviation (e.g., "23:27:45 (EST)")
+- Fallback to GMT timezone if user location cannot be determined or timezone detection fails
+- Server endpoint `/api/users/timezone` for storing user timezone preferences
+
 ### ✓ Challenge Detail Page with Confirmation Flow Implementation
 - Created comprehensive ChallengeDetail page for challenge overview before starting challenges
 - Added visual challenge preview with activity details, milestones breakdown, and XP rewards

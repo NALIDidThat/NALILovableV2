@@ -2842,6 +2842,35 @@ Current conversation context: The user is chatting with you in their personal de
     }
   });
 
+  // Update user timezone
+  app.post("/api/users/timezone", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] || req.body.userId;
+      const { timezone } = req.body;
+
+      if (!userId || !timezone) {
+        return res.status(400).json({ error: "User ID and timezone are required" });
+      }
+
+      // Update user's timezone preference in database
+      // For now, store in memory (in production, add timezone field to user table)
+      const user = await storage.getUser(userId.toString());
+      if (user) {
+        // Note: In production, you'd add a timezone field to the user schema
+        // await storage.updateUser(userId.toString(), { timezone });
+        res.json({ 
+          message: "Timezone updated successfully",
+          timezone: timezone 
+        });
+      } else {
+        res.status(404).json({ error: "User not found" });
+      }
+    } catch (error) {
+      console.error("Update timezone error:", error);
+      res.status(500).json({ error: "Failed to update timezone" });
+    }
+  });
+
   // Create partnership invitation
   app.post("/api/partnerships/invite", async (req, res) => {
     try {

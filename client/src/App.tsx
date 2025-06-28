@@ -26,6 +26,7 @@ import Profile from "@/pages/ProfileNew";
 import ProfileTimeline from "@/pages/ProfileTimeline";
 import Insights from "@/pages/Insights";
 import Explore from "@/pages/Explore";
+import JourneyDetail from "@/pages/JourneyDetail";
 import JourneyTimeline from "@/pages/JourneyTimeline";
 import NotFound from "@/pages/not-found";
 import WelcomeInvite from "@/pages/Welcome";
@@ -150,7 +151,8 @@ function Router() {
           <Route path="/profile-timeline" component={ProfileTimeline} />
           <Route path="/insights" component={Insights} />
           <Route path="/explore" component={Explore} />
-          <Route path="/journey/:id" component={JourneyTimeline} />
+          <Route path="/journey/:activityId" component={JourneyDetail} />
+          <Route path="/milestone-tracker" component={MilestoneTracker} />
           <Route path="/achievements" component={Achievements} />
           <Route path="/milestones" component={MilestoneTracker} />
           <Route path="/task-details/:goalId?" component={TaskDetails} />

@@ -2897,6 +2897,62 @@ ${creator?.fullName || creator?.username} challenged you to a ${challengeType}!
     }
   });
 
+  // Activity Detail Endpoints for Journey Detail Page
+  app.get("/api/activities/:activityId", async (req, res) => {
+    try {
+      const activityId = parseInt(req.params.activityId);
+      
+      if (isNaN(activityId)) {
+        return res.status(400).json({ error: "Invalid activity ID" });
+      }
+      
+      const activity = await storage.getActivity(activityId);
+      
+      if (!activity) {
+        return res.status(404).json({ error: "Activity not found" });
+      }
+      
+      res.json(activity);
+    } catch (error) {
+      console.error("Get activity error:", error);
+      res.status(500).json({ error: "Failed to get activity details" });
+    }
+  });
+
+  app.get("/api/activities/:activityId/milestones", async (req, res) => {
+    try {
+      const activityId = parseInt(req.params.activityId);
+      
+      if (isNaN(activityId)) {
+        return res.status(400).json({ error: "Invalid activity ID" });
+      }
+      
+      // Get or generate milestones for this activity
+      let milestones = await storage.getMilestonesByActivity(activityId);
+      
+      // If no milestones exist, generate default ones
+      if (milestones.length === 0) {
+        const activity = await storage.getActivity(activityId);
+        if (activity) {
+          // Generate default milestones based on the activity
+          const defaultMilestones = Array.from({ length: activity.totalMilestones || 5 }, (_, index) => ({
+            title: `Milestone ${index + 1}`,
+            description: `Complete milestone ${index + 1} of ${activity.title}`,
+            orderIndex: index + 1,
+            xpReward: 25 + (index * 5) // Increasing XP rewards
+          }));
+          
+          milestones = defaultMilestones;
+        }
+      }
+      
+      res.json(milestones);
+    } catch (error) {
+      console.error("Get activity milestones error:", error);
+      res.status(500).json({ error: "Failed to get activity milestones" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

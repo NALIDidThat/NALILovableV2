@@ -70,36 +70,8 @@ export default function Explore() {
     generateJourneyMutation.mutate({ theme, duration, difficulty });
   };
 
-  // Start journey mutation
-  const startJourneyMutation = useMutation({
-    mutationFn: async (activityId: number) => {
-      // First create the user activity
-      const userActivityResponse = await apiRequest('POST', '/api/user-activities', {
-        activityId,
-        status: 'active'
-      });
-      const userActivityData = await userActivityResponse.json();
-      
-      // Log the journey start in activity history
-      await apiRequest('POST', '/api/activity-history', {
-        actionType: 'activity_started',
-        actionDescription: `Started new journey`,
-        activityId: activityId,
-        userActivityId: userActivityData.id,
-        metadata: { source: 'explore_page', journey_type: 'template' }
-      });
-      
-      return userActivityData;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/user-activities'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/activity-history'] });
-      setLocation('/milestone-tracker');
-    },
-  });
-
-  const handleStartJourney = (activityId: number) => {
-    startJourneyMutation.mutate(activityId);
+  const handleViewJourney = (activityId: number) => {
+    setLocation(`/journey/${activityId}`);
   };
 
   const getCategoryIcon = (category: string) => {
@@ -278,10 +250,9 @@ export default function Explore() {
                           </div>
                           <Button 
                             className="w-full bg-pink-600 hover:bg-pink-700"
-                            onClick={() => handleStartJourney(activity.id)}
-                            disabled={startJourneyMutation.isPending}
+                            onClick={() => handleViewJourney(activity.id)}
                           >
-                            {startJourneyMutation.isPending ? 'Starting...' : 'Start Journey'}
+                            View Journey
                           </Button>
                         </div>
                       </CardContent>
@@ -393,12 +364,11 @@ export default function Explore() {
                               className="w-full bg-pink-600 hover:bg-pink-700"
                               onClick={() => {
                                 if (generateJourneyMutation.data?.journey?.activities?.[0]) {
-                                  handleStartJourney(generateJourneyMutation.data.journey.activities[0].id);
+                                  handleViewJourney(generateJourneyMutation.data.journey.activities[0].id);
                                 }
                               }}
-                              disabled={startJourneyMutation.isPending}
                             >
-                              {startJourneyMutation.isPending ? 'Starting Journey...' : 'Start This Journey'}
+                              View This Journey
                             </Button>
                           </div>
                         </CardContent>
@@ -439,7 +409,7 @@ export default function Explore() {
                                 orange: 'bg-orange-100 text-orange-600 border-orange-200 hover:bg-orange-200'
                               };
                               return (
-                                <Card key={index} className={`cursor-pointer transition-all border-2 ${colorClasses[category.color]}`}>
+                                <Card key={index} className={`cursor-pointer transition-all border-2 ${colorClasses[category.color as keyof typeof colorClasses]}`}>
                                   <CardContent className="p-6 text-center">
                                     <IconComponent className="h-8 w-8 mx-auto mb-2" />
                                     <h4 className="font-semibold">{category.label}</h4>
@@ -482,7 +452,7 @@ export default function Explore() {
                                 orange: 'bg-orange-600 hover:bg-orange-700'
                               };
                               return (
-                                <Card key={index} className={`cursor-pointer hover:shadow-md transition-all ${colorClasses[template.color]}`}>
+                                <Card key={index} className={`cursor-pointer hover:shadow-md transition-all ${colorClasses[template.color as keyof typeof colorClasses]}`}>
                                   <CardContent className="p-4">
                                     <div className="flex items-start justify-between mb-2">
                                       <h5 className="font-medium text-sm">{template.theme}</h5>
@@ -497,7 +467,7 @@ export default function Explore() {
                                     </div>
                                     <Button 
                                       size="sm" 
-                                      className={`w-full text-xs ${buttonClasses[template.color]}`}
+                                      className={`w-full text-xs ${buttonClasses[template.color as keyof typeof buttonClasses]}`}
                                       onClick={() => handleGenerateJourney(template.theme, template.duration, template.difficulty)}
                                       disabled={generateJourneyMutation.isPending}
                                     >

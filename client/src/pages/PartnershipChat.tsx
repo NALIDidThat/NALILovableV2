@@ -50,15 +50,27 @@ function MultiPartnerManager() {
     enabled: !!userId,
   });
 
+  // Type guard for partnerships array
+  const partnershipsArray = Array.isArray(partnerships) ? partnerships : [];
+
 
 
   // Remove partnership mutation
   const removePartnershipMutation = useMutation({
     mutationFn: async (partnershipId: number) => {
-      return apiRequest(`/api/partnerships/${partnershipId}`, {
+      const response = await fetch(`/api/partnerships/${partnershipId}`, {
         method: 'DELETE',
-        headers: { 'user-id': userId || '' }
+        headers: { 
+          'Content-Type': 'application/json',
+          'user-id': userId || '' 
+        }
       });
+      
+      if (!response.ok) {
+        throw new Error('Failed to remove partnership');
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/partnerships/all/${userId}`] });
@@ -80,11 +92,20 @@ function MultiPartnerManager() {
   // Invite partner mutation
   const invitePartnerMutation = useMutation({
     mutationFn: async ({ username, activityId }: { username: string; activityId: string }) => {
-      return apiRequest('/api/partnerships/invite', {
+      const response = await fetch('/api/partnerships/invite', {
         method: 'POST',
-        headers: { 'user-id': userId || '' },
-        body: { partnerUsername: username, activityId: parseInt(activityId) }
+        headers: { 
+          'Content-Type': 'application/json',
+          'user-id': userId || '' 
+        },
+        body: JSON.stringify({ partnerUsername: username, activityId: parseInt(activityId) })
       });
+      
+      if (!response.ok) {
+        throw new Error('Failed to invite partner');
+      }
+      
+      return response.json();
     },
     onSuccess: (data: any) => {
       setShowInviteDialog(false);
@@ -124,7 +145,7 @@ function MultiPartnerManager() {
     });
   };
 
-  const canAddMorePartners = partnerships.length < 3;
+  const canAddMorePartners = partnershipsArray.length < 3;
 
   if (isLoading) {
     return (
@@ -151,7 +172,7 @@ function MultiPartnerManager() {
               </div>
               <div>
                 <CardTitle className="text-lg text-gray-900">Accountability Partners</CardTitle>
-                <p className="text-sm text-gray-600">{partnerships.length}/3 active partnerships</p>
+                <p className="text-sm text-gray-600">{partnershipsArray.length}/3 active partnerships</p>
               </div>
             </div>
             {canAddMorePartners && (
@@ -248,7 +269,7 @@ function MultiPartnerManager() {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          {partnerships.length === 0 ? (
+          {partnershipsArray.length === 0 ? (
             <div className="text-center py-8">
               <Users className="mx-auto mb-4 text-gray-400" size={48} />
               <h3 className="text-lg font-semibold text-gray-900 mb-2">No Active Partners</h3>

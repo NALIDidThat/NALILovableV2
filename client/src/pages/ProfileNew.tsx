@@ -76,6 +76,13 @@ export default function Profile() {
     refetchOnWindowFocus: true,
   });
 
+  // Fetch user goals/challenges/journeys data
+  const { data: userGoals } = useQuery({
+    queryKey: [`/api/goals/${userId}`],
+    enabled: !!userId,
+    refetchOnWindowFocus: true,
+  });
+
   // Fetch real user achievements data from the correct endpoint
   const { data: achievementsData, isLoading: achievementsLoading } = useQuery({
     queryKey: [`/api/achievements/user/${userId}`],
@@ -683,16 +690,139 @@ export default function Profile() {
               {/* Recent Experiences & Activity Feed */}
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Experiences</h3>
               
-              {(activityHistory && activityHistory.length > 0) || 
-               (userActivity?.milestones?.filter((milestone: any) => milestone.status === 'completed').length > 0) ? (
+              {(() => {
+                // Combine all activity sources
+                const allActivities = [];
+                
+                // Add activity history
+                if (activityHistory && activityHistory.length > 0) {
+                  allActivities.push(...activityHistory.map((activity: any) => ({
+                    ...activity,
+                    type: 'history',
+                    date: new Date(activity.timestamp),
+                    xpEarned: activity.actionType === 'milestone_completed' ? 50 : 0
+                  })));
+                }
+                
+                // Add completed milestones from user activity
+                if (userActivity?.milestones) {
+                  const completedMilestones = userActivity.milestones.filter((milestone: any) => milestone.status === 'completed');
+                  allActivities.push(...completedMilestones.map((milestone: any) => ({
+                    id: `milestone_${milestone.id}`,
+                    actionType: 'milestone_completed',
+                    actionDescription: milestone.title,
+                    title: milestone.title,
+                    description: milestone.description,
+                    type: 'milestone',
+                    date: new Date(milestone.completedAt || Date.now()),
+                    xpEarned: milestone.xpReward || 0
+                  })));
+                }
+                
+                // Add completed goals/challenges
+                if (userGoals && Array.isArray(userGoals)) {
+                  const completedGoals = userGoals.filter((goal: any) => goal.status === 'completed');
+                  allActivities.push(...completedGoals.map((goal: any) => ({
+                    id: `goal_${goal.id}`,
+                    actionType: 'activity_completed',
+                    actionDescription: goal.title,
+                    title: goal.title,
+                    description: goal.description || `Completed ${goal.focusArea} journey`,
+                    type: 'goal',
+                    date: new Date(goal.completedAt || goal.updatedAt || Date.now()),
+                    xpEarned: goal.totalXP || 0
+                  })));
+                  
+                  // Add started goals/journeys
+                  const activeGoals = userGoals.filter((goal: any) => goal.status === 'active');
+                  allActivities.push(...activeGoals.map((goal: any) => ({
+                    id: `goal_started_${goal.id}`,
+                    actionType: 'activity_started',
+                    actionDescription: goal.title,
+                    title: goal.title,
+                    description: `Started ${goal.focusArea} journey`,
+                    type: 'goal_started',
+                    date: new Date(goal.startDate || goal.createdAt || Date.now()),
+                    xpEarned: 0
+                  })));
+                }
+                
+                // Sort by date and take most recent
+                const sortedActivities = allActivities
+                  .sort((a, b) => b.date.getTime() - a.date.getTime())
+                  .slice(0, 8);
+                
+                return sortedActivities.length > 0;
+              })() ? (
                 <div className="space-y-3">
-                  {/* Show recent activity history first */}
-                  {activityHistory?.slice(0, 5).map((activity: any) => {
+                  {(() => {
+                    // Combine all activity sources
+                    const allActivities = [];
+                    
+                    // Add activity history
+                    if (activityHistory && activityHistory.length > 0) {
+                      allActivities.push(...activityHistory.map((activity: any) => ({
+                        ...activity,
+                        type: 'history',
+                        date: new Date(activity.timestamp),
+                        xpEarned: activity.actionType === 'milestone_completed' ? 50 : 0
+                      })));
+                    }
+                    
+                    // Add completed milestones from user activity
+                    if (userActivity?.milestones) {
+                      const completedMilestones = userActivity.milestones.filter((milestone: any) => milestone.status === 'completed');
+                      allActivities.push(...completedMilestones.map((milestone: any) => ({
+                        id: `milestone_${milestone.id}`,
+                        actionType: 'milestone_completed',
+                        actionDescription: milestone.title,
+                        title: milestone.title,
+                        description: milestone.description,
+                        type: 'milestone',
+                        date: new Date(milestone.completedAt || Date.now()),
+                        xpEarned: milestone.xpReward || 0
+                      })));
+                    }
+                    
+                    // Add completed goals/challenges
+                    if (userGoals && Array.isArray(userGoals)) {
+                      const completedGoals = userGoals.filter((goal: any) => goal.status === 'completed');
+                      allActivities.push(...completedGoals.map((goal: any) => ({
+                        id: `goal_${goal.id}`,
+                        actionType: 'activity_completed',
+                        actionDescription: goal.title,
+                        title: goal.title,
+                        description: goal.description || `Completed ${goal.focusArea} journey`,
+                        type: 'goal',
+                        date: new Date(goal.completedAt || goal.updatedAt || Date.now()),
+                        xpEarned: goal.totalXP || 0
+                      })));
+                      
+                      // Add started goals/journeys
+                      const activeGoals = userGoals.filter((goal: any) => goal.status === 'active');
+                      allActivities.push(...activeGoals.map((goal: any) => ({
+                        id: `goal_started_${goal.id}`,
+                        actionType: 'activity_started',
+                        actionDescription: goal.title,
+                        title: goal.title,
+                        description: `Started ${goal.focusArea} journey`,
+                        type: 'goal_started',
+                        date: new Date(goal.startDate || goal.createdAt || Date.now()),
+                        xpEarned: 0
+                      })));
+                    }
+                    
+                    // Sort by date and take most recent
+                    const sortedActivities = allActivities
+                      .sort((a, b) => b.date.getTime() - a.date.getTime())
+                      .slice(0, 8);
+                    
                     const getActivityIcon = (actionType: string) => {
                       switch (actionType) {
                         case 'activity_started': return <Target className="w-6 h-6 text-blue-600" />;
                         case 'milestone_completed': return <CheckCircle className="w-6 h-6 text-green-600" />;
                         case 'activity_completed': return <Trophy className="w-6 h-6 text-yellow-600" />;
+                        case 'goal_completed': return <Award className="w-6 h-6 text-purple-600" />;
                         default: return <Target className="w-6 h-6 text-gray-600" />;
                       }
                     };
@@ -702,11 +832,21 @@ export default function Profile() {
                         case 'activity_started': return 'bg-blue-100';
                         case 'milestone_completed': return 'bg-green-100';
                         case 'activity_completed': return 'bg-yellow-100';
+                        case 'goal_completed': return 'bg-purple-100';
                         default: return 'bg-gray-100';
                       }
                     };
 
-                    return (
+                    const getActivityLabel = (actionType: string, type: string) => {
+                      switch (actionType) {
+                        case 'activity_started': return type === 'goal_started' ? 'Started journey' : 'Started new activity';
+                        case 'milestone_completed': return 'Completed milestone';
+                        case 'activity_completed': return type === 'goal' ? 'Finished journey' : 'Completed activity';
+                        default: return 'Activity update';
+                      }
+                    };
+                    
+                    return sortedActivities.map((activity: any) => (
                       <Card 
                         key={activity.id}
                         className="bg-white border border-gray-200 hover:shadow-md transition-shadow"
@@ -717,21 +857,22 @@ export default function Profile() {
                               {getActivityIcon(activity.actionType)}
                             </div>
                             <div className="flex-1">
-                              <h4 className="font-semibold text-gray-900">{activity.actionDescription}</h4>
+                              <h4 className="font-semibold text-gray-900">{activity.actionDescription || activity.title}</h4>
                               <p className="text-gray-600 text-sm">
-                                {activity.actionType === 'activity_started' && 'Started new journey'}
-                                {activity.actionType === 'milestone_completed' && 'Completed milestone'}
-                                {activity.actionType === 'activity_completed' && 'Finished activity'}
+                                {getActivityLabel(activity.actionType, activity.type)}
+                                {activity.description && activity.type !== 'history' && (
+                                  <span className="block text-gray-500 text-xs mt-1">{activity.description}</span>
+                                )}
                               </p>
                               <p className="text-gray-500 text-xs mt-1">
-                                {new Date(activity.timestamp).toLocaleDateString()} at {new Date(activity.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                                {activity.date.toLocaleDateString()} at {activity.date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
                               </p>
                             </div>
-                            {activity.actionType === 'milestone_completed' && (
+                            {(activity.xpEarned > 0) && (
                               <div className="text-right">
                                 <div className="flex items-center text-yellow-600">
                                   <Trophy className="w-4 h-4 mr-1" />
-                                  <span className="font-bold">50</span>
+                                  <span className="font-bold">{activity.xpEarned}</span>
                                 </div>
                                 <p className="text-gray-500 text-xs">XP earned</p>
                               </div>
@@ -739,39 +880,8 @@ export default function Profile() {
                           </div>
                         </CardContent>
                       </Card>
-                    );
-                  })}
-                  
-                  {/* Show recent completed milestones if no activity history */}
-                  {(!activityHistory || activityHistory.length === 0) && 
-                   userActivity?.milestones?.filter((milestone: any) => milestone.status === 'completed').slice(0, 3).map((milestone: any) => (
-                    <Card 
-                      key={milestone.id}
-                      className="bg-white border border-gray-200 hover:shadow-md transition-shadow"
-                    >
-                      <CardContent className="p-4">
-                        <div className="flex items-center space-x-4">
-                          <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                            <CheckCircle className="w-6 h-6 text-green-600" />
-                          </div>
-                          <div className="flex-1">
-                            <h4 className="font-semibold text-gray-900">{milestone.title}</h4>
-                            <p className="text-gray-600 text-sm">{milestone.description}</p>
-                            <p className="text-gray-500 text-xs mt-1">
-                              Completed {milestone.completedAt ? new Date(milestone.completedAt).toLocaleDateString() : 'recently'}
-                            </p>
-                          </div>
-                          <div className="text-right">
-                            <div className="flex items-center text-yellow-600">
-                              <Trophy className="w-4 h-4 mr-1" />
-                              <span className="font-bold">{milestone.xpReward || 0}</span>
-                            </div>
-                            <p className="text-gray-500 text-xs">XP earned</p>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
+                    ));
+                  })()}
                 </div>
               ) : (
                 <div className="text-center py-8 bg-gray-50 rounded-xl">

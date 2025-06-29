@@ -14,6 +14,25 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 29, 2025)
 
+### ✓ Enhanced Profile Recent Experiences Section with Comprehensive Activity Display
+- Integrated multiple data sources to show all user experiences: activity history, completed milestones, finished goals/challenges, and started journeys
+- Added comprehensive activity aggregation combining activityHistory, userActivity milestones, and userGoals data
+- Enhanced activity cards with proper icons, colors, and labels for different activity types (started, completed, milestones)
+- Implemented chronological sorting to display most recent activities first (up to 8 items)
+- Added XP display for activities that earn rewards with proper milestone and goal XP values
+- Created unified activity feed showing authentic user progress across all platform features
+- Enhanced empty state handling and improved visual hierarchy for activity cards
+
+### ✓ Comprehensive Auth Page UX Enhancement Implementation
+- Enhanced logo with animated pulsing effects, spring animations, and ripple effects
+- Improved authentication method selection with staggered entrance animations and hover effects
+- Enhanced wallet connection buttons with icon scaling, gradient effects, and better visual feedback
+- Added smooth form transitions with AnimatePresence for dynamic field switching between email, phone, and username
+- Enhanced input fields with consistent rounded design, left-aligned icons, and improved hover states
+- Improved submit button with loading animations, shimmer effects, and spring-based interactions
+- Added comprehensive animations throughout all form sections with proper delay sequencing
+- Enhanced visual hierarchy with better spacing, typography, and color consistency using NALI brand colors
+
 ### ✓ Comprehensive Welcome Sequence UX Enhancement Implementation
 - Completely redesigned welcome sequence with enhanced visual design and micro-interactions
 - Added interactive step indicators allowing users to jump between onboarding steps

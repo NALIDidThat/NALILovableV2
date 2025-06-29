@@ -410,23 +410,28 @@ export default function DashboardNew() {
           ) : partnershipData ? (
             <Card className="rounded-2xl border-0 shadow-lg" style={{ background: '#f20789' }}>
               <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-medium text-white/90">Accountability Partner</h3>
+                  <Badge className="bg-white/20 text-white text-xs">Active</Badge>
+                </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <Avatar className="h-12 w-12">
                       <AvatarImage src={(partnershipData as any)?.partner?.profileImageUrl} />
                       <AvatarFallback className="bg-white/20 text-white">
-                        {(partnershipData as any)?.partner?.fullName?.charAt(0) || 
+                        {(partnershipData as any)?.partner?.firstName?.charAt(0) || 
+                         (partnershipData as any)?.partner?.nickname?.charAt(0) ||
+                         (partnershipData as any)?.partner?.fullName?.charAt(0) || 
                          (partnershipData as any)?.partner?.username?.charAt(0) || 'P'}
                       </AvatarFallback>
                     </Avatar>
                     <div>
                       <h4 className="font-semibold text-white">
-                        {(partnershipData as any)?.partner?.fullName || 
+                        {(partnershipData as any)?.partner?.firstName || 
+                         (partnershipData as any)?.partner?.nickname ||
+                         (partnershipData as any)?.partner?.fullName || 
                          (partnershipData as any)?.partner?.username || 'Partner'}
                       </h4>
-                      <p className="text-sm text-white/80">
-                        Connected {new Date((partnershipData as any)?.connectedAt).toLocaleDateString()}
-                      </p>
                       <div className="flex items-center space-x-2 mt-1">
                         <span className="text-xs text-white/80">
                           Level {(partnershipData as any)?.partner?.level || 1}
@@ -435,15 +440,29 @@ export default function DashboardNew() {
                         <span className="text-xs text-white/80">
                           {(partnershipData as any)?.partner?.naliXP || 0} XP
                         </span>
+                        <span className="text-xs text-white/80">•</span>
+                        <span className="text-xs text-white/80">
+                          {(partnershipData as any)?.partner?.currentStreak || 0} day streak
+                        </span>
                       </div>
                     </div>
                   </div>
-                  <button 
-                    className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center"
-                    onClick={handlePartnerClick}
-                  >
-                    <Users className="text-white" size={20} />
-                  </button>
+                  <div className="flex flex-col space-y-1">
+                    <button 
+                      className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors"
+                      onClick={() => setLocation('/partnership-chat')}
+                      title="Chat with partner"
+                    >
+                      <Users className="text-white" size={18} />
+                    </button>
+                    <button 
+                      className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors"
+                      onClick={() => setLocation('/partnership-activity')}
+                      title="View partner activity"
+                    >
+                      <TrendingUp className="text-white" size={18} />
+                    </button>
+                  </div>
                 </div>
               </CardContent>
             </Card>

@@ -36,6 +36,7 @@ interface TelegramUpdate {
 class TelegramBotService {
   private botToken: string;
   private baseUrl: string;
+  private currentRiddles: { [chatId: number]: { question: string; answer: string } } = {};
 
   constructor() {
     this.botToken = process.env.TELEGRAM_BOT_TOKEN || '';
@@ -188,6 +189,11 @@ Ready to accept this partnership?`;
       await this.handlePersonalTipCommand(from, chatId);
     } else if (data === 'get_professional_tip') {
       await this.handleProfessionalTipCommand(from, chatId);
+    } else if (data === 'get_riddle') {
+      await this.handleRiddleCommand(from, chatId);
+    } else if (data.startsWith('show_answer_')) {
+      const riddleIndex = parseInt(data.replace('show_answer_', ''));
+      await this.handleShowAnswer(from, chatId, riddleIndex);
     }
 
     // Answer callback query to remove loading state
@@ -261,6 +267,8 @@ What would you like to do?`;
       await this.handlePersonalTipCommand(from, chatId);
     } else if (text === '/professionaltip') {
       await this.handleProfessionalTipCommand(from, chatId);
+    } else if (text === '/riddle') {
+      await this.handleRiddleCommand(from, chatId);
     } else {
       // Handle regular messages with NALI response
       const response = this.generateNALIResponse(text);
@@ -548,6 +556,7 @@ ${result.newStreak > 1 ? '🚀 Keep the momentum going!' : '🌟 Great start! Ch
 **💡 Daily Tips & Insights**
 /personaltip - Get personal development tips
 /professionaltip - Get professional growth tips
+/riddle - Get a fun brain teaser riddle
 /tip - Get a random productivity tip
 
 **ℹ️ Help**
@@ -1008,6 +1017,235 @@ Use /professionaltip for another tip or /personaltip for personal growth insight
       inline_keyboard: [
         [
           { text: "🔄 Another Professional Tip", callback_data: "get_professional_tip" },
+          { text: "💡 Personal Tip", callback_data: "get_personal_tip" }
+        ],
+        [
+          { text: "📱 Open NALI App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev" } }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+  }
+
+  private async handleRiddleCommand(from: any, chatId: number) {
+    const riddles = [
+      {
+        question: "🧩 I am taken from a mine and shut up in a wooden case, from which I am never released, yet I am used by almost everyone. What am I?",
+        answer: "A pencil lead (graphite)"
+      },
+      {
+        question: "🌟 The more you take, the more you leave behind. What am I?",
+        answer: "Footsteps"
+      },
+      {
+        question: "🔍 I have cities, but no houses dwell. I have mountains, but no trees. I have water, but no fish. What am I?",
+        answer: "A map"
+      },
+      {
+        question: "⏰ What comes once in a minute, twice in a moment, but never in a thousand years?",
+        answer: "The letter 'M'"
+      },
+      {
+        question: "🪞 What has a head, a tail, is brown, and has no legs?",
+        answer: "A penny"
+      },
+      {
+        question: "🏠 What has keys but no locks, space but no room, and you can enter but not go inside?",
+        answer: "A keyboard"
+      },
+      {
+        question: "🌙 I am not alive, but I grow. I don't have lungs, but I need air. I don't have a mouth, but water kills me. What am I?",
+        answer: "Fire"
+      },
+      {
+        question: "🎭 What belongs to you but others use it more than you do?",
+        answer: "Your name"
+      },
+      {
+        question: "📚 I have a spine but no bones. I have a cover but no blanket. What am I?",
+        answer: "A book"
+      },
+      {
+        question: "🌈 What gets wetter the more it dries?",
+        answer: "A towel"
+      },
+      {
+        question: "🏃 The more you have of it, the less you see. What is it?",
+        answer: "Darkness"
+      },
+      {
+        question: "🎵 What has hands but cannot clap?",
+        answer: "A clock"
+      },
+      {
+        question: "🌱 What goes up but never comes down?",
+        answer: "Your age"
+      },
+      {
+        question: "🔮 I speak without a mouth and hear without ears. I have no body, but come alive with wind. What am I?",
+        answer: "An echo"
+      },
+      {
+        question: "🎯 What can travel around the world while staying in a corner?",
+        answer: "A stamp"
+      },
+      {
+        question: "💎 What is so fragile that saying its name breaks it?",
+        answer: "Silence"
+      },
+      {
+        question: "🌊 What has an eye but cannot see?",
+        answer: "A needle"
+      },
+      {
+        question: "🎪 I am light as a feather, yet the strongest person can't hold me for five minutes. What am I?",
+        answer: "Your breath"
+      },
+      {
+        question: "🔐 What has one eye but cannot see?",
+        answer: "A needle"
+      },
+      {
+        question: "🎨 What is black when you buy it, red when you use it, and gray when you throw it away?",
+        answer: "Coal"
+      }
+    ];
+
+    const randomRiddle = riddles[Math.floor(Math.random() * riddles.length)];
+    
+    const message = `🧩 **Daily Brain Teaser**
+
+${randomRiddle.question}
+
+Think you know the answer? Take your time!
+
+Use /riddle for another brain teaser or get daily insights with /personaltip and /professionaltip.`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "🔍 Show Answer", callback_data: `show_answer_${riddles.indexOf(randomRiddle)}` },
+          { text: "🧩 Another Riddle", callback_data: "get_riddle" }
+        ],
+        [
+          { text: "💡 Personal Tip", callback_data: "get_personal_tip" },
+          { text: "💼 Professional Tip", callback_data: "get_professional_tip" }
+        ],
+        [
+          { text: "📱 Open NALI App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev" } }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+    
+    // Store the riddle for answer reveal
+    this.currentRiddles[chatId] = randomRiddle;
+  }
+
+  private async handleShowAnswer(from: any, chatId: number, riddleIndex: number) {
+    const riddles = [
+      {
+        question: "🧩 I am taken from a mine and shut up in a wooden case, from which I am never released, yet I am used by almost everyone. What am I?",
+        answer: "A pencil lead (graphite)"
+      },
+      {
+        question: "🌟 The more you take, the more you leave behind. What am I?",
+        answer: "Footsteps"
+      },
+      {
+        question: "🔍 I have cities, but no houses dwell. I have mountains, but no trees. I have water, but no fish. What am I?",
+        answer: "A map"
+      },
+      {
+        question: "⏰ What comes once in a minute, twice in a moment, but never in a thousand years?",
+        answer: "The letter 'M'"
+      },
+      {
+        question: "🪞 What has a head, a tail, is brown, and has no legs?",
+        answer: "A penny"
+      },
+      {
+        question: "🏠 What has keys but no locks, space but no room, and you can enter but not go inside?",
+        answer: "A keyboard"
+      },
+      {
+        question: "🌙 I am not alive, but I grow. I don't have lungs, but I need air. I don't have a mouth, but water kills me. What am I?",
+        answer: "Fire"
+      },
+      {
+        question: "🎭 What belongs to you but others use it more than you do?",
+        answer: "Your name"
+      },
+      {
+        question: "📚 I have a spine but no bones. I have a cover but no blanket. What am I?",
+        answer: "A book"
+      },
+      {
+        question: "🌈 What gets wetter the more it dries?",
+        answer: "A towel"
+      },
+      {
+        question: "🏃 The more you have of it, the less you see. What is it?",
+        answer: "Darkness"
+      },
+      {
+        question: "🎵 What has hands but cannot clap?",
+        answer: "A clock"
+      },
+      {
+        question: "🌱 What goes up but never comes down?",
+        answer: "Your age"
+      },
+      {
+        question: "🔮 I speak without a mouth and hear without ears. I have no body, but come alive with wind. What am I?",
+        answer: "An echo"
+      },
+      {
+        question: "🎯 What can travel around the world while staying in a corner?",
+        answer: "A stamp"
+      },
+      {
+        question: "💎 What is so fragile that saying its name breaks it?",
+        answer: "Silence"
+      },
+      {
+        question: "🌊 What has an eye but cannot see?",
+        answer: "A needle"
+      },
+      {
+        question: "🎪 I am light as a feather, yet the strongest person can't hold me for five minutes. What am I?",
+        answer: "Your breath"
+      },
+      {
+        question: "🔐 What has one eye but cannot see?",
+        answer: "A needle"
+      },
+      {
+        question: "🎨 What is black when you buy it, red when you use it, and gray when you throw it away?",
+        answer: "Coal"
+      }
+    ];
+
+    const riddle = riddles[riddleIndex];
+    if (!riddle) {
+      await this.sendMessage(chatId, "❌ Sorry, I couldn't find that riddle answer!");
+      return;
+    }
+
+    const message = `🎯 **Answer Revealed!**
+
+${riddle.answer}
+
+Great thinking! Riddles help boost creative problem-solving and lateral thinking skills.
+
+Ready for another challenge?`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "🧩 Another Riddle", callback_data: "get_riddle" },
           { text: "💡 Personal Tip", callback_data: "get_personal_tip" }
         ],
         [

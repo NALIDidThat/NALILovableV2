@@ -74,6 +74,8 @@ export default function DashboardNew() {
   const [greeting, setGreeting] = useState('');
   const [newAchievement, setNewAchievement] = useState<Achievement | null>(null);
   const [showAchievementModal, setShowAchievementModal] = useState(false);
+  const [showCelebration, setShowCelebration] = useState(false);
+  const [celebrationEmojis, setCelebrationEmojis] = useState<Array<{id: number, x: number, y: number, emoji: string}>>([]);
 
   const userId = localStorage.getItem('nali_user_id');
 
@@ -172,6 +174,32 @@ export default function DashboardNew() {
       setNewAchievement(achievement);
       setShowAchievementModal(true);
     }
+  };
+
+  const triggerCelebration = () => {
+    setShowCelebration(true);
+    
+    // Generate random celebration emojis
+    const emojis = ['🎉', '🎊', '🎉', '🎊', '🎉', '🎊', '🎉', '🎊', '🎉', '🎊'];
+    const newEmojis = Array.from({ length: 20 }, (_, i) => ({
+      id: i,
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      emoji: emojis[Math.floor(Math.random() * emojis.length)]
+    }));
+    
+    setCelebrationEmojis(newEmojis);
+    
+    // Auto-hide celebration after 3 seconds and rotate to next activity
+    setTimeout(() => {
+      setShowCelebration(false);
+      setCelebrationEmojis([]);
+      
+      // Auto-rotate to activity assignment page to start a new journey
+      setTimeout(() => {
+        setLocation('/activity-assignment');
+      }, 500);
+    }, 3000);
   };
 
   const handleStreakUpdate = async (newStreak: number) => {
@@ -353,13 +381,22 @@ export default function DashboardNew() {
                     className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-primary/90 h-10 px-4 py-2 from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 border-0 bg-[#ffffff] text-[#000000]"
                     onClick={() => {
                       if (currentActiveContent.type === 'activity') {
-                        setLocation(`/activity-details/${currentActiveContent.id}`);
+                        // Check if journey is complete
+                        if (currentActiveContent.completedMilestones === currentActiveContent.totalMilestones) {
+                          triggerCelebration();
+                        } else {
+                          setLocation(`/activity-details/${currentActiveContent.id}`);
+                        }
                       } else {
                         handleGoalClick(currentActiveContent.id);
                       }
                     }}
                   >
-                    {currentActiveContent.type === 'activity' ? 'Continue Journey' : 'Update Progress'}
+                    {currentActiveContent.type === 'activity' 
+                      ? (currentActiveContent.completedMilestones === currentActiveContent.totalMilestones 
+                          ? 'Journey Complete' 
+                          : 'Continue Journey')
+                      : 'Update Progress'}
                   </Button>
                   <Button 
                     variant="ghost" 

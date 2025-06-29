@@ -191,6 +191,7 @@ export default function ChallengeRecommendations() {
             disabled={generateMutation.isPending}
             size="sm"
             variant="outline"
+            className="text-[#ffffff] bg-[#000000]"
           >
             {generateMutation.isPending ? (
               <RefreshCw className="w-4 h-4 animate-spin" />

@@ -14,6 +14,17 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 29, 2025)
 
+### ✓ Enhanced Dashboard Active Content Display with Comprehensive User Activity Integration
+- Completely redesigned dashboard to properly display user's current active activity/journey instead of placeholder content
+- Added intelligent content detection that prioritizes active user activities over goals with comprehensive data integration
+- Enhanced activity card to show detailed milestone progress with completion indicators ("3 of 3 milestones completed ✓ Complete")
+- Updated progress calculation to use actual milestone completion data instead of arbitrary percentages
+- Added dynamic button text that changes to "Journey Complete" when all milestones are finished vs "Continue Journey" for ongoing activities
+- Integrated real activity data from API including title, focus area, start date, duration, and milestone status
+- Enhanced Goal interface to support all activity properties for seamless fallback to goals when no active activities exist
+- Added visual completion indicators with green checkmarks for fully completed journeys
+- Improved user experience by showing authentic progress data from database rather than mock information
+
 ### ✓ Enhanced Profile Recent Experiences Section with Comprehensive Activity Display and XP Accuracy Fix
 - Integrated multiple data sources to show all user experiences: activity history, completed milestones, finished goals/challenges, started journeys, and daily check-ins
 - Added comprehensive activity aggregation combining activityHistory, userActivity milestones, userGoals, and userCheckins data

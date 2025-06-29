@@ -111,14 +111,14 @@ function MultiPartnerManager() {
       setShowInviteDialog(false);
       setPartnerUsername('');
       toast({
-        title: "Invitation Sent!",
-        description: `Partnership invitation sent to @${partnerUsername} via Telegram.`,
+        title: "🎉 Invitation Sent!",
+        description: `🤝 Partnership invitation sent to @${partnerUsername} via Telegram.`,
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Error",
-        description: error.message || "Failed to send invitation",
+        title: "❌ Error",
+        description: `⚠️ ${error.message || "Failed to send invitation"}`,
         variant: "destructive",
       });
     }
@@ -133,8 +133,8 @@ function MultiPartnerManager() {
   const handleInvitePartner = () => {
     if (!partnerUsername.trim()) {
       toast({
-        title: "Username Required",
-        description: "Please enter your partner's Telegram username.",
+        title: "📝 Username Required",
+        description: "⚠️ Please enter your partner's Telegram username.",
         variant: "destructive",
       });
       return;
@@ -401,6 +401,8 @@ function MotivationalMessaging({ partnership }: MotivationalMessagingProps) {
   const [customMessage, setCustomMessage] = useState('');
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  
+  const { toast } = useToast();
 
   const sendMessage = async (message: string) => {
     if (!partnership?.partner?.telegramId || !message.trim()) return;
@@ -421,16 +423,27 @@ function MotivationalMessaging({ partnership }: MotivationalMessagingProps) {
       });
 
       if (response.ok) {
-        alert('Message sent successfully via Telegram! 🎉');
+        toast({
+          title: "📧 Message Sent!",
+          description: "🎉 Your message was sent successfully via Telegram!",
+        });
         setCustomMessage('');
         setSelectedTemplate(null);
         setIsExpanded(false);
       } else {
-        alert('Failed to send message. Please try again.');
+        toast({
+          title: "❌ Send Failed",
+          description: "⚠️ Failed to send message. Please try again.",
+          variant: "destructive",
+        });
       }
     } catch (error) {
       console.error('Error sending message:', error);
-      alert('Failed to send message. Please try again.');
+      toast({
+        title: "❌ Send Failed",
+        description: "⚠️ Failed to send message. Please try again.",
+        variant: "destructive",
+      });
     }
     
     setIsSending(false);

@@ -15,15 +15,15 @@ export function Toaster() {
     <ToastProvider>
       {toasts.map(function ({ id, title, description, action, ...props }) {
         return (
-          <Toast key={id} {...props} className="bg-[#f20789] border-[#f20789] text-white">
+          <Toast key={id} {...props} className="bg-[#f20789] border-[#f20789] text-white shadow-lg rounded-lg p-4 max-w-sm">
             <div className="grid gap-1">
-              {title && <ToastTitle className="text-white">{title}</ToastTitle>}
+              {title && <ToastTitle className="text-white font-semibold text-sm flex items-center gap-2">{title}</ToastTitle>}
               {description && (
-                <ToastDescription className="text-white/90">{description}</ToastDescription>
+                <ToastDescription className="text-white/90 text-sm leading-relaxed">{description}</ToastDescription>
               )}
             </div>
             {action}
-            <ToastClose className="text-white hover:text-white/80" />
+            <ToastClose className="text-white hover:text-white/80 absolute top-2 right-2" />
           </Toast>
         )
       })}

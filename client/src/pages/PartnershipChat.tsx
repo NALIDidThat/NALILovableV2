@@ -196,7 +196,7 @@ function MultiPartnerManager() {
                         className="w-full p-2 border border-gray-200 rounded-lg bg-white text-sm"
                       >
                         <option value="">Choose an activity...</option>
-                        {activities.slice(0, 5).map((activity: any) => (
+                        {Array.isArray(activities) && activities.slice(0, 5).map((activity: any) => (
                           <option key={activity.id} value={activity.id}>
                             {activity.title}
                           </option>
@@ -545,19 +545,14 @@ export default function PartnershipChat() {
   
   const userId = localStorage.getItem('nali_user_id');
 
-  // Fetch partnership details
-  const { data: partnership } = useQuery({
-    queryKey: [`/api/partnerships/${userId}`],
+  // Fetch all partnerships (max 3)
+  const { data: partnerships = [] } = useQuery({
+    queryKey: [`/api/partnerships/all/${userId}`],
     enabled: !!userId,
   });
 
-  const getPartnerName = () => {
-    if (!partnership) return 'Partner';
-    const partner = (partnership as any)?.partner;
-    return partner?.fullName || partner?.username || 'Partner';
-  };
-
-  const partner = partnership ? (partnership as any)?.partner : null;
+  // Backward compatibility - get first partnership for legacy components
+  const partnership = Array.isArray(partnerships) && partnerships.length > 0 ? partnerships[0] : null;
 
   return (
     <div className="min-h-screen bg-white pb-20">
@@ -623,7 +618,7 @@ export default function PartnershipChat() {
                     <h4 className="font-medium text-gray-900">Progress Sharing</h4>
                     <p className="text-sm text-gray-600">Share milestones and achievements</p>
                   </div>
-                  <MotivationalMessaging partnership={partnership} />
+                  <MotivationalMessaging partnerships={partnerships} />
                   <div className="text-center p-4 bg-white rounded-lg border border-orange-200">
                     <Trophy className="mx-auto mb-2 text-orange-600" size={32} />
                     <h4 className="font-medium text-gray-900">Celebrations</h4>

@@ -276,51 +276,7 @@ export default function StreakTracker({ userId, streakData, onStreakUpdate }: St
         </CardContent>
       </Card>
 
-      {/* Streak Milestones */}
-      <Card>
-        <CardContent className="p-4 bg-white">
-          <h4 className="font-medium text-gray-900 mb-3">Streak Milestones</h4>
-          <div className="space-y-2">
-            {[
-              { target: 3, label: "3 Day Starter", reward: "50 XP", unlocked: streakData.currentStreak >= 3 },
-              { target: 7, label: "Weekly Warrior", reward: "100 XP", unlocked: streakData.currentStreak >= 7 },
-              { target: 14, label: "Fortnight Fighter", reward: "250 XP", unlocked: streakData.currentStreak >= 14 },
-              { target: 30, label: "Monthly Master", reward: "500 XP", unlocked: streakData.currentStreak >= 30 }
-            ].map((milestone) => (
-              <div 
-                key={milestone.target}
-                className={`flex items-center justify-between p-3 rounded-lg transition-colors ${
-                  milestone.unlocked 
-                    ? 'bg-green-50 border border-green-200' 
-                    : 'bg-white border border-gray-200'
-                }`}
-              >
-                <div className="flex items-center space-x-3">
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                    milestone.unlocked ? 'bg-green-500' : 'bg-gray-300'
-                  }`}>
-                    {milestone.unlocked ? (
-                      <CheckCircle className="w-4 h-4 text-white" />
-                    ) : (
-                      <span className="text-xs text-white font-bold">{milestone.target}</span>
-                    )}
-                  </div>
-                  <div>
-                    <p className={`font-medium ${milestone.unlocked ? 'text-green-800' : 'text-gray-700'}`}>
-                      {milestone.label}
-                    </p>
-                    <p className="text-xs text-gray-600">{milestone.target} days in a row</p>
-                  </div>
-                </div>
-                <Badge className={milestone.unlocked ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'}>
-                  <Zap className="w-3 h-3 mr-1" />
-                  {milestone.reward}
-                </Badge>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+
 
       {/* Streak Animation */}
       <AnimatePresence>

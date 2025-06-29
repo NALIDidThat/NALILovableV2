@@ -341,6 +341,7 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Wants clean white backgrounds instead of dark theme elements (updated Settings page to use bg-white)
 - Values mobile-first design with proper touch targets
 - Appreciates subtle, modern UI interactions
+- Prefers streamlined interfaces - removed detailed milestone breakdown from StreakTracker for cleaner design
 
 ## Project Architecture
 

@@ -14,14 +14,17 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 29, 2025)
 
-### ✓ Enhanced Profile Recent Experiences Section with Comprehensive Activity Display
-- Integrated multiple data sources to show all user experiences: activity history, completed milestones, finished goals/challenges, and started journeys
-- Added comprehensive activity aggregation combining activityHistory, userActivity milestones, and userGoals data
-- Enhanced activity cards with proper icons, colors, and labels for different activity types (started, completed, milestones)
+### ✓ Enhanced Profile Recent Experiences Section with Comprehensive Activity Display and XP Accuracy Fix
+- Integrated multiple data sources to show all user experiences: activity history, completed milestones, finished goals/challenges, started journeys, and daily check-ins
+- Added comprehensive activity aggregation combining activityHistory, userActivity milestones, userGoals, and userCheckins data
+- Enhanced activity cards with proper icons, colors, and labels for different activity types (started, completed, milestones, check-ins)
 - Implemented chronological sorting to display most recent activities first (up to 8 items)
-- Added XP display for activities that earn rewards with proper milestone and goal XP values
+- Added XP display for activities that earn rewards with proper milestone, goal, and check-in XP values
 - Created unified activity feed showing authentic user progress across all platform features
 - Enhanced empty state handling and improved visual hierarchy for activity cards
+- Fixed XP calculation discrepancy by implementing comprehensive XP aggregation from all sources (milestones, goals, check-ins, achievements)
+- Added daily check-in tracking with Calendar icon and streak day information
+- Updated total XP display to use calculated maximum between stored and computed values for accuracy
 
 ### ✓ Comprehensive Auth Page UX Enhancement Implementation
 - Enhanced logo with animated pulsing effects, spring animations, and ripple effects

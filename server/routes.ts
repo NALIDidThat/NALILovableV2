@@ -1333,10 +1333,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const enrichedCompletedActivities = await Promise.all(
         completedActivities.map(async ({ userActivity, activity }) => {
-          // Get completed milestones for this activity
+          // Get completed milestones for this user activity
           const milestones = await db.select()
             .from(schema.milestones)
-            .where(eq(schema.milestones.activityId, userActivity.activityId));
+            .where(eq(schema.milestones.userActivityId, userActivity.id));
           
           const completedMilestones = milestones.filter(m => m.status === 'completed');
           const totalXP = completedMilestones.reduce((sum, m) => sum + (m.xpReward || 0), 0);
@@ -1640,7 +1640,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Check if all milestones in this activity are now completed
         const allActivityMilestones = await db.select()
           .from(schema.milestones)
-          .where(eq(schema.milestones.activityId, userActivity.activityId));
+          .where(eq(schema.milestones.userActivityId, userActivity.id));
         
         const completedMilestones = allActivityMilestones.filter(m => m.status === 'completed');
         const isActivityComplete = completedMilestones.length === allActivityMilestones.length;
@@ -1649,8 +1649,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (isActivityComplete) {
           await storage.updateUserActivity(userActivity.id, {
             status: 'completed',
-            completedAt: new Date(),
-            progressPercentage: 100
+            completedAt: new Date()
           });
           
           // Log activity completion

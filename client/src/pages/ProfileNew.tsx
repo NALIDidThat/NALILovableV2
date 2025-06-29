@@ -280,6 +280,17 @@ export default function Profile() {
       status: 'completed' as const,
       category: userActivity.activity?.focusArea || 'General'
     })) || []),
+    // Add completed journeys
+    ...(completedJourneys?.map((completedJourney: any) => ({
+      id: `journey-${completedJourney.id}`,
+      date: completedJourney.completedAt,
+      type: 'journey' as const,
+      title: `Journey Complete: ${completedJourney.activity?.title || 'Activity'}`,
+      description: `Completed all ${completedJourney.totalMilestones} milestones and earned ${completedJourney.totalXP} XP`,
+      points: completedJourney.totalXP || 0,
+      status: 'completed' as const,
+      category: completedJourney.activity?.focusArea || 'Personal Development'
+    })) || []),
     // Add user achievements
     ...(userAchievements?.filter((achievement: any) => achievement.claimed).map((achievement: any) => ({
       id: `achievement-${achievement.id}`,
@@ -782,6 +793,20 @@ export default function Profile() {
                   })));
                 }
                 
+                // Add completed journeys
+                if (completedJourneys && Array.isArray(completedJourneys)) {
+                  allActivities.push(...completedJourneys.map((journey: any) => ({
+                    id: `journey_${journey.id}`,
+                    actionType: 'journey_completed',
+                    actionDescription: `Journey Complete: ${journey.activity?.title || 'Activity'}`,
+                    title: journey.activity?.title || 'Activity',
+                    description: `Completed all ${journey.totalMilestones} milestones and earned ${journey.totalXP} XP`,
+                    type: 'journey',
+                    date: new Date(journey.completedAt || Date.now()),
+                    xpEarned: journey.totalXP || 0
+                  })));
+                }
+                
                 // Add completed goals/challenges
                 if (userGoals && Array.isArray(userGoals)) {
                   const completedGoals = userGoals.filter((goal: any) => goal.status === 'completed');
@@ -899,6 +924,7 @@ export default function Profile() {
                         case 'activity_started': return <Target className="w-6 h-6 text-blue-600" />;
                         case 'milestone_completed': return <CheckCircle className="w-6 h-6 text-green-600" />;
                         case 'activity_completed': return <Trophy className="w-6 h-6 text-yellow-600" />;
+                        case 'journey_completed': return <Award className="w-6 h-6 text-purple-600" />;
                         case 'goal_completed': return <Award className="w-6 h-6 text-purple-600" />;
                         case 'daily_checkin': return <Calendar className="w-6 h-6 text-orange-600" />;
                         default: return <Target className="w-6 h-6 text-gray-600" />;

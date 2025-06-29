@@ -8,6 +8,7 @@ import { z } from "zod";
 import { db } from "./db";
 import * as schema from "@shared/schema";
 import { eq, or, and, sql, desc, inArray } from "drizzle-orm";
+import { aiContentGenerator } from "./aiContentGenerator";
 
 // NALI response generation patterns
 const naliPatterns = {
@@ -3249,26 +3250,53 @@ ${creator?.fullName || creator?.username} challenged you to a ${challengeType}!
         return res.status(400).json({ error: "Invalid activity ID" });
       }
       
-      // Get or generate milestones for this activity
-      let milestones = await storage.getMilestonesByActivity(activityId);
-      
-      // If no milestones exist, generate default ones
-      if (milestones.length === 0) {
-        const activity = await storage.getActivity(activityId);
-        if (activity) {
-          // Generate default milestones based on the activity
-          const defaultMilestones = Array.from({ length: activity.totalMilestones || 5 }, (_, index) => ({
-            title: `Milestone ${index + 1}`,
-            description: `Complete milestone ${index + 1} of ${activity.title}`,
-            orderIndex: index + 1,
-            xpReward: 25 + (index * 5) // Increasing XP rewards
-          }));
-          
-          milestones = defaultMilestones;
-        }
+      // Get or generate milestone previews for challenge detail view
+      const activity = await storage.getActivity(activityId);
+      if (!activity) {
+        return res.status(404).json({ error: "Activity not found" });
       }
       
-      res.json(milestones);
+      let previewMilestones: any[] = [];
+      
+      try {
+        // Use AI content generator for realistic milestone previews
+        const user = { focusArea: activity.focusArea }; // Minimal user data for generation
+        const generatedMilestones = await aiContentGenerator.generateActivityMilestones(activity, user as any);
+        
+        if (generatedMilestones.length > 0) {
+          previewMilestones = generatedMilestones.map((milestone: any, index: number) => ({
+            id: index + 1,
+            title: milestone.title,
+            description: milestone.description,
+            xpReward: milestone.xpReward,
+            orderIndex: milestone.orderIndex || index + 1
+          }));
+        }
+      } catch (error) {
+        console.error("AI milestone generation failed, using fallback:", error);
+      }
+      
+      // Fallback to realistic structured milestone previews if AI fails
+      if (previewMilestones.length === 0) {
+        const totalMilestones = activity.totalMilestones || 4;
+        const totalXPBudget = Math.min(1000, Math.max(50, totalMilestones * 50));
+        const baseXP = Math.floor(totalXPBudget / totalMilestones);
+        
+        previewMilestones = Array.from({ length: totalMilestones }, (_, index) => {
+          const progressiveBonus = Math.floor(index * (baseXP * 0.3));
+          const xpReward = Math.min(200, Math.max(10, baseXP + progressiveBonus));
+          
+          return {
+            id: index + 1,
+            title: `${activity.title} - Phase ${index + 1}`,
+            description: `Complete phase ${index + 1}: establish clear objectives, practice core techniques, and document your progress toward mastering ${activity.focusArea} skills.`,
+            orderIndex: index + 1,
+            xpReward
+          };
+        });
+      }
+      
+      res.json(previewMilestones);
     } catch (error) {
       console.error("Get activity milestones error:", error);
       res.status(500).json({ error: "Failed to get activity milestones" });

@@ -17,11 +17,16 @@ import {
   MapPin,
   Zap,
   BookOpen,
-  Route
+  Route,
+  Play,
+  Pause,
+  MoreHorizontal
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { playSound } from "@/lib/sounds";
 import { triggerHapticFeedback } from "@/lib/telegram";
+import { useActivityLifecycle } from "@/components/ActivityLifecycleManager";
+import { useToast } from "@/hooks/use-toast";
 
 interface Activity {
   id: number;

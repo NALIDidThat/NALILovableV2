@@ -1,10 +1,14 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
 import { 
   ArrowLeft, 
   MessageCircle, 
@@ -19,10 +23,292 @@ import {
   AlertCircle,
   Send,
   Sparkles,
-  ExternalLink
+  ExternalLink,
+  UserPlus,
+  Users,
+  Trash2,
+  UserMinus,
+  Plus
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLocation } from 'wouter';
+
+// Multi-Partner Management Component
+function MultiPartnerManager() {
+  const [, setLocation] = useLocation();
+  const [showInviteDialog, setShowInviteDialog] = useState(false);
+  const [partnerUsername, setPartnerUsername] = useState('');
+  const [selectedActivity, setSelectedActivity] = useState('');
+  const [isInviting, setIsInviting] = useState(false);
+  
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const userId = localStorage.getItem('nali_user_id');
+
+  // Fetch all partnerships (max 3)
+  const { data: partnerships = [], isLoading } = useQuery({
+    queryKey: [`/api/partnerships/all/${userId}`],
+    enabled: !!userId,
+  });
+
+  // Fetch available activities for invitation
+  const { data: activities = [] } = useQuery({
+    queryKey: ['/api/activities'],
+  });
+
+  // Remove partnership mutation
+  const removePartnershipMutation = useMutation({
+    mutationFn: async (partnershipId: number) => {
+      return apiRequest(`/api/partnerships/${partnershipId}`, {
+        method: 'DELETE',
+        headers: { 'user-id': userId || '' }
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/partnerships/all/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/partnerships/${userId}`] });
+      toast({
+        title: "Partnership Removed",
+        description: "Partnership has been successfully removed.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to remove partnership",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Invite partner mutation
+  const invitePartnerMutation = useMutation({
+    mutationFn: async ({ username, activityId }: { username: string; activityId: string }) => {
+      return apiRequest('/api/partnerships/invite', {
+        method: 'POST',
+        headers: { 'user-id': userId || '' },
+        body: { partnerUsername: username, activityId: parseInt(activityId) }
+      });
+    },
+    onSuccess: (data: any) => {
+      setShowInviteDialog(false);
+      setPartnerUsername('');
+      setSelectedActivity('');
+      toast({
+        title: "Invitation Sent!",
+        description: `Partnership invitation sent to @${partnerUsername} via Telegram.`,
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to send invitation",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const handleRemovePartner = (partnershipId: number, partnerName: string) => {
+    if (confirm(`Remove partnership with ${partnerName}? This action cannot be undone.`)) {
+      removePartnershipMutation.mutate(partnershipId);
+    }
+  };
+
+  const handleInvitePartner = () => {
+    if (!partnerUsername.trim() || !selectedActivity) {
+      toast({
+        title: "Missing Information",
+        description: "Please enter partner username and select an activity.",
+        variant: "destructive",
+      });
+      return;
+    }
+    invitePartnerMutation.mutate({ 
+      username: partnerUsername.replace('@', ''), 
+      activityId: selectedActivity 
+    });
+  };
+
+  const canAddMorePartners = partnerships.length < 3;
+
+  if (isLoading) {
+    return (
+      <Card className="bg-white border-gray-200">
+        <CardContent className="p-6 text-center">
+          <div className="animate-pulse">
+            <div className="w-8 h-8 bg-gray-200 rounded-full mx-auto mb-4"></div>
+            <div className="h-4 bg-gray-200 rounded w-3/4 mx-auto"></div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Partners Overview */}
+      <Card className="bg-white border-gray-200 shadow-sm">
+        <CardHeader className="pb-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-gradient-to-r from-[#f20789] to-pink-500 rounded-full flex items-center justify-center">
+                <Users className="text-white" size={20} />
+              </div>
+              <div>
+                <CardTitle className="text-lg text-gray-900">Accountability Partners</CardTitle>
+                <p className="text-sm text-gray-600">{partnerships.length}/3 active partnerships</p>
+              </div>
+            </div>
+            {canAddMorePartners && (
+              <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}>
+                <DialogTrigger asChild>
+                  <Button 
+                    size="sm" 
+                    className="bg-[#f20789] hover:bg-[#d1066b] text-white"
+                  >
+                    <UserPlus size={14} className="mr-2" />
+                    Add Partner
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-white max-w-md">
+                  <DialogHeader>
+                    <DialogTitle className="text-gray-900">Invite Accountability Partner</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4 pt-4">
+                    <div>
+                      <label className="text-sm font-medium text-gray-700 mb-2 block">
+                        Partner's Telegram Username
+                      </label>
+                      <Input
+                        placeholder="@username"
+                        value={partnerUsername}
+                        onChange={(e) => setPartnerUsername(e.target.value)}
+                        className="bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-gray-700 mb-2 block">
+                        Select Activity
+                      </label>
+                      <select
+                        value={selectedActivity}
+                        onChange={(e) => setSelectedActivity(e.target.value)}
+                        className="w-full p-2 border border-gray-200 rounded-lg bg-white text-sm"
+                      >
+                        <option value="">Choose an activity...</option>
+                        {activities.slice(0, 5).map((activity: any) => (
+                          <option key={activity.id} value={activity.id}>
+                            {activity.title}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex space-x-3 pt-2">
+                      <Button
+                        onClick={() => setShowInviteDialog(false)}
+                        variant="outline"
+                        className="flex-1"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        onClick={handleInvitePartner}
+                        disabled={invitePartnerMutation.isPending}
+                        className="flex-1 bg-[#f20789] hover:bg-[#d1066b] text-white"
+                      >
+                        {invitePartnerMutation.isPending ? 'Sending...' : 'Send Invite'}
+                      </Button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            )}
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {partnerships.length === 0 ? (
+            <div className="text-center py-8">
+              <Users className="mx-auto mb-4 text-gray-400" size={48} />
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">No Active Partners</h3>
+              <p className="text-gray-600 mb-4">
+                Connect with accountability partners to boost your motivation and success.
+              </p>
+              {canAddMorePartners && (
+                <Button 
+                  onClick={() => setShowInviteDialog(true)}
+                  className="bg-[#f20789] hover:bg-[#d1066b] text-white"
+                >
+                  <UserPlus size={16} className="mr-2" />
+                  Invite Your First Partner
+                </Button>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {partnerships.map((partnership: any) => (
+                <motion.div
+                  key={partnership.id}
+                  className="p-4 bg-gradient-to-r from-pink-50 to-rose-50 rounded-xl border border-pink-200"
+                  whileHover={{ scale: 1.02 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-4">
+                      <div className="w-12 h-12 bg-gradient-to-r from-[#f20789] to-pink-500 rounded-full flex items-center justify-center">
+                        <User className="text-white" size={20} />
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-gray-900">
+                          {partnership.partner?.fullName || partnership.partner?.username || 'Partner'}
+                        </h4>
+                        <p className="text-sm text-gray-600">
+                          {partnership.activity?.title || 'Shared Journey'}
+                        </p>
+                        <div className="flex items-center space-x-4 mt-1">
+                          <span className="text-xs text-gray-500">
+                            Level {partnership.partner?.level || 1}
+                          </span>
+                          <span className="text-xs text-gray-500">
+                            {partnership.partner?.naliXP || 0} XP
+                          </span>
+                          <span className="text-xs text-gray-500">
+                            {partnership.partner?.currentStreak || 0} day streak
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                        <CheckCircle2 size={12} className="mr-1" />
+                        Active
+                      </Badge>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleRemovePartner(partnership.id, partnership.partner?.fullName || partnership.partner?.username || 'Partner')}
+                        className="text-red-500 hover:text-red-700 hover:bg-red-50 p-2"
+                      >
+                        <Trash2 size={14} />
+                      </Button>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
+          
+          {!canAddMorePartners && (
+            <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+              <p className="text-sm text-blue-700">
+                <span className="font-medium">Maximum reached:</span> You can have up to 3 accountability partners. Remove an existing partnership to add a new one.
+              </p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
 
 // Motivational message templates
 const motivationalTemplates = [
@@ -293,46 +579,8 @@ export default function PartnershipChat() {
           <div className="w-8"></div>
         </div>
 
-        {/* Partnership Status */}
-        {partnership ? (
-          <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
-                    <User className="text-white" size={20} />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-900">{getPartnerName()}</h3>
-                    <p className="text-sm text-gray-600">Accountability Partner</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                    <CheckCircle2 size={12} className="mr-1" />
-                    Active
-                  </Badge>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card className="bg-gradient-to-r from-gray-50 to-gray-100 border-gray-200">
-            <CardContent className="p-6 text-center">
-              <AlertCircle className="mx-auto mb-4 text-gray-400" size={48} />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">No Active Partnership</h3>
-              <p className="text-gray-600 mb-4">
-                Connect with an accountability partner to access communication features.
-              </p>
-              <Button 
-                onClick={() => setLocation('/invite-partner')}
-                className="bg-[#f20789] hover:bg-[#d1066b] text-white"
-              >
-                Find a Partner
-              </Button>
-            </CardContent>
-          </Card>
-        )}
+        {/* Multi-Partner Management Section */}
+        <MultiPartnerManager />
 
         {/* Communication Features Preview */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>

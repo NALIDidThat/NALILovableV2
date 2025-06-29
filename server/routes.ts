@@ -2792,6 +2792,169 @@ Current conversation context: The user is chatting with you in their personal de
 
   // Enhanced Partnership Communication Routes
   
+  // Get all user partnerships (max 3)
+  app.get("/api/partnerships/all/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const partnerships = await db.select()
+        .from(schema.partnerships)
+        .where(
+          or(
+            eq(schema.partnerships.user1Id, userId),
+            eq(schema.partnerships.user2Id, userId)
+          )
+        )
+        .where(eq(schema.partnerships.status, 'active'))
+        .limit(3);
+
+      const partnershipsWithDetails = await Promise.all(
+        partnerships.map(async (partnership) => {
+          const partnerId = partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
+          const partner = await storage.getUser(partnerId);
+          const activity = await db.select()
+            .from(schema.activities)
+            .where(eq(schema.activities.id, partnership.activityId))
+            .limit(1);
+
+          return {
+            ...partnership,
+            partner: partner ? {
+              id: partner.id,
+              fullName: partner.fullName,
+              username: partner.username,
+              profileImageUrl: partner.profileImageUrl,
+              currentStreak: partner.currentStreak,
+              level: partner.level,
+              naliXP: partner.naliXP
+            } : null,
+            activity: activity[0] || null
+          };
+        })
+      );
+
+      res.json(partnershipsWithDetails.filter(p => p.partner));
+    } catch (error) {
+      console.error("Get all partnerships error:", error);
+      res.status(500).json({ error: "Failed to get partnerships" });
+    }
+  });
+
+  // Remove partnership
+  app.delete("/api/partnerships/:partnershipId", async (req, res) => {
+    try {
+      const { partnershipId } = req.params;
+      const userId = req.headers['user-id'] as string;
+      
+      if (!userId) {
+        return res.status(401).json({ error: "User ID required" });
+      }
+
+      // Verify user is part of this partnership
+      const partnership = await db.select()
+        .from(schema.partnerships)
+        .where(eq(schema.partnerships.id, parseInt(partnershipId)))
+        .limit(1);
+
+      if (!partnership[0] || (partnership[0].user1Id !== userId && partnership[0].user2Id !== userId)) {
+        return res.status(403).json({ error: "Unauthorized to remove this partnership" });
+      }
+
+      // Update partnership status to cancelled
+      await db.update(schema.partnerships)
+        .set({ 
+          status: 'cancelled',
+          lastInteractionAt: new Date()
+        })
+        .where(eq(schema.partnerships.id, parseInt(partnershipId)));
+
+      res.json({ message: "Partnership removed successfully" });
+    } catch (error) {
+      console.error("Remove partnership error:", error);
+      res.status(500).json({ error: "Failed to remove partnership" });
+    }
+  });
+
+  // Create new partnership invitation
+  app.post("/api/partnerships/invite", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] as string;
+      const { partnerUsername, activityId } = req.body;
+      
+      if (!userId) {
+        return res.status(401).json({ error: "User ID required" });
+      }
+
+      // Check if user already has 3 active partnerships
+      const existingPartnerships = await db.select()
+        .from(schema.partnerships)
+        .where(
+          and(
+            or(
+              eq(schema.partnerships.user1Id, userId),
+              eq(schema.partnerships.user2Id, userId)
+            ),
+            eq(schema.partnerships.status, 'active')
+          )
+        );
+
+      if (existingPartnerships.length >= 3) {
+        return res.status(400).json({ error: "Maximum of 3 partnerships allowed" });
+      }
+
+      // Create invitation code
+      const invitationCode = 'invite_' + Math.random().toString(36).substring(2, 15);
+      
+      // Create invitation record
+      const invitation = await db.insert(schema.partnershipInvitations)
+        .values({
+          code: invitationCode,
+          requesterId: userId,
+          activityId: parseInt(activityId),
+          status: 'pending',
+          invitationType: 'username',
+          partnerUsername: partnerUsername,
+          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
+        })
+        .returning();
+
+      // Get user details for invitation
+      const inviter = await storage.getUser(userId);
+      const activity = await db.select()
+        .from(schema.activities)
+        .where(eq(schema.activities.id, parseInt(activityId)))
+        .limit(1);
+
+      // Send Telegram invitation if partnerUsername exists
+      try {
+        await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: `@${partnerUsername}`,
+            text: `🤝 Partnership Invitation from ${inviter?.fullName || inviter?.username}!\n\n` +
+                  `You've been invited to be accountability partners for "${activity[0]?.title || 'a personal growth journey'}".\n\n` +
+                  `Click the link below to accept:\n` +
+                  `https://t.me/nali_personal_growth_bot?start=${invitationCode}`,
+            parse_mode: 'HTML'
+          })
+        });
+      } catch (telegramError) {
+        console.error("Telegram invitation error:", telegramError);
+        // Continue even if Telegram fails
+      }
+
+      res.json({ 
+        message: "Invitation sent successfully",
+        invitationCode,
+        invitationLink: `https://t.me/nali_personal_growth_bot?start=${invitationCode}`
+      });
+    } catch (error) {
+      console.error("Create invitation error:", error);
+      res.status(500).json({ error: "Failed to create invitation" });
+    }
+  });
+
   // Get partner notifications
   app.get("/api/partner-notifications/:userId", async (req, res) => {
     try {

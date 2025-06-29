@@ -1615,7 +1615,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         { milestoneId: milestone.id, xpReward: milestone.xpReward }
       );
 
-      res.json({ success: true, milestone: updatedMilestone });
+      res.json({ 
+        success: true, 
+        milestone: updatedMilestone,
+        milestoneTitle: milestone.title,
+        xpAwarded: milestone.xpReward || 0
+      });
     } catch (error) {
       console.error("Complete milestone error:", error);
       res.status(500).json({ error: "Failed to complete milestone" });
@@ -2246,6 +2251,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         success: true,
         milestone,
+        milestoneTitle: milestone.title,
         message: "Milestone completed successfully",
         xpAwarded: milestone.xpReward || 0,
         goalCompleted,
@@ -2367,7 +2373,11 @@ To test: Send /start to @NALIDotFun_AI_Bot in Telegram`;
         );
       }
 
-      res.json({ milestone, xpAwarded: 50 });
+      res.json({ 
+        milestone, 
+        milestoneTitle: milestone.title,
+        xpAwarded: milestone.xpReward || 50 
+      });
     } catch (error) {
       console.error("Complete milestone error:", error);
       res.status(500).json({ error: "Failed to complete milestone" });

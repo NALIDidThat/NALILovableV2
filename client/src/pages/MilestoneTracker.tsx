@@ -161,9 +161,9 @@ export default function MilestoneTracker() {
       } else {
         playSound.success();
         toast({
-          title: "Milestone Completed!",
-          description: "Keep up the great work!",
-          duration: 2000,
+          title: "🎯 Milestone Completed!",
+          description: "🌟 Fantastic effort! Every step forward counts. You're building incredible habits!",
+          duration: 3000,
         });
       }
     },

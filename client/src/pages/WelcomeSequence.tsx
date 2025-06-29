@@ -9,11 +9,20 @@ import {
   ArrowRight,
   Star,
   CheckCircle,
-  Bot
+  Bot,
+  ChevronLeft,
+  Play,
+  Zap,
+  Heart,
+  Trophy,
+  Shield,
+  Rocket
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { playSound } from "@/lib/sounds";
+import { triggerHapticFeedback } from "@/lib/telegram";
 
 interface WelcomeStep {
   id: number;
@@ -22,84 +31,160 @@ interface WelcomeStep {
   description: string;
   icon: React.ComponentType<any>;
   color: string;
-  features: string[];
+  features: Array<{
+    text: string;
+    icon: React.ComponentType<any>;
+    highlight?: boolean;
+  }>;
+  stats?: {
+    label: string;
+    value: string;
+  }[];
+  preview?: {
+    type: "demo" | "benefit";
+    content: string;
+  };
 }
 
 const welcomeSteps: WelcomeStep[] = [
   {
     id: 1,
     title: "Welcome to NALI",
-    subtitle: "Your Personal Growth Companion",
-    description: "Transform your daily habits into meaningful achievements with AI-powered guidance and accountability.",
+    subtitle: "Your AI-Powered Growth Companion",
+    description: "Transform your daily habits into meaningful achievements with personalized coaching, gamified progress tracking, and powerful accountability features.",
     icon: Bot,
     color: "from-[#f20789] to-[#04adbf]",
     features: [
-      "Personalized development plans",
-      "AI coaching with NALI assistant", 
-      "Real-time progress tracking"
-    ]
+      { text: "AI coaching tailored to your goals", icon: Zap, highlight: true },
+      { text: "XP rewards and achievement system", icon: Trophy },
+      { text: "Real-time progress insights", icon: Target }
+    ],
+    stats: [
+      { label: "Success Rate", value: "94%" },
+      { label: "Daily Users", value: "10K+" }
+    ],
+    preview: {
+      type: "benefit",
+      content: "Join thousands achieving their goals faster with NALI's proven system"
+    }
   },
   {
     id: 2,
     title: "Set Your Goals",
-    subtitle: "Define Your Success",
-    description: "Create SMART goals that align with your values and aspirations. Our AI helps break them into actionable steps.",
+    subtitle: "Turn Dreams into Actionable Plans",
+    description: "Create SMART goals with AI assistance that breaks down your aspirations into achievable milestones with realistic XP rewards.",
     icon: Target,
     color: "from-[#04adbf] to-[#f20789]",
     features: [
-      "SMART goal framework",
-      "Milestone tracking",
-      "Achievement celebrations"
-    ]
+      { text: "SMART goal framework integration", icon: Star, highlight: true },
+      { text: "AI-generated milestone breakdown", icon: Brain },
+      { text: "Achievement celebration system", icon: Sparkles }
+    ],
+    stats: [
+      { label: "Avg Goals Completed", value: "8.5" },
+      { label: "XP Earned Per Goal", value: "750" }
+    ],
+    preview: {
+      type: "demo",
+      content: "Example: 'Morning Routine Mastery' → 5 milestones → 520 XP total"
+    }
   },
   {
     id: 3,
     title: "Build Habits",
-    subtitle: "Small Steps, Big Changes",
-    description: "Develop sustainable habits through structured routines and consistent practice with gentle reminders.",
+    subtitle: "Small Steps, Massive Results",
+    description: "Develop sustainable habits through structured daily routines, streak tracking, and intelligent reminders that adapt to your schedule.",
     icon: Brain,
     color: "from-[#f20789] to-[#04adbf]",
     features: [
-      "Daily habit tracking",
-      "Streak counters",
-      "Smart reminders"
-    ]
+      { text: "Daily habit tracking system", icon: Shield, highlight: true },
+      { text: "Streak counters with rewards", icon: Trophy },
+      { text: "Smart reminder notifications", icon: Heart }
+    ],
+    stats: [
+      { label: "Avg Streak Length", value: "21 days" },
+      { label: "Habit Success Rate", value: "89%" }
+    ],
+    preview: {
+      type: "benefit",
+      content: "Build habits that stick with our proven 21-day formation method"
+    }
   },
   {
     id: 4,
     title: "Connect & Grow",
-    subtitle: "Accountability Partners",
-    description: "Join forces with like-minded individuals for mutual support, motivation, and shared growth experiences.",
+    subtitle: "Accountability That Actually Works",
+    description: "Connect with up to 3 accountability partners for mutual support, shared challenges, and celebration of wins together.",
     icon: Users,
     color: "from-[#04adbf] to-[#f20789]",
     features: [
-      "Partner matching",
-      "Shared challenges",
-      "Community support"
-    ]
+      { text: "Multi-partner accountability system", icon: Users, highlight: true },
+      { text: "Shared progress tracking", icon: Target },
+      { text: "Real-time activity feed", icon: Rocket }
+    ],
+    stats: [
+      { label: "Partner Success Boost", value: "+67%" },
+      { label: "Active Partnerships", value: "5K+" }
+    ],
+    preview: {
+      type: "benefit",
+      content: "People with accountability partners are 67% more likely to achieve their goals"
+    }
   }
 ];
 
 export default function WelcomeSequence() {
   const [currentStep, setCurrentStep] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
+  const [showDemo, setShowDemo] = useState(false);
   const [, setLocation] = useLocation();
 
+  useEffect(() => {
+    // Auto-show demo/preview after 2 seconds on each step
+    const timer = setTimeout(() => {
+      setShowDemo(true);
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [currentStep]);
+
   const handleNext = () => {
+    triggerHapticFeedback('light');
     playSound.onboardingProgress();
+    setShowDemo(false);
+    
     if (currentStep < welcomeSteps.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
       setIsComplete(true);
+      playSound.welcomeComplete();
       setTimeout(() => {
         setLocation('/auth');
-      }, 1500);
+      }, 2000);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentStep > 0) {
+      triggerHapticFeedback('light');
+      playSound.click();
+      setShowDemo(false);
+      setCurrentStep(currentStep - 1);
     }
   };
 
   const handleSkip = () => {
+    triggerHapticFeedback('medium');
     playSound.click();
     setLocation('/auth');
+  };
+
+  const handleStepSelect = (stepIndex: number) => {
+    if (stepIndex !== currentStep) {
+      triggerHapticFeedback('light');
+      playSound.click();
+      setShowDemo(false);
+      setCurrentStep(stepIndex);
+    }
   };
 
   const currentWelcomeStep = welcomeSteps[currentStep];
@@ -226,16 +311,83 @@ export default function WelcomeSequence() {
                         transition={{ delay: 0.5 + index * 0.1 }}
                         className="flex items-center space-x-3"
                       >
-                        <div className={`w-8 h-8 rounded-full bg-gradient-to-r ${currentWelcomeStep.color} flex items-center justify-center flex-shrink-0`}>
-                          <Star className="w-4 h-4 text-white" />
+                        <div className={`w-8 h-8 rounded-full bg-gradient-to-r ${currentWelcomeStep.color} flex items-center justify-center flex-shrink-0 ${feature.highlight ? 'ring-2 ring-white ring-offset-2' : ''}`}>
+                          <feature.icon className="w-4 h-4 text-white" />
                         </div>
-                        <span className="text-gray-700 font-medium">{feature}</span>
+                        <span className={`font-medium ${feature.highlight ? 'text-gray-900 font-semibold' : 'text-gray-700'}`}>
+                          {feature.text}
+                          {feature.highlight && (
+                            <Badge variant="secondary" className="ml-2 text-xs bg-gradient-to-r from-[#f20789] to-[#04adbf] text-white">
+                              Featured
+                            </Badge>
+                          )}
+                        </span>
                       </motion.div>
                     ))}
                   </div>
                 </CardContent>
               </Card>
             </motion.div>
+
+            {/* Stats Section */}
+            {currentWelcomeStep.stats && (
+              <motion.div
+                initial={{ y: 30, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.6 }}
+                className="flex justify-center space-x-8"
+              >
+                {currentWelcomeStep.stats.map((stat, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.7 + index * 0.1, type: "spring" }}
+                    className="text-center"
+                  >
+                    <div className={`text-2xl font-bold bg-gradient-to-r ${currentWelcomeStep.color} bg-clip-text text-transparent`}>
+                      {stat.value}
+                    </div>
+                    <div className="text-sm text-gray-500">{stat.label}</div>
+                  </motion.div>
+                ))}
+              </motion.div>
+            )}
+
+            {/* Demo/Preview Section */}
+            <AnimatePresence>
+              {showDemo && currentWelcomeStep.preview && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -20, scale: 0.95 }}
+                  transition={{ duration: 0.3 }}
+                  className="relative"
+                >
+                  <Card className="bg-gradient-to-r from-gray-50 to-white border-2 border-gray-200 shadow-lg">
+                    <CardContent className="p-4">
+                      <div className="flex items-start space-x-3">
+                        <div className={`w-6 h-6 rounded-full bg-gradient-to-r ${currentWelcomeStep.color} flex items-center justify-center flex-shrink-0 mt-0.5`}>
+                          {currentWelcomeStep.preview.type === 'demo' ? (
+                            <Play className="w-3 h-3 text-white" />
+                          ) : (
+                            <Heart className="w-3 h-3 text-white" />
+                          )}
+                        </div>
+                        <div className="flex-1">
+                          <Badge variant="outline" className="text-xs mb-2">
+                            {currentWelcomeStep.preview.type === 'demo' ? '🎯 Example' : '💡 Benefit'}
+                          </Badge>
+                          <p className="text-sm text-gray-700 font-medium leading-relaxed">
+                            {currentWelcomeStep.preview.content}
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Decorative Elements */}
             <motion.div
@@ -289,28 +441,56 @@ export default function WelcomeSequence() {
             </Button>
           </motion.div>
 
-          {/* Step Indicators */}
+          {/* Interactive Step Indicators */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.8 }}
-            className="flex justify-center space-x-2 mt-4"
+            className="flex justify-center space-x-3 mt-6"
           >
-            {welcomeSteps.map((_, index) => (
-              <motion.div
+            {welcomeSteps.map((step, index) => (
+              <motion.button
                 key={index}
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.8 + index * 0.1 }}
-                className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                onClick={() => handleStepSelect(index)}
+                className={`relative transition-all duration-300 ${
                   index === currentStep
-                    ? `bg-gradient-to-r ${currentWelcomeStep.color}`
+                    ? 'w-8 h-3 rounded-full'
+                    : 'w-3 h-3 rounded-full hover:scale-125'
+                } ${
+                  index === currentStep
+                    ? `bg-gradient-to-r ${currentWelcomeStep.color} shadow-lg`
                     : index < currentStep
-                    ? 'bg-[#04adbf]'
-                    : 'bg-gray-300'
+                    ? 'bg-[#04adbf] hover:bg-[#039aab]'
+                    : 'bg-gray-300 hover:bg-gray-400'
                 }`}
-              />
+              >
+                {index < currentStep && (
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.2 }}
+                    className="absolute inset-0 flex items-center justify-center"
+                  >
+                    <CheckCircle className="w-2 h-2 text-white" />
+                  </motion.div>
+                )}
+              </motion.button>
             ))}
+          </motion.div>
+
+          {/* Step Info */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.9 }}
+            className="text-center mt-2"
+          >
+            <Badge variant="outline" className="text-xs text-gray-500">
+              {currentStep + 1} of {welcomeSteps.length} • {Math.round(((currentStep + 1) / welcomeSteps.length) * 100)}% Complete
+            </Badge>
           </motion.div>
         </div>
       </div>

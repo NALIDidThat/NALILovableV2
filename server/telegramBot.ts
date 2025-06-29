@@ -747,6 +747,20 @@ Want another tip? Just use /tip again!`;
   }
 
   private async handleStartCommand(from: any, chatId: number, messageText?: string) {
+    // Check for invitation code in the start command
+    if (messageText && messageText.includes(' ')) {
+      const parts = messageText.split(' ');
+      if (parts.length > 1) {
+        const inviteCode = parts[1];
+        
+        // Handle invitation link
+        if (inviteCode.startsWith('invite_')) {
+          await this.handleInvitationLink(from, chatId, inviteCode);
+          return;
+        }
+      }
+    }
+
     // Check if user already exists
     const existingUser = await storage.getUser(`tg_${from.id}`);
     

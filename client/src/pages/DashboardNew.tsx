@@ -117,9 +117,42 @@ export default function DashboardNew() {
   });
 
   const goals = (goalsData as Goal[]) || [];
+  const userDataForXP = (userData as any) || null;
   
   // Get active user activities (challenges, tasks, journeys) - Enhanced logic
   const userActivity = (userActivityData as any) || null;
+
+  // Calculate total XP from all sources for accuracy verification
+  const calculateTotalXPFromSources = () => {
+    let totalCalculated = 0;
+    
+    // Add XP from completed milestones
+    if (userActivity?.milestones) {
+      const completedMilestones = userActivity.milestones.filter((milestone: any) => milestone.status === 'completed');
+      totalCalculated += completedMilestones.reduce((sum: number, milestone: any) => sum + (milestone.xpReward || 0), 0);
+    }
+    
+    // Add XP from completed goals/challenges
+    if (goals && Array.isArray(goals)) {
+      const completedGoals = goals.filter((goal: any) => goal.status === 'completed');
+      totalCalculated += completedGoals.reduce((sum: number, goal: any) => sum + (goal.totalXP || 0), 0);
+    }
+    
+    // Add XP from achievements
+    if (userAchievements && userAchievements.length > 0) {
+      const unlockedAchievements = userAchievements.filter((achievement: any) => achievement.unlocked);
+      totalCalculated += unlockedAchievements.reduce((sum: number, achievement: any) => sum + (achievement.xpReward || 0), 0);
+    }
+    
+    return totalCalculated;
+  };
+
+  // Use stored XP from user data (updated by backend when XP is earned)
+  const storedXP = userDataForXP?.naliXP || 0;
+  const calculatedXP = calculateTotalXPFromSources();
+  
+  // Use calculated XP if it's higher than stored (to catch any discrepancies)
+  const totalUserXP = Math.max(storedXP, calculatedXP);
   
   // Check for active activities from multiple sources
   const activeGoal = goals.find(goal => goal.status === 'active' || goal.status === 'in_progress');
@@ -577,7 +610,7 @@ export default function DashboardNew() {
               <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
                 <TrendingUp className="text-white" size={24} />
               </div>
-              <p className="text-2xl font-bold text-white">{currentUser?.naliXP || 0}</p>
+              <p className="text-2xl font-bold text-white">{totalUserXP}</p>
               <p className="text-sm text-white/80">Total XP</p>
             </CardContent>
           </Card>

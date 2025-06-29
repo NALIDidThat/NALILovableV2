@@ -38,7 +38,6 @@ function MultiPartnerManager() {
   const [, setLocation] = useLocation();
   const [showInviteDialog, setShowInviteDialog] = useState(false);
   const [partnerUsername, setPartnerUsername] = useState('');
-  const [selectedActivity, setSelectedActivity] = useState('');
   const [isInviting, setIsInviting] = useState(false);
   
   const { toast } = useToast();
@@ -51,10 +50,7 @@ function MultiPartnerManager() {
     enabled: !!userId,
   });
 
-  // Fetch available activities for invitation
-  const { data: activities = [] } = useQuery({
-    queryKey: ['/api/activities'],
-  });
+
 
   // Remove partnership mutation
   const removePartnershipMutation = useMutation({
@@ -93,7 +89,6 @@ function MultiPartnerManager() {
     onSuccess: (data: any) => {
       setShowInviteDialog(false);
       setPartnerUsername('');
-      setSelectedActivity('');
       toast({
         title: "Invitation Sent!",
         description: `Partnership invitation sent to @${partnerUsername} via Telegram.`,
@@ -115,17 +110,17 @@ function MultiPartnerManager() {
   };
 
   const handleInvitePartner = () => {
-    if (!partnerUsername.trim() || !selectedActivity) {
+    if (!partnerUsername.trim()) {
       toast({
-        title: "Missing Information",
-        description: "Please enter partner username and select an activity.",
+        title: "Username Required",
+        description: "Please enter your partner's Telegram username.",
         variant: "destructive",
       });
       return;
     }
     invitePartnerMutation.mutate({ 
       username: partnerUsername.replace('@', ''), 
-      activityId: selectedActivity 
+      activityId: '1' // Default activity for general partnership
     });
   };
 
@@ -170,53 +165,80 @@ function MultiPartnerManager() {
                     Add Partner
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="bg-white max-w-md">
+                <DialogContent className="bg-white max-w-lg">
                   <DialogHeader>
-                    <DialogTitle className="text-gray-900">Invite Accountability Partner</DialogTitle>
+                    <DialogTitle className="text-gray-900 text-xl font-semibold">Invite Accountability Partner</DialogTitle>
                   </DialogHeader>
-                  <div className="space-y-4 pt-4">
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-2 block">
+                  <div className="space-y-6 pt-6">
+                    {/* Partner Username Input */}
+                    <div className="space-y-3">
+                      <label className="text-sm font-semibold text-gray-800 block">
                         Partner's Telegram Username
                       </label>
-                      <Input
-                        placeholder="@username"
-                        value={partnerUsername}
-                        onChange={(e) => setPartnerUsername(e.target.value)}
-                        className="bg-white"
-                      />
+                      <div className="relative">
+                        <Input
+                          placeholder="@username"
+                          value={partnerUsername}
+                          onChange={(e) => setPartnerUsername(e.target.value)}
+                          className="bg-white border-gray-200 focus:border-[#f20789] focus:ring-[#f20789] rounded-xl p-4 text-base"
+                        />
+                        <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                          <UserPlus className="text-gray-400" size={20} />
+                        </div>
+                      </div>
+                      <p className="text-xs text-gray-500">
+                        Enter your partner's Telegram username (with or without @)
+                      </p>
                     </div>
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-2 block">
-                        Select Activity
+
+                    {/* Pre-built Invitation Message */}
+                    <div className="space-y-3">
+                      <label className="text-sm font-semibold text-gray-800 block">
+                        Invitation Message
                       </label>
-                      <select
-                        value={selectedActivity}
-                        onChange={(e) => setSelectedActivity(e.target.value)}
-                        className="w-full p-2 border border-gray-200 rounded-lg bg-white text-sm"
-                      >
-                        <option value="">Choose an activity...</option>
-                        {Array.isArray(activities) && activities.slice(0, 5).map((activity: any) => (
-                          <option key={activity.id} value={activity.id}>
-                            {activity.title}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="p-4 bg-gradient-to-r from-pink-50 to-rose-50 rounded-xl border border-pink-200">
+                        <div className="flex items-start space-x-3">
+                          <div className="w-8 h-8 bg-[#f20789] rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                            <Heart className="text-white" size={16} />
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="text-sm font-semibold text-gray-900 mb-2">Partnership Invitation</h4>
+                            <p className="text-sm text-gray-700 leading-relaxed">
+                              "🤝 Hi! I'd love to be your accountability partner on NALI. Let's support each other's personal growth journey and achieve our goals together! Join me and let's make progress happen! 💪✨"
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                      <p className="text-xs text-gray-500">
+                        This message will be sent automatically via Telegram
+                      </p>
                     </div>
-                    <div className="flex space-x-3 pt-2">
+
+                    {/* Action Buttons */}
+                    <div className="flex space-x-4 pt-4">
                       <Button
                         onClick={() => setShowInviteDialog(false)}
                         variant="outline"
-                        className="flex-1"
+                        className="flex-1 border-gray-200 hover:bg-gray-50 rounded-xl py-3"
                       >
                         Cancel
                       </Button>
                       <Button
                         onClick={handleInvitePartner}
-                        disabled={invitePartnerMutation.isPending}
-                        className="flex-1 bg-[#f20789] hover:bg-[#d1066b] text-white"
+                        disabled={invitePartnerMutation.isPending || !partnerUsername.trim()}
+                        className="flex-1 bg-[#f20789] hover:bg-[#d1066b] text-white rounded-xl py-3 font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        {invitePartnerMutation.isPending ? 'Sending...' : 'Send Invite'}
+                        {invitePartnerMutation.isPending ? (
+                          <div className="flex items-center">
+                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                            Sending...
+                          </div>
+                        ) : (
+                          <div className="flex items-center">
+                            <Send size={16} className="mr-2" />
+                            Send Invitation
+                          </div>
+                        )}
                       </Button>
                     </div>
                   </div>

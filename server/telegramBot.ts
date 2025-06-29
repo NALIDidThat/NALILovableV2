@@ -574,6 +574,9 @@ Need more features? Open the full NALI app below! ⬇️`;
           { text: "💼 Professional Tip", callback_data: "get_professional_tip" }
         ],
         [
+          { text: "🧩 Brain Teaser", callback_data: "get_riddle" }
+        ],
+        [
           { text: "📱 Open NALI App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev" } }
         ]
       ]

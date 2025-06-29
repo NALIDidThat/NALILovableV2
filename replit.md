@@ -14,6 +14,16 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 29, 2025)
 
+### ✓ Telegram Bot Brain Teaser Riddle Command Implementation
+- Added `/riddle` command with 20 engaging brain teaser riddles covering logic puzzles, wordplay, and creative thinking challenges
+- Implemented interactive riddle interface with "Show Answer" and "Another Riddle" callback buttons for seamless user experience
+- Enhanced riddle system with answer reveal functionality and educational messaging about cognitive benefits
+- Integrated riddle command into main help menu and added "Brain Teaser" quick action button for easy access
+- Created comprehensive riddle collection including classic puzzles like "What gets wetter the more it dries?" and modern brain teasers
+- Added cross-navigation between riddles, personal tips, and professional tips for comprehensive engagement
+- Riddles promote creative problem-solving, lateral thinking, and cognitive flexibility skills
+- Enhanced callback query handlers to support riddle answer reveals with proper indexing system
+
 ### ✓ Telegram Bot Personal and Professional Tip Commands Implementation
 - Added `/personaltip` command with 20 comprehensive personal development tips covering mindfulness, habits, relationships, health, and personal growth
 - Implemented `/professionaltip` command with 20 professional development tips including productivity techniques, leadership skills, and workplace strategies

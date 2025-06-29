@@ -139,13 +139,20 @@ export default function PartnershipActivityFeed() {
             onClick={() => setLocation('/partnership-chat')}
           >
             <ArrowLeft size={16} className="mr-2" />
-            Back
+            Partnership
           </Button>
           <div className="text-center">
-            <h1 className="text-xl font-bold text-gray-900">Partnership Activity</h1>
+            <h1 className="text-xl font-bold text-gray-900">Activity Feed</h1>
             <p className="text-sm text-gray-600">Track progress with your accountability partner</p>
           </div>
-          <div className="w-8"></div>
+          <Button 
+            variant="ghost" 
+            size="sm"
+            onClick={() => setLocation('/dashboard')}
+            className="text-[#f20789] text-sm font-medium"
+          >
+            Dashboard
+          </Button>
         </div>
 
         {/* Activity Tabs */}

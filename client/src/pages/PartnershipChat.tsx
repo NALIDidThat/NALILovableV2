@@ -44,10 +44,12 @@ function MultiPartnerManager() {
   const queryClient = useQueryClient();
   const userId = localStorage.getItem('nali_user_id');
 
-  // Fetch all partnerships (max 3)
+  // Fetch all partnerships (max 3) with refetch interval for real-time updates
   const { data: partnerships = [], isLoading } = useQuery({
     queryKey: [`/api/partnerships/all/${userId}`],
     enabled: !!userId,
+    refetchInterval: 10000, // Refetch every 10 seconds to catch new partnerships
+    refetchIntervalInBackground: true,
   });
 
   // Type guard for partnerships array
@@ -110,9 +112,12 @@ function MultiPartnerManager() {
     onSuccess: (data: any) => {
       setShowInviteDialog(false);
       setPartnerUsername('');
+      // Invalidate partnership queries to refresh data when invitation is accepted
+      queryClient.invalidateQueries({ queryKey: [`/api/partnerships/all/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/partnerships/${userId}`] });
       toast({
         title: "🎉 Invitation Sent!",
-        description: `🤝 Partnership invitation sent to @${partnerUsername} via Telegram.`,
+        description: `🤝 Partnership invitation sent to @${partnerUsername} via Telegram. They will receive a notification to accept or decline.`,
       });
     },
     onError: (error: any) => {

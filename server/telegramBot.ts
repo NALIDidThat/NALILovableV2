@@ -1454,6 +1454,9 @@ Let's achieve great things together! 💪`);
           console.error('Error awarding partnership achievements:', error);
         }
 
+        console.log(`Partnership created successfully between ${invitation.requesterId} and ${responder.id}`);
+        console.log(`Partnership details:`, partnership);
+
       } else {
         // Handle decline
         await storage.updatePartnershipInvitation(invitation.id, {

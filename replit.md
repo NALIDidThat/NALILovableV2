@@ -14,7 +14,7 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 29, 2025)
 
-### ✓ Fixed Accountability Partner Invitation System Implementation
+### ✓ Fixed and Enhanced Accountability Partner Invitation System Implementation
 - Removed duplicate `/api/partnerships/invite` endpoints that were causing conflicts in partnership invitation processing
 - Enhanced Telegram bot `/start` command to properly handle invitation codes from partnership invitation links
 - Fixed invitation code processing in Telegram bot to properly detect and handle `invite_` prefixed codes
@@ -24,6 +24,10 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Enhanced partnership response handling to create actual database partnerships when invitations are accepted
 - Updated API response URLs to use correct Telegram bot domain for invitation link generation
 - Fixed invitation acceptance flow to properly notify both users and create working accountability partnerships
+- Added real-time partnership data refreshing with 10-second polling to ensure UI updates when partnerships are created
+- Enhanced frontend query invalidation to refresh partnership lists after successful invitation sending
+- Added comprehensive logging for partnership creation debugging and monitoring
+- Created test endpoint for simulating partnership acceptance flow for development verification
 
 ### ✓ Telegram Bot Brain Teaser Riddle Command Implementation
 - Added `/riddle` command with 20 engaging brain teaser riddles covering logic puzzles, wordplay, and creative thinking challenges

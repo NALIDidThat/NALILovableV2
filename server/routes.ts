@@ -3168,6 +3168,63 @@ Current conversation context: The user is chatting with you in their personal de
 
 
 
+  // Test endpoint to simulate partnership acceptance (for testing only)
+  app.post("/api/partnerships/test-accept", async (req, res) => {
+    try {
+      const { invitationCode, telegramId, firstName, lastName, username } = req.body;
+      
+      console.log(`Testing partnership acceptance for invitation: ${invitationCode}`);
+      
+      // Get invitation details
+      const invitation = await storage.getPartnershipInvitation(invitationCode);
+      
+      if (!invitation || invitation.status !== 'pending') {
+        return res.status(400).json({ error: 'Invalid or expired invitation' });
+      }
+
+      // Create or find responder user
+      let responder = await storage.getUserByTelegramId(telegramId);
+      if (!responder) {
+        responder = await storage.upsertUser({
+          id: `tg_${telegramId}`,
+          telegramId: telegramId,
+          username: username || `tg_${telegramId}`,
+          fullName: `${firstName} ${lastName || ''}`.trim(),
+          telegramUsername: username,
+          firstName: firstName,
+          lastName: lastName,
+        });
+      }
+
+      // Update invitation status
+      await storage.updatePartnershipInvitation(invitation.id, {
+        status: 'accepted',
+        responderId: responder.id,
+        respondedAt: new Date()
+      });
+
+      // Create partnership
+      const partnership = await storage.createPartnership({
+        user1Id: invitation.requesterId!,
+        user2Id: responder.id,
+        activityId: invitation.activityId,
+        status: 'active'
+      });
+
+      console.log(`Partnership created successfully:`, partnership);
+      
+      res.json({ 
+        message: 'Partnership created successfully',
+        partnership,
+        requester: invitation.requesterId,
+        responder: responder.id
+      });
+    } catch (error) {
+      console.error('Test partnership acceptance error:', error);
+      res.status(500).json({ error: 'Failed to test partnership acceptance' });
+    }
+  });
+
   // Create partner challenge
   app.post("/api/partnerships/create-challenge", async (req, res) => {
     try {

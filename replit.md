@@ -12,6 +12,19 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Tailwind CSS with mobile-first responsive design
 - Web Audio API for ambient sound feedback
 
+## Recent Changes (June 29, 2025)
+
+### ✓ Real-time Partnership Activity Feed Implementation
+- Created comprehensive PartnershipActivityFeed page showing recent partner activities and achievements
+- Added backend API endpoint `/api/partnerships/activity-feed/:userId` fetching authentic user data from database
+- Implemented activity filtering with tabs: All Activity, Partner Updates, Your Progress
+- Displays milestone completions, achievement unlocks, and journey starts with real timestamps
+- Added navigation link from Partnership Chat page to Activity Feed for easy access
+- Enhanced partnership engagement by showing partner milestones and XP gained
+- Integrated with existing database schema for milestones, achievements, and user activities
+- Activity feed shows last 30 activities sorted by most recent timestamp
+- Proper error handling and loading states for smooth user experience
+
 ## Recent Changes (June 27, 2025)
 
 ### ✓ User Timezone Detection and Time Display Implementation

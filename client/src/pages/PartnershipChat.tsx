@@ -702,7 +702,7 @@ export default function PartnershipChat() {
                 {partnership && (
                   <div className="pt-3 border-t">
                     <h4 className="text-sm font-medium text-gray-900 mb-2">Quick Actions</h4>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-3 mb-3">
                       <Button
                         size="sm"
                         variant="outline"
@@ -722,6 +722,15 @@ export default function PartnershipChat() {
                         Check In
                       </Button>
                     </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="w-full bg-white border-[#f20789] text-[#f20789] hover:bg-pink-50"
+                      onClick={() => setLocation('/partnership-activity')}
+                    >
+                      <Activity size={14} className="mr-2" />
+                      View Activity Feed
+                    </Button>
                   </div>
                 )}
               </CardContent>

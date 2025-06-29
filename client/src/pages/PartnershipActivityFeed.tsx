@@ -28,6 +28,7 @@ interface ActivityItem {
     id: string;
     name: string;
     avatar?: string;
+    isCurrentUser: boolean;
   };
   metadata?: {
     xpGained?: number;
@@ -116,14 +117,14 @@ export default function PartnershipActivityFeed() {
   const userId = localStorage.getItem('nali_user_id');
 
   // Fetch partnership activity feed
-  const { data: activities = [], isLoading } = useQuery({
+  const { data: activities = [], isLoading } = useQuery<ActivityItem[]>({
     queryKey: [`/api/partnerships/activity-feed/${userId}`],
     enabled: !!userId,
   });
 
   const filteredActivities = activeTab === 'all' 
     ? activities
-    : activities.filter((activity: ActivityItem) => 
+    : activities.filter((activity) => 
         activeTab === 'partner' ? !activity.user.isCurrentUser : activity.user.isCurrentUser
       );
 

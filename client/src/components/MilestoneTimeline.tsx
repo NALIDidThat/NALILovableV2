@@ -50,10 +50,13 @@ export default function MilestoneTimeline({
       queryClient.invalidateQueries({ queryKey: ['/api/users'] });
       triggerHapticFeedback('impact');
       
-      const xpEarned = data?.xpAwarded || 50; // Default XP if not specified
+      const xpEarned = data?.xpAwarded || 50;
+      const milestoneTitle = data?.milestoneTitle || "Milestone";
+      
       toast({
-        title: "Milestone Completed!",
-        description: `Great job! You earned ${xpEarned} XP. Your accountability partner has been notified.`,
+        title: "🎉 Milestone Achieved!",
+        description: `🏆 "${milestoneTitle}" completed! You earned ${xpEarned} XP and your accountability partner has been notified of your progress!`,
+        duration: 5000,
       });
     },
     onError: (error) => {

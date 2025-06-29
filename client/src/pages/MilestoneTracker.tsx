@@ -154,9 +154,9 @@ export default function MilestoneTracker() {
         playSound.milestoneComplete();
         setTimeout(() => playSound.coinsEarned(), 300);
         toast({
-          title: "Milestone Completed!",
-          description: `Great job! You earned ${data.xpAwarded} XP`,
-          duration: 3000,
+          title: "🎉 Milestone Achieved!",
+          description: `💪 Outstanding progress! You've earned ${data.xpAwarded} XP and are building unstoppable momentum!`,
+          duration: 4000,
         });
       } else {
         playSound.success();

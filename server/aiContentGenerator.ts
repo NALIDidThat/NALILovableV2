@@ -221,8 +221,16 @@ Create activities that:
 - Align with their motivation style
 - Are engaging and practical
 - Have clear, measurable outcomes
+- Use SMART goals methodology (Specific, Measurable, Achievable, Relevant, Time-bound)
 
-Each activity should have 3-5 milestones that progressively build skills.
+IMPORTANT XP CONSTRAINTS:
+- Total activity XP must be between 50-1000 XP
+- Individual milestone XP should be 10-200 XP based on complexity
+- Beginner milestones: 10-50 XP each
+- Intermediate milestones: 30-100 XP each  
+- Advanced milestones: 50-200 XP each
+
+Each activity should have 3-5 milestones that progressively build skills with realistic, achievable steps.
 
 Respond with JSON in this exact format:
 {
@@ -235,10 +243,10 @@ Respond with JSON in this exact format:
       "estimatedDuration": number,
       "milestones": [
         {
-          "title": "string",
-          "description": "string",
+          "title": "string (specific, actionable milestone)",
+          "description": "string (detailed SMART goal description)",
           "orderIndex": number,
-          "xpReward": number
+          "xpReward": number (10-200 based on complexity)
         }
       ]
     }
@@ -295,27 +303,27 @@ Respond with JSON in this format:
         milestones: [
           {
             title: "Foundation Setup",
-            description: "Establish basic systems and routines",
+            description: "Establish basic systems and identify 3 key improvement areas",
             orderIndex: 1,
-            xpReward: 100
+            xpReward: 25
           },
           {
             title: "Skill Building",
-            description: "Develop core competencies",
+            description: "Practice core techniques for 7 consecutive days",
             orderIndex: 2,
-            xpReward: 150
+            xpReward: 40
           },
           {
             title: "Application Practice",
-            description: "Apply skills in real scenarios",
+            description: "Apply skills in 3 real scenarios and document results",
             orderIndex: 3,
-            xpReward: 150
+            xpReward: 35
           },
           {
             title: "Mastery Integration",
-            description: "Integrate learning into daily life",
+            description: "Maintain consistent practice for 14 days and teach concept to someone",
             orderIndex: 4,
-            xpReward: 200
+            xpReward: 100
           }
         ]
       }
@@ -326,12 +334,20 @@ Respond with JSON in this format:
     const milestoneCount = activity.totalMilestones;
     const milestones: GeneratedMilestone[] = [];
     
+    // Calculate realistic XP distribution (total should be 50-1000)
+    const totalXPBudget = Math.min(1000, Math.max(50, milestoneCount * 40));
+    const baseXP = Math.floor(totalXPBudget / milestoneCount);
+    
     for (let i = 1; i <= milestoneCount; i++) {
+      // Progressive XP increase for later milestones
+      const progressiveBonus = Math.floor((i - 1) * (baseXP * 0.3));
+      const xpReward = Math.min(200, Math.max(10, baseXP + progressiveBonus));
+      
       milestones.push({
-        title: `${activity.title} - Milestone ${i}`,
-        description: `Complete phase ${i} of ${activity.title}`,
+        title: `${activity.title} - Phase ${i}`,
+        description: `Complete phase ${i} objectives: establish progress tracking, practice core techniques, and document results`,
         orderIndex: i,
-        xpReward: 100 + (i * 25)
+        xpReward
       });
     }
     

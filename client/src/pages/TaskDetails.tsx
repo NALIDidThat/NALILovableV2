@@ -75,9 +75,9 @@ export default function TaskDetails() {
         }
       } else if (data.xpAwarded > 0) {
         toast({
-          title: "Milestone Completed!",
-          description: `Great job! You earned ${data.xpAwarded} XP`,
-          duration: 3000,
+          title: "🎯 Milestone Completed!",
+          description: `🌟 Excellent work! You've earned ${data.xpAwarded} XP and moved closer to your goal. Keep up the momentum!`,
+          duration: 4000,
         });
       }
     },

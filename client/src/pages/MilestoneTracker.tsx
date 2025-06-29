@@ -153,10 +153,23 @@ export default function MilestoneTracker() {
         setXpAnimation({ show: true, amount: data.xpAwarded });
         playSound.milestoneComplete();
         setTimeout(() => playSound.coinsEarned(), 300);
+        
+        // Create engaging congratulations based on XP earned
+        const xpEarned = data.xpAwarded;
+        const milestoneTitle = data.milestoneTitle || "Milestone";
+        const congratsMessages = [
+          { threshold: 150, message: `🔥 Incredible achievement! "${milestoneTitle}" conquered! You earned ${xpEarned} XP - that's a major breakthrough! Your accountability partner will be amazed!`, emoji: "🔥" },
+          { threshold: 100, message: `🎯 Excellent work! "${milestoneTitle}" completed! You earned ${xpEarned} XP and proved your unstoppable dedication. Your partner has been notified!`, emoji: "🎯" },
+          { threshold: 50, message: `⭐ Great progress! "${milestoneTitle}" achieved! You earned ${xpEarned} XP and maintained amazing momentum. Your accountability partner will celebrate with you!`, emoji: "⭐" },
+          { threshold: 0, message: `🎉 Milestone completed! "${milestoneTitle}" finished! You earned ${xpEarned} XP and made real progress. Keep building that unstoppable momentum!`, emoji: "🎉" }
+        ];
+        
+        const congratsMessage = congratsMessages.find(msg => xpEarned >= msg.threshold) || congratsMessages[congratsMessages.length - 1];
+        
         toast({
-          title: "🎉 Milestone Achieved!",
-          description: `💪 Outstanding progress! You've earned ${data.xpAwarded} XP and are building unstoppable momentum!`,
-          duration: 4000,
+          title: `${congratsMessage.emoji} Milestone Achieved!`,
+          description: congratsMessage.message,
+          duration: 5000,
         });
       } else {
         playSound.success();

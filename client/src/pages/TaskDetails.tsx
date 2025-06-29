@@ -74,10 +74,21 @@ export default function TaskDetails() {
           }, 2000);
         }
       } else if (data.xpAwarded > 0) {
+        // Create engaging congratulations based on XP earned
+        const xpEarned = data.xpAwarded;
+        const congratsMessages = [
+          { threshold: 150, message: `🔥 Outstanding achievement! You earned ${xpEarned} XP - that's a major milestone! Your accountability partner will be impressed with this dedication!`, emoji: "🔥" },
+          { threshold: 100, message: `🎯 Excellent work! You earned ${xpEarned} XP and proved your commitment to growth. Your partner has been notified of your progress!`, emoji: "🎯" },
+          { threshold: 50, message: `⭐ Great progress! You earned ${xpEarned} XP and stayed consistent. Your accountability partner will celebrate this milestone with you!`, emoji: "⭐" },
+          { threshold: 0, message: `🎉 Milestone completed! You earned ${xpEarned} XP and made real progress. Keep the momentum going!`, emoji: "🎉" }
+        ];
+        
+        const congratsMessage = congratsMessages.find(msg => xpEarned >= msg.threshold) || congratsMessages[congratsMessages.length - 1];
+        
         toast({
-          title: "🎯 Milestone Completed!",
-          description: `🌟 Excellent work! You've earned ${data.xpAwarded} XP and moved closer to your goal. Keep up the momentum!`,
-          duration: 4000,
+          title: `${congratsMessage.emoji} Milestone Completed!`,
+          description: congratsMessage.message,
+          duration: 5000,
         });
       }
     },

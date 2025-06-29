@@ -53,9 +53,19 @@ export default function MilestoneTimeline({
       const xpEarned = data?.xpAwarded || 50;
       const milestoneTitle = data?.milestoneTitle || "Milestone";
       
+      // Create engaging congratulations based on XP earned
+      const congratsMessages = [
+        { threshold: 150, message: `🔥 Outstanding achievement! "${milestoneTitle}" conquered! You earned ${xpEarned} XP - that's a major milestone! Your accountability partner will be impressed!`, emoji: "🔥" },
+        { threshold: 100, message: `🎯 Excellent work! "${milestoneTitle}" completed! You earned ${xpEarned} XP and proved your dedication. Your partner has been notified!`, emoji: "🎯" },
+        { threshold: 50, message: `⭐ Great progress! "${milestoneTitle}" achieved! You earned ${xpEarned} XP and stayed on track. Your accountability partner will celebrate with you!`, emoji: "⭐" },
+        { threshold: 0, message: `🎉 Milestone completed! "${milestoneTitle}" finished! You earned ${xpEarned} XP and made real progress. Keep the momentum going!`, emoji: "🎉" }
+      ];
+      
+      const congratsMessage = congratsMessages.find(msg => xpEarned >= msg.threshold) || congratsMessages[congratsMessages.length - 1];
+      
       toast({
-        title: "🎉 Milestone Achieved!",
-        description: `🏆 "${milestoneTitle}" completed! You earned ${xpEarned} XP and your accountability partner has been notified of your progress!`,
+        title: `${congratsMessage.emoji} Milestone Achieved!`,
+        description: congratsMessage.message,
         duration: 5000,
       });
     },

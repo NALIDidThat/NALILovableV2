@@ -52,6 +52,17 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Updated backend API endpoints for multi-partner support including invitation creation and removal
 - Added comprehensive partnership validation and authorization checks for security
 
+### ✓ Simplified Partnership Invitation UX Enhancement
+- Streamlined invitation dialog to focus on essential information only (Telegram username input)
+- Removed complex activity selection to simplify the invitation process for better user experience
+- Added pre-built invitation message with branded partnership language and emoji engagement
+- Enhanced dialog visual design with larger modal, better spacing, and professional card layouts
+- Improved user input validation with clear helper text and icon indicators
+- Added loading states with animated spinner and disabled button states for better feedback
+- Created focused invitation workflow that reduces cognitive load and increases completion rates
+- Applied consistent NALI brand colors (#f20789) throughout the invitation interface
+- Added proper error handling and success notifications for streamlined user experience
+
 ### ✓ Challenge Detail Page with Confirmation Flow Implementation
 - Created comprehensive ChallengeDetail page for challenge overview before starting challenges
 - Added visual challenge preview with activity details, milestones breakdown, and XP rewards

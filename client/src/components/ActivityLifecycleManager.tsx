@@ -70,7 +70,7 @@ export const useActivityLifecycle = () => {
       
       // Provide user feedback
       triggerHapticFeedback('light');
-      playSound.playWelcomeStepForward();
+      playSound.welcomeStepForward();
       
       toast({
         title: "Activity Started!",
@@ -147,11 +147,11 @@ export const useActivityLifecycle = () => {
 
       // Provide milestone completion feedback
       triggerHapticFeedback('impact');
-      playSound.playMilestoneComplete();
+      playSound.milestoneComplete();
 
       if (data.activityCompleted) {
         // Activity completion celebration
-        playSound.playWelcomeComplete();
+        playSound.welcomeComplete();
         toast({
           title: "🎉 Activity Complete!",
           description: `Congratulations! You've finished your journey and earned ${data.milestone.xpReward || 0} XP.`,

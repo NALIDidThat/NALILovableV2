@@ -35,8 +35,10 @@ interface Activity {
   type: 'activity' | 'task' | 'journey' | 'challenge';
   difficulty: 'easy' | 'medium' | 'hard';
   duration: number;
+  estimatedDuration?: number;
   xpReward: number;
   category: string;
+  focusArea?: string;
   isCompleted?: boolean;
   progress?: number;
   dueDate?: string;
@@ -45,302 +47,360 @@ interface Activity {
 export default function ActivityAssignment() {
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState("all");
+  const { toast } = useToast();
+  const { startActivity, isStarting } = useActivityLifecycle();
 
   // Fetch activities from API
   const { data: activities = [], isLoading } = useQuery({
     queryKey: ['/api/activities'],
   });
 
-  // Mock data for demonstration - replace with real data
-  const feedItems: Activity[] = [
-    {
-      id: 1,
-      title: "Morning Meditation Practice",
-      description: "Start your day with 10 minutes of mindful meditation to improve focus and reduce stress.",
-      type: 'activity',
-      difficulty: 'easy',
-      duration: 10,
-      xpReward: 50,
-      category: "Wellness",
-      progress: 0
-    },
-    {
-      id: 2,
-      title: "Complete Daily Reading Goal",
-      description: "Read 20 pages of your current book to build consistent learning habits.",
-      type: 'task',
-      difficulty: 'medium',
-      duration: 30,
-      xpReward: 75,
-      category: "Learning",
-      dueDate: "Today"
-    },
-    {
-      id: 3,
-      title: "30-Day Fitness Transformation",
-      description: "A comprehensive journey to build strength, endurance, and healthy exercise habits.",
-      type: 'journey',
-      difficulty: 'hard',
-      duration: 45,
-      xpReward: 500,
-      category: "Fitness",
-      progress: 23
-    },
-    {
-      id: 4,
-      title: "Weekend Productivity Challenge",
-      description: "Complete 5 personal projects this weekend and share your progress with the community.",
-      type: 'challenge',
-      difficulty: 'medium',
-      duration: 120,
-      xpReward: 200,
-      category: "Productivity",
-      dueDate: "Sunday"
-    },
-    {
-      id: 5,
-      title: "Learn a New Language",
-      description: "Practice Spanish for 15 minutes daily using interactive exercises and conversation practice.",
-      type: 'journey',
-      difficulty: 'medium',
-      duration: 15,
-      xpReward: 300,
-      category: "Learning",
-      progress: 45
-    },
-    {
-      id: 6,
-      title: "Gratitude Journal Entry",
-      description: "Write down 3 things you're grateful for today to cultivate positive mindset.",
-      type: 'task',
-      difficulty: 'easy',
-      duration: 5,
-      xpReward: 25,
-      category: "Wellness"
-    }
-  ];
+  // Fetch user's current active activities
+  const { data: userActivities } = useQuery({
+    queryKey: ['/api/user-activities/user', localStorage.getItem('nali_user_id')],
+  });
 
-  const getTypeIcon = (type: string) => {
+  // Helper functions for activity management
+  const getActivityTypeIcon = (type: string) => {
     switch (type) {
-      case 'activity': return <Target className="w-4 h-4" />;
-      case 'task': return <CheckCircle className="w-4 h-4" />;
-      case 'journey': return <Route className="w-4 h-4" />;
-      case 'challenge': return <Trophy className="w-4 h-4" />;
-      default: return <Star className="w-4 h-4" />;
+      case 'journey': return <Route className="text-purple-500" size={20} />;
+      case 'challenge': return <Trophy className="text-orange-500" size={20} />;
+      case 'task': return <CheckCircle className="text-green-500" size={20} />;
+      case 'activity': 
+      default: return <Target className="text-blue-500" size={20} />;
     }
   };
 
-  const getDifficultyColor = (difficulty: string) => {
+  const getActivityTypeColor = (type: string) => {
+    switch (type) {
+      case 'journey': return 'from-purple-500 to-indigo-500';
+      case 'challenge': return 'from-orange-500 to-red-500';
+      case 'task': return 'from-green-500 to-emerald-500';
+      case 'activity':
+      default: return 'from-blue-500 to-cyan-500';
+    }
+  };
+
+  const getDifficultyBadgeColor = (difficulty: string) => {
     switch (difficulty) {
-      case 'easy': return 'bg-green-100 text-green-800 border-green-200';
-      case 'medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      case 'hard': return 'bg-red-100 text-red-800 border-red-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      case 'easy': return 'bg-green-100 text-green-800';
+      case 'medium': return 'bg-yellow-100 text-yellow-800';
+      case 'hard': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
     }
   };
 
-  const getTypeColor = (type: string) => {
-    switch (type) {
-      case 'activity': return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'task': return 'bg-purple-100 text-purple-800 border-purple-200';
-      case 'journey': return 'bg-orange-100 text-orange-800 border-orange-200';
-      case 'challenge': return 'bg-nali-primary/10 text-nali-primary border-nali-primary/20';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+  const handleStartActivity = async (activity: any) => {
+    if (!activity) return;
+    
+    triggerHapticFeedback('medium');
+    
+    try {
+      const userId = localStorage.getItem('nali_user_id');
+      if (!userId) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to start activities.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Start the activity using the lifecycle manager
+      startActivity.mutate({
+        activityId: activity.id,
+        activityType: activity.type || 'activity',
+        userId: userId,
+        source: 'activity_assignment_page',
+        metadata: {
+          difficulty: activity.difficulty,
+          category: activity.focusArea || activity.category,
+          estimatedDuration: activity.estimatedDuration || activity.duration,
+          startedAt: new Date().toISOString()
+        }
+      });
+    } catch (error) {
+      console.error('Failed to start activity:', error);
+      toast({
+        title: "Failed to Start Activity",
+        description: "Please try again or contact support.",
+        variant: "destructive",
+      });
     }
   };
 
-  const filteredItems = activeTab === "all" 
-    ? feedItems 
-    : feedItems.filter(item => item.type === activeTab);
-
-  const handleStartJourney = () => {
-    playSound.onboardingProgress();
-    triggerHapticFeedback('selection');
-    setLocation('/journey-setup');
+  const handleViewDetails = (activity: any) => {
+    triggerHapticFeedback('light');
+    
+    // Navigate to appropriate detail page based on activity type
+    switch (activity.type) {
+      case 'journey':
+        setLocation(`/journey-detail/${activity.id}`);
+        break;
+      case 'challenge':
+        setLocation(`/challenge-detail/${activity.id}`);
+        break;
+      case 'task':
+        setLocation(`/task-details/${activity.id}`);
+        break;
+      default:
+        setLocation(`/activity-details/${activity.id}`);
+    }
   };
 
-  const handleStartWithPartner = () => {
-    playSound.click();
-    triggerHapticFeedback('selection');
-    setLocation('/partner-selection');
+  // Process activities data to ensure consistent format
+  const processedActivities = activities?.activities || activities || [];
+  
+  // Filter activities based on active tab
+  const filteredActivities = processedActivities.filter((activity: any) => {
+    if (activeTab === "all") return true;
+    if (activeTab === "journeys") return activity.type === 'journey' || activity.focusArea;
+    if (activeTab === "challenges") return activity.type === 'challenge';
+    if (activeTab === "tasks") return activity.type === 'task';
+    return true;
+  });
+
+  // Check if user already has this activity active
+  const isActivityActive = (activityId: number) => {
+    return userActivities?.activityId === activityId && userActivities?.status === 'active';
   };
 
-  return (
-    <div className="min-h-screen bg-gray-50 pb-20">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-40">
-        <div className="max-w-md mx-auto px-4 py-4">
-          <h1 className="text-2xl font-bold text-gray-900">Activity Feed</h1>
-          <p className="text-sm text-gray-600 mt-1">
-            Discover activities, tasks, and challenges to grow with
-          </p>
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-white p-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="animate-pulse space-y-4">
+            <div className="h-8 bg-gray-200 rounded w-1/3"></div>
+            <div className="h-4 bg-gray-200 rounded w-2/3"></div>
+            <div className="grid gap-4 mt-6">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-32 bg-gray-200 rounded-xl"></div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
+    );
+  }
 
-      {/* Action Buttons */}
-      <div className="max-w-md mx-auto px-4 py-4 space-y-3">
-        <Button
-          onClick={handleStartJourney}
-          className="w-full bg-gradient-to-r from-nali-primary to-blue-500 hover:from-nali-primary/90 hover:to-blue-500/90 text-white py-4 rounded-2xl font-semibold text-lg transition-all duration-300 hover:shadow-lg active:scale-[0.98]"
-        >
-          <Route className="w-5 h-5 mr-2" />
-          Start Journey
-          <ArrowRight className="w-5 h-5 ml-2" />
-        </Button>
-        
-        <Button
-          onClick={handleStartWithPartner}
-          variant="outline"
-          className="w-full border-2 border-nali-primary text-nali-primary hover:bg-nali-primary hover:text-white py-4 rounded-2xl font-semibold text-lg transition-all duration-300 hover:shadow-lg active:scale-[0.98]"
-        >
-          <Users className="w-5 h-5 mr-2" />
-          Start With Partner
-          <ArrowRight className="w-5 h-5 ml-2" />
-        </Button>
-      </div>
-
-      {/* Filter Tabs */}
-      <div className="max-w-md mx-auto px-4 pb-4">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-5 bg-white border border-gray-200 rounded-xl p-1">
-            <TabsTrigger value="all" className="text-xs data-[state=active]:bg-nali-primary data-[state=active]:text-white">
-              All
-            </TabsTrigger>
-            <TabsTrigger value="activity" className="text-xs data-[state=active]:bg-nali-primary data-[state=active]:text-white">
-              Activities
-            </TabsTrigger>
-            <TabsTrigger value="task" className="text-xs data-[state=active]:bg-nali-primary data-[state=active]:text-white">
-              Tasks
-            </TabsTrigger>
-            <TabsTrigger value="journey" className="text-xs data-[state=active]:bg-nali-primary data-[state=active]:text-white">
-              Journeys
-            </TabsTrigger>
-            <TabsTrigger value="challenge" className="text-xs data-[state=active]:bg-nali-primary data-[state=active]:text-white">
-              Challenges
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
-
-      {/* Feed Content */}
-      <div className="max-w-md mx-auto px-4 space-y-4">
-        {isLoading ? (
-          // Loading skeleton
-          <div className="space-y-4">
-            {[1, 2, 3].map((i) => (
-              <Card key={i} className="animate-pulse">
-                <CardContent className="p-4">
-                  <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                  <div className="h-3 bg-gray-200 rounded w-full mb-2"></div>
-                  <div className="h-3 bg-gray-200 rounded w-2/3"></div>
-                </CardContent>
-              </Card>
-            ))}
+  return (
+    <div className="min-h-screen bg-white">
+      {/* Header */}
+      <motion.div 
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6"
+      >
+        <div className="max-w-4xl mx-auto">
+          <h1 className="text-2xl font-bold mb-2">Activity Hub</h1>
+          <p className="text-blue-100">Choose your next growth activity and start your journey</p>
+          
+          {/* Activity Stats */}
+          <div className="flex gap-6 mt-4">
+            <div className="flex items-center gap-2">
+              <Target className="w-5 h-5" />
+              <span className="text-sm">{processedActivities.length} Available</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Users className="w-5 h-5" />
+              <span className="text-sm">Community Powered</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Zap className="w-5 h-5" />
+              <span className="text-sm">Instant Start</span>
+            </div>
           </div>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-4"
-          >
-            {filteredItems.map((item, index) => (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <Card className="bg-white hover:shadow-md transition-shadow duration-200 border border-gray-200">
-                  <CardContent className="p-4 bg-white">
-                    {/* Header with type and difficulty */}
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center space-x-2">
-                        <Badge className={`${getTypeColor(item.type)} text-xs font-medium`}>
-                          {getTypeIcon(item.type)}
-                          <span className="ml-1 capitalize">{item.type}</span>
-                        </Badge>
-                        <Badge className={`${getDifficultyColor(item.difficulty)} text-xs`}>
-                          {item.difficulty}
-                        </Badge>
-                      </div>
-                      {item.dueDate && (
-                        <div className="flex items-center text-xs text-gray-500">
-                          <Clock className="w-3 h-3 mr-1" />
-                          {item.dueDate}
-                        </div>
-                      )}
-                    </div>
+        </div>
+      </motion.div>
 
-                    {/* Title and Description */}
-                    <h3 className="font-semibold text-gray-900 mb-2 leading-tight">
-                      {item.title}
-                    </h3>
-                    <p className="text-sm text-gray-600 mb-3 leading-relaxed">
-                      {item.description}
-                    </p>
+      <div className="max-w-4xl mx-auto p-4">
+        {/* Activity Type Tabs */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
+            <TabsList className="grid w-full grid-cols-4 bg-gray-100">
+              <TabsTrigger value="all" className="flex items-center gap-2">
+                <Star className="w-4 h-4" />
+                All
+              </TabsTrigger>
+              <TabsTrigger value="journeys" className="flex items-center gap-2">
+                <Route className="w-4 h-4" />
+                Journeys
+              </TabsTrigger>
+              <TabsTrigger value="challenges" className="flex items-center gap-2">
+                <Trophy className="w-4 h-4" />
+                Challenges
+              </TabsTrigger>
+              <TabsTrigger value="tasks" className="flex items-center gap-2">
+                <CheckCircle className="w-4 h-4" />
+                Tasks
+              </TabsTrigger>
+            </TabsList>
 
-                    {/* Progress bar for journeys */}
-                    {item.type === 'journey' && typeof item.progress === 'number' && (
-                      <div className="mb-3">
-                        <div className="flex justify-between text-xs text-gray-600 mb-1">
-                          <span>Progress</span>
-                          <span>{item.progress}%</span>
-                        </div>
-                        <div className="w-full bg-gray-200 rounded-full h-2">
-                          <div 
-                            className="bg-nali-primary h-2 rounded-full transition-all duration-300"
-                            style={{ width: `${item.progress}%` }}
-                          ></div>
-                        </div>
-                      </div>
-                    )}
+            <TabsContent value={activeTab} className="space-y-4 mt-6">
+              {filteredActivities.length === 0 ? (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="text-center py-12"
+                >
+                  <Target className="w-16 h-16 mx-auto text-gray-400 mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No Activities Available</h3>
+                  <p className="text-gray-500 mb-6">
+                    We're working on adding more {activeTab === 'all' ? 'activities' : activeTab} for you.
+                  </p>
+                  <Button onClick={() => setLocation('/explore')} className="bg-nali-primary hover:bg-nali-primary/90">
+                    Explore All Activities
+                  </Button>
+                </motion.div>
+              ) : (
+                <div className="grid gap-4">
+                  {filteredActivities.map((activity: any, index: number) => (
+                    <motion.div
+                      key={activity.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                    >
+                      <Card className="bg-white hover:shadow-lg transition-all duration-200 border border-gray-200">
+                        <CardContent className="p-6">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-3 mb-3">
+                                {getActivityTypeIcon(activity.type || 'activity')}
+                                <div>
+                                  <h3 className="font-semibold text-gray-900 text-lg">
+                                    {activity.title}
+                                  </h3>
+                                  <div className="flex items-center gap-2 mt-1">
+                                    <Badge 
+                                      variant="secondary" 
+                                      className={`text-xs ${getDifficultyBadgeColor(activity.difficulty || 'medium')}`}
+                                    >
+                                      {activity.difficulty || 'Medium'}
+                                    </Badge>
+                                    <Badge variant="outline" className="text-xs">
+                                      {activity.focusArea || activity.category || 'General'}
+                                    </Badge>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              <p className="text-gray-600 mb-4 line-clamp-2">
+                                {activity.description}
+                              </p>
+                              
+                              <div className="flex items-center gap-4 text-sm text-gray-500">
+                                <div className="flex items-center gap-1">
+                                  <Clock className="w-4 h-4" />
+                                  <span>{activity.estimatedDuration || activity.duration || 0} min</span>
+                                </div>
+                                <div className="flex items-center gap-1">
+                                  <Star className="w-4 h-4" />
+                                  <span>{activity.xpReward || 0} XP</span>
+                                </div>
+                                {activity.totalMilestones && (
+                                  <div className="flex items-center gap-1">
+                                    <MapPin className="w-4 h-4" />
+                                    <span>{activity.totalMilestones} milestones</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            
+                            {/* Action Buttons */}
+                            <div className="flex flex-col gap-2 ml-4">
+                              {isActivityActive(activity.id) ? (
+                                <Button
+                                  onClick={() => setLocation('/milestone-tracker')}
+                                  className="bg-green-600 hover:bg-green-700 text-white"
+                                >
+                                  <Play className="w-4 h-4 mr-2" />
+                                  Continue
+                                </Button>
+                              ) : (
+                                <Button
+                                  onClick={() => handleStartActivity(activity)}
+                                  disabled={isStarting}
+                                  className="bg-nali-primary hover:bg-nali-primary/90 text-white"
+                                >
+                                  {isStarting ? (
+                                    <>
+                                      <div className="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                                      Starting...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Play className="w-4 h-4 mr-2" />
+                                      Start
+                                    </>
+                                  )}
+                                </Button>
+                              )}
+                              
+                              <Button
+                                variant="outline"
+                                onClick={() => handleViewDetails(activity)}
+                                className="text-gray-600 hover:text-gray-900"
+                              >
+                                <ArrowRight className="w-4 h-4 mr-2" />
+                                Details
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
+        </motion.div>
 
-                    {/* Footer with stats */}
-                    <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                      <div className="flex items-center space-x-4 text-xs text-gray-500">
-                        <div className="flex items-center">
-                          <Clock className="w-3 h-3 mr-1" />
-                          {item.duration}min
-                        </div>
-                        <div className="flex items-center">
-                          <Zap className="w-3 h-3 mr-1 text-yellow-500" />
-                          {item.xpReward} XP
-                        </div>
-                        <div className="flex items-center">
-                          <BookOpen className="w-3 h-3 mr-1" />
-                          {item.category}
-                        </div>
-                      </div>
-                      
-                      <Button
-                        size="sm"
-                        className="bg-nali-primary hover:bg-nali-primary/90 text-white text-xs px-3 py-1 rounded-lg"
-                        onClick={() => {
-                          playSound.click();
-                          triggerHapticFeedback('light');
-                        }}
-                      >
-                        Start
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </motion.div>
-        )}
-
-        {filteredItems.length === 0 && !isLoading && (
-          <div className="text-center py-12">
-            <Target className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              No {activeTab === "all" ? "" : activeTab} items yet
-            </h3>
-            <p className="text-gray-500 text-sm">
-              Check back later for new content or create your own journey!
-            </p>
+        {/* Quick Actions */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+          className="mt-8"
+        >
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Button
+              variant="outline"
+              onClick={() => setLocation('/explore')}
+              className="p-4 h-auto flex-col gap-2 hover:bg-gray-50"
+            >
+              <BookOpen className="w-6 h-6 text-blue-600" />
+              <span className="font-medium">Browse All</span>
+              <span className="text-sm text-gray-500">Explore activity library</span>
+            </Button>
+            
+            <Button
+              variant="outline"
+              onClick={() => setLocation('/milestone-tracker')}
+              className="p-4 h-auto flex-col gap-2 hover:bg-gray-50"
+            >
+              <Target className="w-6 h-6 text-green-600" />
+              <span className="font-medium">Current Progress</span>
+              <span className="text-sm text-gray-500">Check active activities</span>
+            </Button>
+            
+            <Button
+              variant="outline"
+              onClick={() => setLocation('/profile')}
+              className="p-4 h-auto flex-col gap-2 hover:bg-gray-50"
+            >
+              <Trophy className="w-6 h-6 text-purple-600" />
+              <span className="font-medium">My Achievements</span>
+              <span className="text-sm text-gray-500">View completed goals</span>
+            </Button>
           </div>
-        )}
+        </motion.div>
       </div>
     </div>
   );

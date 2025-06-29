@@ -243,6 +243,24 @@ export default function PartnershipActivityFeed() {
                 Communication
               </Button>
             </div>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <Button
+                variant="outline"
+                onClick={() => setLocation('/milestone-tracker')}
+                className="bg-white border-green-200 hover:bg-green-50"
+              >
+                <Target size={16} className="mr-2" />
+                Track Milestones
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setLocation('/activity-assignment')}
+                className="bg-white border-purple-200 hover:bg-purple-50"
+              >
+                <Activity size={16} className="mr-2" />
+                New Challenge
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>

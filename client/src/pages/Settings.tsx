@@ -264,6 +264,45 @@ export default function Settings() {
         </CardContent>
       </Card>
 
+      {/* Quick Navigation */}
+      <Card className="bg-white">
+        <CardHeader>
+          <CardTitle className="text-lg text-gray-900">Quick Navigation</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 gap-3">
+            <Button
+              variant="outline"
+              onClick={() => setLocation('/dashboard')}
+              className="bg-white border-blue-200 hover:bg-blue-50"
+            >
+              Dashboard
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setLocation('/profile')}
+              className="bg-white border-green-200 hover:bg-green-50"
+            >
+              Profile
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setLocation('/explore')}
+              className="bg-white border-purple-200 hover:bg-purple-50"
+            >
+              Explore
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setLocation('/ai-agent')}
+              className="bg-white border-pink-200 hover:bg-pink-50"
+            >
+              AI Agent
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Logout */}
       <Card className="bg-white border-red-200">
         <CardContent className="pt-6">

@@ -199,7 +199,17 @@ export default function ExperienceDetails() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setLocation('/profile')}
+            onClick={() => {
+              // Go back to where user came from or dashboard if unclear
+              const referrer = document.referrer;
+              if (referrer && referrer.includes('profile')) {
+                setLocation('/profile');
+              } else if (referrer && referrer.includes('explore')) {
+                setLocation('/explore');
+              } else {
+                setLocation('/dashboard');
+              }
+            }}
             className="p-2 hover:bg-gray-100"
           >
             <ArrowLeft size={20} />

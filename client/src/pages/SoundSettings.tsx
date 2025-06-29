@@ -163,6 +163,37 @@ export default function SoundSettings() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Quick Navigation */}
+        <Card className="bg-white/90 backdrop-blur-sm border-0 shadow-lg">
+          <CardContent className="p-4">
+            <p className="text-sm font-medium text-gray-800 mb-3">Quick Navigation</p>
+            <div className="grid grid-cols-2 gap-3">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  playSound.click();
+                  setLocation('/settings');
+                }}
+                className="bg-white border-gray-200"
+              >
+                All Settings
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  playSound.click();
+                  setLocation('/dashboard');
+                }}
+                className="bg-white border-gray-200"
+              >
+                Dashboard
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

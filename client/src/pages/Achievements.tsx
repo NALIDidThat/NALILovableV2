@@ -372,6 +372,45 @@ export default function Achievements() {
             </motion.div>
           </TabsContent>
         </Tabs>
+        
+        {/* Quick Navigation */}
+        <Card className="mt-8">
+          <CardHeader>
+            <CardTitle className="text-lg text-gray-900">Continue Your Journey</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-3">
+              <Button
+                variant="outline"
+                onClick={() => setLocation('/activity-assignment')}
+                className="bg-white border-blue-200 hover:bg-blue-50"
+              >
+                Start New Challenge
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setLocation('/milestone-tracker')}
+                className="bg-white border-green-200 hover:bg-green-50"
+              >
+                Track Progress
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setLocation('/partnership-chat')}
+                className="bg-white border-purple-200 hover:bg-purple-50"
+              >
+                Partner Support
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setLocation('/dashboard')}
+                className="bg-white border-pink-200 hover:bg-pink-50"
+              >
+                Dashboard
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Achievement Detail Modal */}

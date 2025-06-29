@@ -28,7 +28,6 @@ interface WelcomeStep {
   id: number;
   title: string;
   subtitle: string;
-  description: string;
   icon: React.ComponentType<any>;
   color: string;
   features: Array<{
@@ -51,7 +50,6 @@ const welcomeSteps: WelcomeStep[] = [
     id: 1,
     title: "Welcome to NALI",
     subtitle: "Your AI-Powered Growth Companion",
-    description: "Transform your daily habits into meaningful achievements with personalized coaching, gamified progress tracking, and powerful accountability features.",
     icon: Bot,
     color: "from-[#f20789] to-[#04adbf]",
     features: [
@@ -72,7 +70,6 @@ const welcomeSteps: WelcomeStep[] = [
     id: 2,
     title: "Set Your Goals",
     subtitle: "Turn Dreams into Actionable Plans",
-    description: "Create SMART goals with AI assistance that breaks down your aspirations into achievable milestones with realistic XP rewards.",
     icon: Target,
     color: "from-[#04adbf] to-[#f20789]",
     features: [
@@ -93,7 +90,6 @@ const welcomeSteps: WelcomeStep[] = [
     id: 3,
     title: "Build Habits",
     subtitle: "Small Steps, Massive Results",
-    description: "Develop sustainable habits through structured daily routines, streak tracking, and intelligent reminders that adapt to your schedule.",
     icon: Brain,
     color: "from-[#f20789] to-[#04adbf]",
     features: [
@@ -114,7 +110,6 @@ const welcomeSteps: WelcomeStep[] = [
     id: 4,
     title: "Connect & Grow",
     subtitle: "Accountability That Actually Works",
-    description: "Connect with up to 3 accountability partners for mutual support, shared challenges, and celebration of wins together.",
     icon: Users,
     color: "from-[#04adbf] to-[#f20789]",
     features: [
@@ -288,9 +283,6 @@ export default function WelcomeSequence() {
               </h1>
               <p className="text-lg text-gray-600 font-medium">
                 {currentWelcomeStep.subtitle}
-              </p>
-              <p className="text-gray-500 leading-relaxed">
-                {currentWelcomeStep.description}
               </p>
             </motion.div>
 

@@ -26,6 +26,7 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Created engaging feature cards with highlighted icons and benefit-focused messaging
 - Updated onboarding flow with better completion celebration and extended completion delay for smooth transition
 - Enhanced mobile-first responsive design with improved touch targets and visual hierarchy
+- Removed step descriptions to eliminate scrolling and create better space utilization for benefits showcase
 
 ### ✓ AI Content Generation System Enhancement with Realistic XP Values
 - Fixed AI content generator to create realistic XP values within 50-1000 XP total range per activity

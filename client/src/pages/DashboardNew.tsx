@@ -122,6 +122,9 @@ export default function DashboardNew() {
   // Get active user activities (challenges, tasks, journeys) - Enhanced logic
   const userActivity = (userActivityData as any) || null;
 
+  // Real achievement data from API
+  const userAchievements = (achievementsData as Achievement[]) || [];
+
   // Calculate total XP from all sources for accuracy verification
   const calculateTotalXPFromSources = () => {
     let totalCalculated = 0;
@@ -191,8 +194,6 @@ export default function DashboardNew() {
     weeklyStreaks: (weeklyProgressData as any)?.progress?.weeklyMilestones?.map((m: any) => 1) || [0, 0, 0, 0, 0, 0, 0]
   };
 
-  // Real achievement data from API
-  const userAchievements = (achievementsData as Achievement[]) || [];
   const recentAchievements = userAchievements.filter(a => a.unlocked).slice(0, 3);
 
   useEffect(() => {

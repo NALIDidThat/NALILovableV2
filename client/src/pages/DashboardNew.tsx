@@ -48,11 +48,15 @@ interface UserData {
 interface Goal {
   id: number;
   title: string;
-  description: string;
-  category: string;
+  description?: string;
+  category?: string;
+  focusArea?: string;
   progress: number;
-  dueDate: string;
-  priority: 'high' | 'medium' | 'low';
+  dueDate?: string;
+  status?: string;
+  startDate?: string;
+  createdAt?: string;
+  priority?: 'high' | 'medium' | 'low';
 }
 
 interface Partner {
@@ -112,9 +116,35 @@ export default function DashboardNew() {
 
   const goals = (goalsData as Goal[]) || [];
   
-  // Get active user activities (challenges, tasks, journeys)
+  // Get active user activities (challenges, tasks, journeys) - Enhanced logic
   const userActivity = (userActivityData as any) || null;
+  
+  // Check for active activities from multiple sources
+  const activeGoal = goals.find(goal => goal.status === 'active' || goal.status === 'in_progress');
   const hasActiveActivity = userActivity && (userActivity.status === 'active' || userActivity.status === 'in_progress');
+  const hasActiveGoal = activeGoal !== undefined;
+  
+  // Determine which active content to display (prioritize user activity over goals)
+  const currentActiveContent = hasActiveActivity ? {
+    type: 'activity',
+    title: userActivity?.activity?.title || userActivity?.title || 'Active Journey',
+    focusArea: userActivity?.activity?.focusArea || 'Personal Development',
+    startedAt: userActivity?.startDate || userActivity?.startedAt || userActivity?.createdAt,
+    progressPercentage: userActivity?.progressPercentage || 0,
+    id: userActivity?.id,
+    totalMilestones: userActivity?.activity?.totalMilestones || userActivity?.milestones?.length || 0,
+    completedMilestones: userActivity?.milestones?.filter((m: any) => m.status === 'completed')?.length || 0,
+    duration: userActivity?.activity?.estimatedDuration || null
+  } : hasActiveGoal ? {
+    type: 'goal',
+    title: activeGoal.title,
+    focusArea: activeGoal.category || activeGoal.focusArea || 'Personal Development', 
+    startedAt: activeGoal.startDate || activeGoal.createdAt,
+    progressPercentage: activeGoal.progress || 0,
+    id: activeGoal.id,
+    dueDate: activeGoal.dueDate,
+    status: activeGoal.status
+  } : null;
 
   // Real streak data from API
   const streakData = {
@@ -255,7 +285,7 @@ export default function DashboardNew() {
             </Button>
           </div>
 
-          {hasActiveActivity || goals.length > 0 ? (
+          {currentActiveContent ? (
             <Card className="text-white rounded-2xl border-0 shadow-lg" style={{ background: '#f20789' }}>
               <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-4">
@@ -267,17 +297,19 @@ export default function DashboardNew() {
                     </Avatar>
                     <div>
                       <h4 className="font-semibold">
-                        {hasActiveActivity 
-                          ? (userActivity?.activity?.title || 'Active Journey') 
-                          : (goals[0]?.title || 'Learning Goals')
-                        }
+                        {currentActiveContent.title}
                       </h4>
                       <p className="text-white/80 text-sm">
-                        {hasActiveActivity 
-                          ? (userActivity?.activity?.focusArea || 'Personal Development')
-                          : (goals[0]?.category || 'Personal Development')
-                        }
+                        {currentActiveContent.focusArea}
                       </p>
+                      {currentActiveContent.type === 'activity' && currentActiveContent.totalMilestones > 0 && (
+                        <p className="text-white/60 text-xs mt-1">
+                          {currentActiveContent.completedMilestones} of {currentActiveContent.totalMilestones} milestones completed
+                          {currentActiveContent.completedMilestones === currentActiveContent.totalMilestones && (
+                            <span className="ml-2 text-green-300">✓ Complete</span>
+                          )}
+                        </p>
+                      )}
                     </div>
                   </div>
                   <button className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
@@ -290,12 +322,12 @@ export default function DashboardNew() {
                     <Calendar className="text-white/80" size={16} />
                     <div>
                       <p className="text-xs text-white/80">
-                        {hasActiveActivity ? 'Started' : 'Due Date'}
+                        {currentActiveContent.type === 'activity' ? 'Started' : 'Due Date'}
                       </p>
                       <p className="font-medium">
-                        {hasActiveActivity 
-                          ? (userActivity?.startedAt ? new Date(userActivity.startedAt).toLocaleDateString() : 'Recently')
-                          : (goals[0]?.dueDate || 'This Week')
+                        {currentActiveContent.type === 'activity' 
+                          ? (currentActiveContent.startedAt ? new Date(currentActiveContent.startedAt).toLocaleDateString() : 'Recently')
+                          : (currentActiveContent.dueDate || 'This Week')
                         }
                       </p>
                     </div>
@@ -305,9 +337,11 @@ export default function DashboardNew() {
                     <div>
                       <p className="text-xs text-white/80">Progress</p>
                       <p className="font-medium">
-                        {hasActiveActivity 
-                          ? (userActivity?.progressPercentage ? `${userActivity.progressPercentage}%` : 'In Progress')
-                          : `${goals[0]?.progress || 75}% Complete`
+                        {currentActiveContent.type === 'activity' && currentActiveContent.totalMilestones > 0
+                          ? `${Math.round((currentActiveContent.completedMilestones / currentActiveContent.totalMilestones) * 100)}%`
+                          : currentActiveContent.progressPercentage > 0 
+                            ? `${currentActiveContent.progressPercentage}%`
+                            : 'In Progress'
                         }
                       </p>
                     </div>
@@ -318,23 +352,23 @@ export default function DashboardNew() {
                   <Button 
                     className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-primary/90 h-10 px-4 py-2 from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 border-0 bg-[#ffffff] text-[#000000]"
                     onClick={() => {
-                      if (hasActiveActivity) {
-                        setLocation(`/activity-details/${userActivity?.id || 1}`);
+                      if (currentActiveContent.type === 'activity') {
+                        setLocation(`/activity-details/${currentActiveContent.id}`);
                       } else {
-                        handleGoalClick(goals[0]?.id || 1);
+                        handleGoalClick(currentActiveContent.id);
                       }
                     }}
                   >
-                    {hasActiveActivity ? 'Continue Journey' : 'Update Progress'}
+                    {currentActiveContent.type === 'activity' ? 'Continue Journey' : 'Update Progress'}
                   </Button>
                   <Button 
                     variant="ghost" 
                     className="text-white hover:bg-white/10"
                     onClick={() => {
-                      if (hasActiveActivity) {
-                        setLocation(`/activity-details/${userActivity?.id || 1}`);
+                      if (currentActiveContent.type === 'activity') {
+                        setLocation(`/activity-details/${currentActiveContent.id}`);
                       } else {
-                        setLocation(`/task-details/${goals[0]?.id || 1}`);
+                        setLocation(`/task-details/${currentActiveContent.id}`);
                       }
                     }}
                   >

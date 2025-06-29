@@ -83,6 +83,13 @@ export default function Profile() {
     refetchOnWindowFocus: true,
   });
 
+  // Fetch user daily check-ins data
+  const { data: userCheckins } = useQuery({
+    queryKey: [`/api/users/checkins/${userId}`],
+    enabled: !!userId,
+    refetchOnWindowFocus: true,
+  });
+
   // Fetch real user achievements data from the correct endpoint
   const { data: achievementsData, isLoading: achievementsLoading } = useQuery({
     queryKey: [`/api/achievements/user/${userId}`],
@@ -90,14 +97,46 @@ export default function Profile() {
     refetchOnWindowFocus: true,
   });
 
-  // Use stored XP from user data (updated by backend when XP is earned)
-  const totalXP = (userData as any)?.naliXP || 0;
-
   // Use real achievements data from API - this endpoint returns Achievement[] directly
   const allAchievements: Achievement[] = Array.isArray(achievementsData) ? achievementsData : [];
-
   const unlockedAchievements = allAchievements.filter(a => a.unlocked);
   const recentAchievements = unlockedAchievements.slice(0, 6);
+
+  // Calculate total XP from all sources for accuracy verification
+  const calculateTotalXPFromSources = () => {
+    let totalCalculated = 0;
+    
+    // Add XP from completed milestones
+    if (userActivity?.milestones) {
+      const completedMilestones = userActivity.milestones.filter((milestone: any) => milestone.status === 'completed');
+      totalCalculated += completedMilestones.reduce((sum: number, milestone: any) => sum + (milestone.xpReward || 0), 0);
+    }
+    
+    // Add XP from completed goals/challenges
+    if (userGoals && Array.isArray(userGoals)) {
+      const completedGoals = userGoals.filter((goal: any) => goal.status === 'completed');
+      totalCalculated += completedGoals.reduce((sum: number, goal: any) => sum + (goal.totalXP || 0), 0);
+    }
+    
+    // Add XP from daily check-ins
+    if (userCheckins && Array.isArray(userCheckins)) {
+      totalCalculated += userCheckins.reduce((sum: number, checkin: any) => sum + (checkin.xpEarned || 5), 0);
+    }
+    
+    // Add XP from achievements
+    if (unlockedAchievements && unlockedAchievements.length > 0) {
+      totalCalculated += unlockedAchievements.reduce((sum: number, achievement: any) => sum + (achievement.xpReward || 0), 0);
+    }
+    
+    return totalCalculated;
+  };
+
+  // Use stored XP from user data (updated by backend when XP is earned)
+  const storedXP = (userData as any)?.naliXP || 0;
+  const calculatedXP = calculateTotalXPFromSources();
+  
+  // Use calculated XP if it's higher than stored (to catch any discrepancies)
+  const totalXP = Math.max(storedXP, calculatedXP);
 
   const handleAchievementClick = (achievement: Achievement) => {
     if (achievement.unlocked) {
@@ -700,7 +739,21 @@ export default function Profile() {
                     ...activity,
                     type: 'history',
                     date: new Date(activity.timestamp),
-                    xpEarned: activity.actionType === 'milestone_completed' ? 50 : 0
+                    xpEarned: activity.actionType === 'milestone_completed' ? (activity.xpReward || 50) : 0
+                  })));
+                }
+                
+                // Add daily check-ins
+                if (userCheckins && Array.isArray(userCheckins)) {
+                  allActivities.push(...userCheckins.map((checkin: any) => ({
+                    id: `checkin_${checkin.id}`,
+                    actionType: 'daily_checkin',
+                    actionDescription: 'Daily Check-in Completed',
+                    title: 'Daily Check-in',
+                    description: `Streak Day ${checkin.streakDay || 1}`,
+                    type: 'checkin',
+                    date: new Date(checkin.checkinDate || checkin.createdAt),
+                    xpEarned: checkin.xpEarned || 5
                   })));
                 }
                 
@@ -765,7 +818,21 @@ export default function Profile() {
                         ...activity,
                         type: 'history',
                         date: new Date(activity.timestamp),
-                        xpEarned: activity.actionType === 'milestone_completed' ? 50 : 0
+                        xpEarned: activity.actionType === 'milestone_completed' ? (activity.xpReward || 50) : 0
+                      })));
+                    }
+                    
+                    // Add daily check-ins
+                    if (userCheckins && Array.isArray(userCheckins)) {
+                      allActivities.push(...userCheckins.map((checkin: any) => ({
+                        id: `checkin_${checkin.id}`,
+                        actionType: 'daily_checkin',
+                        actionDescription: 'Daily Check-in Completed',
+                        title: 'Daily Check-in',
+                        description: `Streak Day ${checkin.streakDay || 1}`,
+                        type: 'checkin',
+                        date: new Date(checkin.checkinDate || checkin.createdAt),
+                        xpEarned: checkin.xpEarned || 5
                       })));
                     }
                     
@@ -823,6 +890,7 @@ export default function Profile() {
                         case 'milestone_completed': return <CheckCircle className="w-6 h-6 text-green-600" />;
                         case 'activity_completed': return <Trophy className="w-6 h-6 text-yellow-600" />;
                         case 'goal_completed': return <Award className="w-6 h-6 text-purple-600" />;
+                        case 'daily_checkin': return <Calendar className="w-6 h-6 text-orange-600" />;
                         default: return <Target className="w-6 h-6 text-gray-600" />;
                       }
                     };
@@ -833,6 +901,7 @@ export default function Profile() {
                         case 'milestone_completed': return 'bg-green-100';
                         case 'activity_completed': return 'bg-yellow-100';
                         case 'goal_completed': return 'bg-purple-100';
+                        case 'daily_checkin': return 'bg-orange-100';
                         default: return 'bg-gray-100';
                       }
                     };
@@ -842,6 +911,7 @@ export default function Profile() {
                         case 'activity_started': return type === 'goal_started' ? 'Started journey' : 'Started new activity';
                         case 'milestone_completed': return 'Completed milestone';
                         case 'activity_completed': return type === 'goal' ? 'Finished journey' : 'Completed activity';
+                        case 'daily_checkin': return 'Daily check-in completed';
                         default: return 'Activity update';
                       }
                     };
@@ -942,7 +1012,7 @@ export default function Profile() {
                       <Award className="w-6 h-6 text-white" />
                     </div>
                     <p className="text-3xl font-bold text-gray-900 mb-1">
-                      {user?.naliXP || 0}
+                      {totalXP}
                     </p>
                     <p className="text-sm font-medium text-gray-600">Total XP Earned</p>
                   </div>

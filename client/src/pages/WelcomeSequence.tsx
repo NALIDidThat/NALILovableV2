@@ -152,9 +152,6 @@ export default function WelcomeSequence() {
     } else {
       setIsComplete(true);
       playSound.welcomeComplete();
-      setTimeout(() => {
-        setLocation('/auth');
-      }, 2000);
     }
   };
 
@@ -187,36 +184,146 @@ export default function WelcomeSequence() {
   if (isComplete) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#f20789] via-[#04adbf] to-[#f20789] flex items-center justify-center p-4">
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="text-center"
-        >
+        <div className="max-w-md w-full">
           <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: "spring", duration: 0.8 }}
-            className="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-6"
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="text-center space-y-8"
           >
-            <CheckCircle className="w-12 h-12 text-[#f20789]" />
+            {/* Success Icon with Animation */}
+            <motion.div
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ delay: 0.2, type: "spring", duration: 1.2 }}
+              className="relative"
+            >
+              <div className="w-32 h-32 bg-white rounded-full flex items-center justify-center mx-auto relative">
+                <CheckCircle className="w-16 h-16 text-[#f20789]" />
+                <motion.div
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1.5, opacity: 0 }}
+                  transition={{ delay: 0.8, duration: 1.5, repeat: Infinity, repeatDelay: 2 }}
+                  className="absolute inset-0 border-4 border-white rounded-full"
+                />
+              </div>
+            </motion.div>
+
+            {/* Welcome Message */}
+            <motion.div
+              initial={{ y: 30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.4 }}
+              className="space-y-4"
+            >
+              <h1 className="text-4xl font-bold text-white">
+                Welcome to NALI!
+              </h1>
+              <p className="text-white/90 text-lg leading-relaxed">
+                You're all set to transform your goals into achievements with AI-powered coaching
+              </p>
+            </motion.div>
+
+            {/* Key Benefits Preview */}
+            <motion.div
+              initial={{ y: 30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.6 }}
+              className="space-y-4"
+            >
+              <Card className="bg-white/10 backdrop-blur-sm border-white/20">
+                <CardContent className="p-6">
+                  <div className="space-y-4">
+                    <motion.div
+                      initial={{ x: -20, opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      transition={{ delay: 0.8 }}
+                      className="flex items-center space-x-3 text-white"
+                    >
+                      <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+                        <Zap className="w-4 h-4" />
+                      </div>
+                      <span className="font-medium">AI coaching tailored to your goals</span>
+                    </motion.div>
+                    <motion.div
+                      initial={{ x: -20, opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      transition={{ delay: 0.9 }}
+                      className="flex items-center space-x-3 text-white"
+                    >
+                      <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+                        <Trophy className="w-4 h-4" />
+                      </div>
+                      <span className="font-medium">XP rewards and achievements</span>
+                    </motion.div>
+                    <motion.div
+                      initial={{ x: -20, opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      transition={{ delay: 1.0 }}
+                      className="flex items-center space-x-3 text-white"
+                    >
+                      <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+                        <Users className="w-4 h-4" />
+                      </div>
+                      <span className="font-medium">Accountability partnerships</span>
+                    </motion.div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Call to Action */}
+            <motion.div
+              initial={{ y: 30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 1.2 }}
+              className="space-y-4"
+            >
+              <Button
+                onClick={() => {
+                  triggerHapticFeedback('medium');
+                  playSound.click();
+                  setLocation('/auth');
+                }}
+                className="w-full h-14 bg-white text-[#f20789] hover:bg-white/90 rounded-xl font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105"
+              >
+                <div className="flex items-center justify-center space-x-2">
+                  <span>Start Your Journey</span>
+                  <ArrowRight className="w-5 h-5" />
+                </div>
+              </Button>
+              
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.4 }}
+                className="text-white/70 text-sm"
+              >
+                Ready to achieve your goals in {new Date().getFullYear()}?
+              </motion.div>
+            </motion.div>
+
+            {/* Progress Stats */}
+            <motion.div
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 1.6 }}
+              className="flex justify-center space-x-8 pt-4"
+            >
+              <div className="text-center">
+                <div className="text-2xl font-bold text-white">4/4</div>
+                <div className="text-xs text-white/70">Steps Complete</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-white">100%</div>
+                <div className="text-xs text-white/70">Onboarding</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-white">Ready</div>
+                <div className="text-xs text-white/70">To Begin</div>
+              </div>
+            </motion.div>
           </motion.div>
-          <motion.h1
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="text-3xl font-bold text-white mb-4"
-          >
-            Welcome Aboard!
-          </motion.h1>
-          <motion.p
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.6 }}
-            className="text-white/90 text-lg"
-          >
-            Let's start your growth journey
-          </motion.p>
-        </motion.div>
+        </div>
       </div>
     );
   }

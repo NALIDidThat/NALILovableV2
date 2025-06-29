@@ -14,6 +14,16 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 29, 2025)
 
+### ✓ Journey Completion Celebration Animation with Auto-Rotation Feature
+- Implemented full-screen celebration animation that triggers when user completes all milestones in their journey
+- Added floating party emoji animation (🎉🎊) with 20 randomly positioned emojis across the screen
+- Created dynamic celebration overlay with branded pink background and scaling text animations
+- Added "Journey Complete!" message with spring animation effects and secondary "Starting your next adventure..." text
+- Implemented automatic rotation to activity assignment page after 3.5 seconds of celebration
+- Enhanced journey complete button to trigger celebration instead of navigation when all milestones are finished
+- Added proper state management for celebration visibility and emoji positioning with cleanup
+- Used Framer Motion for smooth scaling, rotation, and floating animations of celebration elements
+
 ### ✓ Enhanced Dashboard Active Content Display with Comprehensive User Activity Integration
 - Completely redesigned dashboard to properly display user's current active activity/journey instead of placeholder content
 - Added intelligent content detection that prioritizes active user activities over goals with comprehensive data integration

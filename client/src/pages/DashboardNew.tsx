@@ -613,6 +613,65 @@ export default function DashboardNew() {
           setNewAchievement(null);
         }}
       />
+
+      {/* Celebration Overlay */}
+      {showCelebration && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-50 pointer-events-none"
+          style={{ background: 'rgba(242, 7, 137, 0.1)' }}
+        >
+          {/* Celebration Text */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 260, damping: 20 }}
+              className="text-6xl font-bold text-center"
+              style={{ color: '#f20789' }}
+            >
+              🎉 Journey Complete! 🎉
+              <motion.div
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.5 }}
+                className="text-2xl mt-4 text-gray-800"
+              >
+                Starting your next adventure...
+              </motion.div>
+            </motion.div>
+          </div>
+          
+          {/* Floating Emojis */}
+          {celebrationEmojis.map((emoji) => (
+            <motion.div
+              key={emoji.id}
+              initial={{ 
+                x: emoji.x, 
+                y: emoji.y,
+                scale: 0,
+                rotate: 0
+              }}
+              animate={{ 
+                x: emoji.x + (Math.random() - 0.5) * 200,
+                y: emoji.y - 100,
+                scale: [0, 1.5, 1],
+                rotate: 360
+              }}
+              transition={{ 
+                duration: 3,
+                ease: "easeOut",
+                scale: { duration: 0.5 }
+              }}
+              className="absolute text-4xl pointer-events-none"
+            >
+              {emoji.emoji}
+            </motion.div>
+          ))}
+        </motion.div>
+      )}
     </div>
   );
 }

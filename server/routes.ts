@@ -5,6 +5,9 @@ import { insertUserSchema, insertUserChallengeSchema, insertMilestoneCompletionS
 import { validateTelegramWebAppData, authenticateUser } from "./telegramAuth";
 import { telegramBot } from "./telegramBot";
 import { z } from "zod";
+import { db } from "./db";
+import * as schema from "@shared/schema";
+import { eq, or, and } from "drizzle-orm";
 
 // NALI response generation patterns
 const naliPatterns = {

@@ -886,6 +886,20 @@ export default function Profile() {
                       })));
                     }
                     
+                    // Add completed journeys
+                    if (completedJourneys && Array.isArray(completedJourneys)) {
+                      allActivities.push(...completedJourneys.map((journey: any) => ({
+                        id: `journey_${journey.id}`,
+                        actionType: 'journey_completed',
+                        actionDescription: `Journey Complete: ${journey.activity?.title || 'Activity'}`,
+                        title: journey.activity?.title || 'Activity',
+                        description: `Completed all ${journey.totalMilestones} milestones and earned ${journey.totalXP} XP`,
+                        type: 'journey',
+                        date: new Date(journey.completedAt || Date.now()),
+                        xpEarned: journey.totalXP || 0
+                      })));
+                    }
+                    
                     // Add completed goals/challenges
                     if (userGoals && Array.isArray(userGoals)) {
                       const completedGoals = userGoals.filter((goal: any) => goal.status === 'completed');
@@ -936,6 +950,7 @@ export default function Profile() {
                         case 'activity_started': return 'bg-blue-100';
                         case 'milestone_completed': return 'bg-green-100';
                         case 'activity_completed': return 'bg-yellow-100';
+                        case 'journey_completed': return 'bg-purple-100';
                         case 'goal_completed': return 'bg-purple-100';
                         case 'daily_checkin': return 'bg-orange-100';
                         default: return 'bg-gray-100';
@@ -947,6 +962,7 @@ export default function Profile() {
                         case 'activity_started': return type === 'goal_started' ? 'Started journey' : 'Started new activity';
                         case 'milestone_completed': return 'Completed milestone';
                         case 'activity_completed': return type === 'goal' ? 'Finished journey' : 'Completed activity';
+                        case 'journey_completed': return 'Journey completed';
                         case 'daily_checkin': return 'Daily check-in completed';
                         default: return 'Activity update';
                       }

@@ -7,7 +7,7 @@ import { telegramBot } from "./telegramBot";
 import { z } from "zod";
 import { db } from "./db";
 import * as schema from "@shared/schema";
-import { eq, or, and } from "drizzle-orm";
+import { eq, or, and, sql, desc, inArray } from "drizzle-orm";
 
 // NALI response generation patterns
 const naliPatterns = {
@@ -3262,6 +3262,154 @@ ${creator?.fullName || creator?.username} challenged you to a ${challengeType}!
     } catch (error) {
       console.error("Get activity milestones error:", error);
       res.status(500).json({ error: "Failed to get activity milestones" });
+    }
+  });
+
+  // Partnership activity feed endpoint
+  app.get('/api/partnerships/activity-feed/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      // Get partnerships to find partner IDs
+      const partnerships = await db.select()
+        .from(schema.partnerships)
+        .where(
+          and(
+            or(
+              eq(schema.partnerships.user1Id, userId),
+              eq(schema.partnerships.user2Id, userId)
+            ),
+            eq(schema.partnerships.status, 'active')
+          )
+        );
+
+      const partnerIds = partnerships.map(p => 
+        p.user1Id === userId ? p.user2Id : p.user1Id
+      );
+      
+      const allUserIds = [userId, ...partnerIds];
+      const activities: any[] = [];
+      
+      // Get recent milestone completions
+      try {
+        const recentMilestones = await db.select()
+          .from(schema.milestones)
+          .innerJoin(schema.userActivity, eq(schema.milestones.userActivityId, schema.userActivity.id))
+          .innerJoin(schema.activities, eq(schema.userActivity.activityId, schema.activities.id))
+          .innerJoin(schema.users, eq(schema.userActivity.userId, schema.users.id))
+          .where(
+            and(
+              inArray(schema.userActivity.userId, allUserIds),
+              eq(schema.milestones.status, 'completed')
+            )
+          )
+          .orderBy(desc(schema.milestones.completedAt))
+          .limit(20);
+
+        recentMilestones.forEach(row => {
+          const milestone = row.milestones;
+          const userActivity = row.user_activity;
+          const activity = row.activities;
+          const user = row.users;
+          
+          activities.push({
+            id: `milestone_${milestone.id}`,
+            type: 'milestone',
+            title: `${milestone.title} Completed`,
+            description: `Completed milestone in "${activity.title}"`,
+            timestamp: milestone.completedAt,
+            user: {
+              id: userActivity.userId,
+              name: userActivity.userId === userId ? 'You' : (user.fullName || user.username),
+              isCurrentUser: userActivity.userId === userId
+            },
+            metadata: {
+              xpGained: milestone.xpReward || 0
+            }
+          });
+        });
+      } catch (milestoneError) {
+        console.log("Milestone query error:", milestoneError);
+      }
+
+      // Get recent achievements
+      try {
+        const recentAchievements = await db.select()
+          .from(schema.userAchievements)
+          .innerJoin(schema.achievements, eq(schema.userAchievements.achievementId, schema.achievements.id))
+          .innerJoin(schema.users, eq(schema.userAchievements.userId, schema.users.id))
+          .where(inArray(schema.userAchievements.userId, allUserIds))
+          .orderBy(desc(schema.userAchievements.earnedAt))
+          .limit(10);
+
+        recentAchievements.forEach(row => {
+          const userAchievement = row.user_achievements;
+          const achievement = row.achievements;
+          const user = row.users;
+          
+          activities.push({
+            id: `achievement_${userAchievement.id}`,
+            type: 'achievement',
+            title: `${achievement.name} Badge Unlocked`,
+            description: achievement.description,
+            timestamp: userAchievement.earnedAt,
+            user: {
+              id: userAchievement.userId,
+              name: userAchievement.userId === userId ? 'You' : (user.fullName || user.username),
+              isCurrentUser: userAchievement.userId === userId
+            },
+            metadata: {
+              xpGained: achievement.xpReward,
+              achievementIcon: achievement.icon
+            }
+          });
+        });
+      } catch (achievementError) {
+        console.log("Achievement query error:", achievementError);
+      }
+
+      // Get recent activity starts
+      try {
+        const recentActivityStarts = await db.select()
+          .from(schema.userActivity)
+          .innerJoin(schema.activities, eq(schema.userActivity.activityId, schema.activities.id))
+          .innerJoin(schema.users, eq(schema.userActivity.userId, schema.users.id))
+          .where(inArray(schema.userActivity.userId, allUserIds))
+          .orderBy(desc(schema.userActivity.startDate))
+          .limit(10);
+
+        recentActivityStarts.forEach(row => {
+          const userActivity = row.user_activity;
+          const activity = row.activities;
+          const user = row.users;
+          
+          activities.push({
+            id: `goal_start_${userActivity.id}`,
+            type: 'goal_start',
+            title: 'Started New Journey',
+            description: `Began "${activity.title}" challenge`,
+            timestamp: userActivity.startDate,
+            user: {
+              id: userActivity.userId,
+              name: userActivity.userId === userId ? 'You' : (user.fullName || user.username),
+              isCurrentUser: userActivity.userId === userId
+            }
+          });
+        });
+      } catch (activityError) {
+        console.log("Activity start query error:", activityError);
+      }
+
+      // Sort by timestamp (most recent first)
+      activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+
+      // Limit to 30 most recent activities
+      const limitedActivities = activities.slice(0, 30);
+
+      res.json(limitedActivities);
+    } catch (error) {
+      console.error("Get partnership activity feed error:", error);
+      res.status(500).json({ error: "Failed to get partnership activity feed" });
     }
   });
 

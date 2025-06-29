@@ -121,58 +121,10 @@ export default function PartnershipActivityFeed() {
     enabled: !!userId,
   });
 
-  // Mock data for demonstration (would be replaced with real API data)
-  const mockActivities: ActivityItem[] = [
-    {
-      id: '1',
-      type: 'milestone',
-      title: 'Morning Routine Milestone Completed',
-      description: 'Completed "Create a 15-minute morning routine" - 3 days in a row!',
-      timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
-      user: { id: 'partner1', name: 'Limitless' },
-      metadata: { xpGained: 25 }
-    },
-    {
-      id: '2',
-      type: 'achievement',
-      title: 'Early Bird Badge Unlocked',
-      description: 'Woke up before 7 AM for 7 consecutive days',
-      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-      user: { id: 'partner1', name: 'Limitless' },
-      metadata: { xpGained: 50, achievementIcon: '🌅' }
-    },
-    {
-      id: '3',
-      type: 'streak',
-      title: '5-Day Productivity Streak',
-      description: 'Maintained daily progress for 5 consecutive days',
-      timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
-      user: { id: 'user', name: 'You' },
-      metadata: { streakCount: 5, xpGained: 30 }
-    },
-    {
-      id: '4',
-      type: 'goal_start',
-      title: 'Started New Journey',
-      description: 'Began "Mindfulness & Meditation Practice" challenge',
-      timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
-      user: { id: 'partner1', name: 'Limitless' },
-    },
-    {
-      id: '5',
-      type: 'check_in',
-      title: 'Daily Check-in Completed',
-      description: 'Shared progress update and reflection for today',
-      timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
-      user: { id: 'user', name: 'You' },
-      metadata: { xpGained: 10 }
-    }
-  ];
-
   const filteredActivities = activeTab === 'all' 
-    ? mockActivities
-    : mockActivities.filter(activity => 
-        activeTab === 'partner' ? activity.user.id !== 'user' : activity.user.id === 'user'
+    ? activities
+    : activities.filter((activity: ActivityItem) => 
+        activeTab === 'partner' ? !activity.user.isCurrentUser : activity.user.isCurrentUser
       );
 
   return (

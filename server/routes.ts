@@ -1312,6 +1312,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get completed journeys/activities for user
+  app.get("/api/user-activities/completed/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const completedActivities = await db.select({
+        userActivity: schema.userActivity,
+        activity: schema.activities
+      })
+      .from(schema.userActivity)
+      .leftJoin(schema.activities, eq(schema.userActivity.activityId, schema.activities.id))
+      .where(
+        and(
+          eq(schema.userActivity.userId, userId),
+          eq(schema.userActivity.status, 'completed')
+        )
+      )
+      .orderBy(desc(schema.userActivity.completedAt));
+
+      const enrichedCompletedActivities = await Promise.all(
+        completedActivities.map(async ({ userActivity, activity }) => {
+          // Get completed milestones for this activity
+          const milestones = await db.select()
+            .from(schema.milestones)
+            .where(eq(schema.milestones.activityId, userActivity.activityId));
+          
+          const completedMilestones = milestones.filter(m => m.status === 'completed');
+          const totalXP = completedMilestones.reduce((sum, m) => sum + (m.xpReward || 0), 0);
+
+          return {
+            ...userActivity,
+            activity,
+            totalMilestones: milestones.length,
+            completedMilestones: completedMilestones.length,
+            totalXP,
+            completedAt: userActivity.completedAt
+          };
+        })
+      );
+
+      res.json(enrichedCompletedActivities);
+    } catch (error) {
+      console.error("Get completed activities error:", error);
+      res.status(500).json({ error: "Failed to get completed activities" });
+    }
+  });
+
   // Create user activity (alias for frontend compatibility)
   app.post("/api/user-activity", async (req, res) => {
     try {
@@ -1589,6 +1636,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userActivity = await storage.getUserActivity(userId.toString());
       if (userActivity) {
         const activity = await storage.getActivity(userActivity.activityId);
+        
+        // Check if all milestones in this activity are now completed
+        const allActivityMilestones = await db.select()
+          .from(schema.milestones)
+          .where(eq(schema.milestones.activityId, userActivity.activityId));
+        
+        const completedMilestones = allActivityMilestones.filter(m => m.status === 'completed');
+        const isActivityComplete = completedMilestones.length === allActivityMilestones.length;
+        
+        // If all milestones are completed, mark the user activity as completed
+        if (isActivityComplete) {
+          await storage.updateUserActivity(userActivity.id, {
+            status: 'completed',
+            completedAt: new Date(),
+            progressPercentage: 100
+          });
+          
+          // Log activity completion
+          await storage.logActivityAction(
+            userId.toString(),
+            'activity_completed',
+            `Completed journey: ${activity?.title || "Activity"}`,
+            userActivity.activityId,
+            userActivity.id,
+            { totalMilestones: allActivityMilestones.length, totalXP: allActivityMilestones.reduce((sum, m) => sum + (m.xpReward || 0), 0) }
+          );
+        }
         
         // Notify partner via Telegram
         await telegramBot.notifyPartnerMilestoneCompletion(

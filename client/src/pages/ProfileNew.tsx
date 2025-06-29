@@ -257,6 +257,16 @@ export default function Profile() {
     enabled: !!userId,
   });
 
+  // Fetch completed journeys
+  const { data: completedJourneys } = useQuery({
+    queryKey: [`/api/user-activities/completed/${userId}`],
+    queryFn: async () => {
+      const res = await apiRequest('GET', `/api/user-activities/completed/${userId}`);
+      return res.json();
+    },
+    enabled: !!userId,
+  });
+
   // Create timeline entries from actual user data
   const timelineEntries = [
     // Add completed milestones as experiences

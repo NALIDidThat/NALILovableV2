@@ -78,8 +78,28 @@ export default function Insights() {
     }
   };
 
-  // Calculate comprehensive metrics
-  const totalXP = (user as any)?.naliXP || 0;
+  // Calculate comprehensive metrics with unified XP calculation
+  const calculateTotalXPFromSources = () => {
+    let totalCalculated = 0;
+    
+    // Add XP from completed milestones
+    if (userActivity?.milestones) {
+      const completedMilestones = userActivity.milestones.filter((milestone: any) => milestone.status === 'completed');
+      totalCalculated += completedMilestones.reduce((sum: number, milestone: any) => sum + (milestone.xpReward || 0), 0);
+    }
+    
+    // Add XP from achievements
+    if (userAchievements && (userAchievements as any)?.userAchievements) {
+      const unlockedAchievements = (userAchievements as any).userAchievements.filter((achievement: any) => achievement.claimed);
+      totalCalculated += unlockedAchievements.reduce((sum: number, achievement: any) => sum + (achievement.xpReward || 0), 0);
+    }
+    
+    return totalCalculated;
+  };
+
+  const storedXP = (user as any)?.naliXP || 0;
+  const calculatedXP = calculateTotalXPFromSources();
+  const totalXP = Math.max(storedXP, calculatedXP);
   const currentLevel = (user as any)?.level || 1;
   const currentStreak = (user as any)?.currentStreak || 0;
   const completedMilestones = (userActivity as any)?.milestones?.filter((m: any) => m.status === 'completed').length || 0;

@@ -418,27 +418,69 @@ export default function WelcomeSequence() {
       {/* Navigation */}
       <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t border-gray-200 p-6">
         <div className="max-w-md mx-auto">
-          <motion.div
-            initial={{ y: 50, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.7 }}
-          >
-            <Button
-              onClick={handleNext}
-              className={`w-full h-14 rounded-xl bg-gradient-to-r ${currentWelcomeStep.color} hover:shadow-lg transition-all duration-300 text-white font-semibold text-lg`}
+          <div className="flex items-center space-x-3">
+            {/* Previous Button */}
+            {currentStep > 0 && (
+              <motion.div
+                initial={{ x: -50, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                transition={{ delay: 0.6 }}
+              >
+                <Button
+                  variant="outline"
+                  onClick={handlePrevious}
+                  className="h-12 px-4 border-2 border-gray-300 hover:border-gray-400 transition-all duration-300"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </Button>
+              </motion.div>
+            )}
+
+            {/* Main Continue Button */}
+            <motion.div
+              initial={{ y: 50, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.7 }}
+              className="flex-1"
             >
-              {currentStep < welcomeSteps.length - 1 ? (
-                <div className="flex items-center justify-center space-x-2">
-                  <span>Continue</span>
-                  <ArrowRight className="w-5 h-5" />
-                </div>
-              ) : (
-                <div className="flex items-center justify-center space-x-2">
-                  <span>Get Started</span>
-                  <Sparkles className="w-5 h-5" />
-                </div>
-              )}
-            </Button>
+              <Button
+                onClick={handleNext}
+                className={`w-full h-14 rounded-xl bg-gradient-to-r ${currentWelcomeStep.color} hover:shadow-lg hover:scale-105 transition-all duration-300 text-white font-semibold text-lg relative overflow-hidden`}
+              >
+                <motion.div
+                  className="absolute inset-0 bg-white/20 rounded-xl"
+                  initial={{ x: '-100%' }}
+                  animate={{ x: showDemo ? '100%' : '-100%' }}
+                  transition={{ duration: 1.5, ease: "easeInOut" }}
+                />
+                {currentStep < welcomeSteps.length - 1 ? (
+                  <div className="flex items-center justify-center space-x-2 relative z-10">
+                    <span>Continue Journey</span>
+                    <ArrowRight className="w-5 h-5" />
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-center space-x-2 relative z-10">
+                    <span>Start Your Growth</span>
+                    <Sparkles className="w-5 h-5" />
+                  </div>
+                )}
+              </Button>
+            </motion.div>
+          </div>
+
+          {/* Progress Text */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1 }}
+            className="text-center mt-3"
+          >
+            <p className="text-xs text-gray-500">
+              {currentStep === welcomeSteps.length - 1 
+                ? "Ready to transform your habits?" 
+                : `${welcomeSteps.length - currentStep - 1} more steps to discover`
+              }
+            </p>
           </motion.div>
 
           {/* Interactive Step Indicators */}

@@ -2911,7 +2911,7 @@ Current conversation context: The user is chatting with you in their personal de
       // Create invitation record
       const invitation = await db.insert(schema.partnershipInvitations)
         .values({
-          code: invitationCode,
+          invitationCode: invitationCode,
           requesterId: userId,
           activityId: parseInt(activityId),
           status: 'pending',

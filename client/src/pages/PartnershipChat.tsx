@@ -288,7 +288,7 @@ function MultiPartnerManager() {
             </div>
           ) : (
             <div className="space-y-3">
-              {partnerships.map((partnership: any) => (
+              {partnershipsArray.map((partnership: any) => (
                 <motion.div
                   key={partnership.id}
                   className="p-4 bg-gradient-to-r from-pink-50 to-rose-50 rounded-xl border border-pink-200"
@@ -661,7 +661,7 @@ export default function PartnershipChat() {
                     <h4 className="font-medium text-gray-900">Progress Sharing</h4>
                     <p className="text-sm text-gray-600">Share milestones and achievements</p>
                   </div>
-                  <MotivationalMessaging partnerships={partnerships} />
+                  <MotivationalMessaging partnership={partnership} />
                   <div className="text-center p-4 bg-white rounded-lg border border-orange-200">
                     <Trophy className="mx-auto mb-2 text-orange-600" size={32} />
                     <h4 className="font-medium text-gray-900">Celebrations</h4>

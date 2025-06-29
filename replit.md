@@ -14,6 +14,16 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 29, 2025)
 
+### ✓ Telegram Bot Personal and Professional Tip Commands Implementation
+- Added `/personaltip` command with 20 comprehensive personal development tips covering mindfulness, habits, relationships, health, and personal growth
+- Implemented `/professionaltip` command with 20 professional development tips including productivity techniques, leadership skills, and workplace strategies
+- Enhanced `/help` command to include both new tip commands with clear categorization and interactive buttons
+- Added callback query handlers for seamless tip navigation with "Another Personal Tip" and "Professional Tip" quick action buttons
+- Created interactive tip interface with NALI app integration buttons for deeper engagement
+- Tips cover research-backed strategies like the 2-minute rule, Pomodoro technique, 5-4-3-2-1 grounding, SBI feedback model, and more
+- Each tip includes practical application guidance and encouragement to try the technique immediately
+- Integrated tip commands into main help menu with dedicated "Daily Tips & Insights" section for better discoverability
+
 ### ✓ Comprehensive End-to-End Activity Lifecycle System Implementation
 - Created ActivityLifecycleManager component providing complete activity flows from start to completion across all activity types (journeys, challenges, tasks, experiences)
 - Implemented comprehensive Activity Assignment page with activity type filtering, real-time status checking, and seamless integration with lifecycle manager

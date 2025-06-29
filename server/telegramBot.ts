@@ -184,6 +184,10 @@ Ready to accept this partnership?`;
     } else if (data.startsWith('decline_partner_')) {
       const inviteCode = data.replace('decline_partner_', '');
       await this.handlePartnershipResponse(from, chatId, inviteCode, false);
+    } else if (data === 'get_personal_tip') {
+      await this.handlePersonalTipCommand(from, chatId);
+    } else if (data === 'get_professional_tip') {
+      await this.handleProfessionalTipCommand(from, chatId);
     }
 
     // Answer callback query to remove loading state
@@ -253,6 +257,10 @@ What would you like to do?`;
       await this.handleStreakCommand(from, chatId);
     } else if (text === '/tip') {
       await this.handleTipCommand(from, chatId);
+    } else if (text === '/personaltip') {
+      await this.handlePersonalTipCommand(from, chatId);
+    } else if (text === '/professionaltip') {
+      await this.handleProfessionalTipCommand(from, chatId);
     } else {
       // Handle regular messages with NALI response
       const response = this.generateNALIResponse(text);
@@ -537,8 +545,12 @@ ${result.newStreak > 1 ? '🚀 Keep the momentum going!' : '🌟 Great start! Ch
 /partner - Accountability partner management
 /invite - Create partnership invitation
 
-**💡 Helpful**
+**💡 Daily Tips & Insights**
+/personaltip - Get personal development tips
+/professionaltip - Get professional growth tips
 /tip - Get a random productivity tip
+
+**ℹ️ Help**
 /help - Show this help menu
 
 **🚀 Quick Actions**
@@ -548,6 +560,10 @@ Need more features? Open the full NALI app below! ⬇️`;
 
     const keyboard = {
       inline_keyboard: [
+        [
+          { text: "💡 Personal Tip", callback_data: "get_personal_tip" },
+          { text: "💼 Professional Tip", callback_data: "get_professional_tip" }
+        ],
         [
           { text: "📱 Open NALI App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev" } }
         ]
@@ -903,6 +919,104 @@ ${userActivity ? `🎯 **Current Activity:** ${userActivity.activity?.title || '
       console.error('Error showing stats:', error);
       await this.sendMessage(chatId, "Unable to load stats right now. Try again later!");
     }
+  }
+
+  private async handlePersonalTipCommand(from: any, chatId: number) {
+    const personalTips = [
+      "🌅 Start each day by setting one small, achievable intention. This builds momentum and positive energy for everything that follows.",
+      "🧘 Take 5 minutes to breathe deeply when feeling overwhelmed. Your nervous system needs these reset moments to perform at its best.",
+      "💧 Drink a full glass of water before your first cup of coffee. Hydration kickstarts your metabolism and mental clarity.",
+      "📱 Create phone-free zones in your day, especially during meals. This improves digestion and strengthens real-world connections.",
+      "🚶 Take a 10-minute walk after difficult conversations or decisions. Movement helps process emotions and gain new perspectives.",
+      "📝 Write down three things you're grateful for before bed. This rewires your brain to notice positives throughout the day.",
+      "🌱 Choose one small habit to improve each month rather than overhauling your entire life. Sustainable change beats dramatic crashes.",
+      "🤝 Reach out to one person you haven't spoken to in a while, just to check in. Relationships are the foundation of happiness.",
+      "🎯 When facing a big goal, ask 'What's the smallest step I can take today?' Small actions compound into major transformations.",
+      "🛌 Set a consistent sleep schedule, even on weekends. Your circadian rhythm is your secret weapon for better health and mood.",
+      "🌺 Spend time in nature without any agenda - no podcast, no phone, just being present. This naturally reduces stress hormones.",
+      "🎨 Engage in one creative activity weekly, even if you're 'not artistic.' Creativity feeds your soul and improves problem-solving.",
+      "🍎 Eat one extra serving of vegetables daily by adding them to meals you already enjoy. Small nutrition upgrades have big impacts.",
+      "💭 Practice the 5-4-3-2-1 grounding technique when anxious: 5 things you see, 4 you feel, 3 you hear, 2 you smell, 1 you taste.",
+      "🔄 Review your day each evening: What went well? What could improve? This builds self-awareness without harsh judgment.",
+      "🎪 Schedule fun activities like you would important meetings. Joy isn't a luxury - it's essential fuel for a meaningful life.",
+      "🤲 Learn to say 'no' gracefully to protect your energy for what truly matters. Boundaries aren't walls, they're gates.",
+      "📚 Read for pleasure for at least 10 minutes daily. Fiction especially builds empathy and reduces stress more than screens.",
+      "🌟 Celebrate small wins immediately when they happen. Your brain needs positive reinforcement to keep moving toward bigger goals.",
+      "🧹 Declutter one small area each week. Physical order creates mental space and reduces decision fatigue throughout your day."
+    ];
+
+    const randomTip = personalTips[Math.floor(Math.random() * personalTips.length)];
+    
+    const message = `💡 **Personal Development Tip**
+
+${randomTip}
+
+Try it today and see how it feels! 
+
+Use /personaltip for another tip or /professionaltip for workplace insights.`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "🔄 Another Personal Tip", callback_data: "get_personal_tip" },
+          { text: "💼 Professional Tip", callback_data: "get_professional_tip" }
+        ],
+        [
+          { text: "📱 Open NALI App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev" } }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
+  }
+
+  private async handleProfessionalTipCommand(from: any, chatId: number) {
+    const professionalTips = [
+      "⏰ Use the 2-minute rule: If a task takes less than 2 minutes, do it immediately rather than adding it to your to-do list.",
+      "📧 Check email at designated times (9am, 1pm, 5pm) rather than constantly. This prevents reactive work and improves focus.",
+      "🎯 Start each workday by identifying your 'One Big Thing' - the single most impactful task that would make today successful.",
+      "⚡ Use the Pomodoro Technique: 25 minutes of focused work, 5-minute break. Your brain performs better with rhythmic rest.",
+      "📱 Turn off non-essential notifications during deep work sessions. Interruptions can take 23 minutes to recover from mentally.",
+      "🤝 In meetings, always clarify next steps and owners before ending. 'What? By when? By whom?' prevents follow-up confusion.",
+      "📊 Track your energy levels throughout the day for a week. Schedule your most important work during your natural peak hours.",
+      "💬 Practice the 'Yes, and...' approach in brainstorming. Build on ideas before critiquing to create psychological safety.",
+      "📝 Keep a 'wins journal' of daily accomplishments, no matter how small. This combats imposter syndrome and tracks growth.",
+      "🔄 Use the 'parking lot' technique in meetings: write down off-topic ideas to address later, keeping discussions focused.",
+      "🎨 Take breaks away from your computer every 90 minutes. Your creativity and problem-solving improve with micro-recoveries.",
+      "📞 For important conversations, call instead of texting. Tone and nuance prevent misunderstandings and build stronger relationships.",
+      "🗓️ Block calendar time for deep work like you would for meetings. Protect your most valuable resource: uninterrupted thinking time.",
+      "💡 When giving feedback, use the SBI model: Situation, Behavior, Impact. This makes conversations specific and constructive.",
+      "🔍 Ask 'What's working well here?' before jumping to problems. Building on strengths often solves issues more effectively.",
+      "📈 Set weekly reviews to assess progress toward larger goals. Daily tactics without strategic reflection lead to busy work.",
+      "🤔 Practice the '5 Whys' technique when problems arise. Surface-level solutions rarely address root causes.",
+      "⭐ Lead with curiosity in conflicts: 'Help me understand your perspective.' This de-escalates and uncovers real issues.",
+      "🌱 Invest 30 minutes weekly in learning something new related to your field. Continuous growth prevents career stagnation.",
+      "🏃 Take walking meetings for one-on-ones when possible. Movement enhances creativity and makes conversations more natural."
+    ];
+
+    const randomTip = professionalTips[Math.floor(Math.random() * professionalTips.length)];
+    
+    const message = `💼 **Professional Development Tip**
+
+${randomTip}
+
+Apply this in your next work session!
+
+Use /professionaltip for another tip or /personaltip for personal growth insights.`;
+
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "🔄 Another Professional Tip", callback_data: "get_professional_tip" },
+          { text: "💡 Personal Tip", callback_data: "get_personal_tip" }
+        ],
+        [
+          { text: "📱 Open NALI App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev" } }
+        ]
+      ]
+    };
+
+    await this.sendMessage(chatId, message, keyboard);
   }
 
   private async handlePartnerStatus(from: any, chatId: number) {

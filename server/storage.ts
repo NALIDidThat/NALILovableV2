@@ -153,6 +153,10 @@ export interface IStorage {
   logActivityAction(userId: string, actionType: string, actionDescription: string, activityId?: number, userActivityId?: number, metadata?: any): Promise<ActivityHistory>;
   getActivityHistory(userId: string, limit?: number): Promise<ActivityHistory[]>;
 
+  // Leaderboard operations
+  getAllUsers(): Promise<User[]>;
+  getUserMilestones(userId: string): Promise<Milestone[]>;
+
   // Legacy challenge operations
   getChallenge(id: number): Promise<Challenge | undefined>;
   getChallengesByInterest(interest: string): Promise<Challenge[]>;
@@ -2214,6 +2218,30 @@ export class DatabaseStorage implements IStorage {
       content: `🎉 Just completed: ${milestoneData.title}! ${milestoneData.xpReward}XP earned`,
       metadata: milestoneData
     });
+  }
+
+  // Leaderboard operations
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(desc(users.naliXP));
+  }
+
+  async getUserMilestones(userId: string): Promise<Milestone[]> {
+    // Get user activities and their milestones
+    const userActivities = await db
+      .select()
+      .from(userActivity)
+      .where(eq(userActivity.userId, userId));
+
+    if (userActivities.length === 0) {
+      return [];
+    }
+
+    const userActivityIds = userActivities.map(ua => ua.id);
+    
+    return await db
+      .select()
+      .from(milestones)
+      .where(sql`${milestones.userActivityId} = ANY(${userActivityIds})`);
   }
 }
 

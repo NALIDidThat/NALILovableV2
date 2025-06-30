@@ -3628,6 +3628,110 @@ ${creator?.fullName || creator?.username} challenged you to a ${challengeType}!
     }
   });
 
+  // Leaderboard API endpoint
+  app.get("/api/leaderboard/:type?", async (req, res) => {
+    try {
+      const type = req.params.type || 'overall';
+      const userId = req.headers['user-id'] as string;
+      
+      // Get all users with their stats
+      const allUsers = await storage.getAllUsers();
+      
+      // Calculate comprehensive leaderboard data
+      const leaderboardData = await Promise.all(
+        allUsers.map(async (user: any) => {
+          // Get user's milestone completions
+          const milestones = await storage.getUserMilestones(user.id);
+          const completedMilestones = milestones.filter((m: any) => m.status === 'completed').length;
+          
+          // Get user's achievements
+          const achievements = await storage.getUserAchievements(user.id);
+          const achievementCount = achievements.length;
+          
+          // Get user's activity history
+          const activityHistory = await storage.getActivityHistory(user.id);
+          const activitiesCompleted = activityHistory.filter((a: any) => a.actionType === 'journey_completed').length;
+          
+          // Calculate total XP from various sources
+          const milestoneXP = milestones
+            .filter((m: any) => m.status === 'completed')
+            .reduce((sum: number, m: any) => sum + (m.xpReward || 0), 0);
+          
+          const achievementXP = achievements.reduce((sum: number, a: any) => sum + (a.xpReward || 0), 0);
+          
+          const totalCalculatedXP = milestoneXP + achievementXP + (user.naliXP || 0);
+          
+          return {
+            id: user.id,
+            username: user.username,
+            fullName: user.fullName,
+            profileImageUrl: user.profileImageUrl,
+            level: user.level || 1,
+            totalXP: Math.max(user.naliXP || 0, totalCalculatedXP),
+            currentStreak: user.currentStreak || 0,
+            milestonesCompleted: completedMilestones,
+            achievementsUnlocked: achievementCount,
+            activitiesCompleted: activitiesCompleted,
+            focusArea: user.focusArea,
+            location: user.location,
+            joinedAt: user.createdAt,
+            lastActiveAt: user.lastActiveAt || user.updatedAt,
+            isCurrentUser: user.id === userId
+          };
+        })
+      );
+      
+      // Sort based on leaderboard type
+      let sortedLeaderboard;
+      switch (type) {
+        case 'xp':
+          sortedLeaderboard = leaderboardData.sort((a, b) => b.totalXP - a.totalXP);
+          break;
+        case 'streak':
+          sortedLeaderboard = leaderboardData.sort((a, b) => b.currentStreak - a.currentStreak);
+          break;
+        case 'milestones':
+          sortedLeaderboard = leaderboardData.sort((a, b) => b.milestonesCompleted - a.milestonesCompleted);
+          break;
+        case 'achievements':
+          sortedLeaderboard = leaderboardData.sort((a, b) => b.achievementsUnlocked - a.achievementsUnlocked);
+          break;
+        case 'activities':
+          sortedLeaderboard = leaderboardData.sort((a, b) => b.activitiesCompleted - a.activitiesCompleted);
+          break;
+        default: // overall
+          // Overall score combines XP, milestones, and achievements
+          sortedLeaderboard = leaderboardData.sort((a, b) => {
+            const scoreA = a.totalXP + (a.milestonesCompleted * 10) + (a.achievementsUnlocked * 25) + (a.currentStreak * 5);
+            const scoreB = b.totalXP + (b.milestonesCompleted * 10) + (b.achievementsUnlocked * 25) + (b.currentStreak * 5);
+            return scoreB - scoreA;
+          });
+      }
+      
+      // Add rank to each user
+      const rankedLeaderboard = sortedLeaderboard.map((user, index) => ({
+        ...user,
+        rank: index + 1,
+        badge: index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : null
+      }));
+      
+      // Find current user's position if they're not in top results
+      const currentUserPosition = rankedLeaderboard.find(user => user.isCurrentUser);
+      
+      res.json({
+        type,
+        leaderboard: rankedLeaderboard,
+        currentUser: currentUserPosition,
+        totalUsers: rankedLeaderboard.length,
+        lastUpdated: new Date().toISOString()
+      });
+      
+    } catch (error) {
+      console.error("Get leaderboard error:", error);
+      res.status(500).json({ error: "Failed to get leaderboard data" });
+    }
+  });
+
   // Activity Detail Endpoints for Journey Detail Page
   app.get("/api/activities/:activityId", async (req, res) => {
     try {

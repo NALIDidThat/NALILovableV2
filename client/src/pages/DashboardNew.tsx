@@ -30,6 +30,7 @@ import DailyCheckIn from '@/components/DailyCheckIn';
 import StreakTracker from '@/components/StreakTracker';
 import AchievementBadge, { Achievement } from '@/components/AchievementBadge';
 import AchievementUnlockModal from '@/components/AchievementUnlockModal';
+import Leaderboard from '@/components/Leaderboard';
 
 interface UserData {
   id: string;

@@ -1323,6 +1323,41 @@ export default function Profile() {
           </motion.div>
         )}
 
+        {/* Space Ranking Section */}
+        {activeTab === 'ranking' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="space-y-6"
+          >
+            {/* XP Ranking System Component */}
+            <XPRankingSystem 
+              userXP={totalXP} 
+              onRankUp={(newRank: string) => {
+                toast({
+                  title: `🚀 Rank Up!`,
+                  description: `Congratulations! You've reached ${newRank}!`,
+                  duration: 5000,
+                });
+              }}
+            />
+
+            {/* Leaderboard Component */}
+            <div className="mt-8">
+              <Card className="bg-white border-gray-200">
+                <CardContent className="p-6">
+                  <div className="mb-6 text-center">
+                    <h3 className="text-xl font-bold text-gray-900 mb-2">Cosmic Leaderboard</h3>
+                    <p className="text-gray-600 text-sm">See how you rank among other space explorers</p>
+                  </div>
+                  <Leaderboard variant="full" />
+                </CardContent>
+              </Card>
+            </div>
+          </motion.div>
+        )}
+
         {/* Redeem Section */}
         {activeTab === 'redeem' && (
           <motion.div

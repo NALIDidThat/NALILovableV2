@@ -827,35 +827,88 @@ export default function PartnershipChat() {
                 <CardContent className="space-y-6">
                   <div className="grid grid-cols-2 gap-4">
                     <motion.div 
-                      className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border border-blue-200 hover:shadow-md transition-all cursor-pointer"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
+                      className="group relative overflow-hidden text-center p-5 bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl border border-blue-200 hover:shadow-lg transition-all cursor-pointer"
+                      whileHover={{ scale: 1.03, y: -3 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={{ duration: 0.2 }}
                     >
-                      <MessageCircle className="mx-auto mb-3 text-blue-600" size={32} />
-                      <h4 className="font-semibold text-gray-900 mb-1">Direct Messaging</h4>
-                      <p className="text-xs text-gray-600">Send encouragement via Telegram</p>
+                      <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-200/30 to-blue-300/20 rounded-full -translate-y-8 translate-x-8 group-hover:scale-110 transition-transform"></div>
+                      <div className="relative z-10">
+                        <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow">
+                          <MessageCircle className="text-white" size={28} />
+                        </div>
+                        <h4 className="font-bold text-gray-900 mb-2 text-sm">Direct Messaging</h4>
+                        <p className="text-xs text-gray-600 leading-relaxed">Send encouragement and motivation via Telegram instantly</p>
+                        <div className="mt-3 flex items-center justify-center gap-1">
+                          <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+                          <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
+                          <div className="w-1.5 h-1.5 bg-blue-300 rounded-full"></div>
+                        </div>
+                      </div>
                     </motion.div>
                     
                     <motion.div 
-                      className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-xl border border-green-200 hover:shadow-md transition-all cursor-pointer"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
+                      className="group relative overflow-hidden text-center p-5 bg-gradient-to-br from-emerald-50 to-green-100 rounded-2xl border border-emerald-200 hover:shadow-lg transition-all cursor-pointer"
+                      whileHover={{ scale: 1.03, y: -3 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={{ duration: 0.2 }}
                     >
-                      <TrendingUp className="mx-auto mb-3 text-green-600" size={32} />
-                      <h4 className="font-semibold text-gray-900 mb-1">Progress Tracking</h4>
-                      <p className="text-xs text-gray-600">Monitor shared achievements</p>
+                      <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-200/30 to-green-300/20 rounded-full -translate-y-8 translate-x-8 group-hover:scale-110 transition-transform"></div>
+                      <div className="relative z-10">
+                        <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow">
+                          <TrendingUp className="text-white" size={28} />
+                        </div>
+                        <h4 className="font-bold text-gray-900 mb-2 text-sm">Progress Tracking</h4>
+                        <p className="text-xs text-gray-600 leading-relaxed">Monitor shared achievements and milestone completion</p>
+                        <div className="mt-3 flex items-center justify-center gap-1">
+                          <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
+                          <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full"></div>
+                          <div className="w-1.5 h-1.5 bg-emerald-300 rounded-full"></div>
+                        </div>
+                      </div>
                     </motion.div>
                     
-                    <MotivationalMessaging partnership={partnership} />
+                    {/* Enhanced MotivationalMessaging with matching style */}
+                    <motion.div 
+                      className="group relative overflow-hidden text-center p-5 bg-gradient-to-br from-[#f20789]/10 to-pink-100 rounded-2xl border border-[#f20789]/20 hover:shadow-lg transition-all cursor-pointer"
+                      whileHover={{ scale: 1.03, y: -3 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-[#f20789]/20 to-pink-300/20 rounded-full -translate-y-8 translate-x-8 group-hover:scale-110 transition-transform"></div>
+                      <div className="relative z-10">
+                        <div className="w-14 h-14 bg-gradient-to-br from-[#f20789] to-pink-500 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow">
+                          <Heart className="text-white" size={28} />
+                        </div>
+                        <h4 className="font-bold text-gray-900 mb-2 text-sm">Motivational Hub</h4>
+                        <p className="text-xs text-gray-600 leading-relaxed">Send pre-built motivational templates and custom messages</p>
+                        <div className="mt-3 flex items-center justify-center gap-1">
+                          <div className="w-1.5 h-1.5 bg-[#f20789] rounded-full"></div>
+                          <div className="w-1.5 h-1.5 bg-pink-400 rounded-full"></div>
+                          <div className="w-1.5 h-1.5 bg-pink-300 rounded-full"></div>
+                        </div>
+                      </div>
+                    </motion.div>
                     
                     <motion.div 
-                      className="text-center p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl border border-orange-200 hover:shadow-md transition-all cursor-pointer"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
+                      className="group relative overflow-hidden text-center p-5 bg-gradient-to-br from-amber-50 to-orange-100 rounded-2xl border border-amber-200 hover:shadow-lg transition-all cursor-pointer"
+                      whileHover={{ scale: 1.03, y: -3 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={{ duration: 0.2 }}
                     >
-                      <Trophy className="mx-auto mb-3 text-orange-600" size={32} />
-                      <h4 className="font-semibold text-gray-900 mb-1">Celebrations</h4>
-                      <p className="text-xs text-gray-600">Celebrate wins together</p>
+                      <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-amber-200/30 to-orange-300/20 rounded-full -translate-y-8 translate-x-8 group-hover:scale-110 transition-transform"></div>
+                      <div className="relative z-10">
+                        <div className="w-14 h-14 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow">
+                          <Trophy className="text-white" size={28} />
+                        </div>
+                        <h4 className="font-bold text-gray-900 mb-2 text-sm">Celebrations</h4>
+                        <p className="text-xs text-gray-600 leading-relaxed">Celebrate achievements and milestones together in real-time</p>
+                        <div className="mt-3 flex items-center justify-center gap-1">
+                          <div className="w-1.5 h-1.5 bg-amber-500 rounded-full"></div>
+                          <div className="w-1.5 h-1.5 bg-amber-400 rounded-full"></div>
+                          <div className="w-1.5 h-1.5 bg-amber-300 rounded-full"></div>
+                        </div>
+                      </div>
                     </motion.div>
                   </div>
                   

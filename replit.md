@@ -14,6 +14,18 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 30, 2025)
 
+### ✓ Enhanced Achievement Design with NALI Brand Colors Implementation
+- Updated achievement completion area with comprehensive NALI brand color scheme (#f20789 pink/rose)
+- Enhanced level progress card with pink-to-rose gradient backgrounds and improved visual hierarchy
+- Updated achievement statistics grid with pink-themed icon containers and hover effects
+- Redesigned XP breakdown section with branded color scheme and improved information display
+- Updated AchievementBadge component rarity colors to use consistent NALI pink/rose gradients
+- Enhanced search bar and filter tabs with pink accent colors and focus states
+- Added white backgrounds consistently across all achievement card content areas
+- Created unified XP calculator utility for consistent calculations across the entire application
+- Fixed achievement API endpoint to use proper database schema properties for better performance
+- Improved visual design with shadow effects, gradient progress bars, and professional card layouts
+
 ### ✓ Enhanced Partnership Messaging System with Autoloading and Telegram Integration
 - Improved message sending functionality with immediate visual feedback when users click send buttons
 - Added real-time message autoloading with timestamps showing last 5 sent messages for instant user confirmation

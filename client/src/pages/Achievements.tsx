@@ -320,11 +320,11 @@ export default function Achievements() {
         {/* Enhanced Stats Overview */}
         <div className="space-y-4 mb-6">
           {/* Level Progress */}
-          <Card className="bg-gradient-to-r from-purple-500 to-pink-500 text-white">
+          <Card className="bg-gradient-to-r from-pink-600 to-rose-500 text-white shadow-lg">
             <CardContent className="bg-white p-4">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center space-x-3">
-                  <div className="bg-gradient-to-r from-purple-500 to-pink-500 p-2 rounded-full">
+                  <div className="bg-gradient-to-r from-pink-600 to-rose-500 p-2 rounded-full shadow-md">
                     <Crown className="w-6 h-6 text-white" />
                   </div>
                   <div>
@@ -337,9 +337,9 @@ export default function Achievements() {
                   <p className="text-xs text-gray-500">Progress</p>
                 </div>
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-2.5">
+              <div className="w-full bg-gray-200 rounded-full h-3">
                 <motion.div 
-                  className="bg-gradient-to-r from-purple-500 to-pink-500 h-2.5 rounded-full"
+                  className="bg-gradient-to-r from-pink-600 to-rose-500 h-3 rounded-full shadow-sm"
                   initial={{ width: 0 }}
                   animate={{ width: `${levelProgress}%` }}
                   transition={{ duration: 1.5, ease: "easeOut" }}
@@ -350,25 +350,31 @@ export default function Achievements() {
 
           {/* Achievement Stats Grid */}
           <div className="grid grid-cols-3 gap-3">
-            <Card className="text-center">
+            <Card className="text-center border-pink-200 shadow-md hover:shadow-lg transition-shadow">
               <CardContent className="bg-white p-3">
-                <Trophy className="w-6 h-6 text-nali-primary mx-auto mb-1" />
+                <div className="bg-gradient-to-br from-pink-100 to-rose-100 p-2 rounded-full w-10 h-10 mx-auto mb-2 flex items-center justify-center">
+                  <Trophy className="w-5 h-5 text-pink-600" />
+                </div>
                 <p className="text-xl font-bold text-gray-900">{unlockedCount}</p>
                 <p className="text-xs text-gray-600">Unlocked</p>
               </CardContent>
             </Card>
             
-            <Card className="text-center">
+            <Card className="text-center border-pink-200 shadow-md hover:shadow-lg transition-shadow">
               <CardContent className="bg-white p-3">
-                <TrendingUp className="w-6 h-6 text-green-500 mx-auto mb-1" />
+                <div className="bg-gradient-to-br from-pink-100 to-rose-100 p-2 rounded-full w-10 h-10 mx-auto mb-2 flex items-center justify-center">
+                  <TrendingUp className="w-5 h-5 text-pink-600" />
+                </div>
                 <p className="text-xl font-bold text-gray-900">{xpBreakdown.achievements}</p>
                 <p className="text-xs text-gray-600">Achievement XP</p>
               </CardContent>
             </Card>
             
-            <Card className="text-center">
+            <Card className="text-center border-pink-200 shadow-md hover:shadow-lg transition-shadow">
               <CardContent className="bg-white p-3">
-                <Target className="w-6 h-6 text-blue-500 mx-auto mb-1" />
+                <div className="bg-gradient-to-br from-pink-100 to-rose-100 p-2 rounded-full w-10 h-10 mx-auto mb-2 flex items-center justify-center">
+                  <Target className="w-5 h-5 text-pink-600" />
+                </div>
                 <p className="text-xl font-bold text-gray-900">
                   {Math.round((unlockedCount / achievementsData.length) * 100)}%
                 </p>
@@ -378,25 +384,30 @@ export default function Achievements() {
           </div>
 
           {/* XP Breakdown */}
-          <Card className="bg-gray-50">
-            <CardContent className="bg-white p-3">
-              <p className="text-sm font-medium text-gray-700 mb-2">XP Sources</p>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Milestones:</span>
-                  <span className="font-medium">{xpBreakdown.milestones} XP</span>
+          <Card className="border-pink-200 shadow-md">
+            <CardContent className="bg-white p-4">
+              <div className="flex items-center mb-3">
+                <div className="bg-gradient-to-br from-pink-100 to-rose-100 p-1.5 rounded-full mr-2">
+                  <Zap className="w-4 h-4 text-pink-600" />
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Goals:</span>
-                  <span className="font-medium">{xpBreakdown.goals} XP</span>
+                <p className="text-sm font-semibold text-gray-800">XP Sources</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div className="flex justify-between items-center bg-pink-50 rounded-lg p-2">
+                  <span className="text-gray-700">Milestones:</span>
+                  <span className="font-semibold text-pink-600">{xpBreakdown.milestones} XP</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Check-ins:</span>
-                  <span className="font-medium">{xpBreakdown.checkins} XP</span>
+                <div className="flex justify-between items-center bg-pink-50 rounded-lg p-2">
+                  <span className="text-gray-700">Goals:</span>
+                  <span className="font-semibold text-pink-600">{xpBreakdown.goals} XP</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Achievements:</span>
-                  <span className="font-medium">{xpBreakdown.achievements} XP</span>
+                <div className="flex justify-between items-center bg-pink-50 rounded-lg p-2">
+                  <span className="text-gray-700">Check-ins:</span>
+                  <span className="font-semibold text-pink-600">{xpBreakdown.checkins} XP</span>
+                </div>
+                <div className="flex justify-between items-center bg-pink-50 rounded-lg p-2">
+                  <span className="text-gray-700">Achievements:</span>
+                  <span className="font-semibold text-pink-600">{xpBreakdown.achievements} XP</span>
                 </div>
               </div>
             </CardContent>
@@ -406,10 +417,10 @@ export default function Achievements() {
         {/* Search and Filter */}
         <div className="space-y-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-pink-400" size={20} />
             <Input
               placeholder="Search achievements..."
-              className="pl-10"
+              className="pl-10 border-pink-200 focus:border-pink-400 focus:ring-pink-400"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -420,16 +431,46 @@ export default function Achievements() {
       {/* Content */}
       <div className="px-6">
         <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-6">
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="milestone">Milestones</TabsTrigger>
-            <TabsTrigger value="streak">Streaks</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3 mb-6 bg-pink-50 border border-pink-200">
+            <TabsTrigger 
+              value="all" 
+              className="data-[state=active]:bg-pink-500 data-[state=active]:text-white text-pink-600"
+            >
+              All
+            </TabsTrigger>
+            <TabsTrigger 
+              value="milestone" 
+              className="data-[state=active]:bg-pink-500 data-[state=active]:text-white text-pink-600"
+            >
+              Milestones
+            </TabsTrigger>
+            <TabsTrigger 
+              value="streak" 
+              className="data-[state=active]:bg-pink-500 data-[state=active]:text-white text-pink-600"
+            >
+              Streaks
+            </TabsTrigger>
           </TabsList>
           
-          <TabsList className="grid w-full grid-cols-3 mb-6">
-            <TabsTrigger value="social">Social</TabsTrigger>
-            <TabsTrigger value="mastery">Mastery</TabsTrigger>
-            <TabsTrigger value="special">Special</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3 mb-6 bg-pink-50 border border-pink-200">
+            <TabsTrigger 
+              value="social" 
+              className="data-[state=active]:bg-pink-500 data-[state=active]:text-white text-pink-600"
+            >
+              Social
+            </TabsTrigger>
+            <TabsTrigger 
+              value="mastery" 
+              className="data-[state=active]:bg-pink-500 data-[state=active]:text-white text-pink-600"
+            >
+              Mastery
+            </TabsTrigger>
+            <TabsTrigger 
+              value="special" 
+              className="data-[state=active]:bg-pink-500 data-[state=active]:text-white text-pink-600"
+            >
+              Special
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value={selectedCategory} className="mt-6">

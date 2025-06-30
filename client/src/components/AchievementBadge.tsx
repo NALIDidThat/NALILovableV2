@@ -73,28 +73,28 @@ export default function AchievementBadge({
   const getRarityColors = (rarity: string) => {
     switch (rarity) {
       case 'legendary': return {
-        bg: 'from-purple-500 via-pink-500 to-yellow-500',
-        border: 'border-purple-400',
-        glow: 'shadow-purple-500/50',
-        text: 'text-purple-100'
+        bg: 'from-pink-500 via-rose-500 to-pink-600',
+        border: 'border-pink-400',
+        glow: 'shadow-pink-500/50',
+        text: 'text-pink-100'
       };
       case 'epic': return {
-        bg: 'from-purple-600 to-blue-600',
-        border: 'border-purple-400',
-        glow: 'shadow-purple-400/40',
-        text: 'text-purple-100'
+        bg: 'from-pink-600 to-rose-600',
+        border: 'border-pink-400',
+        glow: 'shadow-pink-400/40',
+        text: 'text-pink-100'
       };
       case 'rare': return {
-        bg: 'from-blue-500 to-cyan-500',
-        border: 'border-blue-400',
-        glow: 'shadow-blue-400/30',
-        text: 'text-blue-100'
+        bg: 'from-pink-400 to-rose-500',
+        border: 'border-pink-300',
+        glow: 'shadow-pink-400/30',
+        text: 'text-pink-100'
       };
       default: return {
-        bg: 'from-green-500 to-emerald-500',
-        border: 'border-green-400',
-        glow: 'shadow-green-400/20',
-        text: 'text-green-100'
+        bg: 'from-pink-500 to-rose-500',
+        border: 'border-pink-300',
+        glow: 'shadow-pink-400/20',
+        text: 'text-pink-100'
       };
     }
   };

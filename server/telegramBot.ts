@@ -2199,6 +2199,406 @@ All activities sync instantly across platforms!`;
       await this.sendMessage(chatId, "❌ Could not fetch milestone info. Try again later!");
     }
   }
+
+  // ==================== GROUP FUNCTIONALITY ====================
+
+  async handleBotAddedToGroup(chatMemberUpdate: any) {
+    try {
+      const chat = chatMemberUpdate.chat;
+      const newChatMember = chatMemberUpdate.new_chat_member;
+      
+      // Check if bot was added to group
+      if (newChatMember.user.username === process.env.TELEGRAM_BOT_USERNAME && 
+          newChatMember.status === 'member') {
+        
+        console.log(`Bot added to group: ${chat.title} (${chat.id})`);
+        
+        // Create group in database
+        const groupData = {
+          telegramGroupId: chat.id.toString(),
+          title: chat.title || 'NALI Group',
+          description: 'NALI accountability and growth group',
+          groupType: 'accountability' as const,
+          createdBy: chatMemberUpdate.from?.id ? `tg_${chatMemberUpdate.from.id}` : 'system',
+          privacy: 'public' as const,
+          settings: {
+            autoWelcome: true,
+            dailyCheckins: true,
+            milestoneNotifications: true,
+            leaderboards: true
+          }
+        };
+        
+        await storage.createTelegramGroup(groupData);
+        
+        // Send welcome message to group
+        const welcomeMessage = `🚀 **Welcome to NALI Growth Hub!**
+
+I'm your AI accountability assistant. Here's what I can help your group with:
+
+**🎯 Group Challenges**
+• Create team milestone races
+• Track collective XP goals
+• Celebrate achievements together
+
+**📊 Leaderboards**
+• Daily/weekly group rankings
+• Individual progress tracking
+• Achievement celebrations
+
+**💪 Accountability Features**
+• Daily check-in reminders
+• Milestone notifications
+• Progress sharing
+
+**🤖 Commands for Groups:**
+/groupstats - View group leaderboard
+/challenge - Start a group challenge
+/checkin - Daily group check-in
+/celebrate - Share recent wins
+
+Let's grow together! 🌟`;
+
+        const keyboard = {
+          inline_keyboard: [
+            [
+              { text: "🎯 Start Group Challenge", callback_data: "create_group_challenge" },
+              { text: "📊 View Leaderboard", callback_data: "show_group_leaderboard" }
+            ],
+            [
+              { text: "📱 Open NALI App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev" } }
+            ]
+          ]
+        };
+
+        await this.sendMessage(chat.id, welcomeMessage, keyboard);
+      }
+    } catch (error) {
+      console.error('Error handling bot added to group:', error);
+    }
+  }
+
+  async handleGroupMemberUpdate(chatMemberUpdate: any) {
+    try {
+      const chat = chatMemberUpdate.chat;
+      const newChatMember = chatMemberUpdate.new_chat_member;
+      const oldChatMember = chatMemberUpdate.old_chat_member;
+      
+      // Handle member joining group
+      if (oldChatMember.status === 'left' && newChatMember.status === 'member') {
+        const userId = `tg_${newChatMember.user.id}`;
+        let user = await storage.getUser(userId);
+        
+        // Create user if doesn't exist
+        if (!user) {
+          const userData = {
+            id: userId,
+            telegramId: newChatMember.user.id.toString(),
+            username: newChatMember.user.username || newChatMember.user.first_name,
+            fullName: `${newChatMember.user.first_name} ${newChatMember.user.last_name || ''}`.trim(),
+            firstName: newChatMember.user.first_name,
+            lastName: newChatMember.user.last_name,
+            hasCompletedOnboarding: false,
+            naliXP: 0,
+            currentStreak: 0,
+            level: 1
+          };
+          user = await storage.createUser(userData);
+        }
+        
+        // Add user to group
+        const group = await storage.getTelegramGroupByTelegramId(chat.id.toString());
+        if (group) {
+          await storage.addGroupMember({
+            groupId: group.id,
+            userId: user.id,
+            role: 'member'
+          });
+          
+          // Send welcome message to new member
+          const welcomeMessage = `👋 Welcome to **${chat.title}**, ${newChatMember.user.first_name}!
+
+You've joined a NALI accountability group! Here's how to get started:
+
+**🎯 Individual Progress**
+• Use /start to set up your personal journey
+• Track milestones and earn XP
+• Share achievements with the group
+
+**👥 Group Features**
+• Participate in group challenges
+• View the group leaderboard
+• Support other members' goals
+
+**🚀 Quick Start:**
+• Use /checkin for daily progress
+• Use /groupstats to see rankings
+• Share your wins with the group!
+
+Let's achieve great things together! 💪`;
+
+          await this.sendMessage(chat.id, welcomeMessage);
+        }
+      }
+    } catch (error) {
+      console.error('Error handling group member update:', error);
+    }
+  }
+
+  private async handleGroupCommand(message: TelegramMessage) {
+    const chatId = message.chat.id;
+    const userId = `tg_${message.from.id}`;
+    const command = message.text?.toLowerCase();
+
+    try {
+      // Verify group exists in our database
+      const group = await storage.getTelegramGroupByTelegramId(chatId.toString());
+      if (!group) {
+        await this.sendMessage(chatId, "This group isn't registered with NALI yet. Please re-add the bot to activate group features!");
+        return;
+      }
+
+      // Check if user is group member
+      const membership = await storage.getGroupMember(group.id, userId);
+      if (!membership) {
+        await this.sendMessage(chatId, "You need to be a registered group member to use NALI commands. Use /start first!");
+        return;
+      }
+
+      switch (true) {
+        case command?.startsWith('/groupstats'):
+          await this.handleGroupStats(chatId, group.id);
+          break;
+        case command?.startsWith('/challenge'):
+          await this.handleGroupChallenge(chatId, group.id, userId);
+          break;
+        case command?.startsWith('/celebrate'):
+          await this.handleGroupCelebration(chatId, group.id, userId);
+          break;
+        case command?.startsWith('/groupcheckin'):
+          await this.handleGroupCheckin(chatId, group.id, userId);
+          break;
+        default:
+          // Handle regular commands in group context
+          await this.handleMessage(message);
+      }
+    } catch (error) {
+      console.error('Error handling group command:', error);
+      await this.sendMessage(chatId, "❌ Sorry, I couldn't process that group command. Please try again!");
+    }
+  }
+
+  private async handleGroupStats(chatId: number, groupId: number) {
+    try {
+      const leaderboard = await storage.getGroupLeaderboard(groupId, 'xp');
+      const members = await storage.getGroupMembers(groupId);
+      
+      let message = `📊 **${await this.getGroupName(groupId)} Leaderboard**\n\n`;
+      message += `👥 **Active Members:** ${members.length}\n\n`;
+      
+      if (leaderboard.length > 0) {
+        message += `🏆 **Top Performers (XP)**\n`;
+        leaderboard.slice(0, 10).forEach((entry, index) => {
+          const emoji = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}.`;
+          message += `${emoji} ${entry.user?.fullName || entry.user?.username || 'User'} - ${entry.value} XP\n`;
+        });
+      } else {
+        message += `🌟 **No data yet!**\nStart completing activities to appear on the leaderboard!`;
+      }
+      
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "🎯 Start Challenge", callback_data: "create_group_challenge" },
+            { text: "📈 View Details", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev" } }
+          ]
+        ]
+      };
+      
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error handling group stats:', error);
+      await this.sendMessage(chatId, "❌ Could not fetch group stats. Please try again!");
+    }
+  }
+
+  private async handleGroupChallenge(chatId: number, groupId: number, userId: string) {
+    try {
+      const activeChallenge = await storage.getActiveGroupChallenge(groupId);
+      
+      if (activeChallenge) {
+        // Show current challenge status
+        const participants = await storage.getGroupChallengeParticipants(activeChallenge.id);
+        const userParticipant = participants.find(p => p.userId === userId);
+        
+        let message = `🎯 **Active Challenge: ${activeChallenge.title}**\n\n`;
+        message += `📝 ${activeChallenge.description}\n`;
+        message += `🎯 **Target:** ${activeChallenge.targetValue} ${activeChallenge.challengeType.replace('_', ' ')}\n`;
+        message += `⏰ **Ends:** ${new Date(activeChallenge.endDate).toLocaleDateString()}\n\n`;
+        
+        if (userParticipant) {
+          message += `📊 **Your Progress:** ${userParticipant.currentProgress}/${activeChallenge.targetValue}\n`;
+          message += `🏆 **Status:** ${userParticipant.isCompleted ? 'Completed!' : 'In Progress'}\n\n`;
+        } else {
+          message += `❌ **You're not participating yet!**\n\n`;
+        }
+        
+        message += `👥 **Participants:** ${participants.length}\n`;
+        message += `✅ **Completed:** ${participants.filter(p => p.isCompleted).length}`;
+        
+        const keyboard = {
+          inline_keyboard: [
+            userParticipant ? [] : [{ text: "🚀 Join Challenge", callback_data: `join_challenge_${activeChallenge.id}` }],
+            [{ text: "📊 View Progress", callback_data: `challenge_progress_${activeChallenge.id}` }]
+          ].filter(row => row.length > 0)
+        };
+        
+        await this.sendMessage(chatId, message, keyboard);
+      } else {
+        // No active challenge, offer to create one
+        const message = `🎯 **No Active Challenge**\n\nReady to start a group challenge? Choose a type:\n\n🏁 **Milestone Race** - First to complete X milestones\n⚡ **XP Competition** - Highest XP in timeframe\n🔥 **Streak Challenge** - Longest daily check-in streak\n🎯 **Team Goal** - Collective target achievement`;
+        
+        const keyboard = {
+          inline_keyboard: [
+            [
+              { text: "🏁 Milestone Race", callback_data: "create_milestone_race" },
+              { text: "⚡ XP Competition", callback_data: "create_xp_competition" }
+            ],
+            [
+              { text: "🔥 Streak Challenge", callback_data: "create_streak_challenge" },
+              { text: "🎯 Team Goal", callback_data: "create_team_goal" }
+            ]
+          ]
+        };
+        
+        await this.sendMessage(chatId, message, keyboard);
+      }
+    } catch (error) {
+      console.error('Error handling group challenge:', error);
+      await this.sendMessage(chatId, "❌ Could not process challenge command. Please try again!");
+    }
+  }
+
+  private async handleGroupCelebration(chatId: number, groupId: number, userId: string) {
+    try {
+      const user = await storage.getUser(userId);
+      if (!user) {
+        await this.sendMessage(chatId, "Please use /start to register first!");
+        return;
+      }
+      
+      // Get recent achievements
+      const recentMilestones = await storage.getRecentCompletedMilestones(userId, 3);
+      const recentAchievements = await storage.getRecentAchievements(userId, 2);
+      
+      if (recentMilestones.length === 0 && recentAchievements.length === 0) {
+        await this.sendMessage(chatId, "🌟 No recent achievements to celebrate yet! Complete some milestones or activities first.");
+        return;
+      }
+      
+      let message = `🎉 **${user.fullName || user.username} is celebrating!**\n\n`;
+      
+      if (recentMilestones.length > 0) {
+        message += `🎯 **Recent Milestones:**\n`;
+        recentMilestones.forEach(milestone => {
+          message += `✅ ${milestone.title} (+${milestone.xpReward} XP)\n`;
+        });
+        message += `\n`;
+      }
+      
+      if (recentAchievements.length > 0) {
+        message += `🏆 **Recent Achievements:**\n`;
+        recentAchievements.forEach(achievement => {
+          message += `🌟 ${achievement.name}\n`;
+        });
+        message += `\n`;
+      }
+      
+      message += `💪 Keep up the great work! Who's next?`;
+      
+      // Create group milestone celebration
+      await storage.createGroupMilestone({
+        groupId,
+        userId,
+        milestoneType: 'group_milestone',
+        title: 'Shared Achievement',
+        description: `${user.fullName || user.username} celebrated recent progress`,
+        xpEarned: 0,
+        celebrationData: { milestones: recentMilestones, achievements: recentAchievements }
+      });
+      
+      await this.sendMessage(chatId, message);
+    } catch (error) {
+      console.error('Error handling group celebration:', error);
+      await this.sendMessage(chatId, "❌ Could not share celebration. Please try again!");
+    }
+  }
+
+  private async handleGroupCheckin(chatId: number, groupId: number, userId: string) {
+    try {
+      const user = await storage.getUser(userId);
+      if (!user) {
+        await this.sendMessage(chatId, "Please use /start to register first!");
+        return;
+      }
+      
+      // Perform check-in
+      const today = new Date().toDateString();
+      const lastCheckIn = user.lastCheckInDate ? new Date(user.lastCheckInDate).toDateString() : null;
+      
+      if (lastCheckIn === today) {
+        await this.sendMessage(chatId, `✅ ${user.fullName || user.username} already checked in today! Current streak: ${user.currentStreak} days 🔥`);
+        return;
+      }
+      
+      // Update user check-in
+      const newStreak = lastCheckIn === new Date(Date.now() - 86400000).toDateString() ? 
+        (user.currentStreak || 0) + 1 : 1;
+      
+      await storage.updateUser(userId, {
+        lastCheckInDate: new Date(),
+        currentStreak: newStreak,
+        naliXP: (user.naliXP || 0) + 5
+      });
+      
+      // Update group leaderboard
+      await storage.updateGroupLeaderboard(groupId, userId, 'xp', (user.naliXP || 0) + 5);
+      await storage.updateGroupLeaderboard(groupId, userId, 'streaks', newStreak);
+      
+      const message = `✅ **${user.fullName || user.username} checked in!**\n\n🔥 Streak: ${newStreak} days\n⭐ +5 XP earned\n\n${this.getStreakEncouragement(newStreak)}`;
+      
+      await this.sendMessage(chatId, message);
+      
+      // Create group notification
+      await storage.createGroupNotification({
+        groupId,
+        notificationType: 'milestone_completed',
+        title: 'Daily Check-in',
+        message: `${user.fullName || user.username} completed daily check-in`,
+        metadata: { streak: newStreak, xpEarned: 5 }
+      });
+      
+    } catch (error) {
+      console.error('Error handling group checkin:', error);
+      await this.sendMessage(chatId, "❌ Could not process check-in. Please try again!");
+    }
+  }
+
+  private async getGroupName(groupId: number): Promise<string> {
+    try {
+      const group = await storage.getTelegramGroup(groupId);
+      return group?.title || 'NALI Group';
+    } catch {
+      return 'NALI Group';
+    }
+  }
+
+  private getStreakEncouragement(streak: number): string {
+    if (streak === 1) return "🌟 Great start! Check in daily to build your streak.";
+    if (streak < 7) return "🚀 Building momentum! Keep it up!";
+    if (streak < 30) return "🔥 Impressive streak! You're on fire!";
+    return "🏆 Legendary consistency! You're an inspiration!";
+  }
 }
 
 export const telegramBot = new TelegramBotService();

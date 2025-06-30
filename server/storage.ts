@@ -16,6 +16,13 @@ import {
   challengeRecommendations,
   userPreferences,
   activityHistory,
+  telegramGroups,
+  groupMembers,
+  groupChallenges,
+  groupChallengeParticipants,
+  groupMilestones,
+  groupLeaderboards,
+  groupNotifications,
   type User,
   type InsertUser,
   type UpsertUser,
@@ -48,6 +55,20 @@ import {
   type ChallengeRecommendation,
   type InsertChallengeRecommendation,
   type UserPreference,
+  type TelegramGroup,
+  type InsertTelegramGroup,
+  type GroupMember,
+  type InsertGroupMember,
+  type GroupChallenge,
+  type InsertGroupChallenge,
+  type GroupChallengeParticipant,
+  type InsertGroupChallengeParticipant,
+  type GroupMilestone,
+  type InsertGroupMilestone,
+  type GroupLeaderboard,
+  type InsertGroupLeaderboard,
+  type GroupNotification,
+  type InsertGroupNotification,
   type InsertUserPreference,
   type ActivityHistory,
   type InsertActivityHistory,
@@ -156,6 +177,55 @@ export interface IStorage {
   // Leaderboard operations
   getAllUsers(): Promise<User[]>;
   getUserMilestones(userId: string): Promise<Milestone[]>;
+
+  // Telegram Group Operations
+  createTelegramGroup(groupData: InsertTelegramGroup): Promise<TelegramGroup>;
+  getTelegramGroup(id: number): Promise<TelegramGroup | undefined>;
+  getTelegramGroupByTelegramId(telegramGroupId: string): Promise<TelegramGroup | undefined>;
+  updateTelegramGroup(id: number, updates: Partial<TelegramGroup>): Promise<TelegramGroup | undefined>;
+  getActiveGroups(): Promise<TelegramGroup[]>;
+  
+  // Group Member Operations
+  addGroupMember(memberData: InsertGroupMember): Promise<GroupMember>;
+  getGroupMember(groupId: number, userId: string): Promise<GroupMember | undefined>;
+  getGroupMembers(groupId: number): Promise<GroupMember[]>;
+  getUserGroups(userId: string): Promise<GroupMember[]>;
+  updateGroupMember(id: number, updates: Partial<GroupMember>): Promise<GroupMember | undefined>;
+  removeGroupMember(groupId: number, userId: string): Promise<boolean>;
+  
+  // Group Challenge Operations
+  createGroupChallenge(challengeData: InsertGroupChallenge): Promise<GroupChallenge>;
+  getGroupChallenge(id: number): Promise<GroupChallenge | undefined>;
+  getActiveGroupChallenge(groupId: number): Promise<GroupChallenge | undefined>;
+  getGroupChallenges(groupId: number): Promise<GroupChallenge[]>;
+  updateGroupChallenge(id: number, updates: Partial<GroupChallenge>): Promise<GroupChallenge | undefined>;
+  
+  // Group Challenge Participation
+  joinGroupChallenge(participantData: InsertGroupChallengeParticipant): Promise<GroupChallengeParticipant>;
+  getGroupChallengeParticipants(challengeId: number): Promise<GroupChallengeParticipant[]>;
+  updateChallengeProgress(challengeId: number, userId: string, progress: number): Promise<GroupChallengeParticipant | undefined>;
+  completeChallengeForUser(challengeId: number, userId: string): Promise<GroupChallengeParticipant | undefined>;
+  
+  // Group Leaderboard Operations
+  updateGroupLeaderboard(groupId: number, userId: string, metricType: string, value: number): Promise<GroupLeaderboard>;
+  getGroupLeaderboard(groupId: number, metricType: string, limit?: number): Promise<GroupLeaderboard[]>;
+  getUserGroupRank(groupId: number, userId: string, metricType: string): Promise<number>;
+  
+  // Group Milestone and Celebration Operations
+  createGroupMilestone(milestoneData: InsertGroupMilestone): Promise<GroupMilestone>;
+  getGroupMilestones(groupId: number, limit?: number): Promise<GroupMilestone[]>;
+  getUserGroupMilestones(groupId: number, userId: string): Promise<GroupMilestone[]>;
+  
+  // Group Notification Operations
+  createGroupNotification(notificationData: InsertGroupNotification): Promise<GroupNotification>;
+  getGroupNotifications(groupId: number, limit?: number): Promise<GroupNotification[]>;
+  getUserGroupNotifications(groupId: number, userId: string): Promise<GroupNotification[]>;
+  markGroupNotificationAsRead(id: number): Promise<GroupNotification | undefined>;
+
+  // Helper methods for group functionality
+  getRecentCompletedMilestones(userId: string, limit: number): Promise<Milestone[]>;
+  getRecentAchievements(userId: string, limit: number): Promise<Achievement[]>;
+  createUser(userData: any): Promise<User>;
 
   // Legacy challenge operations
   getChallenge(id: number): Promise<Challenge | undefined>;
@@ -2235,6 +2305,218 @@ export class DatabaseStorage implements IStorage {
 
     return userMilestones.map(row => row.milestones);
   }
+
+  // ==================== GROUP FUNCTIONALITY IMPLEMENTATION ====================
+
+  // Telegram Group Operations
+  async createTelegramGroup(groupData: InsertTelegramGroup): Promise<TelegramGroup> {
+    const [group] = await db.insert(telegramGroups).values(groupData).returning();
+    return group;
+  }
+
+  async getTelegramGroup(id: number): Promise<TelegramGroup | undefined> {
+    const [group] = await db.select().from(telegramGroups).where(eq(telegramGroups.id, id));
+    return group || undefined;
+  }
+
+  async getTelegramGroupByTelegramId(telegramGroupId: string): Promise<TelegramGroup | undefined> {
+    const [group] = await db.select().from(telegramGroups).where(eq(telegramGroups.telegramGroupId, telegramGroupId));
+    return group || undefined;
+  }
+
+  async updateTelegramGroup(id: number, updates: Partial<TelegramGroup>): Promise<TelegramGroup | undefined> {
+    const [group] = await db.update(telegramGroups).set({ ...updates, updatedAt: new Date() }).where(eq(telegramGroups.id, id)).returning();
+    return group || undefined;
+  }
+
+  async getActiveGroups(): Promise<TelegramGroup[]> {
+    return await db.select().from(telegramGroups).where(eq(telegramGroups.isActive, true));
+  }
+
+  // Group Member Operations
+  async addGroupMember(memberData: InsertGroupMember): Promise<GroupMember> {
+    const [member] = await db.insert(groupMembers).values(memberData).returning();
+    return member;
+  }
+
+  async getGroupMember(groupId: number, userId: string): Promise<GroupMember | undefined> {
+    const [member] = await db.select().from(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)));
+    return member || undefined;
+  }
+
+  async getGroupMembers(groupId: number): Promise<GroupMember[]> {
+    return await db.select().from(groupMembers).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.isActive, true)));
+  }
+
+  async getUserGroups(userId: string): Promise<GroupMember[]> {
+    return await db.select().from(groupMembers).where(and(eq(groupMembers.userId, userId), eq(groupMembers.isActive, true)));
+  }
+
+  async updateGroupMember(id: number, updates: Partial<GroupMember>): Promise<GroupMember | undefined> {
+    const [member] = await db.update(groupMembers).set(updates).where(eq(groupMembers.id, id)).returning();
+    return member || undefined;
+  }
+
+  async removeGroupMember(groupId: number, userId: string): Promise<boolean> {
+    const result = await db.update(groupMembers).set({ isActive: false }).where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)));
+    return result.rowCount > 0;
+  }
+
+  // Group Challenge Operations
+  async createGroupChallenge(challengeData: InsertGroupChallenge): Promise<GroupChallenge> {
+    const [challenge] = await db.insert(groupChallenges).values(challengeData).returning();
+    return challenge;
+  }
+
+  async getGroupChallenge(id: number): Promise<GroupChallenge | undefined> {
+    const [challenge] = await db.select().from(groupChallenges).where(eq(groupChallenges.id, id));
+    return challenge || undefined;
+  }
+
+  async getActiveGroupChallenge(groupId: number): Promise<GroupChallenge | undefined> {
+    const [challenge] = await db.select().from(groupChallenges).where(and(eq(groupChallenges.groupId, groupId), eq(groupChallenges.isActive, true))).orderBy(desc(groupChallenges.createdAt));
+    return challenge || undefined;
+  }
+
+  async getGroupChallenges(groupId: number): Promise<GroupChallenge[]> {
+    return await db.select().from(groupChallenges).where(eq(groupChallenges.groupId, groupId)).orderBy(desc(groupChallenges.createdAt));
+  }
+
+  async updateGroupChallenge(id: number, updates: Partial<GroupChallenge>): Promise<GroupChallenge | undefined> {
+    const [challenge] = await db.update(groupChallenges).set(updates).where(eq(groupChallenges.id, id)).returning();
+    return challenge || undefined;
+  }
+
+  // Group Challenge Participation
+  async joinGroupChallenge(participantData: InsertGroupChallengeParticipant): Promise<GroupChallengeParticipant> {
+    const [participant] = await db.insert(groupChallengeParticipants).values(participantData).returning();
+    return participant;
+  }
+
+  async getGroupChallengeParticipants(challengeId: number): Promise<GroupChallengeParticipant[]> {
+    return await db.select().from(groupChallengeParticipants).where(eq(groupChallengeParticipants.challengeId, challengeId));
+  }
+
+  async updateChallengeProgress(challengeId: number, userId: string, progress: number): Promise<GroupChallengeParticipant | undefined> {
+    const [participant] = await db.update(groupChallengeParticipants).set({ currentProgress: progress }).where(and(eq(groupChallengeParticipants.challengeId, challengeId), eq(groupChallengeParticipants.userId, userId))).returning();
+    return participant || undefined;
+  }
+
+  async completeChallengeForUser(challengeId: number, userId: string): Promise<GroupChallengeParticipant | undefined> {
+    const [participant] = await db.update(groupChallengeParticipants).set({ isCompleted: true, completedAt: new Date() }).where(and(eq(groupChallengeParticipants.challengeId, challengeId), eq(groupChallengeParticipants.userId, userId))).returning();
+    return participant || undefined;
+  }
+
+  // Group Leaderboard Operations
+  async updateGroupLeaderboard(groupId: number, userId: string, metricType: string, value: number): Promise<GroupLeaderboard> {
+    // First try to update existing entry
+    const [existing] = await db.select().from(groupLeaderboards).where(and(eq(groupLeaderboards.groupId, groupId), eq(groupLeaderboards.userId, userId)));
+    
+    if (existing) {
+      const [updated] = await db.update(groupLeaderboards).set({ value, lastUpdated: new Date() }).where(eq(groupLeaderboards.id, existing.id)).returning();
+      return updated;
+    } else {
+      const [created] = await db.insert(groupLeaderboards).values({ groupId, userId, metricType: metricType as "activities" | "milestones" | "xp" | "streaks", value }).returning();
+      return created;
+    }
+  }
+
+  async getGroupLeaderboard(groupId: number, metricType: string, limit: number = 10): Promise<GroupLeaderboard[]> {
+    const leaderboard = await db
+      .select({
+        id: groupLeaderboards.id,
+        groupId: groupLeaderboards.groupId,
+        userId: groupLeaderboards.userId,
+        metricType: groupLeaderboards.metricType,
+        value: groupLeaderboards.value,
+        rank: groupLeaderboards.rank,
+        lastUpdated: groupLeaderboards.lastUpdated,
+        user: {
+          id: users.id,
+          username: users.username,
+          fullName: users.fullName,
+          firstName: users.firstName,
+          lastName: users.lastName,
+        }
+      })
+      .from(groupLeaderboards)
+      .leftJoin(users, eq(groupLeaderboards.userId, users.id))
+      .where(and(eq(groupLeaderboards.groupId, groupId), eq(groupLeaderboards.metricType, metricType)))
+      .orderBy(desc(groupLeaderboards.value))
+      .limit(limit);
+    
+    return leaderboard;
+  }
+
+  async getUserGroupRank(groupId: number, userId: string, metricType: string): Promise<number> {
+    const result = await db.select({ rank: sql<number>`RANK() OVER (ORDER BY ${groupLeaderboards.value} DESC)` }).from(groupLeaderboards).where(and(eq(groupLeaderboards.groupId, groupId), eq(groupLeaderboards.userId, userId), eq(groupLeaderboards.metricType, metricType)));
+    return result[0]?.rank || 0;
+  }
+
+  // Group Milestone and Celebration Operations
+  async createGroupMilestone(milestoneData: InsertGroupMilestone): Promise<GroupMilestone> {
+    const [milestone] = await db.insert(groupMilestones).values(milestoneData).returning();
+    return milestone;
+  }
+
+  async getGroupMilestones(groupId: number, limit: number = 50): Promise<GroupMilestone[]> {
+    return await db.select().from(groupMilestones).where(eq(groupMilestones.groupId, groupId)).orderBy(desc(groupMilestones.timestamp)).limit(limit);
+  }
+
+  async getUserGroupMilestones(groupId: number, userId: string): Promise<GroupMilestone[]> {
+    return await db.select().from(groupMilestones).where(and(eq(groupMilestones.groupId, groupId), eq(groupMilestones.userId, userId))).orderBy(desc(groupMilestones.timestamp));
+  }
+
+  // Group Notification Operations
+  async createGroupNotification(notificationData: InsertGroupNotification): Promise<GroupNotification> {
+    const [notification] = await db.insert(groupNotifications).values(notificationData).returning();
+    return notification;
+  }
+
+  async getGroupNotifications(groupId: number, limit: number = 50): Promise<GroupNotification[]> {
+    return await db.select().from(groupNotifications).where(eq(groupNotifications.groupId, groupId)).orderBy(desc(groupNotifications.createdAt)).limit(limit);
+  }
+
+  async getUserGroupNotifications(groupId: number, userId: string): Promise<GroupNotification[]> {
+    return await db.select().from(groupNotifications).where(and(eq(groupNotifications.groupId, groupId), eq(groupNotifications.targetUserId, userId))).orderBy(desc(groupNotifications.createdAt));
+  }
+
+  async markGroupNotificationAsRead(id: number): Promise<GroupNotification | undefined> {
+    const [notification] = await db.update(groupNotifications).set({ isRead: true }).where(eq(groupNotifications.id, id)).returning();
+    return notification || undefined;
+  }
+
+  // Helper methods for group functionality
+  async getRecentCompletedMilestones(userId: string, limit: number): Promise<Milestone[]> {
+    const completedMilestones = await db
+      .select()
+      .from(milestones)
+      .innerJoin(milestoneCompletions, eq(milestones.id, milestoneCompletions.milestoneId))
+      .where(eq(milestoneCompletions.userId, userId))
+      .orderBy(desc(milestoneCompletions.completedAt))
+      .limit(limit);
+    
+    return completedMilestones.map(row => row.milestones);
+  }
+
+  async getRecentAchievements(userId: string, limit: number): Promise<Achievement[]> {
+    const userAchievementsWithDetails = await db
+      .select()
+      .from(achievements)
+      .innerJoin(userAchievements, eq(achievements.id, userAchievements.achievementId))
+      .where(eq(userAchievements.userId, userId))
+      .orderBy(desc(userAchievements.unlockedAt))
+      .limit(limit);
+    
+    return userAchievementsWithDetails.map(row => row.achievements);
+  }
+
+  async createUser(userData: any): Promise<User> {
+    const [user] = await db.insert(users).values(userData).returning();
+    return user;
+  }
 }
+
+export const storage = new DatabaseStorage();
 
 export const storage = new DatabaseStorage();

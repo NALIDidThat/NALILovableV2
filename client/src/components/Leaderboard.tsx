@@ -131,30 +131,30 @@ export default function Leaderboard({
 
   const TabsComponent = showTabs ? (
     <Tabs value={selectedType} onValueChange={setSelectedType}>
-      <TabsList className="grid w-full grid-cols-3 lg:grid-cols-6 mb-6 bg-white border-2 border-gray-200 rounded-xl shadow-md p-2">
-        <TabsTrigger value="overall" className="flex items-center justify-center space-x-2 py-3 px-4 rounded-lg font-medium transition-all data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-lg hover:bg-pink-50 hover:text-[#f20789] hover:scale-105">
-          <Trophy size={18} />
-          <span className="text-sm font-semibold">Overall</span>
+      <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-6 mb-6 bg-white border border-gray-200 rounded-xl shadow-sm p-1.5 gap-1">
+        <TabsTrigger value="overall" className="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-md hover:bg-pink-50 hover:text-[#f20789]">
+          <Trophy size={16} />
+          <span className="font-semibold">Overall</span>
         </TabsTrigger>
-        <TabsTrigger value="xp" className="flex items-center justify-center space-x-2 py-3 px-4 rounded-lg font-medium transition-all data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-lg hover:bg-pink-50 hover:text-[#f20789] hover:scale-105">
-          <Star size={18} />
-          <span className="text-sm font-semibold">XP</span>
+        <TabsTrigger value="xp" className="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-md hover:bg-pink-50 hover:text-[#f20789]">
+          <Star size={16} />
+          <span className="font-semibold">XP</span>
         </TabsTrigger>
-        <TabsTrigger value="streak" className="flex items-center justify-center space-x-2 py-3 px-4 rounded-lg font-medium transition-all data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-lg hover:bg-pink-50 hover:text-[#f20789] hover:scale-105">
-          <Flame size={18} />
-          <span className="text-sm font-semibold">Streak</span>
+        <TabsTrigger value="streak" className="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-md hover:bg-pink-50 hover:text-[#f20789]">
+          <Flame size={16} />
+          <span className="font-semibold">Streak</span>
         </TabsTrigger>
-        <TabsTrigger value="milestones" className="flex items-center justify-center space-x-2 py-3 px-4 rounded-lg font-medium transition-all data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-lg hover:bg-pink-50 hover:text-[#f20789] hover:scale-105">
-          <Target size={18} />
-          <span className="text-sm font-semibold">Goals</span>
+        <TabsTrigger value="milestones" className="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-md hover:bg-pink-50 hover:text-[#f20789]">
+          <Target size={16} />
+          <span className="font-semibold">Goals</span>
         </TabsTrigger>
-        <TabsTrigger value="achievements" className="flex items-center justify-center space-x-2 py-3 px-4 rounded-lg font-medium transition-all data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-lg hover:bg-pink-50 hover:text-[#f20789] hover:scale-105">
-          <Award size={18} />
-          <span className="text-sm font-semibold">Badges</span>
+        <TabsTrigger value="achievements" className="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-md hover:bg-pink-50 hover:text-[#f20789]">
+          <Award size={16} />
+          <span className="font-semibold">Badges</span>
         </TabsTrigger>
-        <TabsTrigger value="activities" className="flex items-center justify-center space-x-2 py-3 px-4 rounded-lg font-medium transition-all data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-lg hover:bg-pink-50 hover:text-[#f20789] hover:scale-105">
-          <TrendingUp size={18} />
-          <span className="text-sm font-semibold">Activities</span>
+        <TabsTrigger value="activities" className="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-medium transition-all data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-md hover:bg-pink-50 hover:text-[#f20789]">
+          <TrendingUp size={16} />
+          <span className="font-semibold">Activities</span>
         </TabsTrigger>
       </TabsList>
     </Tabs>

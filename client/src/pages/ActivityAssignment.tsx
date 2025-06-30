@@ -135,16 +135,16 @@ export default function ActivityAssignment() {
     // Navigate to appropriate detail page based on activity type
     switch (activity.type) {
       case 'journey':
-        setLocation(`/journey-detail/${activity.id}`);
+        setLocation(`/journey/${activity.id}`);
         break;
       case 'challenge':
-        setLocation(`/challenge-detail/${activity.id}`);
+        setLocation(`/challenge/${activity.id}`);
         break;
       case 'task':
         setLocation(`/task-details/${activity.id}`);
         break;
       default:
-        setLocation(`/activity-details/${activity.id}`);
+        setLocation('/milestone-tracker');
     }
   };
 

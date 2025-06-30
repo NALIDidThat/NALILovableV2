@@ -268,8 +268,8 @@ export default function Achievements() {
   // Calculate total XP using unified calculator for accuracy
   const xpBreakdown = calculateTotalXP({
     milestones: undefined,
-    goals: goalsData,
-    checkins: checkinsData,
+    goals: goalsData as any[],
+    checkins: checkinsData as any[],
     achievements: achievementsData,
     userActivity: userActivityData,
     userData: userData
@@ -317,31 +317,88 @@ export default function Achievements() {
           <h1 className="text-2xl font-bold text-gray-900">Achievements</h1>
         </div>
 
-        {/* Stats Overview */}
-        <div className="grid grid-cols-3 gap-4 mb-6">
-          <Card className="text-center">
-            <CardContent className="p-4">
-              <Trophy className="w-8 h-8 text-nali-primary mx-auto mb-2" />
-              <p className="text-2xl font-bold text-gray-900">{unlockedCount}</p>
-              <p className="text-sm text-gray-600">Unlocked</p>
+        {/* Enhanced Stats Overview */}
+        <div className="space-y-4 mb-6">
+          {/* Level Progress */}
+          <Card className="bg-gradient-to-r from-purple-500 to-pink-500 text-white">
+            <CardContent className="bg-white p-4">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center space-x-3">
+                  <div className="bg-gradient-to-r from-purple-500 to-pink-500 p-2 rounded-full">
+                    <Crown className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <p className="text-xl font-bold text-gray-900">Level {currentLevel}</p>
+                    <p className="text-sm text-gray-600">{totalXP} XP Total</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-lg font-semibold text-gray-900">{levelProgress}%</p>
+                  <p className="text-xs text-gray-500">Progress</p>
+                </div>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-2.5">
+                <motion.div 
+                  className="bg-gradient-to-r from-purple-500 to-pink-500 h-2.5 rounded-full"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${levelProgress}%` }}
+                  transition={{ duration: 1.5, ease: "easeOut" }}
+                />
+              </div>
             </CardContent>
           </Card>
-          
-          <Card className="text-center">
-            <CardContent className="p-4">
-              <Zap className="w-8 h-8 text-yellow-500 mx-auto mb-2" />
-              <p className="text-2xl font-bold text-gray-900">{totalXP}</p>
-              <p className="text-sm text-gray-600">Total XP</p>
-            </CardContent>
-          </Card>
-          
-          <Card className="text-center">
-            <CardContent className="p-4">
-              <Star className="w-8 h-8 text-purple-500 mx-auto mb-2" />
-              <p className="text-2xl font-bold text-gray-900">
-                {Math.round((unlockedCount / achievementsData.length) * 100)}%
-              </p>
-              <p className="text-sm text-gray-600">Complete</p>
+
+          {/* Achievement Stats Grid */}
+          <div className="grid grid-cols-3 gap-3">
+            <Card className="text-center">
+              <CardContent className="bg-white p-3">
+                <Trophy className="w-6 h-6 text-nali-primary mx-auto mb-1" />
+                <p className="text-xl font-bold text-gray-900">{unlockedCount}</p>
+                <p className="text-xs text-gray-600">Unlocked</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="text-center">
+              <CardContent className="bg-white p-3">
+                <TrendingUp className="w-6 h-6 text-green-500 mx-auto mb-1" />
+                <p className="text-xl font-bold text-gray-900">{xpBreakdown.achievements}</p>
+                <p className="text-xs text-gray-600">Achievement XP</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="text-center">
+              <CardContent className="bg-white p-3">
+                <Target className="w-6 h-6 text-blue-500 mx-auto mb-1" />
+                <p className="text-xl font-bold text-gray-900">
+                  {Math.round((unlockedCount / achievementsData.length) * 100)}%
+                </p>
+                <p className="text-xs text-gray-600">Complete</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* XP Breakdown */}
+          <Card className="bg-gray-50">
+            <CardContent className="bg-white p-3">
+              <p className="text-sm font-medium text-gray-700 mb-2">XP Sources</p>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Milestones:</span>
+                  <span className="font-medium">{xpBreakdown.milestones} XP</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Goals:</span>
+                  <span className="font-medium">{xpBreakdown.goals} XP</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Check-ins:</span>
+                  <span className="font-medium">{xpBreakdown.checkins} XP</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Achievements:</span>
+                  <span className="font-medium">{xpBreakdown.achievements} XP</span>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </div>

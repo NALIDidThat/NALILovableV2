@@ -712,7 +712,7 @@ export default function MilestoneTracker() {
                         transition={{ delay: index * 0.05 }}
                       >
                         <Card className="hover:shadow-sm transition-shadow">
-                          <CardContent className="p-4">
+                          <CardContent className="p-4 bg-white">
                             <div className="flex items-start space-x-3">
                               <div className="flex-shrink-0 mt-1">
                                 {activity.actionType === 'milestone_completed' && (
@@ -1033,7 +1033,7 @@ export default function MilestoneTracker() {
                         ? 'bg-yellow-50 border-yellow-200'
                         : 'bg-white border-gray-200'
                     }`}>
-                      <CardContent className="p-4">
+                      <CardContent className="p-4 bg-white">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-3">
                             <div className="flex-shrink-0">
@@ -1147,7 +1147,7 @@ export default function MilestoneTracker() {
             
             {/* Current Active Goal */}
             <Card className="border-blue-200 bg-blue-50">
-              <CardContent className="p-4">
+              <CardContent className="p-4 bg-white">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
@@ -1178,7 +1178,7 @@ export default function MilestoneTracker() {
                 transition={{ delay: index * 0.1 }}
               >
                 <Card className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-4">
+                  <CardContent className="p-4 bg-white">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
                         <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
@@ -1221,7 +1221,7 @@ export default function MilestoneTracker() {
                   >
                     <Card className="hover:shadow-md transition-shadow cursor-pointer" 
                           onClick={() => setLocation('/activity-assignment')}>
-                      <CardContent className="p-4">
+                      <CardContent className="p-4 bg-white">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-3">
                             <div className="w-12 h-12 bg-gradient-to-r from-pink-500 to-purple-500 rounded-lg flex items-center justify-center">

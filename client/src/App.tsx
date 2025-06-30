@@ -149,6 +149,7 @@ function Router() {
 
           <Route path="/demo" component={InvitationDemo} />
           <Route path="/partner-profile" component={PartnerProfile} />
+          <Route path="/partner-profile/:partnerId" component={PartnerProfile} />
           <Route path="/partnership" component={PartnershipDashboard} />
           <Route path="/profile" component={Profile} />
           <Route path="/profile-timeline" component={ProfileTimeline} />

@@ -328,9 +328,20 @@ function MultiPartnerManager() {
               {partnershipsArray.map((partnership: any) => (
                 <motion.div
                   key={partnership.id}
-                  className="p-4 bg-gradient-to-r from-pink-50 to-rose-50 rounded-xl border border-pink-200"
-                  whileHover={{ scale: 1.02 }}
+                  className="p-4 bg-gradient-to-r from-pink-50 to-rose-50 rounded-xl border border-pink-200 cursor-pointer hover:shadow-lg hover:border-[#f20789] transition-all"
+                  whileHover={{ scale: 1.02, y: -2 }}
+                  whileTap={{ scale: 0.98 }}
                   transition={{ duration: 0.2 }}
+                  onClick={() => {
+                    // Navigate to partner profile with comprehensive overview
+                    toast({
+                      title: "📋 Opening Partner Profile",
+                      description: `Viewing ${partnership.partner?.fullName || partnership.partner?.username || 'Partner'}'s comprehensive profile overview...`,
+                    });
+                    setTimeout(() => {
+                      setLocation(`/partner-profile/${partnership.partner?.id || partnership.id}`);
+                    }, 1000);
+                  }}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-4">

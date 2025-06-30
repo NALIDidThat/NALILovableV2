@@ -14,6 +14,18 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 30, 2025)
 
+### ✓ Enhanced Partnership Messaging System with Autoloading and Telegram Integration
+- Improved message sending functionality with immediate visual feedback when users click send buttons
+- Added real-time message autoloading with timestamps showing last 5 sent messages for instant user confirmation
+- Enhanced Telegram integration with proper error handling and detailed response validation
+- Implemented animated loading states with spinners on both template and custom message send buttons
+- Added visual message tracking with timestamps and preview snippets in expandable "Recently Sent Messages" section
+- Enhanced success/error notifications with detailed feedback about message delivery status via Telegram
+- Improved user experience with automatic form clearing after successful message sends
+- Added query cache invalidation to refresh partnership data after message sending for real-time updates
+- Enhanced custom message validation with better error messaging for empty or missing partner information
+- Added smooth motion animations for message display using Framer Motion for professional user experience
+
 ### ✓ Critical Navigation Flow Fixes for Activity and Journey Completion
 - Fixed invalid `/congratulations` route navigation in ActivityLifecycleManager completion flows to redirect to `/activity-assignment`
 - Corrected Dashboard navigation from broken `/activity-details/${id}` routes to proper `/milestone-tracker` for activities

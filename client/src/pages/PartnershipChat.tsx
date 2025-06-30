@@ -609,7 +609,11 @@ function MotivationalMessaging({ partnership }: MotivationalMessagingProps) {
               disabled={!customMessage.trim() || isSending}
               className="bg-[#f20789] hover:bg-[#d1066b] text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Send size={14} className="mr-2" />
+              {isSending ? (
+                <div className="w-4 h-4 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <Send size={14} className="mr-2" />
+              )}
               {isSending ? 'Sending...' : 'Send Message'}
             </Button>
           </div>

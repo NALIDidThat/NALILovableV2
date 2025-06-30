@@ -1498,6 +1498,26 @@ Your partnership data is now synced across all platforms! 🚀`;
 
         await this.sendMessage(chatId, partnershipConfirmation);
 
+        // Also notify the person who sent the original invitation
+        if (invitation.requesterId && invitation.requesterId !== responder.id) {
+          const requester = await storage.getUser(invitation.requesterId);
+          if (requester?.telegramId) {
+            const requesterNotification = `🎉 **Partnership Accepted!**
+
+Your accountability partner invitation has been accepted by **${responder.fullName || responder.username}**!
+
+**Partnership is now active:**
+• **Activity:** ${activity?.title}
+• **Partner:** ${responder.fullName || responder.username}
+• **Partner Level:** ${responder.level || 1}
+• **Partner XP:** ${responder.naliXP || 0}
+
+Both accounts are now synchronized across all platforms! Start your accountability journey together! 🚀`;
+
+            await this.sendMessage(parseInt(requester.telegramId), requesterNotification);
+          }
+        }
+
         // Get details for notifications
         const requester = await storage.getUser(invitation.requesterId!);
         const activity = await storage.getActivity(invitation.activityId);

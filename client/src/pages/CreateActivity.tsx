@@ -427,7 +427,7 @@ function AIGenerateForm({ onGenerate, isLoading }: {
               value={prompt.duration.toString()} 
               onValueChange={(value) => setPrompt(prev => ({ ...prev, duration: parseInt(value) }))}
             >
-              <SelectTrigger className="border-pink-200">
+              <SelectTrigger className="border-pink-200 bg-white">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -446,7 +446,7 @@ function AIGenerateForm({ onGenerate, isLoading }: {
               value={prompt.difficulty} 
               onValueChange={(value) => setPrompt(prev => ({ ...prev, difficulty: value }))}
             >
-              <SelectTrigger className="border-pink-200">
+              <SelectTrigger className="border-pink-200 bg-white">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -506,7 +506,7 @@ function SearchActivities() {
                 placeholder="Search existing activities..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 border-pink-200 focus:border-pink-400"
+                className="pl-10 border-pink-200 focus:border-pink-400 bg-white"
               />
             </div>
 
@@ -515,7 +515,7 @@ function SearchActivities() {
                 value={selectedFilters.type} 
                 onValueChange={(value) => setSelectedFilters(prev => ({ ...prev, type: value }))}
               >
-                <SelectTrigger className="border-pink-200">
+                <SelectTrigger className="border-pink-200 bg-white">
                   <SelectValue placeholder="Type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -531,7 +531,7 @@ function SearchActivities() {
                 value={selectedFilters.duration} 
                 onValueChange={(value) => setSelectedFilters(prev => ({ ...prev, duration: value }))}
               >
-                <SelectTrigger className="border-pink-200">
+                <SelectTrigger className="border-pink-200 bg-white">
                   <SelectValue placeholder="Duration" />
                 </SelectTrigger>
                 <SelectContent>
@@ -546,7 +546,7 @@ function SearchActivities() {
                 value={selectedFilters.difficulty} 
                 onValueChange={(value) => setSelectedFilters(prev => ({ ...prev, difficulty: value }))}
               >
-                <SelectTrigger className="border-pink-200">
+                <SelectTrigger className="border-pink-200 bg-white">
                   <SelectValue placeholder="Difficulty" />
                 </SelectTrigger>
                 <SelectContent>

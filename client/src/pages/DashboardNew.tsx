@@ -419,7 +419,7 @@ export default function DashboardNew() {
                         if (currentActiveContent.completedMilestones === currentActiveContent.totalMilestones) {
                           triggerCelebration();
                         } else {
-                          setLocation(`/activity-details/${currentActiveContent.id}`);
+                          setLocation('/milestone-tracker');
                         }
                       } else {
                         handleGoalClick(currentActiveContent.id);
@@ -437,7 +437,7 @@ export default function DashboardNew() {
                     className="text-white hover:bg-white/10"
                     onClick={() => {
                       if (currentActiveContent.type === 'activity') {
-                        setLocation(`/activity-details/${currentActiveContent.id}`);
+                        setLocation('/milestone-tracker');
                       } else {
                         setLocation(`/task-details/${currentActiveContent.id}`);
                       }

@@ -156,6 +156,11 @@ export const useActivityLifecycle = () => {
           title: "🎉 Activity Complete!",
           description: `Congratulations! You've finished your journey and earned ${data.milestone.xpReward || 0} XP.`,
         });
+
+        // Navigate to activity assignment after completion
+        setTimeout(() => {
+          setLocation('/activity-assignment');
+        }, 3000);
       } else {
         // Milestone completion feedback
         toast({
@@ -271,9 +276,9 @@ export const useActivityCompletion = () => {
         description: `Amazing work! You earned ${result.completionData.totalXP} XP and completed ${result.completionData.completedMilestones} milestones.`,
       });
 
-      // Navigate to completion celebration page
+      // Navigate to activity assignment for next journey
       setTimeout(() => {
-        setLocation('/congratulations');
+        setLocation('/activity-assignment');
       }, 2000);
     }
   });

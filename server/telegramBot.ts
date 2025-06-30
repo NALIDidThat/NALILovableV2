@@ -900,6 +900,13 @@ ${result.newStreak > 1 ? '🚀 Keep the momentum going!' : '🌟 Great start! Ch
 /nalirank - Your rank in group challenges
 /nalichallenge - Start group challenges
 
+**⚡ Inline Mode (Type @NALIDotFun_AI_Bot):**
+• stats - Quick progress overview
+• leaderboard - Group rankings
+• challenge - Start competitions
+• tip - Development advice
+• motivate - Instant inspiration
+
 **📚 Growth Resources:**
 /personaltip - Personal development insights
 /professionaltip - Career & leadership tips

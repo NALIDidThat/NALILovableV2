@@ -31,11 +31,12 @@ import BottomNavigation from "@/components/BottomNavigation";
 import Timeline from "@/components/Timeline";
 import AchievementBadge, { Achievement } from "@/components/AchievementBadge";
 import AchievementUnlockModal from "@/components/AchievementUnlockModal";
+import XPRankingSystem from "@/components/XPRankingSystem";
 import Leaderboard from "@/components/Leaderboard";
 
 export default function Profile() {
   const [, setLocation] = useLocation();
-  const [activeTab, setActiveTab] = useState<'experiences' | 'achievements' | 'redeem' | 'claimed'>('experiences');
+  const [activeTab, setActiveTab] = useState<'experiences' | 'achievements' | 'ranking' | 'redeem' | 'claimed'>('experiences');
   const [isEditingNickname, setIsEditingNickname] = useState(false);
   const [nickname, setNickname] = useState('');
   const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null);
@@ -430,6 +431,7 @@ export default function Profile() {
             {[
               { id: 'experiences', label: 'Experiences', active: activeTab === 'experiences' },
               { id: 'achievements', label: 'Achievements', active: activeTab === 'achievements' },
+              { id: 'ranking', label: 'Space Rank', active: activeTab === 'ranking' },
               { id: 'redeem', label: 'Redeem', active: activeTab === 'redeem' },
               { id: 'claimed', label: 'Claimed', active: activeTab === 'claimed' }
             ].map((tab) => (

@@ -3132,9 +3132,9 @@ Current conversation context: The user is chatting with you in their personal de
     }
   });
 
-  // Enhanced Partnership Communication Routes
+  // Enhanced Partnership Communication Routes with Real-time Synchronization
   
-  // Get all user partnerships (max 3)
+  // Get all user partnerships (max 3) with comprehensive partner data
   app.get("/api/partnerships/all/:userId", async (req, res) => {
     try {
       const { userId } = req.params;
@@ -3142,12 +3142,14 @@ Current conversation context: The user is chatting with you in their personal de
       const partnerships = await db.select()
         .from(schema.partnerships)
         .where(
-          or(
-            eq(schema.partnerships.user1Id, userId),
-            eq(schema.partnerships.user2Id, userId)
+          and(
+            or(
+              eq(schema.partnerships.user1Id, userId),
+              eq(schema.partnerships.user2Id, userId)
+            ),
+            eq(schema.partnerships.status, 'active')
           )
         )
-        .where(eq(schema.partnerships.status, 'active'))
         .limit(3);
 
       const partnershipsWithDetails = await Promise.all(
@@ -3159,6 +3161,17 @@ Current conversation context: The user is chatting with you in their personal de
             .where(eq(schema.activities.id, partnership.activityId))
             .limit(1);
 
+          // Get partner's current activity status for real-time sync
+          const partnerActivity = await db.select()
+            .from(schema.userActivity)
+            .where(
+              and(
+                eq(schema.userActivity.userId, partnerId),
+                eq(schema.userActivity.status, 'active')
+              )
+            )
+            .limit(1);
+
           return {
             ...partnership,
             partner: partner ? {
@@ -3167,19 +3180,70 @@ Current conversation context: The user is chatting with you in their personal de
               username: partner.username,
               telegramId: partner.telegramId,
               profileImageUrl: partner.profileImageUrl,
-              currentStreak: partner.currentStreak,
-              level: partner.level,
-              naliXP: partner.naliXP
+              currentStreak: partner.currentStreak || 0,
+              level: partner.level || 1,
+              naliXP: partner.naliXP || 0,
+              lastActiveAt: partner.lastActiveAt,
+              isOnline: partner.lastActiveAt ? (new Date().getTime() - new Date(partner.lastActiveAt).getTime()) < 300000 : false // 5 minutes
             } : null,
-            activity: activity[0] || null
+            activity: activity[0] || null,
+            partnerCurrentActivity: partnerActivity[0] || null,
+            connectionStrength: partnership.lastInteractionAt ? 
+              Math.min(100, Math.max(10, 100 - Math.floor((new Date().getTime() - new Date(partnership.lastInteractionAt).getTime()) / (1000 * 60 * 60 * 24)))) : 50,
+            syncStatus: 'active',
+            lastSyncAt: new Date().toISOString()
           };
         })
       );
+
+      // Update last interaction timestamp for active partnerships
+      if (partnershipsWithDetails.length > 0) {
+        await Promise.all(
+          partnershipsWithDetails.map(async (partnership) => {
+            await db.update(schema.partnerships)
+              .set({ lastInteractionAt: new Date() })
+              .where(eq(schema.partnerships.id, partnership.id));
+          })
+        );
+      }
 
       res.json(partnershipsWithDetails.filter(p => p.partner));
     } catch (error) {
       console.error("Get all partnerships error:", error);
       res.status(500).json({ error: "Failed to get partnerships" });
+    }
+  });
+
+  // Real-time partnership status endpoint
+  app.get("/api/partnerships/status/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const partnerships = await db.select()
+        .from(schema.partnerships)
+        .where(
+          and(
+            or(
+              eq(schema.partnerships.user1Id, userId),
+              eq(schema.partnerships.user2Id, userId)
+            ),
+            eq(schema.partnerships.status, 'active')
+          )
+        );
+
+      const status = {
+        totalPartners: partnerships.length,
+        maxPartners: 3,
+        canAddMore: partnerships.length < 3,
+        hasActivePartnership: partnerships.length > 0,
+        lastSyncAt: new Date().toISOString(),
+        partnerIds: partnerships.map(p => p.user1Id === userId ? p.user2Id : p.user1Id)
+      };
+
+      res.json(status);
+    } catch (error) {
+      console.error("Get partnership status error:", error);
+      res.status(500).json({ error: "Failed to get partnership status" });
     }
   });
 

@@ -1472,6 +1472,32 @@ Ready to accept this partnership?`;
           status: 'active'
         });
 
+        // Update both users' last active timestamps for synchronization
+        await storage.updateUser(invitation.requesterId!, { lastActiveAt: new Date() });
+        await storage.updateUser(responder.id, { lastActiveAt: new Date() });
+
+        // Send partnership connection success notification with sync confirmation
+        const partnershipConfirmation = `✅ **Partnership Successfully Connected!**
+
+🤝 You're now accountability partners with **${responder.fullName || responder.username}**!
+
+**Partnership Details:**
+• **Activity:** ${activity?.title}
+• **Connected:** ${new Date().toLocaleDateString()}
+• **Sync Status:** ✅ Active
+• **Partner Level:** ${responder.level || 1}
+• **Partner XP:** ${responder.naliXP || 0}
+
+**What happens next:**
+• Real-time progress updates between partners
+• Milestone completion notifications
+• Motivational message sharing
+• Activity tracking synchronization
+
+Your partnership data is now synced across all platforms! 🚀`;
+
+        await this.sendMessage(chatId, partnershipConfirmation);
+
         // Get details for notifications
         const requester = await storage.getUser(invitation.requesterId!);
         const activity = await storage.getActivity(invitation.activityId);

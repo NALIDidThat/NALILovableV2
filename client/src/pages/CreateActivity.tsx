@@ -264,7 +264,7 @@ export default function CreateActivity() {
                       <SelectTrigger className="border-pink-200 bg-white">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="bg-white">
                         <SelectItem value="productivity">Productivity</SelectItem>
                         <SelectItem value="wellness">Wellness</SelectItem>
                         <SelectItem value="learning">Learning</SelectItem>
@@ -284,7 +284,7 @@ export default function CreateActivity() {
                       <SelectTrigger className="border-pink-200 bg-white">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="bg-white">
                         <SelectItem value="beginner">Beginner</SelectItem>
                         <SelectItem value="intermediate">Intermediate</SelectItem>
                         <SelectItem value="advanced">Advanced</SelectItem>
@@ -412,7 +412,7 @@ function AIGenerateForm({ onGenerate, isLoading }: {
               <SelectTrigger className="border-pink-200 bg-white">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-white">
                 <SelectItem value="journey">Journey</SelectItem>
                 <SelectItem value="challenge">Challenge</SelectItem>
                 <SelectItem value="task">Task</SelectItem>
@@ -430,7 +430,7 @@ function AIGenerateForm({ onGenerate, isLoading }: {
               <SelectTrigger className="border-pink-200 bg-white">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-white">
                 <SelectItem value="3">3 days</SelectItem>
                 <SelectItem value="7">1 week</SelectItem>
                 <SelectItem value="14">2 weeks</SelectItem>
@@ -449,7 +449,7 @@ function AIGenerateForm({ onGenerate, isLoading }: {
               <SelectTrigger className="border-pink-200 bg-white">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-white">
                 <SelectItem value="beginner">Beginner</SelectItem>
                 <SelectItem value="intermediate">Intermediate</SelectItem>
                 <SelectItem value="advanced">Advanced</SelectItem>

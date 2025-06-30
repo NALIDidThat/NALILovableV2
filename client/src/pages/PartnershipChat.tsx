@@ -29,7 +29,12 @@ import {
   Trash2,
   UserMinus,
   Zap,
-  Plus
+  Plus,
+  Compass,
+  ArrowRight,
+  Star,
+  Rocket,
+  Calendar
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLocation } from 'wouter';
@@ -881,67 +886,135 @@ export default function PartnershipChat() {
 
           {/* Features Tab */}
           <TabsContent value="features" className="space-y-4">
-            <Card className="rounded-lg border text-card-foreground shadow-sm bg-[#ffffff]">
-              <CardHeader>
-                <CardTitle className="text-sm font-medium text-gray-900">Available Actions</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="grid grid-cols-2 gap-3">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setLocation('/partnership')}
-                    className="bg-white border-blue-200 hover:bg-blue-50"
-                  >
-                    <TrendingUp size={14} className="mr-2" />
-                    Partnership Dashboard
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setLocation('/partner-profile')}
-                    className="bg-white border-purple-200 hover:bg-purple-50"
-                  >
-                    <User size={14} className="mr-2" />
-                    Partner Profile
-                  </Button>
-                </div>
-                {partnership && (
-                  <div className="pt-3 border-t">
-                    <h4 className="text-sm font-medium text-gray-900 mb-2">Quick Actions</h4>
-                    <div className="grid grid-cols-2 gap-3 mb-3">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="bg-white border-red-200 hover:bg-red-50"
-                        onClick={() => alert('Motivational message sent!')}
-                      >
-                        <Heart size={14} className="mr-2" />
-                        Send Motivation
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="bg-white border-orange-200 hover:bg-orange-50"
-                        onClick={() => alert('Check-in message sent!')}
-                      >
-                        <Clock size={14} className="mr-2" />
-                        Check In
-                      </Button>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+            >
+              <Card className="rounded-2xl border-0 shadow-lg bg-white">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <Zap className="text-[#f20789]" size={24} />
+                    Partnership Features
+                  </CardTitle>
+                  <p className="text-sm text-gray-600">
+                    Explore all available partnership tools and actions
+                  </p>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Navigation Actions */}
+                  <div>
+                    <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                      <Compass className="text-blue-600" size={16} />
+                      Navigation
+                    </h4>
+                    <div className="grid grid-cols-1 gap-3">
+                      <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                        <Button
+                          size="default"
+                          variant="outline"
+                          onClick={() => setLocation('/partnership')}
+                          className="w-full justify-start bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200 hover:from-blue-100 hover:to-blue-200 text-blue-700 font-medium"
+                        >
+                          <TrendingUp size={18} className="mr-3" />
+                          Partnership Dashboard
+                          <ArrowRight size={16} className="ml-auto" />
+                        </Button>
+                      </motion.div>
+                      <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                        <Button
+                          size="default"
+                          variant="outline"
+                          onClick={() => setLocation('/partner-profile')}
+                          className="w-full justify-start bg-gradient-to-r from-purple-50 to-purple-100 border-purple-200 hover:from-purple-100 hover:to-purple-200 text-purple-700 font-medium"
+                        >
+                          <User size={18} className="mr-3" />
+                          Partner Profile
+                          <ArrowRight size={16} className="ml-auto" />
+                        </Button>
+                      </motion.div>
                     </div>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="w-full bg-white border-[#f20789] text-[#f20789] hover:bg-pink-50"
-                      onClick={() => setLocation('/partnership-activity')}
-                    >
-                      <Activity size={14} className="mr-2" />
-                      View Activity Feed
-                    </Button>
                   </div>
-                )}
-              </CardContent>
-            </Card>
+
+                  {partnership && (
+                    <div className="bg-gray-50 rounded-xl p-4">
+                      <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                        <Zap className="text-[#f20789]" size={16} />
+                        Quick Actions
+                      </h4>
+                      <div className="grid grid-cols-2 gap-3 mb-4">
+                        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                          <Button
+                            size="default"
+                            variant="outline"
+                            className="w-full justify-start bg-gradient-to-r from-red-50 to-red-100 border-red-200 hover:from-red-100 hover:to-red-200 text-red-700 font-medium h-12"
+                            onClick={() => alert('Motivational message sent!')}
+                          >
+                            <Heart size={16} className="mr-2" />
+                            Send Motivation
+                          </Button>
+                        </motion.div>
+                        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                          <Button
+                            size="default"
+                            variant="outline"
+                            className="w-full justify-start bg-gradient-to-r from-orange-50 to-orange-100 border-orange-200 hover:from-orange-100 hover:to-orange-200 text-orange-700 font-medium h-12"
+                            onClick={() => alert('Check-in message sent!')}
+                          >
+                            <Clock size={16} className="mr-2" />
+                            Check In
+                          </Button>
+                        </motion.div>
+                      </div>
+                      <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                        <Button
+                          size="default"
+                          variant="outline"
+                          className="w-full justify-start bg-gradient-to-r from-pink-50 to-rose-100 border-[#f20789] text-[#f20789] hover:from-pink-100 hover:to-rose-200 font-medium h-12"
+                          onClick={() => setLocation('/partnership-activity')}
+                        >
+                          <Activity size={18} className="mr-3" />
+                          View Activity Feed
+                          <ChevronRight size={16} className="ml-auto" />
+                        </Button>
+                      </motion.div>
+                    </div>
+                  )}
+
+                  {/* Feature Highlights */}
+                  <div>
+                    <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                      <Star className="text-yellow-600" size={16} />
+                      Feature Highlights
+                    </h4>
+                    <div className="grid grid-cols-1 gap-3">
+                      <div className="bg-gradient-to-r from-green-50 to-emerald-100 p-3 rounded-xl border border-green-200">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
+                            <MessageCircle className="text-white" size={20} />
+                          </div>
+                          <div>
+                            <h5 className="font-medium text-gray-900">Telegram Integration</h5>
+                            <p className="text-xs text-gray-600">Send messages directly via Telegram bot</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-3 rounded-xl border border-blue-200">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                            <TrendingUp className="text-white" size={20} />
+                          </div>
+                          <div>
+                            <h5 className="font-medium text-gray-900">Progress Sync</h5>
+                            <p className="text-xs text-gray-600">Real-time milestone and achievement sharing</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
           </TabsContent>
 
           {/* Coming Soon Tab */}

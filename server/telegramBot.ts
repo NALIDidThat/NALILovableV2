@@ -291,6 +291,12 @@ What would you like to do?`;
       await this.handleCreateActivityCommand(from, chatId);
     } else if (text === '/milestone') {
       await this.handleMilestoneCommand(from, chatId);
+    } else if (text === '/naliscores') {
+      await this.handleNaliScoresCommand(from, chatId);
+    } else if (text === '/nalirank') {
+      await this.handleNaliRankCommand(from, chatId);
+    } else if (text === '/nalichallenge') {
+      await this.handleNaliChallengeCommand(from, chatId);
     } else {
       // Handle regular messages with NALI response
       const response = this.generateNALIResponse(text);
@@ -2203,6 +2209,256 @@ All activities sync instantly across platforms!`;
       console.error('Error handling milestone command:', error);
       await this.sendMessage(chatId, "❌ Could not fetch milestone info. Try again later!");
     }
+  }
+
+  private async handleNaliScoresCommand(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please use /start to register first!");
+        return;
+      }
+
+      // Check if this is a group chat
+      const group = await storage.getTelegramGroupByTelegramId(chatId.toString());
+      if (!group) {
+        // Individual scores for private chat
+        const userXP = await this.calculateUserTotalXP(user.id);
+        const level = this.calculateLevel(userXP);
+        
+        const message = `📊 **Your NALI Score**
+
+🎯 **Personal Stats:**
+• Total XP: ${userXP}
+• Level: ${level}
+• Current Streak: ${user.currentStreak || 0} days
+• Rank: Space ${this.getSpaceRank(userXP)}
+
+💡 Join a group to compete with others!`;
+
+        await this.sendMessage(chatId, message);
+        return;
+      }
+
+      // Group leaderboard
+      const leaderboard = await storage.getGroupLeaderboard(group.id, 'xp', 10);
+      const members = await storage.getGroupMembers(group.id);
+      const userRank = await storage.getUserGroupRank(group.id, user.id, 'xp');
+      
+      let message = `📊 **${group.groupName} Leaderboard**\n\n`;
+      message += `👥 **Active Members:** ${members.length}\n\n`;
+      
+      if (leaderboard.length > 0) {
+        message += `🏆 **Top Performers:**\n`;
+        for (let i = 0; i < Math.min(leaderboard.length, 5); i++) {
+          const entry = leaderboard[i];
+          const emoji = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+          const memberUser = await storage.getUser(entry.userId);
+          const displayName = memberUser?.firstName || memberUser?.username || 'User';
+          message += `${emoji} ${displayName} - ${entry.value} XP\n`;
+        }
+        
+        if (userRank > 0) {
+          message += `\n📍 **Your Rank:** #${userRank}`;
+        }
+      } else {
+        message += `🌟 **No scores yet!**\nStart completing activities to appear on the leaderboard!`;
+      }
+      
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "🎯 Start Activity", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/explore" } },
+            { text: "👥 View Group", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/group-dashboard" } }
+          ]
+        ]
+      };
+      
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error handling naliscores command:', error);
+      await this.sendMessage(chatId, "❌ Could not fetch scores. Please try again later!");
+    }
+  }
+
+  private async handleNaliRankCommand(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please use /start to register first!");
+        return;
+      }
+
+      const userXP = await this.calculateUserTotalXP(user.id);
+      const level = this.calculateLevel(userXP);
+      const spaceRank = this.getSpaceRank(userXP);
+
+      // Check if this is a group chat
+      const group = await storage.getTelegramGroupByTelegramId(chatId.toString());
+      let message = `🏆 **Your NALI Rank**\n\n`;
+      
+      message += `🚀 **Space Rank:** ${spaceRank}\n`;
+      message += `⭐ **Level:** ${level}\n`;
+      message += `🎯 **Total XP:** ${userXP}\n`;
+      message += `🔥 **Streak:** ${user.currentStreak || 0} days\n\n`;
+
+      if (group) {
+        const userRank = await storage.getUserGroupRank(group.id, user.id, 'xp');
+        const members = await storage.getGroupMembers(group.id);
+        
+        message += `👥 **Group Rank in ${group.groupName}:**\n`;
+        if (userRank > 0) {
+          message += `• Position: #${userRank} of ${members.length}\n`;
+          message += `• Percentile: ${Math.round((1 - (userRank - 1) / members.length) * 100)}%\n`;
+        } else {
+          message += `• Not ranked yet - complete activities to join the leaderboard!\n`;
+        }
+      } else {
+        message += `💡 **Tip:** Join a group to see your competitive ranking!`;
+      }
+
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "📈 View Progress", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/profile" } }
+          ]
+        ]
+      };
+      
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error handling nalirank command:', error);
+      await this.sendMessage(chatId, "❌ Could not fetch your rank. Please try again later!");
+    }
+  }
+
+  private async handleNaliChallengeCommand(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please use /start to register first!");
+        return;
+      }
+
+      // Check if this is a group chat
+      const group = await storage.getTelegramGroupByTelegramId(chatId.toString());
+      if (!group) {
+        const message = `🎯 **NALI Challenges**
+
+Individual challenges available in the app:
+• Personal growth journeys
+• Skill development activities
+• Habit building programs
+
+💡 Add me to a group to enable group challenges!`;
+
+        const keyboard = {
+          inline_keyboard: [
+            [
+              { text: "🚀 Browse Activities", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/explore" } }
+            ]
+          ]
+        };
+        
+        await this.sendMessage(chatId, message, keyboard);
+        return;
+      }
+
+      // Group challenge functionality
+      const activeChallenge = await storage.getActiveGroupChallenge(group.id);
+      
+      if (activeChallenge) {
+        // Show current challenge status
+        const participants = await storage.getGroupChallengeParticipants(activeChallenge.id);
+        const userParticipant = participants.find(p => p.userId === user.id);
+        
+        let message = `🎯 **Active Challenge: ${activeChallenge.title}**\n\n`;
+        message += `📝 ${activeChallenge.description}\n`;
+        message += `🎯 **Target:** ${activeChallenge.targetValue} ${activeChallenge.challengeType.replace('_', ' ')}\n`;
+        message += `⏰ **Ends:** ${new Date(activeChallenge.endDate).toLocaleDateString()}\n\n`;
+        
+        if (userParticipant) {
+          message += `📊 **Your Progress:** ${userParticipant.currentProgress}/${activeChallenge.targetValue}\n`;
+          message += `🏆 **Status:** ${userParticipant.isCompleted ? 'Completed! 🎉' : 'In Progress'}\n\n`;
+        } else {
+          message += `❌ **You're not participating yet!**\n\n`;
+        }
+        
+        message += `👥 **Participants:** ${participants.length}\n`;
+        message += `✅ **Completed:** ${participants.filter(p => p.isCompleted).length}`;
+
+        const keyboard = {
+          inline_keyboard: [
+            [
+              { text: userParticipant ? "📊 View Progress" : "🎯 Join Challenge", callback_data: userParticipant ? "view_challenge_progress" : "join_group_challenge" }
+            ]
+          ]
+        };
+        
+        await this.sendMessage(chatId, message, keyboard);
+      } else {
+        // No active challenge - show options to create one
+        const message = `🎯 **No Active Group Challenge**
+
+Ready to motivate your group? Start a challenge:
+
+🏃‍♂️ **Challenge Ideas:**
+• Daily check-ins (7 days)
+• Complete 5 milestones this week
+• Earn 500 XP together
+• Maintain streaks for 10 days
+
+👥 Group admins can start challenges!`;
+
+        const keyboard = {
+          inline_keyboard: [
+            [
+              { text: "🚀 Create Challenge", callback_data: "create_group_challenge" },
+              { text: "📊 View Group Stats", callback_data: "view_group_stats" }
+            ]
+          ]
+        };
+        
+        await this.sendMessage(chatId, message, keyboard);
+      }
+    } catch (error) {
+      console.error('Error handling nalichallenge command:', error);
+      await this.sendMessage(chatId, "❌ Could not fetch challenge info. Please try again later!");
+    }
+  }
+
+  // Helper methods for group functionality
+  private async calculateUserTotalXP(userId: string): Promise<number> {
+    try {
+      const user = await storage.getUser(userId);
+      const milestones = await storage.getUserMilestones(userId);
+      const achievements = await storage.getUserAchievements(userId);
+      const checkIns = await storage.getUserCheckIns(userId);
+      
+      let totalXP = user?.naliXP || 0;
+      totalXP += milestones.reduce((sum, m) => sum + (m.xpReward || 0), 0);
+      totalXP += achievements.length * 25; // 25 XP per achievement
+      totalXP += checkIns.length * 5; // 5 XP per check-in
+      
+      return totalXP;
+    } catch (error) {
+      console.error('Error calculating user XP:', error);
+      return 0;
+    }
+  }
+
+  private calculateLevel(xp: number): number {
+    return Math.floor(xp / 100) + 1;
+  }
+
+  private getSpaceRank(xp: number): string {
+    if (xp >= 5000) return "Starwalker";
+    if (xp >= 2500) return "Admiral";
+    if (xp >= 1500) return "Commander";
+    if (xp >= 1000) return "Captain";
+    if (xp >= 500) return "Navigator";
+    if (xp >= 200) return "Explorer";
+    return "Recruit";
   }
 
   // ==================== GROUP FUNCTIONALITY ====================

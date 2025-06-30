@@ -149,6 +149,19 @@ export default function StreakTracker({ userId, streakData, onStreakUpdate }: St
     return "🌱";
   };
 
+  const getNextMilestone = (streak: number): number => {
+    const milestones = [3, 7, 14, 21, 30, 50, 75, 100];
+    return milestones.find(m => m > streak) || streak + 30;
+  };
+
+  const getMilestoneProgress = (streak: number): number => {
+    const nextMilestone = getNextMilestone(streak);
+    const prevMilestone = [0, 3, 7, 14, 21, 30, 50, 75].find(m => m <= streak) || 0;
+    const range = nextMilestone - prevMilestone;
+    const progress = streak - prevMilestone;
+    return Math.min(100, (progress / range) * 100);
+  };
+
   const handleStreakCelebration = () => {
     setShowStreakAnimation(true);
     playSound.streakBonus();
@@ -172,106 +185,240 @@ export default function StreakTracker({ userId, streakData, onStreakUpdate }: St
   return (
     <div className="space-y-4">
       {/* Main Streak Display */}
-      <Card className="overflow-hidden relative">
-        <div className={`absolute inset-0 bg-gradient-to-r ${getStreakColor(streakData.currentStreak)} opacity-10`}></div>
+      <Card className="overflow-hidden relative border-0 shadow-lg">
+        <div className={`absolute inset-0 bg-gradient-to-r ${getStreakColor(streakData.currentStreak)} opacity-15`}></div>
         <CardContent className="p-6 relative z-10 bg-white">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center space-x-3">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center space-x-4">
               <motion.div
-                animate={{ rotate: streakData.currentStreak > 0 ? [0, 10, -10, 0] : 0 }}
-                transition={{ duration: 0.5, repeat: streakData.currentStreak > 0 ? Infinity : 0, repeatDelay: 3 }}
-                className={`p-3 rounded-full bg-gradient-to-r ${getStreakColor(streakData.currentStreak)}`}
+                animate={{ 
+                  rotate: streakData.currentStreak > 0 ? [0, 10, -10, 0] : 0,
+                  scale: streakData.currentStreak > 0 ? [1, 1.1, 1] : 1
+                }}
+                transition={{ 
+                  duration: 0.6, 
+                  repeat: streakData.currentStreak > 0 ? Infinity : 0, 
+                  repeatDelay: 2.5,
+                  ease: "easeInOut"
+                }}
+                className={`p-4 rounded-xl bg-gradient-to-r ${getStreakColor(streakData.currentStreak)} shadow-lg`}
               >
-                <Flame className="w-6 h-6 text-white" />
+                <Flame className="w-7 h-7 text-white" />
               </motion.div>
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">
+                <h3 className="text-xl font-bold text-gray-900">
                   {getStreakTitle(streakData.currentStreak)}
                 </h3>
-                <p className="text-sm text-gray-600">Daily Activity Streak</p>
+                <p className="text-sm text-gray-600 flex items-center space-x-1">
+                  <Target className="w-3 h-3" />
+                  <span>Daily Activity Streak</span>
+                </p>
               </div>
             </div>
             
             <div className="text-right">
-              <div className="flex items-center space-x-2">
-                <span className="text-3xl font-bold text-gray-900">
+              <motion.div 
+                className="flex items-center space-x-2"
+                animate={{ scale: streakData.currentStreak > 7 ? [1, 1.05, 1] : 1 }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                <span className="text-4xl font-black bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent">
                   {streakData.currentStreak}
                 </span>
-                <span className="text-lg">{getStreakEmoji(streakData.currentStreak)}</span>
-              </div>
-              <p className="text-xs text-gray-500">
+                <span className="text-2xl">{getStreakEmoji(streakData.currentStreak)}</span>
+              </motion.div>
+              <p className="text-sm text-gray-500 font-medium">
                 {streakData.currentStreak === 1 ? 'day' : 'days'}
               </p>
             </div>
           </div>
 
-          {/* Streak Status */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              {streakData.todayComplete ? (
-                <Badge className="bg-green-100 text-green-800 border-green-200">
-                  <CheckCircle className="w-3 h-3 mr-1" />
-                  Today Complete
-                </Badge>
-              ) : isAtRisk ? (
-                <Badge className="bg-red-100 text-red-800 border-red-200 animate-pulse">
-                  <Clock className="w-3 h-3 mr-1" />
-                  Streak at Risk
-                </Badge>
-              ) : (
-                <Badge className="bg-blue-100 text-blue-800 border-blue-200">
-                  <Target className="w-3 h-3 mr-1" />
-                  In Progress
-                </Badge>
-              )}
-              
-              <div className="text-sm text-gray-600">
-                Best: {streakData.longestStreak} days
+          {/* Enhanced Streak Status with Progress */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                {streakData.todayComplete ? (
+                  <motion.div
+                    initial={{ scale: 0.8 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 200 }}
+                  >
+                    <Badge className="bg-green-100 text-green-800 border-green-200 px-3 py-1">
+                      <CheckCircle className="w-4 h-4 mr-2" />
+                      Today Complete
+                    </Badge>
+                  </motion.div>
+                ) : isAtRisk ? (
+                  <motion.div
+                    animate={{ scale: [1, 1.05, 1] }}
+                    transition={{ duration: 1, repeat: Infinity }}
+                  >
+                    <Badge className="bg-red-100 text-red-800 border-red-200 px-3 py-1">
+                      <Clock className="w-4 h-4 mr-2" />
+                      Streak at Risk
+                    </Badge>
+                  </motion.div>
+                ) : (
+                  <Badge className="bg-[#f20789]/10 text-[#f20789] border-[#f20789]/20 px-3 py-1">
+                    <Target className="w-4 h-4 mr-2" />
+                    In Progress
+                  </Badge>
+                )}
+                
+                <div className="flex items-center space-x-2 text-sm text-gray-600">
+                  <Trophy className="w-4 h-4 text-yellow-500" />
+                  <span className="font-medium">Best: {streakData.longestStreak} days</span>
+                </div>
               </div>
             </div>
+
+            {/* Milestone Progress Bar */}
+            {streakData.currentStreak > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs text-gray-500">
+                  <span>Progress to next milestone</span>
+                  <span>{getNextMilestone(streakData.currentStreak) - streakData.currentStreak} days remaining</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${getMilestoneProgress(streakData.currentStreak)}%` }}
+                    transition={{ duration: 1, ease: "easeOut" }}
+                    className={`h-2 rounded-full bg-gradient-to-r ${getStreakColor(streakData.currentStreak)}`}
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
 
-      {/* Weekly Progress */}
-      <Card>
-        <CardContent className="p-4 bg-white">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center space-x-2">
-              <h4 className="font-medium text-gray-900">This Week</h4>
-              <div className="flex items-center space-x-1 text-xs text-gray-500">
+      {/* Enhanced Weekly Progress */}
+      <Card className="border-0 shadow-md">
+        <CardContent className="p-5 bg-white">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center space-x-3">
+              <div className="flex items-center space-x-2">
+                <Calendar className="w-5 h-5 text-[#f20789]" />
+                <h4 className="font-semibold text-gray-900">Weekly Progress</h4>
+              </div>
+              <div className="flex items-center space-x-1 text-xs text-gray-500 bg-gray-50 px-2 py-1 rounded-full">
                 <Clock className="w-3 h-3" />
                 <span>{currentTime}</span>
-                <span className="text-[10px]">
+                <span className="text-[10px] opacity-75">
                   ({userTimezone === 'GMT' ? 'GMT' : userTimezone.split('/').pop()})
                 </span>
               </div>
             </div>
-            <span className="text-sm text-gray-600">
-              {streakData.weeklyStreaks?.filter(Boolean).length || 0}/7 days
-            </span>
+            <div className="text-right">
+              <span className="text-lg font-bold text-gray-900">
+                {streakData.weeklyStreaks?.filter(Boolean).length || 0}/7
+              </span>
+              <p className="text-xs text-gray-500">days complete</p>
+            </div>
           </div>
           
-          <div className="grid grid-cols-7 gap-2">
+          {/* Progress Bar */}
+          <div className="mb-4">
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ 
+                  width: `${((streakData.weeklyStreaks?.filter(Boolean).length || 0) / 7) * 100}%` 
+                }}
+                transition={{ duration: 1, ease: "easeOut" }}
+                className="h-2 rounded-full bg-gradient-to-r from-[#f20789] to-pink-500"
+              />
+            </div>
+            <div className="flex justify-between text-xs text-gray-500 mt-1">
+              <span>Week Progress</span>
+              <span>{Math.round(((streakData.weeklyStreaks?.filter(Boolean).length || 0) / 7) * 100)}%</span>
+            </div>
+          </div>
+          
+          {/* Enhanced Day Grid */}
+          <div className="grid grid-cols-7 gap-3">
             {getDaysOfWeek().map((day, index) => (
-              <div key={day.name} className="text-center">
-                <div className="text-xs text-gray-600 mb-1">{day.name}</div>
+              <motion.div 
+                key={day.name} 
+                className="text-center"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <div className="text-xs font-medium text-gray-600 mb-2">{day.name}</div>
                 <motion.div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-colors ${
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm font-semibold transition-all duration-300 relative ${
                     day.isComplete 
-                      ? 'bg-green-500 text-white' 
+                      ? 'bg-gradient-to-r from-green-500 to-green-600 text-white shadow-lg' 
                       : day.isToday 
-                        ? 'bg-blue-100 text-blue-700 border-2 border-blue-300' 
+                        ? 'bg-gradient-to-r from-[#f20789] to-pink-500 text-white shadow-md border-2 border-white' 
                         : day.isPast 
                           ? 'bg-gray-200 text-gray-500'
-                          : 'bg-gray-100 text-gray-400'
+                          : 'bg-gray-100 text-gray-400 border-2 border-dashed border-gray-300'
                   }`}
-                  whileHover={{ scale: day.isToday ? 1.1 : 1 }}
+                  whileHover={{ 
+                    scale: day.isToday || day.isComplete ? 1.1 : 1,
+                    y: day.isToday || day.isComplete ? -2 : 0
+                  }}
+                  whileTap={{ scale: 0.95 }}
                 >
-                  {day.isComplete ? <CheckCircle className="w-4 h-4" /> : day.name.charAt(0)}
+                  {day.isComplete ? (
+                    <CheckCircle className="w-5 h-5" />
+                  ) : day.isToday ? (
+                    <motion.div
+                      animate={{ scale: [1, 1.2, 1] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                    >
+                      <Target className="w-4 h-4" />
+                    </motion.div>
+                  ) : (
+                    <span>{day.name.charAt(0)}</span>
+                  )}
+                  
+                  {day.isToday && (
+                    <motion.div
+                      className="absolute -inset-1 rounded-xl bg-gradient-to-r from-[#f20789] to-pink-500 opacity-30"
+                      animate={{ scale: [1, 1.2, 1] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                    />
+                  )}
                 </motion.div>
-              </div>
+                
+                {/* Day Status Indicator */}
+                <div className="mt-1">
+                  {day.isComplete ? (
+                    <div className="w-2 h-2 bg-green-500 rounded-full mx-auto"></div>
+                  ) : day.isToday ? (
+                    <motion.div 
+                      className="w-2 h-2 bg-[#f20789] rounded-full mx-auto"
+                      animate={{ opacity: [0.5, 1, 0.5] }}
+                      transition={{ duration: 1.5, repeat: Infinity }}
+                    />
+                  ) : day.isPast ? (
+                    <div className="w-2 h-2 bg-gray-300 rounded-full mx-auto"></div>
+                  ) : (
+                    <div className="w-2 h-2 bg-gray-200 rounded-full mx-auto"></div>
+                  )}
+                </div>
+              </motion.div>
             ))}
+          </div>
+
+          {/* Weekly Motivation */}
+          <div className="mt-4 p-3 bg-gradient-to-r from-[#f20789]/5 to-pink-50 rounded-lg">
+            <div className="flex items-center space-x-2">
+              <Zap className="w-4 h-4 text-[#f20789]" />
+              <span className="text-sm font-medium text-gray-700">
+                {streakData.weeklyStreaks?.filter(Boolean).length === 7 
+                  ? "Perfect week! You're unstoppable!" 
+                  : streakData.weeklyStreaks?.filter(Boolean).length >= 5
+                  ? "Amazing progress this week!"
+                  : streakData.weeklyStreaks?.filter(Boolean).length >= 3
+                  ? "Good momentum building!"
+                  : "Every day is a new opportunity!"}
+              </span>
+            </div>
           </div>
         </CardContent>
       </Card>

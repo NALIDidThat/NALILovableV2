@@ -1057,6 +1057,21 @@ export default function PartnershipChat() {
                   </div>
                 </CardContent>
               </Card>
+
+              {/* Leaderboard Section */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                <Leaderboard 
+                  variant="compact" 
+                  showTabs={true} 
+                  defaultType="xp" 
+                  maxItems={6}
+                  title="Partner Rankings"
+                />
+              </motion.div>
             </motion.div>
           </TabsContent>
 

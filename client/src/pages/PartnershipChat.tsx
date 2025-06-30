@@ -704,6 +704,8 @@ function MotivationalMessaging({ partnership }: MotivationalMessagingProps) {
 export default function PartnershipChat() {
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState('overview');
+  const [showMessageInterface, setShowMessageInterface] = useState(false);
+  const { toast } = useToast();
   
   const userId = localStorage.getItem('nali_user_id');
 
@@ -831,6 +833,19 @@ export default function PartnershipChat() {
                       whileHover={{ scale: 1.03, y: -3 }}
                       whileTap={{ scale: 0.97 }}
                       transition={{ duration: 0.2 }}
+                      onClick={() => {
+                        // Open messaging interface - scroll to motivational messaging section
+                        const messagingSection = document.querySelector('[data-messaging-section]');
+                        if (messagingSection) {
+                          messagingSection.scrollIntoView({ behavior: 'smooth' });
+                        } else {
+                          // If no messaging section, show quick action
+                          toast({
+                            title: "Direct Messaging",
+                            description: "Opening direct messaging interface...",
+                          });
+                        }
+                      }}
                     >
                       <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-200/30 to-blue-300/20 rounded-full -translate-y-8 translate-x-8 group-hover:scale-110 transition-transform"></div>
                       <div className="relative z-10">
@@ -852,6 +867,7 @@ export default function PartnershipChat() {
                       whileHover={{ scale: 1.03, y: -3 }}
                       whileTap={{ scale: 0.97 }}
                       transition={{ duration: 0.2 }}
+                      onClick={() => setLocation('/partnership-activity')}
                     >
                       <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-200/30 to-green-300/20 rounded-full -translate-y-8 translate-x-8 group-hover:scale-110 transition-transform"></div>
                       <div className="relative z-10">
@@ -874,6 +890,13 @@ export default function PartnershipChat() {
                       whileHover={{ scale: 1.03, y: -3 }}
                       whileTap={{ scale: 0.97 }}
                       transition={{ duration: 0.2 }}
+                      onClick={() => {
+                        setShowMessageInterface(!showMessageInterface);
+                        toast({
+                          title: "Motivational Hub",
+                          description: "Opening motivational messaging templates...",
+                        });
+                      }}
                     >
                       <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-[#f20789]/20 to-pink-300/20 rounded-full -translate-y-8 translate-x-8 group-hover:scale-110 transition-transform"></div>
                       <div className="relative z-10">

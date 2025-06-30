@@ -14,6 +14,15 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 30, 2025)
 
+### ✓ Fixed Critical Telegram Auto Sign-In Authentication Flow
+- Removed duplicate conflicting Telegram authentication endpoints (/api/auth/telegram) that were causing existing users to be forced through onboarding
+- Consolidated authentication logic to properly handle existing users with hasCompletedOnboarding: true instead of mixed true/false values
+- Enhanced frontend routing in Home.tsx, AuthPage.tsx, Welcome.tsx, and Auth.tsx to check localStorage authentication tokens and redirect existing users directly to dashboard
+- Fixed authentication flow to prevent unnecessary onboarding redirects for users who have already completed setup
+- Improved user experience by eliminating authentication confusion where existing users were being treated as new users
+- Added proper authentication state checks that prioritize stored user tokens over redundant authentication flows
+- Enhanced authentication endpoints to accept multiple Telegram user data formats for compatibility while maintaining consistent user creation logic
+
 ### ✓ Comprehensive Leaderboard System Implementation with Brand Styling
 - Created comprehensive Leaderboard.tsx component with full ranking display, XP visualization, and achievement badges
 - Successfully integrated leaderboard across three major pages: Dashboard (mini variant), Profile achievements section (compact), and Partnership Chat overview tab (compact)

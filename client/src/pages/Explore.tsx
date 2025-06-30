@@ -111,10 +111,21 @@ export default function Explore() {
       });
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/user-activities'] });
       queryClient.invalidateQueries({ queryKey: ['/api/goals'] });
       queryClient.invalidateQueries({ queryKey: ['/api/activity-history'] });
+      toast({
+        title: "Journey Started!",
+        description: "Your new journey has been activated and you can now track your progress.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to Start Journey",
+        description: "Unable to start this journey. Please try again.",
+        variant: "destructive",
+      });
     },
   });
 

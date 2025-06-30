@@ -169,13 +169,13 @@ export default function AchievementBadge({
         ${achievement.unlocked ? 'hover:shadow-xl' : ''}
         ${size === 'small' ? 'achievement-card' : size === 'medium' ? 'achievement-card-medium' : 'achievement-card-large'}
       `}>
-        <CardContent className="bg-white p-2.5 sm:p-3 flex flex-col items-center justify-between text-center h-full">
+        <CardContent className="bg-white p-3 sm:p-4 flex flex-col items-center justify-between text-center h-full border border-gray-100 rounded-lg shadow-sm">
           {/* Achievement Icon */}
           <div className={`
-            relative mb-2 p-1.5 sm:p-2 rounded-full flex-shrink-0
+            relative mb-3 p-3 sm:p-4 rounded-full flex-shrink-0 transition-all duration-300
             ${achievement.unlocked 
-              ? 'bg-white/20 backdrop-blur-sm' 
-              : 'bg-gray-200'
+              ? 'bg-gradient-to-br from-white/30 to-white/10 backdrop-blur-sm shadow-lg border border-white/20' 
+              : 'bg-gradient-to-br from-gray-100 to-gray-200 border border-gray-300'
             }
           `}>
             {achievement.unlocked ? (
@@ -217,21 +217,21 @@ export default function AchievementBadge({
           <div className="w-full space-y-1.5 mt-auto">
             {/* Progress Bar for Both Locked and Unlocked */}
             {showProgress && achievement.progress !== undefined && achievement.maxProgress && (
-              <div className="w-full">
-                <div className={`w-full rounded-full h-1.5 ${achievement.unlocked ? 'bg-white/30' : 'bg-gray-300'}`}>
+              <div className="w-full bg-gray-50 rounded-lg p-2">
+                <div className={`w-full rounded-full h-2 ${achievement.unlocked ? 'bg-white/40' : 'bg-gray-200'} shadow-inner`}>
                   <motion.div 
-                    className={`h-1.5 rounded-full ${achievement.unlocked ? 'bg-white' : 'bg-gray-600'}`}
+                    className={`h-2 rounded-full ${achievement.unlocked ? 'bg-gradient-to-r from-white to-white/80 shadow-sm' : 'bg-gradient-to-r from-[#f20789] to-pink-600'}`}
                     initial={{ width: 0 }}
                     animate={{ width: `${progressPercentage}%` }}
                     transition={{ duration: 1, ease: "easeOut" }}
                   />
                 </div>
-                <div className="text-xs mt-1 flex justify-between items-center">
-                  <span className={achievement.unlocked ? colors.text : 'text-gray-600'}>
+                <div className="text-xs mt-1.5 flex justify-between items-center">
+                  <span className={`font-medium ${achievement.unlocked ? colors.text : 'text-gray-700'}`}>
                     {achievement.progress}/{achievement.maxProgress}
                   </span>
                   {!achievement.unlocked && (
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-[#f20789] font-semibold">
                       {progressPercentage >= 100 ? "Ready!" : `${Math.round(progressPercentage)}%`}
                     </span>
                   )}
@@ -242,13 +242,13 @@ export default function AchievementBadge({
             {/* XP Badge */}
             <div className="flex justify-center">
               {achievement.unlocked ? (
-                <Badge className="bg-white/20 text-white text-xs px-2 py-0.5">
-                  <Zap className="w-3 h-3 mr-1" />
+                <Badge className="bg-gradient-to-r from-white/30 to-white/20 text-white text-xs px-3 py-1 shadow-lg border border-white/20">
+                  <Zap className="w-3 h-3 mr-1.5" />
                   {achievement.xpReward} XP
                 </Badge>
               ) : (
-                <Badge variant="outline" className="text-xs border-gray-300 text-gray-600 px-2 py-0.5">
-                  <Zap className="w-3 h-3 mr-1" />
+                <Badge variant="outline" className="text-xs border-[#f20789] text-[#f20789] bg-white px-3 py-1 font-semibold shadow-sm hover:bg-pink-50 transition-colors">
+                  <Zap className="w-3 h-3 mr-1.5" />
                   {achievement.xpReward} XP
                 </Badge>
               )}

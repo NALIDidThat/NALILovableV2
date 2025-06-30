@@ -362,9 +362,149 @@ export const activityHistory = pgTable("activity_history", {
   timestamp: timestamp("timestamp").defaultNow().notNull(),
 });
 
+// Telegram Groups for accountability and team challenges
+export const telegramGroups = pgTable("telegram_groups", {
+  id: serial("id").primaryKey(),
+  telegramGroupId: varchar("telegram_group_id").unique().notNull(), // Telegram group chat ID
+  title: text("title").notNull(), // Group name
+  description: text("description"),
+  groupType: text("group_type", { 
+    enum: ["accountability", "challenge", "learning", "general"] 
+  }).notNull().default("general"),
+  createdBy: varchar("created_by").references(() => users.id).notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  memberLimit: integer("member_limit").default(50).notNull(),
+  privacy: text("privacy", { enum: ["public", "private", "invite_only"] }).default("public").notNull(),
+  settings: jsonb("settings"), // Group-specific settings like challenge rules, check-in requirements
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Group membership tracking
+export const groupMembers = pgTable("group_members", {
+  id: serial("id").primaryKey(),
+  groupId: integer("group_id").references(() => telegramGroups.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  role: text("role", { enum: ["admin", "moderator", "member"] }).default("member").notNull(),
+  joinedAt: timestamp("joined_at").defaultNow().notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  lastActiveAt: timestamp("last_active_at").defaultNow(),
+});
+
+// Group challenges and activities
+export const groupChallenges = pgTable("group_challenges", {
+  id: serial("id").primaryKey(),
+  groupId: integer("group_id").references(() => telegramGroups.id).notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  activityId: integer("activity_id").references(() => activities.id),
+  challengeType: text("challenge_type", { 
+    enum: ["milestone_race", "streak_challenge", "xp_competition", "team_goal"] 
+  }).notNull(),
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date").notNull(),
+  targetValue: integer("target_value"), // Target XP, streak days, etc.
+  rewards: jsonb("rewards"), // Challenge rewards
+  isActive: boolean("is_active").default(true).notNull(),
+  createdBy: varchar("created_by").references(() => users.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Group challenge participation
+export const groupChallengeParticipants = pgTable("group_challenge_participants", {
+  id: serial("id").primaryKey(),
+  challengeId: integer("challenge_id").references(() => groupChallenges.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  currentProgress: integer("current_progress").default(0).notNull(),
+  isCompleted: boolean("is_completed").default(false).notNull(),
+  completedAt: timestamp("completed_at"),
+  joinedAt: timestamp("joined_at").defaultNow().notNull(),
+});
+
+// Group milestone celebrations and achievements
+export const groupMilestones = pgTable("group_milestones", {
+  id: serial("id").primaryKey(),
+  groupId: integer("group_id").references(() => telegramGroups.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  milestoneType: text("milestone_type", { 
+    enum: ["first_milestone", "streak_milestone", "xp_milestone", "group_milestone"] 
+  }).notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  xpEarned: integer("xp_earned").default(0),
+  celebrationData: jsonb("celebration_data"), // Animation, badges, etc.
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
+// Group leaderboards
+export const groupLeaderboards = pgTable("group_leaderboards", {
+  id: serial("id").primaryKey(),
+  groupId: integer("group_id").references(() => telegramGroups.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  metricType: text("metric_type", { 
+    enum: ["xp", "streaks", "milestones", "activities"] 
+  }).notNull(),
+  value: integer("value").default(0).notNull(),
+  rank: integer("rank"),
+  lastUpdated: timestamp("last_updated").defaultNow().notNull(),
+});
+
+// Group notifications and announcements
+export const groupNotifications = pgTable("group_notifications", {
+  id: serial("id").primaryKey(),
+  groupId: integer("group_id").references(() => telegramGroups.id).notNull(),
+  notificationType: text("notification_type", { 
+    enum: ["milestone_completed", "challenge_started", "member_joined", "achievement_unlocked", "streak_milestone"] 
+  }).notNull(),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  metadata: jsonb("metadata"), // Additional notification data
+  targetUserId: varchar("target_user_id").references(() => users.id), // If specific to one user
+  isRead: boolean("is_read").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const insertActivityHistorySchema = createInsertSchema(activityHistory).omit({
   id: true,
   timestamp: true,
+});
+
+export const insertTelegramGroupSchema = createInsertSchema(telegramGroups).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertGroupMemberSchema = createInsertSchema(groupMembers).omit({
+  id: true,
+  joinedAt: true,
+  lastActiveAt: true,
+});
+
+export const insertGroupChallengeSchema = createInsertSchema(groupChallenges).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertGroupChallengeParticipantSchema = createInsertSchema(groupChallengeParticipants).omit({
+  id: true,
+  joinedAt: true,
+  completedAt: true,
+});
+
+export const insertGroupMilestoneSchema = createInsertSchema(groupMilestones).omit({
+  id: true,
+  timestamp: true,
+});
+
+export const insertGroupLeaderboardSchema = createInsertSchema(groupLeaderboards).omit({
+  id: true,
+  lastUpdated: true,
+});
+
+export const insertGroupNotificationSchema = createInsertSchema(groupNotifications).omit({
+  id: true,
+  createdAt: true,
 });
 
 // Types
@@ -411,6 +551,28 @@ export type InsertUserPreference = z.infer<typeof insertUserPreferenceSchema>;
 
 export type ActivityHistory = typeof activityHistory.$inferSelect;
 export type InsertActivityHistory = z.infer<typeof insertActivityHistorySchema>;
+
+// Group types
+export type TelegramGroup = typeof telegramGroups.$inferSelect;
+export type InsertTelegramGroup = z.infer<typeof insertTelegramGroupSchema>;
+
+export type GroupMember = typeof groupMembers.$inferSelect;
+export type InsertGroupMember = z.infer<typeof insertGroupMemberSchema>;
+
+export type GroupChallenge = typeof groupChallenges.$inferSelect;
+export type InsertGroupChallenge = z.infer<typeof insertGroupChallengeSchema>;
+
+export type GroupChallengeParticipant = typeof groupChallengeParticipants.$inferSelect;
+export type InsertGroupChallengeParticipant = z.infer<typeof insertGroupChallengeParticipantSchema>;
+
+export type GroupMilestone = typeof groupMilestones.$inferSelect;
+export type InsertGroupMilestone = z.infer<typeof insertGroupMilestoneSchema>;
+
+export type GroupLeaderboard = typeof groupLeaderboards.$inferSelect;
+export type InsertGroupLeaderboard = z.infer<typeof insertGroupLeaderboardSchema>;
+
+export type GroupNotification = typeof groupNotifications.$inferSelect;
+export type InsertGroupNotification = z.infer<typeof insertGroupNotificationSchema>;
 
 export type PartnershipMessage = typeof partnershipMessages.$inferSelect;
 export type InsertPartnershipMessage = z.infer<typeof insertPartnershipMessageSchema>;

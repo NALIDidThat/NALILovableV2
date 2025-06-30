@@ -31,6 +31,8 @@ interface TelegramUpdate {
   update_id: number;
   message?: TelegramMessage;
   callback_query?: TelegramCallbackQuery;
+  my_chat_member?: any;
+  chat_member?: any;
 }
 
 class TelegramBotService {

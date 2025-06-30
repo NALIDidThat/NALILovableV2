@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Sparkles, Clock, Target, Brain, Zap, Filter } from 'lucide-react';
+import { Sparkles, Clock, Target, Brain, Zap, Filter, Plus } from 'lucide-react';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 
 interface Activity {

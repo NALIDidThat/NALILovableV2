@@ -14,6 +14,14 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 30, 2025)
 
+### ✓ XP Ranking System Relocated from Dashboard to Profile and Insights Pages
+- Removed XP ranking system from Dashboard to reduce visual clutter and improve dashboard focus on active content
+- Successfully integrated XP ranking system into Profile page under dedicated "Space Rank" tab with full ranking display and leaderboard integration
+- Added XP ranking system to Insights page as comprehensive analytics component showing cosmic progression and rank details
+- Enhanced both implementations with proper user XP data integration and rank-up celebration functionality
+- Maintained consistent NALI brand styling and white background theme across both page integrations
+- Fixed any pointer-events issues to ensure all interface elements remain clickable and functional
+
 ### ✓ Comprehensive StreakTracker UX Enhancement Implementation
 - Completely redesigned main streak display with enhanced visual hierarchy, larger flame icon animation, and improved milestone tracking
 - Added comprehensive milestone progress system with progress bars showing days remaining to next achievement (3, 7, 14, 21, 30, 50, 75, 100 days)

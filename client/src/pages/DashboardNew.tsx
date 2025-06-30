@@ -28,7 +28,7 @@ import { useTelegram } from '@/hooks/use-telegram';
 import ChallengeRecommendations from '@/components/ChallengeRecommendations';
 import DailyCheckIn from '@/components/DailyCheckIn';
 import StreakTracker from '@/components/StreakTracker';
-import XPRankingSystem from '@/components/XPRankingSystem';
+
 import AchievementBadge, { Achievement } from '@/components/AchievementBadge';
 import AchievementUnlockModal from '@/components/AchievementUnlockModal';
 import Leaderboard from '@/components/Leaderboard';
@@ -493,21 +493,7 @@ export default function DashboardNew() {
           />
         </motion.div>
 
-        {/* XP Ranking System */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5, duration: 0.5 }}
-        >
-          <XPRankingSystem
-            userXP={currentUser?.naliXP || 0}
-            onRankUp={(newRank) => {
-              triggerHapticFeedback('success');
-              // You could add a toast notification here
-              console.log(`User ranked up to: ${newRank}`);
-            }}
-          />
-        </motion.div>
+
 
 
 

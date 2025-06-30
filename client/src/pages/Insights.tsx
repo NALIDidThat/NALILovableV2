@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import XPRankingSystem from '@/components/XPRankingSystem';
 
 import { triggerHapticFeedback } from "@/lib/telegram";
 
@@ -608,6 +609,20 @@ export default function Insights() {
           </motion.div>
         )}
 
+        {/* XP Ranking System */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.5 }}
+        >
+          <XPRankingSystem
+            userXP={user?.naliXP || 0}
+            onRankUp={(newRank) => {
+              triggerHapticFeedback('impact');
+              console.log(`User ranked up to: ${newRank}`);
+            }}
+          />
+        </motion.div>
 
       </div>
     </div>

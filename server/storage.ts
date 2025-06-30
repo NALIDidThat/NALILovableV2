@@ -2422,35 +2422,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getGroupLeaderboard(groupId: number, metricType: string, limit: number = 10): Promise<GroupLeaderboard[]> {
-    const leaderboard = await db
-      .select({
-        id: groupLeaderboards.id,
-        groupId: groupLeaderboards.groupId,
-        userId: groupLeaderboards.userId,
-        metricType: groupLeaderboards.metricType,
-        value: groupLeaderboards.value,
-        rank: groupLeaderboards.rank,
-        lastUpdated: groupLeaderboards.lastUpdated,
-        user: {
-          id: users.id,
-          username: users.username,
-          fullName: users.fullName,
-          firstName: users.firstName,
-          lastName: users.lastName,
-        }
-      })
+    return await db
+      .select()
       .from(groupLeaderboards)
-      .leftJoin(users, eq(groupLeaderboards.userId, users.id))
-      .where(and(eq(groupLeaderboards.groupId, groupId), eq(groupLeaderboards.metricType, metricType)))
+      .where(eq(groupLeaderboards.groupId, groupId))
       .orderBy(desc(groupLeaderboards.value))
       .limit(limit);
-    
-    return leaderboard;
   }
 
   async getUserGroupRank(groupId: number, userId: string, metricType: string): Promise<number> {
-    const result = await db.select({ rank: sql<number>`RANK() OVER (ORDER BY ${groupLeaderboards.value} DESC)` }).from(groupLeaderboards).where(and(eq(groupLeaderboards.groupId, groupId), eq(groupLeaderboards.userId, userId), eq(groupLeaderboards.metricType, metricType)));
-    return result[0]?.rank || 0;
+    const results = await db.select().from(groupLeaderboards).where(eq(groupLeaderboards.groupId, groupId)).orderBy(desc(groupLeaderboards.value));
+    const userIndex = results.findIndex(r => r.userId === userId);
+    return userIndex >= 0 ? userIndex + 1 : 0;
   }
 
   // Group Milestone and Celebration Operations
@@ -2488,12 +2471,13 @@ export class DatabaseStorage implements IStorage {
 
   // Helper methods for group functionality
   async getRecentCompletedMilestones(userId: string, limit: number): Promise<Milestone[]> {
+    // Get completed milestones through user activity completions - simplified version
     const completedMilestones = await db
       .select()
       .from(milestones)
-      .innerJoin(milestoneCompletions, eq(milestones.id, milestoneCompletions.milestoneId))
-      .where(eq(milestoneCompletions.userId, userId))
-      .orderBy(desc(milestoneCompletions.completedAt))
+      .innerJoin(userActivity, eq(milestones.userActivityId, userActivity.id))
+      .where(and(eq(userActivity.userId, userId), eq(userActivity.status, 'completed')))
+      .orderBy(desc(milestones.completedAt))
       .limit(limit);
     
     return completedMilestones.map(row => row.milestones);
@@ -2505,7 +2489,7 @@ export class DatabaseStorage implements IStorage {
       .from(achievements)
       .innerJoin(userAchievements, eq(achievements.id, userAchievements.achievementId))
       .where(eq(userAchievements.userId, userId))
-      .orderBy(desc(userAchievements.unlockedAt))
+      .orderBy(desc(userAchievements.earnedAt))
       .limit(limit);
     
     return userAchievementsWithDetails.map(row => row.achievements);
@@ -2516,7 +2500,5 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 }
-
-export const storage = new DatabaseStorage();
 
 export const storage = new DatabaseStorage();

@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Sparkles, Clock, Target, Brain, Zap, Filter, Plus } from 'lucide-react';
 import { apiRequest, queryClient } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
 
 interface Activity {
   id: number;
@@ -24,6 +25,7 @@ export default function Explore() {
   const [selectedDuration, setSelectedDuration] = useState('all');
   const [activeTab, setActiveTab] = useState('browse');
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
 
   // Fetch available activities with filters
   const { data: exploreData, isLoading } = useQuery({
@@ -35,27 +37,84 @@ export default function Explore() {
 
   // Generate new activities mutation
   const generateActivitiesMutation = useMutation({
-    mutationFn: (data: { focusArea: string; count: number }) =>
-      fetch('/api/ai/generate-activities', {
+    mutationFn: (data: { focusArea: string; count: number }) => {
+      const userId = localStorage.getItem('user-id');
+      return fetch('/api/ai/generate-activities', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'user-id': userId || ''
+        },
         body: JSON.stringify(data),
-      }).then(res => res.json()),
-    onSuccess: () => {
+      }).then(res => res.json());
+    },
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/ai/explore-activities'] });
+      toast({
+        title: "Activities Generated",
+        description: `Found ${data.activities?.length || 0} new activities for you to explore!`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Generation Failed",
+        description: "Unable to generate activities. Please try again.",
+        variant: "destructive",
+      });
     },
   });
 
   // Generate custom journey mutation
   const generateJourneyMutation = useMutation({
-    mutationFn: (data: { theme: string; duration: number; difficulty: string }) =>
-      fetch('/api/ai/generate-journey', {
+    mutationFn: (data: { theme: string; duration: number; difficulty: string }) => {
+      const userId = localStorage.getItem('user-id');
+      return fetch('/api/ai/generate-journey', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'user-id': userId || ''
+        },
         body: JSON.stringify(data),
-      }).then(res => res.json()),
-    onSuccess: () => {
+      }).then(res => res.json());
+    },
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/ai/explore-activities'] });
+      toast({
+        title: "Journey Created",
+        description: `Your personalized ${data.journey?.title || 'journey'} is ready to start!`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Journey Creation Failed",
+        description: "Unable to create your journey. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Start activity mutation to properly begin journeys
+  const startActivityMutation = useMutation({
+    mutationFn: async (activityId: number) => {
+      const userId = localStorage.getItem('user-id');
+      const response = await fetch('/api/user-activities', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'user-id': userId || ''
+        },
+        body: JSON.stringify({
+          userId,
+          activityId,
+          status: 'active'
+        })
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/user-activities'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/goals'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/activity-history'] });
     },
   });
 
@@ -72,6 +131,15 @@ export default function Explore() {
 
   const handleViewJourney = (activityId: number) => {
     setLocation(`/journey/${activityId}`);
+  };
+
+  const handleStartJourney = async (activityId: number) => {
+    try {
+      await startActivityMutation.mutateAsync(activityId);
+      setLocation('/milestone-tracker'); // Navigate to active journey tracking
+    } catch (error) {
+      console.error('Failed to start journey:', error);
+    }
   };
 
   const getCategoryIcon = (category: string) => {
@@ -248,12 +316,22 @@ export default function Explore() {
                               {activity.estimatedDuration} days
                             </div>
                           </div>
-                          <Button 
-                            className="w-full bg-pink-600 hover:bg-pink-700"
-                            onClick={() => handleViewJourney(activity.id)}
-                          >
-                            View Journey
-                          </Button>
+                          <div className="flex gap-2">
+                            <Button 
+                              variant="outline"
+                              className="flex-1"
+                              onClick={() => handleViewJourney(activity.id)}
+                            >
+                              View Details
+                            </Button>
+                            <Button 
+                              className="flex-1 bg-pink-600 hover:bg-pink-700"
+                              onClick={() => handleStartJourney(activity.id)}
+                              disabled={startActivityMutation.isPending}
+                            >
+                              {startActivityMutation.isPending ? 'Starting...' : 'Start Journey'}
+                            </Button>
+                          </div>
                         </div>
                       </CardContent>
                     </Card>
@@ -360,16 +438,30 @@ export default function Explore() {
                               )}
                             </div>
 
-                            <Button 
-                              className="w-full bg-pink-600 hover:bg-pink-700"
-                              onClick={() => {
-                                if (generateJourneyMutation.data?.journey?.activities?.[0]) {
-                                  handleViewJourney(generateJourneyMutation.data.journey.activities[0].id);
-                                }
-                              }}
-                            >
-                              View This Journey
-                            </Button>
+                            <div className="flex gap-2">
+                              <Button 
+                                variant="outline"
+                                className="flex-1"
+                                onClick={() => {
+                                  if (generateJourneyMutation.data?.journey?.activities?.[0]) {
+                                    handleViewJourney(generateJourneyMutation.data.journey.activities[0].id);
+                                  }
+                                }}
+                              >
+                                View Details
+                              </Button>
+                              <Button 
+                                className="flex-1 bg-pink-600 hover:bg-pink-700"
+                                onClick={() => {
+                                  if (generateJourneyMutation.data?.journey?.activities?.[0]) {
+                                    handleStartJourney(generateJourneyMutation.data.journey.activities[0].id);
+                                  }
+                                }}
+                                disabled={startActivityMutation.isPending}
+                              >
+                                {startActivityMutation.isPending ? 'Starting...' : 'Start Journey'}
+                              </Button>
+                            </div>
                           </div>
                         </CardContent>
                       </Card>

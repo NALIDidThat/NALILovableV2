@@ -332,7 +332,7 @@ export default function MilestoneTracker() {
                         transition={{ delay: index * 0.1 }}
                       >
                         <Card className="hover:shadow-md transition-shadow border-l-4 border-l-blue-500">
-                          <CardContent className="p-4">
+                          <CardContent className="p-4 bg-white">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center space-x-3">
                                 <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
@@ -461,7 +461,7 @@ export default function MilestoneTracker() {
                         goal.progress > 50 ? 'bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200' :
                         'bg-white border-gray-200'
                       }`}>
-                        <CardContent className="p-4">
+                        <CardContent className="p-4 bg-white">
                           <div className="flex items-center justify-between mb-3">
                             <div className="flex items-center space-x-3">
                               <div className={`w-12 h-12 rounded-full flex items-center justify-center ${

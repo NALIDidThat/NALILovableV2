@@ -406,13 +406,27 @@ function MotivationalMessaging({ partnership }: MotivationalMessagingProps) {
   const [customMessage, setCustomMessage] = useState('');
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const [sentMessages, setSentMessages] = useState<string[]>([]);
   
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const sendMessage = async (message: string) => {
-    if (!partnership?.partner?.telegramId || !message.trim()) return;
+  const sendMessage = async (message: string, isTemplate: boolean = false) => {
+    if (!partnership?.partner?.telegramId || !message.trim()) {
+      toast({
+        title: "Unable to Send",
+        description: "Partner information not available or message is empty.",
+        variant: "destructive",
+      });
+      return;
+    }
     
     setIsSending(true);
+    
+    // Immediately add message to sent messages for instant feedback
+    const timestamp = new Date().toLocaleTimeString();
+    const displayMessage = `${timestamp} - ${message.substring(0, 50)}${message.length > 50 ? '...' : ''}`;
+    setSentMessages(prev => [displayMessage, ...prev].slice(0, 5)); // Keep last 5 messages
     
     try {
       const response = await fetch('/api/partnerships/send-message', {
@@ -428,34 +442,49 @@ function MotivationalMessaging({ partnership }: MotivationalMessagingProps) {
       });
 
       if (response.ok) {
+        const result = await response.json();
+        
         toast({
-          title: "📧 Message Sent!",
-          description: "🎉 Your message was sent successfully via Telegram!",
+          title: "Message Sent Successfully",
+          description: `Your ${isTemplate ? 'template ' : ''}message was delivered via Telegram`,
+          duration: 3000,
         });
+        
+        // Clear inputs after successful send
         setCustomMessage('');
         setSelectedTemplate(null);
-        setIsExpanded(false);
+        
+        // Refresh partnership data to get latest activity
+        queryClient.invalidateQueries({ queryKey: [`/api/partnerships/all/${localStorage.getItem('nali_user_id')}`] });
+        
       } else {
+        // Remove from sent messages if failed
+        setSentMessages(prev => prev.slice(1));
+        
+        const errorData = await response.json();
         toast({
-          title: "❌ Send Failed",
-          description: "⚠️ Failed to send message. Please try again.",
+          title: "Send Failed", 
+          description: errorData.message || "Failed to send message. Please try again.",
           variant: "destructive",
         });
       }
     } catch (error) {
+      // Remove from sent messages if failed
+      setSentMessages(prev => prev.slice(1));
+      
       console.error('Error sending message:', error);
       toast({
-        title: "❌ Send Failed",
-        description: "⚠️ Failed to send message. Please try again.",
+        title: "Send Failed",
+        description: "Network error occurred. Please check your connection and try again.",
         variant: "destructive",
       });
+    } finally {
+      setIsSending(false);
     }
-    
-    setIsSending(false);
   };
 
   const sendTemplateMessage = (template: typeof motivationalTemplates[0]) => {
-    sendMessage(template.message);
+    sendMessage(template.message, true);
   };
 
   const sendCustomMessage = () => {
@@ -536,10 +565,14 @@ function MotivationalMessaging({ partnership }: MotivationalMessagingProps) {
                         sendTemplateMessage(template);
                       }}
                       disabled={isSending}
-                      className="bg-[#f20789] hover:bg-[#d1066b] text-white h-8 px-3 rounded-lg font-medium transition-colors"
+                      className="bg-[#f20789] hover:bg-[#d1066b] text-white h-8 px-3 rounded-lg font-medium transition-colors disabled:opacity-50"
                     >
-                      <Send size={12} className="mr-1" />
-                      Send
+                      {isSending ? (
+                        <div className="w-3 h-3 mr-1 border border-white border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <Send size={12} className="mr-1" />
+                      )}
+                      {isSending ? 'Sending...' : 'Send'}
                     </Button>
                   </div>
                   <p className="text-xs text-gray-600 leading-relaxed">{template.message}</p>
@@ -582,6 +615,29 @@ function MotivationalMessaging({ partnership }: MotivationalMessagingProps) {
           </div>
         </div>
       </div>
+
+      {/* Recent Messages Display */}
+      {sentMessages.length > 0 && (
+        <div className="mt-6 p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-200">
+          <div className="flex items-center space-x-2 mb-3">
+            <CheckCircle2 className="text-green-600" size={16} />
+            <h5 className="text-sm font-semibold text-green-800">Recently Sent Messages</h5>
+          </div>
+          <div className="space-y-2">
+            {sentMessages.map((message, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+                className="text-xs text-green-700 bg-white rounded-lg p-2 border border-green-200"
+              >
+                {message}
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {!partnership && (
         <div className="mt-6 p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl border border-gray-200">

@@ -10,6 +10,17 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+// Haptic feedback function for Telegram
+const triggerHapticFeedback = (type: 'light' | 'medium' | 'heavy' = 'light') => {
+  if (typeof window !== 'undefined' && (window as any).Telegram?.WebApp?.HapticFeedback) {
+    try {
+      (window as any).Telegram.WebApp.HapticFeedback.impactOccurred(type);
+    } catch (error) {
+      console.log('Haptic feedback not supported');
+    }
+  }
+};
+
 interface Message {
   id: string;
   content: string;
@@ -78,6 +89,8 @@ export default function AIAgent() {
 
   const sendMessage = async () => {
     if (!inputValue.trim() || isLoading) return;
+
+    triggerHapticFeedback('light');
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -156,6 +169,7 @@ export default function AIAgent() {
   };
 
   const updateTaskStatus = (taskId: string, status: AITask['status']) => {
+    triggerHapticFeedback('medium');
     setAiTasks(prev => prev.map(task => 
       task.id === taskId ? { ...task, status } : task
     ));
@@ -199,7 +213,10 @@ export default function AIAgent() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setLocation('/dashboard')}
+            onClick={() => {
+              triggerHapticFeedback('light');
+              setLocation('/dashboard');
+            }}
             className="text-gray-600 hover:bg-gray-50 p-2 rounded-full"
           >
             <ArrowLeft size={20} />
@@ -233,6 +250,7 @@ export default function AIAgent() {
             size="sm"
             className="bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-[#f20789] transition-all duration-200 h-12 flex flex-col items-center justify-center rounded-xl shadow-sm"
             onClick={() => {
+              triggerHapticFeedback('light');
               setInputValue("Help me set a SMART goal for personal growth");
               setActiveTab('chat');
             }}
@@ -245,6 +263,7 @@ export default function AIAgent() {
             size="sm"
             className="bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-[#f20789] transition-all duration-200 h-12 flex flex-col items-center justify-center rounded-xl shadow-sm"
             onClick={() => {
+              triggerHapticFeedback('light');
               setInputValue("I want to improve my productivity and build better habits");
               setActiveTab('chat');
             }}
@@ -257,6 +276,7 @@ export default function AIAgent() {
             size="sm"
             className="bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-[#f20789] transition-all duration-200 h-12 flex flex-col items-center justify-center rounded-xl shadow-sm"
             onClick={() => {
+              triggerHapticFeedback('light');
               setInputValue("Help me build a morning routine for better energy");
               setActiveTab('chat');
             }}
@@ -269,6 +289,7 @@ export default function AIAgent() {
             size="sm"
             className="bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-[#f20789] transition-all duration-200 h-12 flex flex-col items-center justify-center rounded-xl shadow-sm"
             onClick={() => {
+              triggerHapticFeedback('light');
               setInputValue("What habits should I focus on this week?");
               setActiveTab('chat');
             }}
@@ -279,7 +300,10 @@ export default function AIAgent() {
         </div>
 
         {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <Tabs value={activeTab} onValueChange={(value) => {
+          triggerHapticFeedback('light');
+          setActiveTab(value);
+        }} className="w-full">
           <TabsList className="grid w-full grid-cols-3 bg-white rounded-xl shadow-sm border border-gray-100 p-1">
             <TabsTrigger 
               value="chat" 

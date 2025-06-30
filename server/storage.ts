@@ -2226,22 +2226,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserMilestones(userId: string): Promise<Milestone[]> {
-    // Get user activities and their milestones
-    const userActivities = await db
-      .select()
-      .from(userActivity)
-      .where(eq(userActivity.userId, userId));
-
-    if (userActivities.length === 0) {
-      return [];
-    }
-
-    const userActivityIds = userActivities.map(ua => ua.id);
-    
-    return await db
+    // Get user activities and their milestones using JOIN instead of ANY
+    const userMilestones = await db
       .select()
       .from(milestones)
-      .where(sql`${milestones.userActivityId} = ANY(${userActivityIds})`);
+      .innerJoin(userActivity, eq(milestones.userActivityId, userActivity.id))
+      .where(eq(userActivity.userId, userId));
+
+    return userMilestones.map(row => row.milestones);
   }
 }
 

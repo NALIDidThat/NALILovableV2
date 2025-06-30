@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLocation } from 'wouter';
+import Leaderboard from '@/components/Leaderboard';
 
 // Multi-Partner Management Component
 function MultiPartnerManager() {

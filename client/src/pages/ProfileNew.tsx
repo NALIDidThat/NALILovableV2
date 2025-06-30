@@ -31,6 +31,7 @@ import BottomNavigation from "@/components/BottomNavigation";
 import Timeline from "@/components/Timeline";
 import AchievementBadge, { Achievement } from "@/components/AchievementBadge";
 import AchievementUnlockModal from "@/components/AchievementUnlockModal";
+import Leaderboard from "@/components/Leaderboard";
 
 export default function Profile() {
   const [, setLocation] = useLocation();
@@ -1168,6 +1169,21 @@ export default function Profile() {
                 </div>
               </div>
             )}
+
+            {/* Leaderboard Section */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              <Leaderboard 
+                variant="compact" 
+                showTabs={true} 
+                defaultType="xp" 
+                maxItems={8}
+                title="Global Rankings"
+              />
+            </motion.div>
 
             {/* Recent Achievements */}
             {recentAchievements.length > 0 && (

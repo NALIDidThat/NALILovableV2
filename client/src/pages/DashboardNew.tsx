@@ -683,11 +683,27 @@ export default function DashboardNew() {
           </Card>
         </motion.div>
 
-        {/* Personalized Recommendations Section - Moved to Bottom */}
+        {/* Top Performers Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5, duration: 0.5 }}
+          className="mb-6"
+        >
+          <Leaderboard 
+            variant="compact" 
+            showTabs={false} 
+            defaultType="overall" 
+            maxItems={5}
+            title="Top Performers"
+          />
+        </motion.div>
+
+        {/* Personalized Recommendations Section - Moved to Bottom */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6, duration: 0.5 }}
           className="mb-6"
         >
           <ChallengeRecommendations />

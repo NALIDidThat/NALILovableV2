@@ -28,6 +28,7 @@ import {
   Users,
   Trash2,
   UserMinus,
+  Zap,
   Plus
 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -711,78 +712,171 @@ export default function PartnershipChat() {
   const partnership = Array.isArray(partnerships) && partnerships.length > 0 ? partnerships[0] : null;
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-pink-50 pb-20">
       <div className="p-6 space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
+        {/* Enhanced Header */}
+        <motion.div 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center justify-between"
+        >
           <Button 
             variant="ghost" 
             size="sm"
-            onClick={() => setLocation('/profile')}
+            onClick={() => setLocation('/dashboard')}
+            className="hover:bg-[#f20789]/10 transition-colors"
           >
             <ArrowLeft size={16} className="mr-2" />
-            Back
+            Dashboard
           </Button>
           <div className="text-center">
-            <h1 className="text-xl font-bold text-gray-900">Partnership Communication</h1>
-            <p className="text-sm text-gray-600">Stay connected with your accountability partner</p>
+            <h1 className="text-xl font-bold text-gray-900">Partnership Hub</h1>
+            <p className="text-sm text-gray-600">Connect, communicate, and grow together</p>
           </div>
           <div className="w-8"></div>
-        </div>
+        </motion.div>
+
+        {/* Partnership Stats Banner */}
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.1 }}
+          className="bg-gradient-to-r from-[#f20789] to-pink-600 rounded-2xl p-4 text-white shadow-lg"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+                <Users className="text-white" size={24} />
+              </div>
+              <div>
+                <h3 className="font-semibold">Active Partnerships</h3>
+                <p className="text-sm text-white/80">
+                  {Array.isArray(partnerships) ? partnerships.length : 0} of 3 connections
+                </p>
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="text-2xl font-bold">{Array.isArray(partnerships) ? partnerships.length : 0}</div>
+              <div className="text-xs text-white/80">Partners</div>
+            </div>
+          </div>
+        </motion.div>
 
         {/* Multi-Partner Management Section */}
-        <MultiPartnerManager />
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          <MultiPartnerManager />
+        </motion.div>
 
-        {/* Communication Features Preview */}
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-3 bg-white">
-            <TabsTrigger 
-              value="overview" 
-              className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white"
+        {/* Enhanced Communication Features */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+        >
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="grid w-full grid-cols-3 bg-white shadow-sm rounded-xl border">
+              <TabsTrigger 
+                value="overview" 
+                className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-md transition-all duration-200 flex items-center gap-2 rounded-lg"
+              >
+                <MessageCircle size={16} />
+                Overview
+              </TabsTrigger>
+              <TabsTrigger 
+                value="features" 
+                className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-md transition-all duration-200 flex items-center gap-2 rounded-lg"
+              >
+                <Zap size={16} />
+                Features
+              </TabsTrigger>
+              <TabsTrigger 
+                value="coming-soon" 
+                className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-md transition-all duration-200 flex items-center gap-2 rounded-lg"
+              >
+                <Sparkles size={16} />
+                Future
+              </TabsTrigger>
+            </TabsList>
+            
+            {/* Overview Tab */}
+            <TabsContent value="overview" className="space-y-4">
+              <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
             >
-              Overview
-            </TabsTrigger>
-            <TabsTrigger 
-              value="features" 
-              className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white"
-            >
-              Features
-            </TabsTrigger>
-            <TabsTrigger 
-              value="coming-soon" 
-              className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white"
-            >
-              Future
-            </TabsTrigger>
-          </TabsList>
-
-          {/* Overview Tab */}
-          <TabsContent value="overview" className="space-y-4">
-            <Card className="rounded-lg border text-card-foreground shadow-sm bg-[#ffffff]">
-              <CardHeader>
-                <CardTitle className="text-lg font-semibold text-gray-900">Partnership Communication</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="text-center p-4 bg-white rounded-lg border border-blue-200">
-                    <MessageCircle className="mx-auto mb-2 text-blue-600" size={32} />
-                    <h4 className="font-medium text-gray-900">Real-time Chat</h4>
-                    <p className="text-sm text-gray-600">Direct messaging with your partner</p>
+              <Card className="rounded-2xl border-0 shadow-lg bg-white">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <MessageCircle className="text-[#f20789]" size={24} />
+                    Partnership Communication Hub
+                  </CardTitle>
+                  <p className="text-sm text-gray-600">
+                    Your central command center for accountability partnerships
+                  </p>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="grid grid-cols-2 gap-4">
+                    <motion.div 
+                      className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border border-blue-200 hover:shadow-md transition-all cursor-pointer"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <MessageCircle className="mx-auto mb-3 text-blue-600" size={32} />
+                      <h4 className="font-semibold text-gray-900 mb-1">Direct Messaging</h4>
+                      <p className="text-xs text-gray-600">Send encouragement via Telegram</p>
+                    </motion.div>
+                    
+                    <motion.div 
+                      className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-xl border border-green-200 hover:shadow-md transition-all cursor-pointer"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <TrendingUp className="mx-auto mb-3 text-green-600" size={32} />
+                      <h4 className="font-semibold text-gray-900 mb-1">Progress Tracking</h4>
+                      <p className="text-xs text-gray-600">Monitor shared achievements</p>
+                    </motion.div>
+                    
+                    <MotivationalMessaging partnership={partnership} />
+                    
+                    <motion.div 
+                      className="text-center p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl border border-orange-200 hover:shadow-md transition-all cursor-pointer"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <Trophy className="mx-auto mb-3 text-orange-600" size={32} />
+                      <h4 className="font-semibold text-gray-900 mb-1">Celebrations</h4>
+                      <p className="text-xs text-gray-600">Celebrate wins together</p>
+                    </motion.div>
                   </div>
-                  <div className="text-center p-4 bg-white rounded-lg border border-green-200">
-                    <TrendingUp className="mx-auto mb-2 text-green-600" size={32} />
-                    <h4 className="font-medium text-gray-900">Progress Sharing</h4>
-                    <p className="text-sm text-gray-600">Share milestones and achievements</p>
+                  
+                  {/* Quick Stats */}
+                  <div className="bg-gray-50 rounded-xl p-4">
+                    <h4 className="font-medium text-gray-900 mb-3">Partnership Activity</h4>
+                    <div className="grid grid-cols-3 gap-4 text-center">
+                      <div>
+                        <div className="text-2xl font-bold text-[#f20789]">
+                          {Array.isArray(partnerships) ? partnerships.length : 0}
+                        </div>
+                        <div className="text-xs text-gray-600">Active Partners</div>
+                      </div>
+                      <div>
+                        <div className="text-2xl font-bold text-green-600">12</div>
+                        <div className="text-xs text-gray-600">Messages Sent</div>
+                      </div>
+                      <div>
+                        <div className="text-2xl font-bold text-blue-600">5</div>
+                        <div className="text-xs text-gray-600">Days Connected</div>
+                      </div>
+                    </div>
                   </div>
-                  <MotivationalMessaging partnership={partnership} />
-                  <div className="text-center p-4 bg-white rounded-lg border border-orange-200">
-                    <Trophy className="mx-auto mb-2 text-orange-600" size={32} />
-                    <h4 className="font-medium text-gray-900">Celebrations</h4>
-                    <p className="text-sm text-gray-600">Celebrate wins together</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </motion.div>
           </TabsContent>
 
           {/* Features Tab */}
@@ -909,7 +1003,8 @@ export default function PartnershipChat() {
               </CardContent>
             </Card>
           </TabsContent>
-        </Tabs>
+          </Tabs>
+        </motion.div>
       </div>
     </div>
   );

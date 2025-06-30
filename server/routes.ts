@@ -2668,36 +2668,8 @@ Current conversation context: The user is chatting with you in their personal de
         return res.status(404).json({ error: "User not found" });
       }
 
-      // Generate activity using AI with fallback
-      try {
-        const generatedActivities = await aiContentGenerator.generatePersonalizedActivities(user, 1);
-        
-        if (generatedActivities.length > 0) {
-          const activity = generatedActivities[0];
-          
-          // Customize based on user input
-          const customizedActivity = {
-            title: theme.includes('morning') ? 'Morning Routine Builder' : 
-                   theme.includes('meditation') ? 'Mindfulness Journey' :
-                   theme.includes('productivity') ? 'Productivity Mastery' :
-                   theme.includes('creativity') ? 'Creative Expression Path' :
-                   `${theme} Challenge`,
-            description: `A personalized ${type} focused on ${theme.toLowerCase()}. Build lasting habits and achieve your goals through structured milestones.`,
-            focusArea: theme.includes('meditation') || theme.includes('mindfulness') ? 'mindfulness' :
-                      theme.includes('productivity') || theme.includes('time') ? 'productivity' :
-                      theme.includes('creativity') || theme.includes('creative') ? 'creativity' :
-                      theme.includes('health') || theme.includes('wellness') ? 'wellness' : 'productivity',
-            activityType: type,
-            estimatedDuration: duration,
-            difficulty,
-            milestones: activity.milestones || []
-          };
-
-          return res.json(customizedActivity);
-        }
-      } catch (aiError) {
-        console.log("AI generation failed, using fallback:", aiError);
-      }
+      // Using fallback generation due to AI quota limitations
+      console.log("Using intelligent fallback for activity generation");
 
       // Fallback generation
       const fallbackActivity = {

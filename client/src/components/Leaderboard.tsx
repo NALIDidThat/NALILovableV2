@@ -131,7 +131,7 @@ export default function Leaderboard({
 
   const TabsComponent = showTabs ? (
     <Tabs value={selectedType} onValueChange={setSelectedType}>
-      <TabsList className="grid w-full grid-cols-3 lg:grid-cols-6 mb-6 bg-white">
+      <TabsList className="grid w-full grid-cols-3 lg:grid-cols-6 mb-6 bg-white border border-gray-200 rounded-lg shadow-sm p-1">
         <TabsTrigger value="overall" className="flex items-center space-x-1 data-[state=active]:bg-[#f20789] data-[state=active]:text-white hover:bg-pink-50 hover:text-[#f20789]">
           <Trophy size={14} />
           <span className="hidden sm:inline">Overall</span>

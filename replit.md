@@ -21,6 +21,7 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Enhanced leaderboard with configurable variants (full/compact/mini), customizable props, and real-time data refresh (30-second intervals)
 - Implemented proper storage methods and simplified API endpoint to resolve technical errors and ensure stable functionality
 - Updated all TabsTrigger components to use NALI brand colors (#f20789) with active states and hover effects for consistent visual branding
+- Enhanced tab group visibility with white backgrounds, borders, shadows, and improved contrast for better user experience
 - Added ranking icons (Crown/Medal/Award), user position tracking, competitive elements, and clean design matching NALI brand colors
 - Created reusable component with Crown icons for top performers, XP scores, achievement badges, and real-time competitive rankings
 

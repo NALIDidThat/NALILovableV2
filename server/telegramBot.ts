@@ -2860,6 +2860,86 @@ Let's achieve great things together! 💪`;
     if (streak < 30) return "🔥 Impressive streak! You're on fire!";
     return "🏆 Legendary consistency! You're an inspiration!";
   }
+  // Group notification methods for real-time synchronization
+  async notifyGroupMemberAchievement(groupId: string, userId: string, metric: string, value: number) {
+    try {
+      const user = await storage.getUser(userId);
+      const displayName = user?.firstName || user?.username || 'Member';
+      
+      const metricEmoji = {
+        'xp': '⭐',
+        'milestones': '🎯',
+        'activities': '🚀',
+        'streaks': '🔥'
+      };
+      
+      const message = `${metricEmoji[metric] || '🎉'} **${displayName}** achieved ${value} ${metric.toUpperCase()}!
+      
+Keep up the great work! 💪`;
+      
+      await this.sendMessage(parseInt(groupId), message);
+    } catch (error) {
+      console.error('Error notifying group achievement:', error);
+    }
+  }
+
+  async notifyGroupMilestoneCompletion(groupId: string, userId: string, milestoneTitle: string, totalXP: number) {
+    try {
+      const user = await storage.getUser(userId);
+      const displayName = user?.firstName || user?.username || 'Member';
+      
+      const message = `🎯 **Milestone Completed!**
+
+${displayName} just completed:
+**${milestoneTitle}**
+
+Total XP: ${totalXP} ⭐
+Space Rank: ${this.getSpaceRank(totalXP)} 🚀
+
+Congratulations! 🎉`;
+      
+      await this.sendMessage(parseInt(groupId), message);
+    } catch (error) {
+      console.error('Error notifying group milestone:', error);
+    }
+  }
+
+  async notifyGroupNewChallenge(groupId: string, challenge: any) {
+    try {
+      const message = `🎯 **New Group Challenge!**
+
+**${challenge.title}**
+${challenge.description}
+
+🎯 **Target:** ${challenge.targetValue} ${challenge.challengeType.replace('_', ' ')}
+⏰ **Duration:** Until ${new Date(challenge.endDate).toLocaleDateString()}
+
+Use /nalichallenge to join and track your progress!`;
+      
+      await this.sendMessage(parseInt(groupId), message);
+    } catch (error) {
+      console.error('Error notifying new challenge:', error);
+    }
+  }
+
+  async notifyGroupChallengeCompletion(groupId: string, userId: string, challengeTitle: string) {
+    try {
+      const user = await storage.getUser(userId);
+      const displayName = user?.firstName || user?.username || 'Member';
+      
+      const message = `🏆 **Challenge Completed!**
+
+${displayName} just completed the challenge:
+**${challengeTitle}**
+
+Fantastic achievement! 🎉
+Use /nalichallenge to see current challenges.`;
+      
+      await this.sendMessage(parseInt(groupId), message);
+    } catch (error) {
+      console.error('Error notifying challenge completion:', error);
+    }
+  }
 }
 
 export const telegramBot = new TelegramBotService();

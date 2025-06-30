@@ -50,6 +50,7 @@ import ExperienceDetails from "@/pages/ExperienceDetails";
 import PartnershipChat from "@/pages/PartnershipChat";
 import PartnershipActivityFeed from "@/pages/PartnershipActivityFeed";
 import CreateActivity from "@/pages/CreateActivity";
+import GroupDashboard from "@/pages/GroupDashboard";
 import { WalletProvider } from "@/components/wallet/WalletProvider";
 import { WalletThemeProvider } from "@/components/wallet/WalletThemeProvider";
 
@@ -165,6 +166,7 @@ function Router() {
           <Route path="/ai-agent" component={AIAgent} />
           <Route path="/partnership-chat" component={PartnershipChat} />
           <Route path="/partnership-activity" component={PartnershipActivityFeed} />
+          <Route path="/group-dashboard" component={GroupDashboard} />
           <Route path="/wallet" component={Wallet} />
           <Route path="/settings" component={Settings} />
           <Route path="/experience/:id" component={ExperienceDetails} />

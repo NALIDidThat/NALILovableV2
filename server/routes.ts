@@ -3929,6 +3929,239 @@ ${creator?.fullName || creator?.username} challenged you to a ${challengeType}!
     }
   });
 
+  // ==================== GROUP API ENDPOINTS ====================
+
+  // Get group leaderboard
+  app.get("/api/groups/:groupId/leaderboard", async (req, res) => {
+    try {
+      const groupId = parseInt(req.params.groupId);
+      const { metric = 'xp', limit = 10 } = req.query;
+      
+      const leaderboard = await storage.getGroupLeaderboard(groupId, metric as string, parseInt(limit as string));
+      const members = await storage.getGroupMembers(groupId);
+      
+      res.json({
+        leaderboard,
+        totalMembers: members.length,
+        metric
+      });
+    } catch (error) {
+      console.error("Get group leaderboard error:", error);
+      res.status(500).json({ error: "Failed to get leaderboard" });
+    }
+  });
+
+  // Update group leaderboard (automatic sync)
+  app.post("/api/groups/sync-leaderboard", async (req, res) => {
+    try {
+      const { userId, metric, value } = req.body;
+      
+      // Get user's groups
+      const userGroups = await storage.getUserTelegramGroups(userId);
+      
+      for (const group of userGroups) {
+        // Update user's leaderboard entry
+        await storage.updateGroupLeaderboard(group.id, userId, metric, value);
+        
+        // Notify group members about achievement
+        await telegramBot.notifyGroupMemberAchievement(group.telegramGroupId, userId, metric, value);
+      }
+      
+      res.json({ success: true, groupsUpdated: userGroups.length });
+    } catch (error) {
+      console.error("Sync group leaderboard error:", error);
+      res.status(500).json({ error: "Failed to sync leaderboard" });
+    }
+  });
+
+  // Get active group challenge
+  app.get("/api/groups/:groupId/challenge", async (req, res) => {
+    try {
+      const groupId = parseInt(req.params.groupId);
+      
+      const challenge = await storage.getActiveGroupChallenge(groupId);
+      if (!challenge) {
+        return res.json({ challenge: null });
+      }
+      
+      const participants = await storage.getGroupChallengeParticipants(challenge.id);
+      
+      res.json({
+        challenge,
+        participants: participants.length,
+        completed: participants.filter(p => p.isCompleted).length
+      });
+    } catch (error) {
+      console.error("Get group challenge error:", error);
+      res.status(500).json({ error: "Failed to get challenge" });
+    }
+  });
+
+  // Create group challenge
+  app.post("/api/groups/:groupId/challenge", async (req, res) => {
+    try {
+      const groupId = parseInt(req.params.groupId);
+      const { title, description, challengeType, targetValue, durationDays } = req.body;
+      
+      const endDate = new Date();
+      endDate.setDate(endDate.getDate() + durationDays);
+      
+      const challenge = await storage.createGroupChallenge({
+        groupId,
+        title,
+        description,
+        challengeType,
+        targetValue,
+        endDate,
+        status: 'active'
+      });
+      
+      // Notify group about new challenge
+      const group = await storage.getTelegramGroup(groupId);
+      if (group) {
+        await telegramBot.notifyGroupNewChallenge(group.telegramGroupId, challenge);
+      }
+      
+      res.json(challenge);
+    } catch (error) {
+      console.error("Create group challenge error:", error);
+      res.status(500).json({ error: "Failed to create challenge" });
+    }
+  });
+
+  // Join group challenge
+  app.post("/api/groups/:groupId/challenge/:challengeId/join", async (req, res) => {
+    try {
+      const challengeId = parseInt(req.params.challengeId);
+      const { userId } = req.body;
+      
+      const participant = await storage.joinGroupChallenge(challengeId, userId);
+      
+      res.json(participant);
+    } catch (error) {
+      console.error("Join group challenge error:", error);
+      res.status(500).json({ error: "Failed to join challenge" });
+    }
+  });
+
+  // Update challenge progress
+  app.post("/api/groups/challenge-progress", async (req, res) => {
+    try {
+      const { userId, challengeId, progress } = req.body;
+      
+      const participant = await storage.updateGroupChallengeProgress(challengeId, userId, progress);
+      
+      // Check if challenge is completed
+      if (participant.isCompleted) {
+        const challenge = await storage.getGroupChallenge(challengeId);
+        if (challenge) {
+          const group = await storage.getTelegramGroup(challenge.groupId);
+          if (group) {
+            await telegramBot.notifyGroupChallengeCompletion(group.telegramGroupId, userId, challenge.title);
+          }
+        }
+      }
+      
+      res.json(participant);
+    } catch (error) {
+      console.error("Update challenge progress error:", error);
+      res.status(500).json({ error: "Failed to update progress" });
+    }
+  });
+
+  // Get group stats
+  app.get("/api/groups/:groupId/stats", async (req, res) => {
+    try {
+      const groupId = parseInt(req.params.groupId);
+      
+      const group = await storage.getTelegramGroup(groupId);
+      const members = await storage.getGroupMembers(groupId);
+      const activeChallenge = await storage.getActiveGroupChallenge(groupId);
+      
+      // Calculate group totals
+      let totalXP = 0;
+      let totalMilestones = 0;
+      let totalActivities = 0;
+      let averageStreak = 0;
+      
+      for (const member of members) {
+        const user = await storage.getUser(member.userId);
+        const userMilestones = await storage.getUserMilestones(member.userId);
+        const userActivities = await storage.getUserActivities(member.userId);
+        
+        totalXP += user?.naliXP || 0;
+        totalMilestones += userMilestones.length;
+        totalActivities += userActivities.length;
+        averageStreak += user?.currentStreak || 0;
+      }
+      
+      averageStreak = members.length > 0 ? Math.round(averageStreak / members.length) : 0;
+      
+      res.json({
+        group,
+        stats: {
+          totalMembers: members.length,
+          totalXP,
+          totalMilestones,
+          totalActivities,
+          averageStreak,
+          hasActiveChallenge: !!activeChallenge
+        }
+      });
+    } catch (error) {
+      console.error("Get group stats error:", error);
+      res.status(500).json({ error: "Failed to get stats" });
+    }
+  });
+
+  // Auto-sync milestone completion to groups
+  app.post("/api/milestones/:id/complete/sync", async (req, res) => {
+    try {
+      const milestoneId = parseInt(req.params.id);
+      const { userId } = req.body;
+      
+      // Complete milestone first
+      const milestone = await storage.updateMilestone(milestoneId, {
+        status: 'completed',
+        completedAt: new Date()
+      });
+      
+      // Calculate user's total XP for sync
+      const user = await storage.getUser(userId);
+      const milestones = await storage.getUserMilestones(userId);
+      const totalXP = milestones.reduce((sum, m) => sum + (m.xpReward || 0), 0);
+      
+      // Sync to all user's groups
+      const userGroups = await storage.getUserTelegramGroups(userId);
+      
+      for (const group of userGroups) {
+        // Update XP leaderboard
+        await storage.updateGroupLeaderboard(group.id, userId, 'xp', totalXP);
+        
+        // Update milestones leaderboard
+        await storage.updateGroupLeaderboard(group.id, userId, 'milestones', milestones.length);
+        
+        // Notify group
+        await telegramBot.notifyGroupMilestoneCompletion(
+          group.telegramGroupId, 
+          userId, 
+          milestone.title, 
+          totalXP
+        );
+      }
+      
+      res.json({
+        success: true,
+        milestone,
+        groupsSynced: userGroups.length,
+        totalXP
+      });
+    } catch (error) {
+      console.error("Complete milestone sync error:", error);
+      res.status(500).json({ error: "Failed to complete and sync milestone" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -518,7 +518,7 @@ function SearchActivities() {
                 <SelectTrigger className="border-pink-200 bg-white">
                   <SelectValue placeholder="Type" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-white">
                   <SelectItem value="all">All Types</SelectItem>
                   <SelectItem value="journey">Journeys</SelectItem>
                   <SelectItem value="challenge">Challenges</SelectItem>
@@ -534,7 +534,7 @@ function SearchActivities() {
                 <SelectTrigger className="border-pink-200 bg-white">
                   <SelectValue placeholder="Duration" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-white">
                   <SelectItem value="all">Any Duration</SelectItem>
                   <SelectItem value="short">1-7 days</SelectItem>
                   <SelectItem value="medium">1-4 weeks</SelectItem>
@@ -549,7 +549,7 @@ function SearchActivities() {
                 <SelectTrigger className="border-pink-200 bg-white">
                   <SelectValue placeholder="Difficulty" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-white">
                   <SelectItem value="all">All Levels</SelectItem>
                   <SelectItem value="beginner">Beginner</SelectItem>
                   <SelectItem value="intermediate">Intermediate</SelectItem>

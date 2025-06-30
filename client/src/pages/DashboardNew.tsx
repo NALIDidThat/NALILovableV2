@@ -92,10 +92,13 @@ export default function DashboardNew() {
     enabled: !!userId
   });
 
-  // Get user's partnership
+  // Get user's partnerships with enhanced synchronization
   const { data: partnershipData, isLoading: partnershipLoading } = useQuery({
-    queryKey: [`/api/partnerships/${userId}`],
-    enabled: !!userId
+    queryKey: [`/api/partnerships/all/${userId}`],
+    enabled: !!userId,
+    refetchInterval: 10000, // Refresh every 10 seconds for partnership sync
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true
   });
 
   // Get user's activity details with real streak data
@@ -512,7 +515,7 @@ export default function DashboardNew() {
                 <p className="text-gray-600">Loading partner...</p>
               </CardContent>
             </Card>
-          ) : partnershipData ? (
+          ) : (Array.isArray(partnershipData) && partnershipData.length > 0) ? (
             <Card className="rounded-2xl border-0 shadow-lg" style={{ background: '#f20789' }}>
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-3">
@@ -522,32 +525,32 @@ export default function DashboardNew() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <Avatar className="h-12 w-12">
-                      <AvatarImage src={(partnershipData as any)?.partner?.profileImageUrl} />
+                      <AvatarImage src={(partnershipData as any)?.[0]?.partner?.profileImageUrl} />
                       <AvatarFallback className="bg-white/20 text-white">
-                        {(partnershipData as any)?.partner?.firstName?.charAt(0) || 
-                         (partnershipData as any)?.partner?.nickname?.charAt(0) ||
-                         (partnershipData as any)?.partner?.fullName?.charAt(0) || 
-                         (partnershipData as any)?.partner?.username?.charAt(0) || 'P'}
+                        {(partnershipData as any)?.[0]?.partner?.firstName?.charAt(0) || 
+                         (partnershipData as any)?.[0]?.partner?.nickname?.charAt(0) ||
+                         (partnershipData as any)?.[0]?.partner?.fullName?.charAt(0) || 
+                         (partnershipData as any)?.[0]?.partner?.username?.charAt(0) || 'P'}
                       </AvatarFallback>
                     </Avatar>
                     <div>
                       <h4 className="font-semibold text-white">
-                        {(partnershipData as any)?.partner?.firstName || 
-                         (partnershipData as any)?.partner?.nickname ||
-                         (partnershipData as any)?.partner?.fullName || 
-                         (partnershipData as any)?.partner?.username || 'Partner'}
+                        {(partnershipData as any)?.[0]?.partner?.firstName || 
+                         (partnershipData as any)?.[0]?.partner?.nickname ||
+                         (partnershipData as any)?.[0]?.partner?.fullName || 
+                         (partnershipData as any)?.[0]?.partner?.username || 'Partner'}
                       </h4>
                       <div className="flex items-center space-x-2 mt-1">
                         <span className="text-xs text-white/80">
-                          Level {(partnershipData as any)?.partner?.level || 1}
+                          Level {(partnershipData as any)?.[0]?.partner?.level || 1}
                         </span>
                         <span className="text-xs text-white/80">•</span>
                         <span className="text-xs text-white/80">
-                          {(partnershipData as any)?.partner?.naliXP || 0} XP
+                          {(partnershipData as any)?.[0]?.partner?.naliXP || 0} XP
                         </span>
                         <span className="text-xs text-white/80">•</span>
                         <span className="text-xs text-white/80">
-                          {(partnershipData as any)?.partner?.currentStreak || 0} day streak
+                          {(partnershipData as any)?.[0]?.partner?.currentStreak || 0} day streak
                         </span>
                       </div>
                     </div>

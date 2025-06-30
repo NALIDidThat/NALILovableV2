@@ -44,11 +44,21 @@ function MultiPartnerManager() {
   const queryClient = useQueryClient();
   const userId = localStorage.getItem('nali_user_id');
 
-  // Fetch all partnerships (max 3) with refetch interval for real-time updates
+  // Fetch all partnerships (max 3) with enhanced real-time synchronization
   const { data: partnerships = [], isLoading } = useQuery({
     queryKey: [`/api/partnerships/all/${userId}`],
     enabled: !!userId,
-    refetchInterval: 10000, // Refetch every 10 seconds to catch new partnerships
+    refetchInterval: 5000, // Faster refresh every 5 seconds for better synchronization
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true, // Refresh when user returns to app
+    refetchOnMount: true, // Always refresh on component mount
+  });
+
+  // Additional partnership status monitoring
+  const { data: partnershipStatus } = useQuery({
+    queryKey: [`/api/partnerships/status/${userId}`],
+    enabled: !!userId,
+    refetchInterval: 10000,
     refetchIntervalInBackground: true,
   });
 
@@ -75,11 +85,15 @@ function MultiPartnerManager() {
       return response.json();
     },
     onSuccess: () => {
+      // Comprehensive query invalidation for real-time sync
       queryClient.invalidateQueries({ queryKey: [`/api/partnerships/all/${userId}`] });
       queryClient.invalidateQueries({ queryKey: [`/api/partnerships/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/partnerships/status/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/auth/me`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
       toast({
         title: "Partnership Removed",
-        description: "Partnership has been successfully removed.",
+        description: "Partnership has been successfully removed. Data synced across all platforms.",
       });
     },
     onError: (error: any) => {
@@ -112,12 +126,24 @@ function MultiPartnerManager() {
     onSuccess: (data: any) => {
       setShowInviteDialog(false);
       setPartnerUsername('');
-      // Invalidate partnership queries to refresh data when invitation is accepted
+      // Comprehensive query invalidation for immediate synchronization
       queryClient.invalidateQueries({ queryKey: [`/api/partnerships/all/${userId}`] });
       queryClient.invalidateQueries({ queryKey: [`/api/partnerships/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/partnerships/status/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/auth/me`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
+      
+      // Set up polling to detect when partnership is accepted
+      const pollForConnection = () => {
+        setTimeout(() => {
+          queryClient.invalidateQueries({ queryKey: [`/api/partnerships/all/${userId}`] });
+        }, 5000);
+      };
+      pollForConnection();
+      
       toast({
-        title: "🎉 Invitation Sent!",
-        description: `🤝 Partnership invitation sent to @${partnerUsername} via Telegram. They will receive a notification to accept or decline.`,
+        title: "Invitation Sent Successfully",
+        description: `Partnership invitation sent to @${partnerUsername} via Telegram. Data will sync automatically when accepted.`,
       });
     },
     onError: (error: any) => {

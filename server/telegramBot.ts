@@ -27,10 +27,22 @@ interface TelegramCallbackQuery {
   data: string;
 }
 
+interface TelegramInlineQuery {
+  id: string;
+  from: {
+    id: number;
+    first_name: string;
+    username?: string;
+  };
+  query: string;
+  offset: string;
+}
+
 interface TelegramUpdate {
   update_id: number;
   message?: TelegramMessage;
   callback_query?: TelegramCallbackQuery;
+  inline_query?: TelegramInlineQuery;
   my_chat_member?: any;
   chat_member?: any;
 }
@@ -134,20 +146,300 @@ Ready to accept this partnership?`;
       console.log('Processing Telegram update:', {
         hasMessage: !!update.message,
         hasCallbackQuery: !!update.callback_query,
+        hasInlineQuery: !!update.inline_query,
         messageText: update.message?.text,
+        inlineQuery: update.inline_query?.query,
         chatId: update.message?.chat?.id,
-        fromId: update.message?.from?.id
+        fromId: update.message?.from?.id || update.inline_query?.from?.id
       });
 
       if (update.callback_query) {
+        console.log('Processing callback query...');
         await this.handleCallbackQuery(update.callback_query);
+      } else if (update.inline_query) {
+        console.log('Processing inline query...');
+        await this.handleInlineQuery(update.inline_query);
       } else if (update.message) {
+        console.log('Processing message...');
         await this.handleMessage(update.message);
       } else {
         console.log('Unhandled update type:', update);
       }
     } catch (error) {
       console.error('Error handling Telegram update:', error);
+    }
+  }
+
+  private async handleInlineQuery(inlineQuery: TelegramInlineQuery) {
+    try {
+      const { id, query, from } = inlineQuery;
+      console.log(`Processing inline query from ${from.first_name}: "${query}"`);
+      
+      // Get user data for personalized results
+      const user = await storage.getUserByTelegramId(from.id.toString());
+      
+      const results = await this.generateInlineResults(query.toLowerCase().trim(), user, from);
+      
+      await this.answerInlineQuery(id, results);
+    } catch (error) {
+      console.error('Error handling inline query:', error);
+      // Send empty results on error
+      await this.answerInlineQuery(inlineQuery.id, []);
+    }
+  }
+
+  private async generateInlineResults(query: string, user: any, from: any) {
+    const results = [];
+    
+    // Default quick actions if no query
+    if (!query) {
+      results.push(
+        {
+          type: 'article',
+          id: 'quick_stats',
+          title: '📊 Quick Stats',
+          description: 'Show your current progress and stats',
+          input_message_content: {
+            message_text: '🚀 Fetching your NALI progress stats...',
+          },
+          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=📊'
+        },
+        {
+          type: 'article',
+          id: 'group_leaderboard',
+          title: '🏆 Group Leaderboard',
+          description: 'Show top performers in this group',
+          input_message_content: {
+            message_text: '🏆 Loading group leaderboard with top performers...',
+          },
+          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=🏆'
+        },
+        {
+          type: 'article',
+          id: 'group_challenge',
+          title: '🎯 Group Challenge',
+          description: 'Start or join a group challenge',
+          input_message_content: {
+            message_text: '🎯 Checking available group challenges...',
+          },
+          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=🎯'
+        },
+        {
+          type: 'article',
+          id: 'daily_tip',
+          title: '💡 Daily Tip',
+          description: 'Get a personal or professional development tip',
+          input_message_content: {
+            message_text: '💡 Here\'s your daily NALI tip for growth...',
+          },
+          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=💡'
+        }
+      );
+    }
+    
+    // Stats-related queries
+    else if (query.includes('stats') || query.includes('progress') || query.includes('score')) {
+      if (user) {
+        const totalXP = user.xpBalance || 0;
+        const level = this.calculateLevel(totalXP);
+        const rank = this.getSpaceRank(totalXP);
+        
+        results.push({
+          type: 'article',
+          id: 'user_stats',
+          title: `📊 ${user.firstName || from.first_name}'s Stats`,
+          description: `Level ${level} ${rank} • ${totalXP} XP`,
+          input_message_content: {
+            message_text: `🚀 **${user.firstName || from.first_name}'s NALI Stats**\n\n` +
+                         `🎯 Level: ${level}\n` +
+                         `⭐ Rank: ${rank}\n` +
+                         `💎 Total XP: ${totalXP}\n` +
+                         `🔥 Current Streak: ${user.currentStreak || 0} days\n\n` +
+                         `Keep climbing the cosmic ranks! 🌟`,
+          },
+          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=📊'
+        });
+      } else {
+        results.push({
+          type: 'article',
+          id: 'register_first',
+          title: '📊 Get Your Stats',
+          description: 'Register with NALI to track your progress',
+          input_message_content: {
+            message_text: '🚀 Join NALI to start tracking your personal growth journey!\n\nUse /start to begin your adventure.',
+          },
+          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=📊'
+        });
+      }
+    }
+    
+    // Leaderboard queries
+    else if (query.includes('leaderboard') || query.includes('ranking') || query.includes('top')) {
+      results.push({
+        type: 'article',
+        id: 'group_leaderboard',
+        title: '🏆 Group Leaderboard',
+        description: 'Show top performers in this group',
+        input_message_content: {
+          message_text: '🏆 **Group Leaderboard - Top Space Explorers**\n\n' +
+                       '🥇 Loading top performers...\n' +
+                       '🥈 Calculating XP rankings...\n' +
+                       '🥉 Preparing cosmic standings...\n\n' +
+                       'Use /naliscores for detailed leaderboard!',
+        },
+        thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=🏆'
+      });
+    }
+    
+    // Challenge queries
+    else if (query.includes('challenge') || query.includes('compete') || query.includes('battle')) {
+      results.push({
+        type: 'article',
+        id: 'group_challenge',
+        title: '🎯 Start Group Challenge',
+        description: 'Create or join group challenges',
+        input_message_content: {
+          message_text: '🎯 **Group Challenge Central**\n\n' +
+                       '🚀 Ready to compete with your group?\n' +
+                       '💪 Available challenge types:\n' +
+                       '  • Milestone Race\n' +
+                       '  • XP Competition\n' +
+                       '  • Streak Challenge\n\n' +
+                       'Use /nalichallenge to start competing!',
+        },
+        thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=🎯'
+      });
+    }
+    
+    // Tips and advice queries
+    else if (query.includes('tip') || query.includes('advice') || query.includes('help')) {
+      results.push(
+        {
+          type: 'article',
+          id: 'personal_tip',
+          title: '💡 Personal Development Tip',
+          description: 'Get a personalized growth tip',
+          input_message_content: {
+            message_text: '💡 **Personal Development Tip**\n\n' +
+                         'Try the 2-minute rule: If a task takes less than 2 minutes, do it immediately rather than putting it off.\n\n' +
+                         'This prevents small tasks from accumulating into overwhelming to-do lists! 🚀\n\n' +
+                         'Use /personaltip for more tips!',
+          },
+          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=💡'
+        },
+        {
+          type: 'article',
+          id: 'professional_tip',
+          title: '🎯 Professional Development Tip',
+          description: 'Get a career growth tip',
+          input_message_content: {
+            message_text: '🎯 **Professional Development Tip**\n\n' +
+                         'Practice the Pomodoro Technique: Work for 25 minutes, then take a 5-minute break.\n\n' +
+                         'This boosts focus and prevents burnout! ⏰\n\n' +
+                         'Use /professionaltip for more career tips!',
+          },
+          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=🎯'
+        }
+      );
+    }
+    
+    // Activity and milestone queries
+    else if (query.includes('activity') || query.includes('milestone') || query.includes('goal')) {
+      if (user) {
+        results.push({
+          type: 'article',
+          id: 'current_activities',
+          title: '🎯 Your Active Journey',
+          description: 'Check your current activities and milestones',
+          input_message_content: {
+            message_text: `🎯 **${user.firstName || from.first_name}'s Active Journey**\n\n` +
+                         '🚀 Current Activities:\n' +
+                         '• Loading active milestones...\n' +
+                         '• Checking progress status...\n\n' +
+                         '💫 Keep pushing forward, space explorer!\n\n' +
+                         'Use /milestone for detailed progress!',
+          },
+          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=🎯'
+        });
+      }
+    }
+    
+    // Motivation and encouragement queries
+    else if (query.includes('motivate') || query.includes('encourage') || query.includes('inspire')) {
+      const motivationalMessages = [
+        "🚀 Every small step forward is progress! You're building momentum.",
+        "💪 Your consistency today shapes your success tomorrow. Keep going!",
+        "⭐ You've already started the hardest part - believe in your journey!",
+        "🌟 Growth happens outside your comfort zone. You're exactly where you need to be!",
+        "🔥 Your dedication to personal growth inspires others. Lead by example!"
+      ];
+      
+      const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
+      
+      results.push({
+        type: 'article',
+        id: 'motivation',
+        title: '🚀 Motivation Boost',
+        description: 'Get inspired to keep growing',
+        input_message_content: {
+          message_text: `🌟 **NALI Motivation Boost**\n\n${randomMessage}\n\n` +
+                       'Remember: You\'re not just improving yourself, you\'re inspiring your accountability partners too! 💫',
+        },
+        thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=🚀'
+      });
+    }
+    
+    // Default fallback with comprehensive options
+    if (results.length === 0) {
+      results.push(
+        {
+          type: 'article',
+          id: 'help_guide',
+          title: '❓ NALI Quick Help',
+          description: 'Learn what you can do with NALI',
+          input_message_content: {
+            message_text: '🚀 **NALI Quick Guide**\n\n' +
+                         '📊 Type "stats" → Get your progress\n' +
+                         '🏆 Type "leaderboard" → See group rankings\n' +
+                         '🎯 Type "challenge" → Start group competition\n' +
+                         '💡 Type "tip" → Get development advice\n' +
+                         '🚀 Type "motivate" → Get inspiration\n\n' +
+                         'Or use: /help, /naliscores, /nalirank, /nalichallenge',
+          },
+          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=❓'
+        }
+      );
+    }
+    
+    return results.slice(0, 10); // Telegram allows max 50, but we'll keep it focused
+  }
+
+  private async answerInlineQuery(queryId: string, results: any[]) {
+    try {
+      const response = await fetch(`${this.baseUrl}/answerInlineQuery`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          inline_query_id: queryId,
+          results: results,
+          cache_time: 1,
+          is_personal: true,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error('Telegram API error response:', errorData);
+        throw new Error(`HTTP error! status: ${response.status}, details: ${JSON.stringify(errorData)}`);
+      }
+
+      const data = await response.json();
+      console.log('Inline query answered successfully:', data);
+    } catch (error) {
+      console.error('Error answering inline query:', error);
+      throw error;
     }
   }
 

@@ -199,6 +199,45 @@ export default function MilestoneTracker() {
     return sortedMilestones.find(milestone => milestone.status !== 'completed');
   };
 
+  // Start new journey mutation
+  const startJourneyMutation = useMutation({
+    mutationFn: async (activityId: number) => {
+      const response = await fetch('/api/user-activities', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'user-id': userId || ''
+        },
+        body: JSON.stringify({
+          userId,
+          activityId,
+          status: 'active'
+        })
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/user-activities/user', userId] });
+      queryClient.invalidateQueries({ queryKey: ['/api/activity-history', userId] });
+      queryClient.invalidateQueries({ queryKey: ['/api/goals', userId] });
+      toast({
+        title: "Journey Started!",
+        description: "Your new journey has been activated and you can now track your progress.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to Start Journey",
+        description: "Unable to start this journey. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleStartJourney = (activityId: number) => {
+    startJourneyMutation.mutate(activityId);
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -292,8 +331,7 @@ export default function MilestoneTracker() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: index * 0.1 }}
                       >
-                        <Card className="hover:shadow-md transition-shadow cursor-pointer border-l-4 border-l-blue-500" 
-                              onClick={() => setLocation('/activity-assignment')}>
+                        <Card className="hover:shadow-md transition-shadow border-l-4 border-l-blue-500">
                           <CardContent className="p-4">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center space-x-3">
@@ -313,9 +351,23 @@ export default function MilestoneTracker() {
                                   </div>
                                 </div>
                               </div>
-                              <Button size="sm" variant="outline">
-                                Start
-                              </Button>
+                              <div className="flex gap-2">
+                                <Button 
+                                  size="sm" 
+                                  variant="outline"
+                                  onClick={() => setLocation(`/journey/${activity.id}`)}
+                                >
+                                  View
+                                </Button>
+                                <Button 
+                                  size="sm" 
+                                  onClick={() => handleStartJourney(activity.id)}
+                                  disabled={startJourneyMutation.isPending}
+                                  className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+                                >
+                                  {startJourneyMutation.isPending ? 'Starting...' : 'Start'}
+                                </Button>
+                              </div>
                             </div>
                           </CardContent>
                         </Card>
@@ -553,8 +605,7 @@ export default function MilestoneTracker() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.1 }}
                     >
-                      <Card className="hover:shadow-md transition-shadow cursor-pointer" 
-                            onClick={() => setLocation('/activity-assignment')}>
+                      <Card className="hover:shadow-md transition-shadow">
                         <CardContent className="p-4">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center space-x-3">
@@ -564,17 +615,34 @@ export default function MilestoneTracker() {
                               <div>
                                 <h4 className="font-medium text-gray-900">{activity.title}</h4>
                                 <p className="text-sm text-gray-600 line-clamp-2">{activity.description}</p>
+                                <div className="flex items-center mt-1 space-x-2">
+                                  <Badge 
+                                    variant="secondary" 
+                                    className="text-xs"
+                                    style={{ backgroundColor: '#04adbf', color: 'white' }}
+                                  >
+                                    {activity.focusArea}
+                                  </Badge>
+                                  <span className="text-xs text-gray-500">{activity.estimatedDuration} days</span>
+                                </div>
                               </div>
                             </div>
-                            <div className="text-right">
-                              <Badge 
-                                variant="secondary" 
-                                className="mb-1"
-                                style={{ backgroundColor: '#04adbf', color: 'white' }}
+                            <div className="flex gap-2">
+                              <Button 
+                                size="sm" 
+                                variant="outline"
+                                onClick={() => setLocation(`/journey/${activity.id}`)}
                               >
-                                {activity.focusArea}
-                              </Badge>
-                              <p className="text-xs text-gray-500">{activity.estimatedDuration} days</p>
+                                View
+                              </Button>
+                              <Button 
+                                size="sm" 
+                                onClick={() => handleStartJourney(activity.id)}
+                                disabled={startJourneyMutation.isPending}
+                                className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+                              >
+                                {startJourneyMutation.isPending ? 'Starting...' : 'Start'}
+                              </Button>
                             </div>
                           </div>
                         </CardContent>

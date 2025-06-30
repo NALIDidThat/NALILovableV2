@@ -526,9 +526,8 @@ export default function WelcomeSequence() {
                 transition={{ delay: 0.6 }}
               >
                 <Button
-                  variant="outline"
                   onClick={handlePrevious}
-                  className="h-12 px-4 border-2 border-gray-300 hover:border-gray-400 transition-all duration-300"
+                  className="h-12 px-4 bg-white hover:bg-gray-50 border-2 border-white shadow-md hover:shadow-lg transition-all duration-300 text-gray-700 hover:text-gray-900"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </Button>

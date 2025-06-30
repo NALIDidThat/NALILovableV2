@@ -516,62 +516,114 @@ export default function DashboardNew() {
               </CardContent>
             </Card>
           ) : (Array.isArray(partnershipData) && partnershipData.length > 0) ? (
-            <Card className="rounded-2xl border-0 shadow-lg" style={{ background: '#f20789' }}>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-medium text-white/90">Accountability Partner</h3>
-                  <Badge className="bg-white/20 text-white text-xs">Active</Badge>
+            <Card className="rounded-2xl border-0 shadow-lg bg-white">
+              <CardContent className="p-4 bg-white">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-gray-900">Accountability Partners</h3>
+                  <Badge className="bg-[#f20789] text-white text-xs">
+                    {partnershipData.length}/3 Active
+                  </Badge>
                 </div>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <Avatar className="h-12 w-12">
-                      <AvatarImage src={(partnershipData as any)?.[0]?.partner?.profileImageUrl} />
-                      <AvatarFallback className="bg-white/20 text-white">
-                        {(partnershipData as any)?.[0]?.partner?.firstName?.charAt(0) || 
-                         (partnershipData as any)?.[0]?.partner?.nickname?.charAt(0) ||
-                         (partnershipData as any)?.[0]?.partner?.fullName?.charAt(0) || 
-                         (partnershipData as any)?.[0]?.partner?.username?.charAt(0) || 'P'}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <h4 className="font-semibold text-white">
-                        {(partnershipData as any)?.[0]?.partner?.firstName || 
-                         (partnershipData as any)?.[0]?.partner?.nickname ||
-                         (partnershipData as any)?.[0]?.partner?.fullName || 
-                         (partnershipData as any)?.[0]?.partner?.username || 'Partner'}
-                      </h4>
-                      <div className="flex items-center space-x-2 mt-1">
-                        <span className="text-xs text-white/80">
-                          Level {(partnershipData as any)?.[0]?.partner?.level || 1}
-                        </span>
-                        <span className="text-xs text-white/80">•</span>
-                        <span className="text-xs text-white/80">
-                          {(partnershipData as any)?.[0]?.partner?.naliXP || 0} XP
-                        </span>
-                        <span className="text-xs text-white/80">•</span>
-                        <span className="text-xs text-white/80">
-                          {(partnershipData as any)?.[0]?.partner?.currentStreak || 0} day streak
-                        </span>
+                
+                {/* Horizontally Scrollable Partners Container */}
+                <div className="flex space-x-3 overflow-x-auto scrollbar-hide pb-2">
+                  {/* Render All Active Partners */}
+                  {(partnershipData as any[]).map((partnership: any, index: number) => (
+                    <div 
+                      key={partnership.id || index}
+                      className="flex-shrink-0 w-72 rounded-xl p-3 transition-all duration-200 hover:scale-105"
+                      style={{ background: '#f20789' }}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-3">
+                          <Avatar className="h-12 w-12">
+                            <AvatarImage src={partnership?.partner?.profileImageUrl} />
+                            <AvatarFallback className="bg-white/20 text-white">
+                              {partnership?.partner?.firstName?.charAt(0) || 
+                               partnership?.partner?.nickname?.charAt(0) ||
+                               partnership?.partner?.fullName?.charAt(0) || 
+                               partnership?.partner?.username?.charAt(0) || 'P'}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-semibold text-white text-sm truncate">
+                              {partnership?.partner?.firstName || 
+                               partnership?.partner?.nickname ||
+                               partnership?.partner?.fullName || 
+                               partnership?.partner?.username || 'Partner'}
+                            </h4>
+                            <div className="flex items-center space-x-1 mt-1">
+                              <span className="text-xs text-white/80">
+                                L{partnership?.partner?.level || 1}
+                              </span>
+                              <span className="text-xs text-white/80">•</span>
+                              <span className="text-xs text-white/80">
+                                {partnership?.partner?.naliXP || 0} XP
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex space-x-1">
+                          <button 
+                            className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors"
+                            onClick={() => setLocation('/partnership-chat')}
+                            title="Chat with partner"
+                          >
+                            <Users className="text-white" size={14} />
+                          </button>
+                          <button 
+                            className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors"
+                            onClick={() => setLocation('/partnership-activity')}
+                            title="View activity"
+                          >
+                            <TrendingUp className="text-white" size={14} />
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="flex flex-col space-y-1">
-                    <button 
-                      className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors"
-                      onClick={() => setLocation('/partnership-chat')}
-                      title="Chat with partner"
-                    >
-                      <Users className="text-white" size={18} />
-                    </button>
-                    <button 
-                      className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors"
-                      onClick={() => setLocation('/partnership-activity')}
-                      title="View partner activity"
-                    >
-                      <TrendingUp className="text-white" size={18} />
-                    </button>
-                  </div>
+                  ))}
+                  
+                  {/* Add Partner Card - Show if less than 3 partners */}
+                  {partnershipData.length < 3 && (
+                    <div className="flex-shrink-0 w-72">
+                      <button
+                        onClick={handleInvitePartner}
+                        className="w-full h-full rounded-xl border-2 border-dashed border-gray-300 p-3 flex flex-col items-center justify-center hover:border-[#f20789] hover:bg-[#f20789]/5 transition-all duration-200 min-h-[80px]"
+                      >
+                        <div className="w-10 h-10 bg-[#f20789]/10 rounded-full flex items-center justify-center mb-2">
+                          <Plus className="text-[#f20789]" size={20} />
+                        </div>
+                        <span className="text-sm font-medium text-gray-700">Add Partner</span>
+                        <span className="text-xs text-gray-500 mt-1">
+                          {3 - partnershipData.length} {3 - partnershipData.length === 1 ? 'slot' : 'slots'} available
+                        </span>
+                      </button>
+                    </div>
+                  )}
                 </div>
+                
+                {/* Quick Actions Row */}
+                {partnershipData.length > 0 && (
+                  <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
+                    <div className="flex space-x-2">
+                      <button 
+                        className="px-3 py-1.5 bg-[#f20789] text-white rounded-lg text-xs font-medium hover:bg-[#d1056f] transition-colors"
+                        onClick={() => setLocation('/partnership-chat')}
+                      >
+                        Send Message
+                      </button>
+                      <button 
+                        className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-200 transition-colors"
+                        onClick={() => setLocation('/partnership-activity')}
+                      >
+                        View Progress
+                      </button>
+                    </div>
+                    <span className="text-xs text-gray-500">
+                      {partnershipData.length} active partnership{partnershipData.length !== 1 ? 's' : ''}
+                    </span>
+                  </div>
+                )}
               </CardContent>
             </Card>
           ) : (

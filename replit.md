@@ -14,6 +14,17 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (June 30, 2025)
 
+### ✓ Horizontally Scrollable Multi-Partnership Dashboard Interface Implementation
+- Transformed dashboard partnership section into horizontally scrollable carousel displaying all active partnerships (up to 3)
+- Added individual partner cards with compact design showing avatar, name, level, XP, and quick action buttons for chat and activity viewing
+- Implemented "Add Partner" card that appears when less than 3 partnerships are active with slot availability counter
+- Enhanced partnership display with active partnership counter badge showing "X/3 Active" status
+- Added quick actions row below partner carousel with "Send Message" and "View Progress" buttons for easy access
+- Applied consistent white background styling with NALI brand color (#f20789) accents for partner cards
+- Implemented smooth hover animations and transitions for enhanced user interaction
+- Added custom scrollbar hiding CSS utilities for clean horizontal scrolling experience
+- Enhanced partnership management with visual slot availability indicators and streamlined partner addition workflow
+
 ### ✓ Complete Real-Time Partnership Synchronization System Implementation
 - Enhanced PartnershipChat component with 5-second background refetch intervals for instant partnership connection detection
 - Added comprehensive query invalidation across all partnership-related endpoints ensuring immediate UI updates when partnerships are created

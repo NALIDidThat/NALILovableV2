@@ -49,6 +49,16 @@
     opacity: 1 !important;
   }
   
+  /* Horizontal scrollbar hiding for partnership carousel */
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;  /* Chrome, Safari and Opera */
+  }
+  
   /* Hide scrollbar utility */
   .scrollbar-hide {
     -ms-overflow-style: none;

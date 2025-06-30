@@ -515,45 +515,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Telegram authentication with Privy
+  // Unified Telegram authentication endpoint
   app.post('/api/auth/telegram', async (req, res) => {
     try {
-      const { telegramUser, privyAuthenticated } = req.body;
+      const { telegramUser, user: telegramUserAlt, privyAuthenticated, initData, selectedUsername, fullName } = req.body;
       
-      if (!privyAuthenticated || !telegramUser) {
-        return res.status(400).json({ message: "Telegram authentication required" });
+      // Accept Telegram user data from multiple sources for compatibility
+      const userInfo = telegramUser || telegramUserAlt;
+      
+      if (!userInfo || !userInfo.id) {
+        return res.status(400).json({ error: "Invalid Telegram user data" });
       }
 
-      // Check if user exists by Telegram ID
-      let user = await storage.getUserByTelegramId(telegramUser.id?.toString());
-      let isNewUser = false;
-
-      if (!user) {
-        // Create new user with Telegram data
-        const newUserId = `user_${Date.now()}`;
-        user = await storage.upsertUser({
-          id: newUserId,
-          telegramId: telegramUser.id?.toString() || newUserId,
-          username: telegramUser.username || `user_${Date.now()}`,
-          fullName: `${telegramUser.first_name || ''} ${telegramUser.last_name || ''}`.trim() || telegramUser.username || 'User',
-          email: null,
-          phoneNumber: null,
-          userType: 'student',
-          hasCompletedOnboarding: false,
-          onboardingStep: 0,
-          profileImageUrl: telegramUser.photo_url || null
+      // Check if user already exists by Telegram ID
+      let existingUser = await storage.getUserByTelegramId(userInfo.id.toString());
+      
+      if (existingUser) {
+        // User exists - welcome them back without forcing onboarding
+        return res.json({ 
+          user: existingUser, 
+          isNewUser: false,
+          message: "Welcome back!" 
         });
-        isNewUser = true;
       }
+
+      // New user creation
+      const username = selectedUsername || userInfo.username || `user_${userInfo.id}`;
+      const isUsernameAvailable = await storage.checkUsernameAvailability(username);
       
-      res.json({ 
-        user, 
-        isNewUser, 
-        message: isNewUser ? "Account created successfully" : "Welcome back!" 
+      const finalUsername = isUsernameAvailable ? username : `tg_${userInfo.id}_${Date.now()}`;
+
+      // Create new user with Telegram data
+      const newUser = await storage.upsertUser({
+        id: `tg_${userInfo.id}`,
+        telegramId: userInfo.id.toString(),
+        username: finalUsername,
+        nickname: null,
+        fullName: fullName || `${userInfo.first_name} ${userInfo.last_name || ''}`.trim() || finalUsername,
+        telegramUsername: userInfo.username,
+        firstName: userInfo.first_name,
+        lastName: userInfo.last_name,
+        profileImageUrl: userInfo.photo_url,
+        userType: 'student',
+        hasCompletedOnboarding: true, // Skip onboarding for Telegram users
+        onboardingStep: 100,
+        naliXP: 0,
+        level: 1
       });
-    } catch (error) {
+
+      // Award onboarding achievement to new users
+      try {
+        await storage.awardAchievement(newUser.id, 1);
+      } catch (error) {
+        console.error("Failed to award onboarding achievement:", error);
+      }
+
+      res.json({ 
+        user: newUser, 
+        isNewUser: true,
+        message: "Account created successfully!" 
+      });
+    } catch (error: any) {
       console.error("Telegram auth error:", error);
-      res.status(500).json({ message: "Authentication failed" });
+      res.status(500).json({ error: error.message || "Telegram authentication failed" });
     }
   });
 
@@ -891,56 +915,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Telegram WebApp authentication
-  app.post("/api/auth/telegram", async (req, res) => {
-    try {
-      const { initData, user: telegramUser, selectedUsername, fullName } = req.body;
-      
-      if (!telegramUser || !telegramUser.id) {
-        return res.status(400).json({ error: "Invalid Telegram user data" });
-      }
 
-      // Check if user already exists by Telegram ID
-      let existingUser = await storage.getUserByTelegramId(telegramUser.id.toString());
-      
-      if (existingUser) {
-        // User exists, log them in
-        res.json({ user: existingUser, message: "Welcome back!" });
-        return;
-      }
-
-      // Check username availability
-      const username = selectedUsername || telegramUser.username || `user_${telegramUser.id}`;
-      const isUsernameAvailable = await storage.checkUsernameAvailability(username);
-      
-      if (!isUsernameAvailable) {
-        return res.status(400).json({ error: "Username already taken. Please choose a different one." });
-      }
-
-      // Create new user with Telegram data as primary profile
-      const newUser = await storage.upsertUser({
-        id: `tg_${telegramUser.id}`,
-        telegramId: telegramUser.id.toString(),
-        username: username,
-        nickname: null, // Users can set this later
-        fullName: `${telegramUser.first_name} ${telegramUser.last_name || ''}`.trim(),
-        telegramUsername: telegramUser.username,
-        firstName: telegramUser.first_name,
-        lastName: telegramUser.last_name,
-        profileImageUrl: telegramUser.photo_url,
-        userType: 'student',
-        hasCompletedOnboarding: true, // Skip onboarding for Telegram users
-        onboardingStep: 100,
-        naliXP: 0,
-        level: 1
-      });
-
-      res.json({ user: newUser, message: "Account created successfully!" });
-    } catch (error: any) {
-      console.error("Telegram auth error:", error);
-      res.status(500).json({ error: error.message || "Telegram authentication failed" });
-    }
-  });
 
   // User registration (updated for new schema)
   app.post("/api/auth/register", async (req, res) => {

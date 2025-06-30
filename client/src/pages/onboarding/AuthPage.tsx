@@ -69,13 +69,19 @@ export default function AuthPage() {
     },
   });
 
-  // Auto-authenticate with Telegram if user exists
+  // Auto-authenticate with Telegram if user exists and redirect appropriately
   useEffect(() => {
     const user = (existingUser as any)?.user;
-    if (user && user.hasCompletedOnboarding) {
-      setLocation('/dashboard');
-    } else if (user && !user.hasCompletedOnboarding) {
-      setLocation('/onboarding/profile-setup');
+    if (user) {
+      // Store user ID for authentication
+      localStorage.setItem('nali_user_id', user.id);
+      
+      // Check onboarding status and redirect accordingly
+      if (user.hasCompletedOnboarding) {
+        setLocation('/dashboard');
+      } else {
+        setLocation('/onboarding/profile-setup');
+      }
     }
   }, [existingUser, setLocation]);
 

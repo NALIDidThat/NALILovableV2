@@ -13,13 +13,24 @@ export default function Welcome() {
   const { login, authenticated, user, logout } = usePrivy();
   const { user: telegramUser, isReady } = useTelegram();
 
-  // Redirect to dashboard when user signs in via any method
+  // Handle authentication redirect based on stored user data
   useEffect(() => {
-    if (authenticated || (isReady && telegramUser)) {
+    // Check if user is already authenticated via localStorage
+    const storedUserId = localStorage.getItem('nali_user_id');
+    
+    if (storedUserId) {
+      // User is already authenticated, go to dashboard
+      triggerHapticFeedback('light');
+      setLocation('/dashboard');
+      return;
+    }
+    
+    // Handle Privy authentication for new users
+    if (authenticated && user) {
       triggerHapticFeedback('light');
       setLocation('/dashboard');
     }
-  }, [authenticated, telegramUser, isReady, setLocation]);
+  }, [authenticated, user, setLocation]);
 
   const handleTelegramLogin = () => {
     triggerHapticFeedback('selection');

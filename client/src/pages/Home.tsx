@@ -47,13 +47,21 @@ export default function Home() {
   useEffect(() => {
     if (isReady && telegramUser && !isRegistering && !checkingUser) {
       if (existingUser) {
-        // User exists, redirect to welcome sequence to allow proper authentication flow
+        // Existing user - check if they have a stored auth token
+        const storedUserId = localStorage.getItem('nali_user_id');
+        if (storedUserId) {
+          // Already authenticated, go directly to dashboard
+          triggerHapticFeedback('light');
+          setLocation('/dashboard');
+          return;
+        }
+        // Not authenticated yet, redirect to auth for quick login
         triggerHapticFeedback('light');
-        setLocation('/welcome-sequence');
+        setLocation('/auth');
         return;
       }
       
-      // User doesn't exist, redirect to welcome sequence for proper onboarding
+      // New user - redirect to welcome sequence for proper onboarding
       setLocation('/welcome-sequence');
     }
   }, [isReady, telegramUser, existingUser, isRegistering, checkingUser]);

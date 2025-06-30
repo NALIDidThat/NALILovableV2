@@ -252,9 +252,18 @@ export default function ActivityAssignment() {
                   <p className="text-gray-500 mb-6">
                     We're working on adding more {activeTab === 'all' ? 'activities' : activeTab} for you.
                   </p>
-                  <Button onClick={() => setLocation('/explore')} className="bg-nali-primary hover:bg-nali-primary/90">
-                    Explore All Activities
-                  </Button>
+                  <div className="flex gap-3 justify-center">
+                    <Button onClick={() => setLocation('/explore')} className="bg-nali-primary hover:bg-nali-primary/90">
+                      Explore All Activities
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setLocation('/dashboard')}
+                      className="border-gray-300 hover:bg-gray-50"
+                    >
+                      Back to Dashboard
+                    </Button>
+                  </div>
                 </motion.div>
               ) : (
                 <div className="grid gap-4">
@@ -400,6 +409,65 @@ export default function ActivityAssignment() {
               <span className="text-sm text-gray-500">View completed goals</span>
             </Button>
           </div>
+        </motion.div>
+
+        {/* Navigation Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+          className="mt-8"
+        >
+          <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-0">
+            <CardHeader>
+              <h2 className="text-lg font-semibold text-gray-900">Continue Your Journey</h2>
+              <p className="text-gray-600 text-sm">Explore other areas of your personal growth platform</p>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    playSound.click();
+                    setLocation('/dashboard');
+                  }}
+                  className="bg-white border-blue-200 hover:bg-blue-50"
+                >
+                  Dashboard
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    playSound.click();
+                    setLocation('/partnership-chat');
+                  }}
+                  className="bg-white border-green-200 hover:bg-green-50"
+                >
+                  Partner Support
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    playSound.click();
+                    setLocation('/ai-agent');
+                  }}
+                  className="bg-white border-purple-200 hover:bg-purple-50"
+                >
+                  AI Assistant
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    playSound.click();
+                    setLocation('/achievements');
+                  }}
+                  className="bg-white border-orange-200 hover:bg-orange-50"
+                >
+                  Achievements
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </motion.div>
       </div>
     </div>

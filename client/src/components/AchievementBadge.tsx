@@ -159,7 +159,6 @@ export default function AchievementBadge({
           transition={{ duration: 1.5, repeat: Infinity }}
         />
       )}
-
       <Card className={`
         relative transition-all duration-300 
         ${achievement.unlocked 
@@ -169,7 +168,7 @@ export default function AchievementBadge({
         ${achievement.unlocked ? 'hover:shadow-xl' : ''}
         ${size === 'small' ? 'achievement-card' : size === 'medium' ? 'achievement-card-medium' : 'achievement-card-large'}
       `}>
-        <CardContent className="bg-white p-3 sm:p-4 flex flex-col items-center justify-between text-center h-full border border-gray-100 rounded-lg shadow-sm">
+        <CardContent className="p-3 sm:p-4 flex flex-col items-center justify-between text-center h-full border border-gray-100 rounded-lg shadow-sm bg-[#04adbf]">
           {/* Achievement Icon */}
           <div className={`
             relative mb-3 p-3 sm:p-4 rounded-full flex-shrink-0 transition-all duration-300
@@ -256,7 +255,6 @@ export default function AchievementBadge({
           </div>
         </CardContent>
       </Card>
-
       {/* New Achievement Sparkles */}
       {isNew && (
         <>

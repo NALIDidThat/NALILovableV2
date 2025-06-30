@@ -240,7 +240,7 @@ export default function CreateActivity() {
                     placeholder={`Enter your ${formData.activityType} title...`}
                     value={formData.title}
                     onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                    className="border-pink-200 focus:border-pink-400"
+                    className="border-pink-200 focus:border-pink-400 bg-white"
                   />
                 </div>
 
@@ -250,7 +250,7 @@ export default function CreateActivity() {
                     placeholder={`Describe what this ${formData.activityType} involves...`}
                     value={formData.description}
                     onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                    className="border-pink-200 focus:border-pink-400 min-h-[100px]"
+                    className="border-pink-200 focus:border-pink-400 min-h-[100px] bg-white"
                   />
                 </div>
 
@@ -261,7 +261,7 @@ export default function CreateActivity() {
                       value={formData.focusArea} 
                       onValueChange={(value) => setFormData(prev => ({ ...prev, focusArea: value }))}
                     >
-                      <SelectTrigger className="border-pink-200">
+                      <SelectTrigger className="border-pink-200 bg-white">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -281,7 +281,7 @@ export default function CreateActivity() {
                       value={formData.difficulty} 
                       onValueChange={(value) => setFormData(prev => ({ ...prev, difficulty: value as any }))}
                     >
-                      <SelectTrigger className="border-pink-200">
+                      <SelectTrigger className="border-pink-200 bg-white">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -301,7 +301,7 @@ export default function CreateActivity() {
                     max="365"
                     value={formData.estimatedDuration}
                     onChange={(e) => setFormData(prev => ({ ...prev, estimatedDuration: parseInt(e.target.value) || 7 }))}
-                    className="border-pink-200 focus:border-pink-400"
+                    className="border-pink-200 focus:border-pink-400 bg-white"
                   />
                 </div>
               </CardContent>
@@ -398,7 +398,7 @@ function AIGenerateForm({ onGenerate, isLoading }: {
             placeholder="E.g., Build a morning routine, Learn meditation, Improve time management, Develop creativity..."
             value={prompt.theme}
             onChange={(e) => setPrompt(prev => ({ ...prev, theme: e.target.value }))}
-            className="border-pink-200 focus:border-pink-400"
+            className="border-pink-200 focus:border-pink-400 bg-white"
           />
         </div>
 
@@ -409,7 +409,7 @@ function AIGenerateForm({ onGenerate, isLoading }: {
               value={prompt.type} 
               onValueChange={(value) => setPrompt(prev => ({ ...prev, type: value }))}
             >
-              <SelectTrigger className="border-pink-200">
+              <SelectTrigger className="border-pink-200 bg-white">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

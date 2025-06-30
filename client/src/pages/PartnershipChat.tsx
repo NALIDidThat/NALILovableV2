@@ -786,37 +786,116 @@ export default function PartnershipChat() {
           transition={{ delay: 0.3 }}
         >
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-3 bg-white shadow-sm rounded-xl border">
-              <TabsTrigger 
-                value="overview" 
-                className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-md transition-all duration-200 flex items-center gap-2 rounded-lg"
-              >
-                <MessageCircle size={16} />
-                Overview
-              </TabsTrigger>
-              <TabsTrigger 
-                value="features" 
-                className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-md transition-all duration-200 flex items-center gap-2 rounded-lg"
-              >
-                <Zap size={16} />
-                Features
-              </TabsTrigger>
-              <TabsTrigger 
-                value="coming-soon" 
-                className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=active]:shadow-md transition-all duration-200 flex items-center gap-2 rounded-lg"
-              >
-                <Sparkles size={16} />
-                Future
-              </TabsTrigger>
-            </TabsList>
+            <div className="relative mb-6">
+              {/* Tab List with Enhanced Design */}
+              <div className="bg-gradient-to-r from-gray-50 to-white p-2 rounded-2xl border border-gray-200 shadow-lg">
+                <div className="grid grid-cols-3 gap-1 relative">
+                  {/* Active Tab Background Indicator */}
+                  <motion.div
+                    className="absolute top-0 bottom-0 bg-gradient-to-r from-[#f20789] to-pink-600 rounded-xl shadow-md"
+                    layoutId="activeTab"
+                    initial={false}
+                    animate={{
+                      x: activeTab === 'overview' ? '0%' : 
+                         activeTab === 'features' ? '100%' : '200%',
+                      width: '33.333%'
+                    }}
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                  />
+                  
+                  {/* Tab Triggers */}
+                  <motion.button
+                    onClick={() => setActiveTab('overview')}
+                    className={`relative z-10 flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-medium transition-all duration-300 ${
+                      activeTab === 'overview' 
+                        ? 'text-white' 
+                        : 'text-gray-600 hover:text-[#f20789] hover:bg-white/50'
+                    }`}
+                    whileHover={{ scale: activeTab !== 'overview' ? 1.02 : 1 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    <motion.div
+                      animate={{ rotate: activeTab === 'overview' ? 0 : -5 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <MessageCircle size={18} />
+                    </motion.div>
+                    <span className="font-semibold">Overview</span>
+                  </motion.button>
+                  
+                  <motion.button
+                    onClick={() => setActiveTab('features')}
+                    className={`relative z-10 flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-medium transition-all duration-300 ${
+                      activeTab === 'features' 
+                        ? 'text-white' 
+                        : 'text-gray-600 hover:text-[#f20789] hover:bg-white/50'
+                    }`}
+                    whileHover={{ scale: activeTab !== 'features' ? 1.02 : 1 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    <motion.div
+                      animate={{ rotate: activeTab === 'features' ? 0 : -5 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <Zap size={18} />
+                    </motion.div>
+                    <span className="font-semibold">Features</span>
+                  </motion.button>
+                  
+                  <motion.button
+                    onClick={() => setActiveTab('coming-soon')}
+                    className={`relative z-10 flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-medium transition-all duration-300 ${
+                      activeTab === 'coming-soon' 
+                        ? 'text-white' 
+                        : 'text-gray-600 hover:text-[#f20789] hover:bg-white/50'
+                    }`}
+                    whileHover={{ scale: activeTab !== 'coming-soon' ? 1.02 : 1 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    <motion.div
+                      animate={{ 
+                        rotate: activeTab === 'coming-soon' ? 0 : -5,
+                        scale: activeTab === 'coming-soon' ? [1, 1.1, 1] : 1
+                      }}
+                      transition={{ 
+                        duration: activeTab === 'coming-soon' ? 0.6 : 0.2,
+                        repeat: activeTab === 'coming-soon' ? Infinity : 0,
+                        repeatDelay: 2
+                      }}
+                    >
+                      <Sparkles size={18} />
+                    </motion.div>
+                    <span className="font-semibold">Future</span>
+                  </motion.button>
+                </div>
+              </div>
+              
+              {/* Tab Indicator Dots */}
+              <div className="flex justify-center mt-3 space-x-2">
+                {['overview', 'features', 'coming-soon'].map((tab, index) => (
+                  <motion.div
+                    key={tab}
+                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                      activeTab === tab ? 'bg-[#f20789] w-6' : 'bg-gray-300'
+                    }`}
+                    animate={{ 
+                      scale: activeTab === tab ? 1.2 : 1,
+                      backgroundColor: activeTab === tab ? '#f20789' : '#d1d5db'
+                    }}
+                    transition={{ duration: 0.3 }}
+                  />
+                ))}
+              </div>
+            </div>
             
             {/* Overview Tab */}
             <TabsContent value="overview" className="space-y-4">
               <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-            >
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
+              >
               <Card className="rounded-2xl border-0 shadow-lg bg-white">
                 <CardHeader className="pb-4">
                   <CardTitle className="text-lg font-semibold text-gray-900 flex items-center gap-2">
@@ -972,9 +1051,10 @@ export default function PartnershipChat() {
           {/* Features Tab */}
           <TabsContent value="features" className="space-y-4">
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
             >
               <Card className="rounded-2xl border-0 shadow-lg bg-white">
                 <CardHeader className="pb-4">
@@ -1105,9 +1185,10 @@ export default function PartnershipChat() {
           {/* Coming Soon Tab */}
           <TabsContent value="coming-soon" className="space-y-4">
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
             >
               <Card className="rounded-2xl border-0 shadow-lg bg-white">
                 <CardHeader className="pb-4">

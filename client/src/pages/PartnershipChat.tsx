@@ -774,6 +774,7 @@ export default function PartnershipChat() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
+          data-messaging-section
         >
           <MultiPartnerManager />
         </motion.div>
@@ -918,6 +919,14 @@ export default function PartnershipChat() {
                       whileHover={{ scale: 1.03, y: -3 }}
                       whileTap={{ scale: 0.97 }}
                       transition={{ duration: 0.2 }}
+                      onClick={() => {
+                        // Show celebration animation and navigate to achievements
+                        toast({
+                          title: "🎉 Celebrations!",
+                          description: "Opening celebration and achievements center...",
+                        });
+                        setTimeout(() => setLocation('/achievements'), 1000);
+                      }}
                     >
                       <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-amber-200/30 to-orange-300/20 rounded-full -translate-y-8 translate-x-8 group-hover:scale-110 transition-transform"></div>
                       <div className="relative z-10">
@@ -1211,6 +1220,12 @@ export default function PartnershipChat() {
                       variant="secondary" 
                       size="sm" 
                       className="bg-white text-[#f20789] hover:bg-gray-100 font-medium"
+                      onClick={() => {
+                        toast({
+                          title: "🚀 Beta Program Interest Noted!",
+                          description: "We'll notify you when new partnership features are available for testing.",
+                        });
+                      }}
                     >
                       Join Beta Program
                     </Button>

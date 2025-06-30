@@ -2663,7 +2663,7 @@ Current conversation context: The user is chatting with you in their personal de
       const { theme, type, duration, difficulty } = req.body;
 
       // Get user data for personalization
-      const user = await storage.getUserById(userId);
+      const user = await storage.getUser(userId);
       if (!user) {
         return res.status(404).json({ error: "User not found" });
       }
@@ -2829,25 +2829,30 @@ Current conversation context: The user is chatting with you in their personal de
 
       const { activityId, message } = req.body;
 
-      // Get user's partnerships
-      const partnerships = await storage.getUserPartnerships(userId);
+      // Get user's partnerships - for now using single partnership method
+      const partnership = await storage.getUserPartnership(userId);
       
-      if (!partnerships || partnerships.length === 0) {
+      if (!partnership) {
         return res.status(404).json({ error: "No partnerships found" });
       }
+      
+      const partnerships = [partnership]; // Convert to array for compatibility
 
       // Get activity details
-      const activity = await storage.getActivityById(activityId);
+      const activity = await storage.getActivity(activityId);
       if (!activity) {
         return res.status(404).json({ error: "Activity not found" });
       }
 
       // Send invitation message to all partners
-      const user = await storage.getUserById(userId);
+      const user = await storage.getUser(userId);
       const invitationMessage = message || `${user?.fullName || 'Your partner'} invited you to join: "${activity.title}"! 🌟`;
 
       for (const partnership of partnerships) {
-        const partner = partnership.partner;
+        // Get partner user ID (opposite of current user)
+        const partnerId = partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
+        const partner = await storage.getUser(partnerId);
+        
         if (partner?.telegramId) {
           try {
             await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
@@ -2855,7 +2860,7 @@ Current conversation context: The user is chatting with you in their personal de
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 chat_id: partner.telegramId,
-                text: `🤝 *Activity Invitation*\n\n${invitationMessage}\n\n*Activity:* ${activity.title}\n*Type:* ${activity.activityType || 'Activity'}\n*Duration:* ${activity.estimatedDuration} days\n\nJoin through the NALI app to start this journey together!`,
+                text: `🤝 *Activity Invitation*\n\n${invitationMessage}\n\n*Activity:* ${activity.title}\n*Focus Area:* ${activity.focusArea}\n*Duration:* ${activity.estimatedDuration} days\n\nJoin through the NALI app to start this journey together!`,
                 parse_mode: 'Markdown'
               })
             });

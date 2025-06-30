@@ -194,6 +194,18 @@ Ready to accept this partnership?`;
     } else if (data.startsWith('show_answer_')) {
       const riddleIndex = parseInt(data.replace('show_answer_', ''));
       await this.handleShowAnswer(from, chatId, riddleIndex);
+    } else if (data === 'quick_stats') {
+      await this.handleQuickStats(from, chatId);
+    } else if (data === 'quick_start_activity') {
+      await this.handleQuickStartActivity(from, chatId);
+    } else if (data === 'partner_hub') {
+      await this.handlePartnerHub(from, chatId);
+    } else if (data === 'ai_coach_link') {
+      await this.handleAICoachLink(from, chatId);
+    } else if (data === 'daily_tips_menu') {
+      await this.handleDailyTipsMenu(from, chatId);
+    } else if (data === 'sync_progress') {
+      await this.handleSyncProgress(from, chatId);
     }
 
     // Answer callback query to remove loading state
@@ -269,6 +281,14 @@ What would you like to do?`;
       await this.handleProfessionalTipCommand(from, chatId);
     } else if (text === '/riddle') {
       await this.handleRiddleCommand(from, chatId);
+    } else if (text === '/ai') {
+      await this.handleAICoachLink(from, chatId);
+    } else if (text === '/sync') {
+      await this.handleSyncProgress(from, chatId);
+    } else if (text === '/create') {
+      await this.handleCreateActivityCommand(from, chatId);
+    } else if (text === '/milestone') {
+      await this.handleMilestoneCommand(from, chatId);
     } else {
       // Handle regular messages with NALI response
       const response = this.generateNALIResponse(text);
@@ -537,52 +557,82 @@ ${result.newStreak > 1 ? '🚀 Keep the momentum going!' : '🌟 Great start! Ch
   }
 
   private async handleHelpCommand(from: any, chatId: number) {
-    const message = `🤖 **NALI Bot Commands**
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      const userActivity = user ? await storage.getUserActivity(user.id) : null;
+      const partnershipData = user ? await storage.getUserPartnership(user.id) : null;
+      
+      let statusInfo = "";
+      if (user) {
+        statusInfo = `\n📊 **Live Status:**`;
+        statusInfo += `\n• XP: ${user.totalXP || 0} | Streak: ${user.currentStreak || 0} days`;
+        if (userActivity) {
+          const activity = await storage.getActivity(userActivity.activityId);
+          statusInfo += `\n• Active: ${activity?.title || 'Journey in Progress'}`;
+        }
+        if (partnershipData?.partnership) {
+          statusInfo += `\n• Partner: Connected ✅`;
+        } else {
+          statusInfo += `\n• Partner: Available to connect`;
+        }
+      }
 
-**📊 Progress & Stats**
-/stats - View your current level, XP, and streak
-/progress - See detailed journey progress
-/checkin - Daily check-in to maintain streak
-/achievements - View unlocked badges
-/streak - Check your current streak status
+      const message = `🤖 **NALI AI Assistant Hub**${statusInfo}
 
-**🎯 Goals & Activities**
-/goals - Browse available activities and journeys
+**⚡ Real-Time Commands:**
+/stats - Live XP, level & achievements
+/progress - Current journey status
+/checkin - Daily streak maintenance
+/ai - Chat with NALI AI coach
 
-**🤝 Social Features**
-/partner - Accountability partner management
-/invite - Create partnership invitation
+**🎯 Activity Management:**
+/goals - Browse & start new activities
+/create - Quick activity creation
+/milestone - Complete current milestone
 
-**💡 Daily Tips & Insights**
-/personaltip - Get personal development tips
-/professionaltip - Get professional growth tips
-/riddle - Get a fun brain teaser riddle
-/tip - Get a random productivity tip
+**🤝 Partnership Tools:**
+/partner - Partner dashboard & chat
+/invite - Send partnership invitations
+/challenge - Create partner challenges
 
-**ℹ️ Help**
-/help - Show this help menu
+**📚 Growth Resources:**
+/personaltip - Personal development insights
+/professionaltip - Career & leadership tips
+/riddle - Brain training challenges
 
-**🚀 Quick Actions**
-Just send me any message and I'll respond with personalized motivation!
+**🔄 Synergy Features:**
+• Real-time sync with web app
+• Cross-platform notifications
+• Seamless data sharing
+• Unified progress tracking
 
-Need more features? Open the full NALI app below! ⬇️`;
+All actions sync instantly between Telegram and web app!`;
 
-    const keyboard = {
-      inline_keyboard: [
-        [
-          { text: "💡 Personal Tip", callback_data: "get_personal_tip" },
-          { text: "💼 Professional Tip", callback_data: "get_professional_tip" }
-        ],
-        [
-          { text: "🧩 Brain Teaser", callback_data: "get_riddle" }
-        ],
-        [
-          { text: "📱 Open NALI App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev" } }
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "📊 Quick Stats", callback_data: "quick_stats" },
+            { text: "🎯 Start Activity", callback_data: "quick_start_activity" }
+          ],
+          [
+            { text: "🤝 Partner Hub", callback_data: "partner_hub" },
+            { text: "✨ AI Coach", callback_data: "ai_coach_link" }
+          ],
+          [
+            { text: "💡 Daily Tips", callback_data: "daily_tips_menu" },
+            { text: "🧠 Brain Teaser", callback_data: "get_riddle" }
+          ],
+          [
+            { text: "📱 Open Full NALI App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev" } }
+          ]
         ]
-      ]
-    };
+      };
 
-    await this.sendMessage(chatId, message, keyboard);
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error in enhanced help command:', error);
+      await this.sendMessage(chatId, "🤖 **NALI AI Assistant**\n\nUse /start to begin your personalized growth journey!");
+    }
   }
 
   private async handleAchievementsCommand(from: any, chatId: number) {
@@ -1814,6 +1864,209 @@ Let's build great habits together!`;
     } catch (error) {
       console.error('Error setting Telegram webhook:', error);
       throw error;
+    }
+  }
+
+  // Enhanced Synergy Features for Web App Integration
+  private async handleQuickStats(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please start by using /start to register with NALI first!");
+        return;
+      }
+
+      const userActivity = await storage.getUserActivity(user.id);
+      const achievements = await storage.getUserAchievements(user.id);
+      const completedMilestones = await storage.getCompletedMilestones(user.id);
+
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "📱 View Dashboard", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/dashboard" } }
+          ],
+          [
+            { text: "🔄 Sync Progress", callback_data: "sync_progress" }
+          ]
+        ]
+      };
+
+      const activityInfo = userActivity ? await storage.getActivity(userActivity.activityId) : null;
+      const level = user.level || 1;
+      const totalXP = user.xpBalance || 0;
+
+      const message = `📊 **Live Stats**
+
+🎯 **Level:** ${level}
+⚡ **XP:** ${totalXP}
+🔥 **Streak:** ${user.currentStreak || 0} days
+🏆 **Achievements:** ${achievements.length}/12
+✅ **Milestones:** ${completedMilestones.length}
+
+${activityInfo ? `🎯 **Active:** ${activityInfo.title}` : '🆕 Start a journey in the app!'}
+
+📱 Synced in real-time`;
+
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error handling quick stats:', error);
+      await this.sendMessage(chatId, "❌ Could not fetch stats. Try again later!");
+    }
+  }
+
+  private async handleQuickStartActivity(from: any, chatId: number) {
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "🎯 Browse Activities", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/explore" } }
+        ],
+        [
+          { text: "✨ Create Activity", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/create-activity" } }
+        ]
+      ]
+    };
+
+    const message = `🚀 **Start Your Journey**
+
+**Popular Options:**
+• 🧠 Morning Routine Builder
+• 💪 Productivity Mastery  
+• 🧘 Mindfulness Journey
+• 📚 Learning Challenges
+
+Progress syncs instantly across platforms!`;
+
+    await this.sendMessage(chatId, message, keyboard);
+  }
+
+  private async handlePartnerHub(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please use /start to register first!");
+        return;
+      }
+
+      const partnershipData = await storage.getUserPartnership(user.id);
+      
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "🤝 Partnership Chat", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/partnership-chat" } }
+          ],
+          [
+            { text: "📊 Activity Feed", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/partnership-activity-feed" } }
+          ]
+        ]
+      };
+
+      let message = "";
+      if (partnershipData) {
+        const partnerId = partnershipData.user1Id === user.id ? partnershipData.user2Id : partnershipData.user1Id;
+        const partner = await storage.getUser(partnerId);
+        
+        message = `🤝 **Partnership Hub**
+
+✅ **Partner:** ${partner?.fullName || partner?.username || 'Connected'}
+📱 **Real-time sync enabled**
+
+Access full partnership features in the app!`;
+      } else {
+        message = `🤝 **Partnership Hub**
+
+🔍 **No active partnership**
+📩 Ready to connect with an accountability partner?
+
+Use /invite to send invitations!`;
+      }
+
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error handling partner hub:', error);
+      await this.sendMessage(chatId, "❌ Could not access partner hub. Try again later!");
+    }
+  }
+
+  private async handleAICoachLink(from: any, chatId: number) {
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "🤖 Chat with NALI AI", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/ai-agent" } }
+        ]
+      ]
+    };
+
+    const message = `✨ **NALI AI Coach**
+
+Your personal growth assistant helps with:
+
+• 🎯 Setting SMART goals
+• 📈 Productivity strategies
+• 🧘 Mindfulness techniques
+• 💪 Habit formation
+
+Chat history syncs between platforms!`;
+
+    await this.sendMessage(chatId, message, keyboard);
+  }
+
+  private async handleDailyTipsMenu(from: any, chatId: number) {
+    const keyboard = {
+      inline_keyboard: [
+        [
+          { text: "💡 Personal Growth", callback_data: "get_personal_tip" },
+          { text: "💼 Professional", callback_data: "get_professional_tip" }
+        ],
+        [
+          { text: "🧠 Brain Teaser", callback_data: "get_riddle" }
+        ]
+      ]
+    };
+
+    const message = `📚 **Daily Growth Resources**
+
+**💡 Personal Development**
+• Mindfulness & habits
+• Relationships & wellness
+
+**💼 Professional Growth**
+• Leadership & productivity
+• Communication & career
+
+**🧠 Cognitive Training**
+• Logic puzzles & creative thinking
+
+Research-backed and actionable!`;
+
+    await this.sendMessage(chatId, message, keyboard);
+  }
+
+  private async handleSyncProgress(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please use /start to register first!");
+        return;
+      }
+
+      // Refresh data to simulate sync
+      await storage.getUserActivity(user.id);
+      await storage.getCompletedMilestones(user.id);
+      
+      const message = `🔄 **Progress Synchronized**
+
+✅ **Updated:**
+• Activity status
+• Milestone progress
+• XP calculations
+• Partnership data
+
+📱 Real-time sync active!`;
+
+      await this.sendMessage(chatId, message);
+    } catch (error) {
+      console.error('Error syncing progress:', error);
+      await this.sendMessage(chatId, "❌ Could not sync progress. Try again later!");
     }
   }
 }

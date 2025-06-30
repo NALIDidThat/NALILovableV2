@@ -251,7 +251,7 @@ export default function XPRankingSystem({ userXP, onRankUp }: XPRankingSystemPro
                   <motion.div
                     animate={{ scale: [1, 1.2, 1] }}
                     transition={{ duration: 2, repeat: Infinity }}
-                    className="absolute -inset-1 rounded-lg bg-white opacity-30"
+                    className="absolute -inset-1 rounded-lg bg-white opacity-30 pointer-events-none"
                   />
                 )}
               </motion.div>

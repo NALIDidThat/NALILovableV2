@@ -169,7 +169,7 @@ export default function AchievementBadge({
         ${achievement.unlocked ? 'hover:shadow-xl' : ''}
         ${size === 'small' ? 'achievement-card' : size === 'medium' ? 'achievement-card-medium' : 'achievement-card-large'}
       `}>
-        <CardContent className="p-2.5 sm:p-3 flex flex-col items-center justify-between text-center h-full">
+        <CardContent className="bg-white p-2.5 sm:p-3 flex flex-col items-center justify-between text-center h-full">
           {/* Achievement Icon */}
           <div className={`
             relative mb-2 p-1.5 sm:p-2 rounded-full flex-shrink-0

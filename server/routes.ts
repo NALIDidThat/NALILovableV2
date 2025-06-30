@@ -2711,22 +2711,26 @@ Current conversation context: The user is chatting with you in their personal de
       const userAchievementMap = new Map(userAchievements.map(ua => [ua.achievementId, ua]));
       
       // Combine achievement data with user progress
-      const achievementsWithProgress = allAchievements.map(achievement => ({
-        id: achievement.id.toString(),
-        name: achievement.name,
-        description: achievement.description,
-        icon: achievement.icon,
-        category: achievement.category,
-        rarity: achievement.rarity,
-        xpReward: achievement.xpReward,
-        unlocked: userAchievementMap.has(achievement.id),
-        unlockedAt: userAchievementMap.get(achievement.id)?.unlockedAt || null,
-        claimed: userAchievementMap.get(achievement.id)?.claimed || false,
-        requirements: achievement.requirements || [],
-        progress: achievement.maxProgress ? 
-          Math.min(achievement.currentProgress || 0, achievement.maxProgress) : null,
-        maxProgress: achievement.maxProgress || null
-      }));
+      const achievementsWithProgress = allAchievements.map(achievement => {
+        const userAchievement = userAchievementMap.get(achievement.id);
+        const isUnlocked = userAchievementMap.has(achievement.id);
+        
+        return {
+          id: achievement.id.toString(),
+          name: achievement.name,
+          description: achievement.description,
+          icon: achievement.icon,
+          category: achievement.category,
+          rarity: 'common', // Default rarity since not in schema
+          xpReward: achievement.xpReward,
+          unlocked: isUnlocked,
+          unlockedAt: userAchievement?.earnedAt?.toISOString() || null,
+          claimed: userAchievement?.claimed || false,
+          requirements: [], // Default empty requirements
+          progress: null, // Will be calculated client-side if needed
+          maxProgress: null // Will be calculated client-side if needed
+        };
+      });
       
       res.json(achievementsWithProgress);
     } catch (error) {

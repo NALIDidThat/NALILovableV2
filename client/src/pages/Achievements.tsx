@@ -9,7 +9,9 @@ import {
   Star, 
   Zap,
   Filter,
-  Search
+  Search,
+  TrendingUp,
+  Target
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AchievementBadge, { Achievement, AchievementGallery } from '@/components/AchievementBadge';
 import AchievementUnlockModal from '@/components/AchievementUnlockModal';
+import { calculateTotalXP, getLevel, getLevelProgress } from '@/lib/xpCalculator';
 
 export default function Achievements() {
   const [, setLocation] = useLocation();
@@ -35,9 +38,30 @@ export default function Achievements() {
     staleTime: 30000, // Cache for 30 seconds
   });
 
-  // Get user's total XP from profile
+  // Get user's total XP and related data
   const { data: userData } = useQuery({
     queryKey: [`/api/users/${userId}`],
+    enabled: !!userId,
+    staleTime: 30000,
+  });
+
+  // Get user activities for milestone XP calculation
+  const { data: userActivityData } = useQuery({
+    queryKey: [`/api/user-activities/user/${userId}`],
+    enabled: !!userId,
+    staleTime: 30000,
+  });
+
+  // Get user goals for goal XP calculation
+  const { data: goalsData } = useQuery({
+    queryKey: [`/api/goals/${userId}`],
+    enabled: !!userId,
+    staleTime: 30000,
+  });
+
+  // Get user check-ins for check-in XP calculation
+  const { data: checkinsData } = useQuery({
+    queryKey: [`/api/users/checkins/${userId}`],
     enabled: !!userId,
     staleTime: 30000,
   });
@@ -240,8 +264,20 @@ export default function Achievements() {
   });
 
   const unlockedCount = achievementsData.filter((a: any) => a.unlocked).length;
-  // Use user's actual total XP instead of just achievement XP
-  const totalXP = userData?.user?.naliXP || 0;
+  
+  // Calculate total XP using unified calculator for accuracy
+  const xpBreakdown = calculateTotalXP({
+    milestones: undefined,
+    goals: goalsData,
+    checkins: checkinsData,
+    achievements: achievementsData,
+    userActivity: userActivityData,
+    userData: userData
+  });
+  
+  const totalXP = xpBreakdown.total;
+  const currentLevel = getLevel(totalXP);
+  const levelProgress = getLevelProgress(totalXP);
 
   const handleAchievementClick = (achievement: Achievement) => {
     if (achievement.unlocked) {

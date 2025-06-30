@@ -132,27 +132,27 @@ export default function Leaderboard({
   const TabsComponent = showTabs ? (
     <Tabs value={selectedType} onValueChange={setSelectedType}>
       <TabsList className="grid w-full grid-cols-3 lg:grid-cols-6 mb-6">
-        <TabsTrigger value="overall" className="flex items-center space-x-1">
+        <TabsTrigger value="overall" className="flex items-center space-x-1 data-[state=active]:bg-[#f20789] data-[state=active]:text-white hover:bg-pink-50 hover:text-[#f20789]">
           <Trophy size={14} />
           <span className="hidden sm:inline">Overall</span>
         </TabsTrigger>
-        <TabsTrigger value="xp" className="flex items-center space-x-1">
+        <TabsTrigger value="xp" className="flex items-center space-x-1 data-[state=active]:bg-[#f20789] data-[state=active]:text-white hover:bg-pink-50 hover:text-[#f20789]">
           <Star size={14} />
           <span className="hidden sm:inline">XP</span>
         </TabsTrigger>
-        <TabsTrigger value="streak" className="flex items-center space-x-1">
+        <TabsTrigger value="streak" className="flex items-center space-x-1 data-[state=active]:bg-[#f20789] data-[state=active]:text-white hover:bg-pink-50 hover:text-[#f20789]">
           <Flame size={14} />
           <span className="hidden sm:inline">Streak</span>
         </TabsTrigger>
-        <TabsTrigger value="milestones" className="flex items-center space-x-1">
+        <TabsTrigger value="milestones" className="flex items-center space-x-1 data-[state=active]:bg-[#f20789] data-[state=active]:text-white hover:bg-pink-50 hover:text-[#f20789]">
           <Target size={14} />
           <span className="hidden sm:inline">Goals</span>
         </TabsTrigger>
-        <TabsTrigger value="achievements" className="flex items-center space-x-1">
+        <TabsTrigger value="achievements" className="flex items-center space-x-1 data-[state=active]:bg-[#f20789] data-[state=active]:text-white hover:bg-pink-50 hover:text-[#f20789]">
           <Award size={14} />
           <span className="hidden sm:inline">Badges</span>
         </TabsTrigger>
-        <TabsTrigger value="activities" className="flex items-center space-x-1">
+        <TabsTrigger value="activities" className="flex items-center space-x-1 data-[state=active]:bg-[#f20789] data-[state=active]:text-white hover:bg-pink-50 hover:text-[#f20789]">
           <TrendingUp size={14} />
           <span className="hidden sm:inline">Activities</span>
         </TabsTrigger>

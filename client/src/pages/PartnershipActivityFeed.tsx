@@ -11,7 +11,8 @@ import {
   TrendingUp,
   CheckCircle2,
   Clock,
-  Zap
+  Zap,
+  Users
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -129,89 +130,147 @@ export default function PartnershipActivityFeed() {
       );
 
   return (
-    <div className="min-h-screen bg-white pb-20">
-      <div className="p-6 space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <Button 
-            variant="ghost" 
-            size="sm"
-            onClick={() => setLocation('/partnership-chat')}
-          >
-            <ArrowLeft size={16} className="mr-2" />
-            Partnership
-          </Button>
-          <div className="text-center">
-            <h1 className="text-xl font-bold text-gray-900">Activity Feed</h1>
-            <p className="text-sm text-gray-600">Track progress with your accountability partner</p>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white pb-20">
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5 }}
+        className="p-6 space-y-6"
+      >
+        {/* Enhanced Header with Gradient */}
+        <div className="bg-gradient-to-r from-[#f20789] to-pink-500 rounded-2xl p-6 text-white shadow-lg">
+          <div className="flex items-center justify-between mb-4">
+            <Button 
+              variant="ghost" 
+              size="sm"
+              onClick={() => setLocation('/partnership-chat')}
+              className="text-white hover:bg-white/20"
+            >
+              <ArrowLeft size={16} className="mr-2" />
+              Partnership
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm"
+              onClick={() => setLocation('/dashboard')}
+              className="text-white hover:bg-white/20 font-medium"
+            >
+              Dashboard
+            </Button>
           </div>
-          <Button 
-            variant="ghost" 
-            size="sm"
-            onClick={() => setLocation('/dashboard')}
-            className="text-[#f20789] text-sm font-medium"
-          >
-            Dashboard
-          </Button>
+          <div className="text-center">
+            <h1 className="text-2xl font-bold mb-2">Activity Feed</h1>
+            <p className="text-pink-100">Track progress with your accountability partner</p>
+            
+            {/* Activity Stats */}
+            <div className="flex justify-center gap-6 mt-4">
+              <div className="text-center">
+                <div className="text-xl font-bold">{filteredActivities.length}</div>
+                <div className="text-xs text-pink-200">Recent Activities</div>
+              </div>
+              <div className="text-center">
+                <div className="text-xl font-bold">{filteredActivities.filter(a => a.user.isCurrentUser).length}</div>
+                <div className="text-xs text-pink-200">Your Progress</div>
+              </div>
+              <div className="text-center">
+                <div className="text-xl font-bold">{filteredActivities.filter(a => !a.user.isCurrentUser).length}</div>
+                <div className="text-xs text-pink-200">Partner Updates</div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Activity Tabs */}
+        {/* Enhanced Activity Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-3 bg-white">
+          <TabsList className="grid w-full grid-cols-3 bg-white rounded-xl shadow-sm border border-gray-100 p-1">
             <TabsTrigger 
               value="all" 
-              className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#f20789] data-[state=active]:to-pink-500 data-[state=active]:text-white rounded-lg transition-all duration-200 text-sm font-medium"
             >
+              <Activity size={14} className="mr-1" />
               All Activity
             </TabsTrigger>
             <TabsTrigger 
               value="partner" 
-              className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#f20789] data-[state=active]:to-pink-500 data-[state=active]:text-white rounded-lg transition-all duration-200 text-sm font-medium"
             >
-              Partner Updates
+              <Users size={14} className="mr-1" />
+              Partner
             </TabsTrigger>
             <TabsTrigger 
               value="yours" 
-              className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#f20789] data-[state=active]:to-pink-500 data-[state=active]:text-white rounded-lg transition-all duration-200 text-sm font-medium"
             >
-              Your Progress
+              <TrendingUp size={14} className="mr-1" />
+              Yours
             </TabsTrigger>
           </TabsList>
 
-          {/* Activity Feed */}
+          {/* Enhanced Activity Feed */}
           <TabsContent value={activeTab} className="space-y-4">
-            <Card className="bg-white">
-              <CardHeader>
+            <Card className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+              <CardHeader className="bg-gradient-to-r from-gray-50 to-blue-50 border-b border-gray-100">
                 <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 bg-gradient-to-r from-[#f20789] to-pink-500 rounded-full flex items-center justify-center">
-                    <Activity className="text-white" size={16} />
+                  <div className="w-10 h-10 bg-gradient-to-r from-[#f20789] to-pink-500 rounded-xl flex items-center justify-center shadow-sm">
+                    <Activity className="text-white" size={18} />
                   </div>
                   <div>
                     <CardTitle className="text-lg text-gray-900">Recent Activity</CardTitle>
                     <p className="text-sm text-gray-600">Stay updated on partnership progress</p>
                   </div>
+                  {filteredActivities.length > 0 && (
+                    <div className="ml-auto">
+                      <div className="bg-white px-3 py-1 rounded-full border shadow-sm">
+                        <span className="text-xs font-medium text-gray-600">{filteredActivities.length} updates</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="p-6">
                 {isLoading ? (
                   <div className="space-y-4">
                     {[1, 2, 3].map(i => (
-                      <div key={i} className="animate-pulse bg-gray-100 h-20 rounded-xl"></div>
+                      <div key={i} className="animate-pulse bg-gradient-to-r from-gray-100 to-gray-200 h-20 rounded-xl"></div>
                     ))}
                   </div>
                 ) : filteredActivities.length > 0 ? (
-                  <div className="space-y-3">
-                    {filteredActivities.map(activity => (
-                      <ActivityCard key={activity.id} activity={activity} />
+                  <div className="space-y-4">
+                    {filteredActivities.map((activity, index) => (
+                      <motion.div
+                        key={activity.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.1 }}
+                      >
+                        <ActivityCard activity={activity} />
+                      </motion.div>
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-8">
-                    <Activity className="mx-auto mb-4 text-gray-400" size={48} />
+                  <div className="text-center py-12">
+                    <div className="w-16 h-16 bg-gradient-to-r from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Activity className="text-gray-400" size={24} />
+                    </div>
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">No Activity Yet</h3>
-                    <p className="text-gray-600">
+                    <p className="text-gray-600 mb-6">
                       Start working on your goals to see activity updates here.
                     </p>
+                    <div className="flex gap-3 justify-center">
+                      <Button 
+                        onClick={() => setLocation('/activity-assignment')}
+                        className="bg-[#f20789] hover:bg-pink-600"
+                      >
+                        Start New Activity
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        onClick={() => setLocation('/milestone-tracker')}
+                        className="border-gray-300 hover:bg-gray-50"
+                      >
+                        Track Progress
+                      </Button>
+                    </div>
                   </div>
                 )}
               </CardContent>
@@ -219,51 +278,65 @@ export default function PartnershipActivityFeed() {
           </TabsContent>
         </Tabs>
 
-        {/* Quick Actions */}
-        <Card className="bg-white">
-          <CardHeader>
-            <CardTitle className="text-lg text-gray-900">Partnership Actions</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-3">
-              <Button
-                variant="outline"
-                onClick={() => setLocation('/partnership')}
-                className="bg-white border-blue-200 hover:bg-blue-50"
-              >
-                <TrendingUp size={16} className="mr-2" />
-                Progress Dashboard
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setLocation('/partnership-chat')}
-                className="bg-white border-pink-200 hover:bg-pink-50"
-              >
-                <Calendar size={16} className="mr-2" />
-                Communication
-              </Button>
+        {/* Enhanced Quick Actions */}
+        <Card className="bg-white rounded-2xl shadow-sm border border-gray-100">
+          <CardHeader className="bg-gradient-to-r from-blue-50 to-purple-50 border-b border-gray-100">
+            <div className="flex items-center space-x-3">
+              <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
+                <Zap className="text-white" size={16} />
+              </div>
+              <div>
+                <CardTitle className="text-lg text-gray-900">Partnership Actions</CardTitle>
+                <p className="text-sm text-gray-600">Quick access to key features</p>
+              </div>
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <Button
-                variant="outline"
-                onClick={() => setLocation('/milestone-tracker')}
-                className="bg-white border-green-200 hover:bg-green-50"
-              >
-                <Target size={16} className="mr-2" />
-                Track Milestones
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setLocation('/activity-assignment')}
-                className="bg-white border-purple-200 hover:bg-purple-50"
-              >
-                <Activity size={16} className="mr-2" />
-                New Challenge
-              </Button>
+          </CardHeader>
+          <CardContent className="p-6">
+            <div className="grid grid-cols-2 gap-4">
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button
+                  variant="outline"
+                  onClick={() => setLocation('/partnership')}
+                  className="h-16 bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200 hover:from-blue-100 hover:to-blue-200 transition-all duration-200 flex-col gap-1"
+                >
+                  <TrendingUp size={20} className="text-blue-600" />
+                  <span className="text-sm font-medium text-blue-700">Progress Dashboard</span>
+                </Button>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button
+                  variant="outline"
+                  onClick={() => setLocation('/partnership-chat')}
+                  className="h-16 bg-gradient-to-r from-pink-50 to-pink-100 border-pink-200 hover:from-pink-100 hover:to-pink-200 transition-all duration-200 flex-col gap-1"
+                >
+                  <Calendar size={20} className="text-pink-600" />
+                  <span className="text-sm font-medium text-pink-700">Communication</span>
+                </Button>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button
+                  variant="outline"
+                  onClick={() => setLocation('/milestone-tracker')}
+                  className="h-16 bg-gradient-to-r from-green-50 to-green-100 border-green-200 hover:from-green-100 hover:to-green-200 transition-all duration-200 flex-col gap-1"
+                >
+                  <Target size={20} className="text-green-600" />
+                  <span className="text-sm font-medium text-green-700">Track Milestones</span>
+                </Button>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button
+                  variant="outline"
+                  onClick={() => setLocation('/activity-assignment')}
+                  className="h-16 bg-gradient-to-r from-purple-50 to-purple-100 border-purple-200 hover:from-purple-100 hover:to-purple-200 transition-all duration-200 flex-col gap-1"
+                >
+                  <Activity size={20} className="text-purple-600" />
+                  <span className="text-sm font-medium text-purple-700">New Challenge</span>
+                </Button>
+              </motion.div>
             </div>
           </CardContent>
         </Card>
-      </div>
+      </motion.div>
     </div>
   );
 }

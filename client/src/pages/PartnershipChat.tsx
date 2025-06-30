@@ -975,7 +975,7 @@ export default function PartnershipChat() {
                         >
                           <Activity size={18} className="mr-3" />
                           View Activity Feed
-                          <ChevronRight size={16} className="ml-auto" />
+                          <ArrowRight size={16} className="ml-auto" />
                         </Button>
                       </motion.div>
                     </div>
@@ -1019,62 +1019,129 @@ export default function PartnershipChat() {
 
           {/* Coming Soon Tab */}
           <TabsContent value="coming-soon" className="space-y-4">
-            <Card className="rounded-lg border text-card-foreground shadow-sm bg-[#ffffff]">
-              <CardHeader>
-                <CardTitle className="text-sm font-medium text-gray-900">Upcoming Features</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <motion.div 
-                    className="p-4 bg-white rounded-lg border border-blue-200"
-                    whileHover={{ scale: 1.02 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
-                        <MessageCircle className="text-white" size={20} />
-                      </div>
-                      <div>
-                        <h4 className="font-semibold text-gray-900">Real-time Messaging</h4>
-                        <p className="text-sm text-gray-600">In-app chat with read receipts and typing indicators</p>
-                      </div>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+            >
+              <Card className="rounded-2xl border-0 shadow-lg bg-white">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <Rocket className="text-[#f20789]" size={24} />
+                    Coming Soon Features
+                  </CardTitle>
+                  <p className="text-sm text-gray-600">
+                    Exciting new partnership features in development
+                  </p>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Timeline Indicator */}
+                  <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4 border border-purple-200">
+                    <div className="flex items-center gap-3 mb-3">
+                      <Calendar className="text-purple-600" size={20} />
+                      <span className="font-medium text-gray-900">Development Timeline</span>
                     </div>
-                  </motion.div>
-                  
-                  <motion.div 
-                    className="p-4 bg-white rounded-lg border border-green-200"
-                    whileHover={{ scale: 1.02 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
-                        <Activity className="text-white" size={20} />
+                    <p className="text-sm text-gray-600">New features rolling out Q1 2025</p>
+                  </div>
+
+                  {/* Feature Cards */}
+                  <div className="space-y-4">
+                    <motion.div 
+                      className="p-4 bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl border border-blue-200 hover:shadow-md transition-all"
+                      whileHover={{ scale: 1.02, x: 5 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <div className="flex items-center space-x-4">
+                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-md">
+                          <MessageCircle className="text-white" size={24} />
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-gray-900 mb-1">Real-time Messaging</h4>
+                          <p className="text-sm text-gray-600 mb-2">In-app chat with read receipts and typing indicators</p>
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                            <span className="text-xs font-medium text-blue-700">High Priority</span>
+                          </div>
+                        </div>
                       </div>
-                      <div>
-                        <h4 className="font-semibold text-gray-900">Activity Feeds</h4>
-                        <p className="text-sm text-gray-600">Shared timeline of partner progress and milestones</p>
+                    </motion.div>
+                    
+                    <motion.div 
+                      className="p-4 bg-gradient-to-r from-green-50 to-emerald-100 rounded-xl border border-green-200 hover:shadow-md transition-all"
+                      whileHover={{ scale: 1.02, x: 5 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <div className="flex items-center space-x-4">
+                        <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center shadow-md">
+                          <Activity className="text-white" size={24} />
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-gray-900 mb-1">Enhanced Activity Feeds</h4>
+                          <p className="text-sm text-gray-600 mb-2">Rich shared timeline with photos, videos, and milestone celebrations</p>
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span className="text-xs font-medium text-green-700">In Development</span>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </motion.div>
-                  
-                  <motion.div 
-                    className="p-4 bg-white rounded-lg border border-purple-200"
-                    whileHover={{ scale: 1.02 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center">
-                        <Target className="text-white" size={20} />
+                    </motion.div>
+                    
+                    <motion.div 
+                      className="p-4 bg-gradient-to-r from-purple-50 to-violet-100 rounded-xl border border-purple-200 hover:shadow-md transition-all"
+                      whileHover={{ scale: 1.02, x: 5 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <div className="flex items-center space-x-4">
+                        <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-violet-600 rounded-full flex items-center justify-center shadow-md">
+                          <Target className="text-white" size={24} />
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-gray-900 mb-1">Challenge Collaborations</h4>
+                          <p className="text-sm text-gray-600 mb-2">Joint challenges with shared rewards and competitive leaderboards</p>
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                            <span className="text-xs font-medium text-purple-700">Planned</span>
+                          </div>
+                        </div>
                       </div>
-                      <div>
-                        <h4 className="font-semibold text-gray-900">Challenge Collaborations</h4>
-                        <p className="text-sm text-gray-600">Work together on shared goals and challenges</p>
+                    </motion.div>
+
+                    <motion.div 
+                      className="p-4 bg-gradient-to-r from-orange-50 to-amber-100 rounded-xl border border-orange-200 hover:shadow-md transition-all"
+                      whileHover={{ scale: 1.02, x: 5 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <div className="flex items-center space-x-4">
+                        <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-amber-600 rounded-full flex items-center justify-center shadow-md">
+                          <Users className="text-white" size={24} />
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-gray-900 mb-1">Group Partnerships</h4>
+                          <p className="text-sm text-gray-600 mb-2">Expand beyond 1-on-1 with team challenges and group accountability</p>
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                            <span className="text-xs font-medium text-orange-700">Research</span>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </motion.div>
-                </div>
-              </CardContent>
-            </Card>
+                    </motion.div>
+                  </div>
+
+                  {/* Beta Sign-up CTA */}
+                  <div className="bg-gradient-to-r from-[#f20789] to-pink-600 rounded-xl p-4 text-white">
+                    <h4 className="font-semibold mb-2">Be the First to Know</h4>
+                    <p className="text-sm mb-3 text-pink-100">Get early access to new partnership features as they launch</p>
+                    <Button 
+                      variant="secondary" 
+                      size="sm" 
+                      className="bg-white text-[#f20789] hover:bg-gray-100 font-medium"
+                    >
+                      Join Beta Program
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
           </TabsContent>
           </Tabs>
         </motion.div>

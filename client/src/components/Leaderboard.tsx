@@ -177,61 +177,63 @@ export default function Leaderboard({
       <CardContent>
         {TabsComponent}
         
-        <div className="space-y-3">
+        <div className="space-y-4">
           {leaderboard.map((user: any, index: number) => (
             <motion.div
               key={user.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
-              className={`flex items-center space-x-4 p-4 rounded-xl border-2 transition-all ${
+              className={`flex items-center p-4 rounded-xl border transition-all ${
                 user.isCurrentUser 
                   ? 'border-[#f20789] bg-gradient-to-r from-pink-50 to-rose-50' 
                   : 'border-gray-200 hover:border-gray-300 bg-white'
               }`}
             >
-              {/* Rank */}
-              <div className="w-12 h-12 flex items-center justify-center">
+              {/* Rank Badge */}
+              <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center mr-4">
                 {getRankIcon(user.rank, user.badge)}
               </div>
 
-              {/* User Info */}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center space-x-2">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold ${
-                    user.isCurrentUser ? 'bg-[#f20789]' : 'bg-gradient-to-br from-gray-400 to-gray-600'
-                  }`}>
-                    {user.fullName?.charAt(0) || user.username?.charAt(0) || 'U'}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className={`font-semibold truncate ${user.isCurrentUser ? 'text-[#f20789]' : 'text-gray-900'}`}>
-                      {user.fullName || user.username}
-                      {user.isCurrentUser && <span className="text-sm text-gray-600 ml-1">(You)</span>}
-                    </h4>
-                    <div className="flex items-center space-x-2 text-sm text-gray-600">
-                      <span>Level {user.level}</span>
-                      {user.focusArea && (
-                        <>
-                          <span>•</span>
-                          <span className="capitalize">{user.focusArea}</span>
-                        </>
-                      )}
-                    </div>
-                  </div>
+              {/* User Avatar */}
+              <div className="flex-shrink-0 mr-3">
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-sm ${
+                  user.isCurrentUser ? 'bg-[#f20789]' : 'bg-gradient-to-br from-gray-400 to-gray-600'
+                }`}>
+                  {user.fullName?.charAt(0) || user.username?.charAt(0) || 'U'}
                 </div>
               </div>
 
+              {/* User Info */}
+              <div className="flex-1 min-w-0 mr-4">
+                <h4 className={`font-semibold text-base leading-tight mb-1 ${user.isCurrentUser ? 'text-[#f20789]' : 'text-gray-900'}`}>
+                  <span className="truncate block">
+                    {user.fullName || user.username}
+                    {user.isCurrentUser && <span className="text-sm text-gray-600 ml-1">(You)</span>}
+                  </span>
+                </h4>
+                <div className="flex items-center space-x-2 text-sm text-gray-600">
+                  <span>Level {user.level}</span>
+                  {user.focusArea && (
+                    <>
+                      <span>•</span>
+                      <span className="capitalize truncate">{user.focusArea}</span>
+                    </>
+                  )}
+                </div>
+                {variant === 'full' && user.location && (
+                  <div className="text-xs text-gray-500 mt-1 truncate">
+                    📍 {user.location}
+                  </div>
+                )}
+              </div>
+
               {/* Stats */}
-              <div className="text-right">
-                <div className="flex items-center space-x-1 text-lg font-bold text-gray-900">
+              <div className="flex-shrink-0 text-right">
+                <div className="flex items-center justify-end space-x-1 text-lg font-bold text-gray-900">
                   {getTypeIcon(selectedType)}
                   <span>{getStatValue(user, selectedType)}</span>
                 </div>
-                {variant === 'full' && (
-                  <div className="text-xs text-gray-500 mt-1">
-                    {user.location && `📍 ${user.location}`}
-                  </div>
-                )}
               </div>
             </motion.div>
           ))}
@@ -241,35 +243,47 @@ export default function Leaderboard({
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="border-t-2 border-gray-200 pt-4 mt-4"
+              className="border-t-2 border-gray-200 pt-4 mt-6"
             >
-              <div className="flex items-center space-x-4 p-4 rounded-xl border-2 border-[#f20789] bg-gradient-to-r from-pink-50 to-rose-50">
-                <div className="w-12 h-12 flex items-center justify-center">
-                  <span className="text-[#f20789] font-bold">#{currentUser.rank}</span>
+              <div className="flex items-center p-4 rounded-xl border-2 border-[#f20789] bg-gradient-to-r from-pink-50 to-rose-50">
+                {/* Rank Badge */}
+                <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center mr-4">
+                  <span className="text-[#f20789] font-bold text-lg">#{currentUser.rank}</span>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-10 h-10 bg-[#f20789] rounded-full flex items-center justify-center text-white font-bold">
-                      {currentUser.fullName?.charAt(0) || currentUser.username?.charAt(0) || 'U'}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-[#f20789] truncate">
-                        {currentUser.fullName || currentUser.username} (You)
-                      </h4>
-                      <div className="flex items-center space-x-2 text-sm text-gray-600">
-                        <span>Level {currentUser.level}</span>
-                        {currentUser.focusArea && (
-                          <>
-                            <span>•</span>
-                            <span className="capitalize">{currentUser.focusArea}</span>
-                          </>
-                        )}
-                      </div>
-                    </div>
+
+                {/* User Avatar */}
+                <div className="flex-shrink-0 mr-3">
+                  <div className="w-12 h-12 bg-[#f20789] rounded-full flex items-center justify-center text-white font-bold text-sm">
+                    {currentUser.fullName?.charAt(0) || currentUser.username?.charAt(0) || 'U'}
                   </div>
                 </div>
-                <div className="text-right">
-                  <div className="flex items-center space-x-1 text-lg font-bold text-[#f20789]">
+
+                {/* User Info */}
+                <div className="flex-1 min-w-0 mr-4">
+                  <h4 className="font-semibold text-base leading-tight mb-1 text-[#f20789]">
+                    <span className="truncate block">
+                      {currentUser.fullName || currentUser.username} (You)
+                    </span>
+                  </h4>
+                  <div className="flex items-center space-x-2 text-sm text-gray-600">
+                    <span>Level {currentUser.level}</span>
+                    {currentUser.focusArea && (
+                      <>
+                        <span>•</span>
+                        <span className="capitalize truncate">{currentUser.focusArea}</span>
+                      </>
+                    )}
+                  </div>
+                  {variant === 'full' && currentUser.location && (
+                    <div className="text-xs text-gray-500 mt-1 truncate">
+                      📍 {currentUser.location}
+                    </div>
+                  )}
+                </div>
+
+                {/* Stats */}
+                <div className="flex-shrink-0 text-right">
+                  <div className="flex items-center justify-end space-x-1 text-lg font-bold text-[#f20789]">
                     {getTypeIcon(selectedType)}
                     <span>{getStatValue(currentUser, selectedType)}</span>
                   </div>

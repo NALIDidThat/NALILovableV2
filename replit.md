@@ -32,6 +32,15 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Removed text hiding behavior to ensure all tab labels are always visible for improved usability
 - Maintained consistent NALI brand colors (#f20789) throughout enhanced tab interface
 
+### ✓ Fixed Leaderboard Layout Overlapping Elements Issue
+- Resolved overlapping elements in leaderboard user cards by implementing proper flexbox structure with flex-shrink-0 for fixed elements
+- Enhanced spacing and layout with consistent margins (mr-4, mr-3) between rank badge, avatar, user info, and stats sections
+- Improved text handling with truncate and block classes to prevent text overflow and wrapping issues that caused overlapping
+- Upgraded user card layout with better vertical spacing (space-y-4) and proper element sizing (w-12 h-12 avatars)
+- Fixed responsive grid layout from problematic grid-cols-3 lg:grid-cols-6 to grid-cols-2 md:grid-cols-3 lg:grid-cols-6
+- Applied consistent layout structure to both regular user entries and current user position section
+- Enhanced visual hierarchy with leading-tight text spacing and proper margin management throughout all card elements
+
 ### ✓ Comprehensive StreakTracker UX Enhancement Implementation
 - Completely redesigned main streak display with enhanced visual hierarchy, larger flame icon animation, and improved milestone tracking
 - Added comprehensive milestone progress system with progress bars showing days remaining to next achievement (3, 7, 14, 21, 30, 50, 75, 100 days)

@@ -189,11 +189,11 @@ export default function CreateActivity() {
 
           <TabsContent value="create" className="space-y-6 mt-0">
             {/* Activity Type Selection */}
-            <Card>
+            <Card className="bg-white">
               <CardHeader>
                 <CardTitle className="text-lg">Activity Type</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="bg-white">
                 <div className="grid grid-cols-2 gap-3">
                   {[
                     { type: 'journey', label: 'Journey', desc: 'Multi-step growth path', icon: BookOpen },
@@ -205,7 +205,7 @@ export default function CreateActivity() {
                       key={type}
                       whileTap={{ scale: 0.95 }}
                       className={`
-                        p-4 rounded-lg border cursor-pointer transition-all
+                        p-4 rounded-lg border cursor-pointer transition-all bg-white
                         ${formData.activityType === type 
                           ? 'border-pink-500 bg-pink-50' 
                           : 'border-gray-200 hover:border-pink-300'
@@ -229,11 +229,11 @@ export default function CreateActivity() {
             </Card>
 
             {/* Basic Information */}
-            <Card>
+            <Card className="bg-white">
               <CardHeader>
                 <CardTitle className="text-lg">Basic Information</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 bg-white">
                 <div>
                   <label className="text-sm font-medium text-gray-700 mb-2 block">Title *</label>
                   <Input
@@ -309,14 +309,14 @@ export default function CreateActivity() {
 
             {/* Generated Milestones Preview */}
             {generatedMilestones.length > 0 && (
-              <Card>
+              <Card className="bg-white">
                 <CardHeader>
                   <CardTitle className="text-lg">Generated Milestones</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="bg-white">
                   <div className="space-y-3">
                     {generatedMilestones.map((milestone, index) => (
-                      <div key={index} className="flex items-start space-x-3 p-3 border rounded-lg">
+                      <div key={index} className="flex items-start space-x-3 p-3 border rounded-lg bg-white">
                         <div className="bg-pink-100 p-1.5 rounded-full flex-shrink-0">
                           <Target className="w-4 h-4 text-pink-600" />
                         </div>
@@ -382,14 +382,14 @@ function AIGenerateForm({ onGenerate, isLoading }: {
   });
 
   return (
-    <Card>
+    <Card className="bg-white">
       <CardHeader>
         <CardTitle className="flex items-center">
           <Sparkles className="w-5 h-5 mr-2 text-pink-600" />
           AI Activity Generator
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 bg-white">
         <div>
           <label className="text-sm font-medium text-gray-700 mb-2 block">
             What would you like to work on? *
@@ -497,8 +497,8 @@ function SearchActivities() {
 
   return (
     <div className="space-y-4">
-      <Card>
-        <CardContent className="p-4">
+      <Card className="bg-white">
+        <CardContent className="p-4 bg-white">
           <div className="space-y-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-pink-400" size={20} />
@@ -563,11 +563,11 @@ function SearchActivities() {
 
       {/* Search Results */}
       {searchQuery && (
-        <Card>
+        <Card className="bg-white">
           <CardHeader>
             <CardTitle className="text-lg">Search Results</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="bg-white">
             {searchLoading ? (
               <div className="text-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-600 mx-auto mb-4"></div>
@@ -576,7 +576,7 @@ function SearchActivities() {
             ) : searchResults?.length > 0 ? (
               <div className="space-y-3">
                 {searchResults.map((activity: any) => (
-                  <div key={activity.id} className="border rounded-lg p-4 hover:border-pink-300 transition-colors">
+                  <div key={activity.id} className="border rounded-lg p-4 hover:border-pink-300 transition-colors bg-white">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <h3 className="font-medium text-gray-900">{activity.title}</h3>

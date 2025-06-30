@@ -49,6 +49,7 @@ import SoundSettings from "@/pages/SoundSettings";
 import ExperienceDetails from "@/pages/ExperienceDetails";
 import PartnershipChat from "@/pages/PartnershipChat";
 import PartnershipActivityFeed from "@/pages/PartnershipActivityFeed";
+import CreateActivity from "@/pages/CreateActivity";
 import { WalletProvider } from "@/components/wallet/WalletProvider";
 import { WalletThemeProvider } from "@/components/wallet/WalletThemeProvider";
 
@@ -153,6 +154,7 @@ function Router() {
           <Route path="/profile-timeline" component={ProfileTimeline} />
           <Route path="/insights" component={Insights} />
           <Route path="/explore" component={Explore} />
+          <Route path="/create-activity" component={CreateActivity} />
           <Route path="/journey/:activityId" component={JourneyDetail} />
           <Route path="/challenge/:challengeId" component={ChallengeDetail} />
           <Route path="/milestone-tracker" component={MilestoneTracker} />

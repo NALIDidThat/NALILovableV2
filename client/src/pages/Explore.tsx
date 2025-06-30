@@ -483,7 +483,7 @@ export default function Explore() {
                         {/* Quick Actions */}
                         <div className="text-center py-6 border-t border-gray-200">
                           <h4 className="font-semibold text-gray-900 mb-3">Need something specific?</h4>
-                          <div className="flex gap-3 justify-center flex-wrap">
+                          <div className="flex gap-2 justify-center flex-wrap">
                             <Button 
                               variant="outline" 
                               onClick={() => setActiveTab('browse')}
@@ -493,10 +493,18 @@ export default function Explore() {
                             </Button>
                             <Button 
                               className="bg-[#f20789] hover:bg-[#d1056f] text-sm"
+                              onClick={() => setLocation('/create-activity')}
+                            >
+                              <Plus className="w-4 h-4 mr-1" />
+                              Create Your Own
+                            </Button>
+                            <Button 
+                              variant="outline"
+                              className="text-sm"
                               onClick={() => handleGenerateJourney('Custom Personal Growth Journey', 21, 'intermediate')}
                               disabled={generateJourneyMutation.isPending}
                             >
-                              Create Custom Journey
+                              {generateJourneyMutation.isPending ? 'Generating...' : 'AI Generate'}
                             </Button>
                           </div>
                         </div>

@@ -2598,6 +2598,280 @@ Current conversation context: The user is chatting with you in their personal de
     }
   });
 
+  // Activity Creation and Management API endpoints
+  
+  // Create custom activity
+  app.post("/api/activities/create", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] as string;
+      if (!userId) {
+        return res.status(401).json({ error: "User ID required" });
+      }
+
+      const { title, description, focusArea, activityType, estimatedDuration, difficulty, isPublic, milestones } = req.body;
+
+      // Create the activity
+      const activity = await storage.createActivity({
+        title,
+        description,
+        focusArea,
+        totalMilestones: milestones?.length || 0,
+        estimatedDuration
+      });
+
+      // Create milestones if provided
+      if (milestones && milestones.length > 0) {
+        for (const milestone of milestones) {
+          await storage.createMilestone({
+            activityId: activity.id,
+            title: milestone.title,
+            description: milestone.description,
+            orderIndex: milestone.orderIndex,
+            xpReward: milestone.xpReward
+          });
+        }
+      }
+
+      // Create user activity record to start the activity
+      const userActivity = await storage.createUserActivity({
+        userId,
+        activityId: activity.id,
+        status: 'active',
+        startedAt: new Date()
+      });
+
+      res.json({ 
+        success: true, 
+        activityId: activity.id, 
+        userActivityId: userActivity.id,
+        message: "Activity created successfully" 
+      });
+    } catch (error) {
+      console.error("Create activity error:", error);
+      res.status(500).json({ error: "Failed to create activity" });
+    }
+  });
+
+  // Generate AI-powered custom activity
+  app.post("/api/ai/generate-custom-activity", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] as string;
+      if (!userId) {
+        return res.status(401).json({ error: "User ID required" });
+      }
+
+      const { theme, type, duration, difficulty } = req.body;
+
+      // Get user data for personalization
+      const user = await storage.getUserById(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Generate activity using AI with fallback
+      try {
+        const generatedActivities = await aiContentGenerator.generatePersonalizedActivities(user, 1);
+        
+        if (generatedActivities.length > 0) {
+          const activity = generatedActivities[0];
+          
+          // Customize based on user input
+          const customizedActivity = {
+            title: theme.includes('morning') ? 'Morning Routine Builder' : 
+                   theme.includes('meditation') ? 'Mindfulness Journey' :
+                   theme.includes('productivity') ? 'Productivity Mastery' :
+                   theme.includes('creativity') ? 'Creative Expression Path' :
+                   `${theme} Challenge`,
+            description: `A personalized ${type} focused on ${theme.toLowerCase()}. Build lasting habits and achieve your goals through structured milestones.`,
+            focusArea: theme.includes('meditation') || theme.includes('mindfulness') ? 'mindfulness' :
+                      theme.includes('productivity') || theme.includes('time') ? 'productivity' :
+                      theme.includes('creativity') || theme.includes('creative') ? 'creativity' :
+                      theme.includes('health') || theme.includes('wellness') ? 'wellness' : 'productivity',
+            activityType: type,
+            estimatedDuration: duration,
+            difficulty,
+            milestones: activity.milestones || []
+          };
+
+          return res.json(customizedActivity);
+        }
+      } catch (aiError) {
+        console.log("AI generation failed, using fallback:", aiError);
+      }
+
+      // Fallback generation
+      const fallbackActivity = {
+        title: theme.includes('morning') ? 'Morning Routine Builder' : 
+               theme.includes('meditation') ? 'Mindfulness Journey' :
+               theme.includes('productivity') ? 'Productivity Mastery' :
+               `${theme} Challenge`,
+        description: `A structured ${type} to help you develop ${theme.toLowerCase()} skills through progressive milestones.`,
+        focusArea: 'productivity',
+        activityType: type,
+        estimatedDuration: duration,
+        difficulty,
+        milestones: [
+          {
+            title: "Getting Started",
+            description: `Begin your ${theme.toLowerCase()} journey with foundational steps`,
+            orderIndex: 1,
+            xpReward: 50
+          },
+          {
+            title: "Building Momentum", 
+            description: `Develop consistent practices and habits`,
+            orderIndex: 2,
+            xpReward: 75
+          },
+          {
+            title: "Mastery Phase",
+            description: `Achieve mastery and maintain long-term success`,
+            orderIndex: 3,
+            xpReward: 100
+          }
+        ]
+      };
+
+      res.json(fallbackActivity);
+    } catch (error) {
+      console.error("Generate custom activity error:", error);
+      res.status(500).json({ error: "Failed to generate custom activity" });
+    }
+  });
+
+  // Search activities
+  app.get("/api/activities/search", async (req, res) => {
+    try {
+      const { q, type, duration, difficulty } = req.query;
+      
+      // Get sample activities for search results
+      const sampleActivities = [
+        {
+          id: 1,
+          title: "Morning Routine Builder",
+          description: "Create and follow a simple morning routine for consistency",
+          activityType: "journey",
+          estimatedDuration: 7,
+          difficulty: "beginner",
+          focusArea: "productivity"
+        },
+        {
+          id: 2,
+          title: "Meditation Mastery",
+          description: "Learn mindfulness through daily meditation practice",
+          activityType: "challenge",
+          estimatedDuration: 21,
+          difficulty: "intermediate",
+          focusArea: "mindfulness"
+        },
+        {
+          id: 3,
+          title: "Creative Writing Sprint",
+          description: "Express yourself through daily writing exercises",
+          activityType: "experience",
+          estimatedDuration: 14,
+          difficulty: "beginner",
+          focusArea: "creativity"
+        },
+        {
+          id: 4,
+          title: "Productivity System Setup",
+          description: "Build an effective personal productivity system",
+          activityType: "task",
+          estimatedDuration: 3,
+          difficulty: "advanced",
+          focusArea: "productivity"
+        }
+      ];
+
+      // Filter activities based on search criteria
+      let filteredActivities = sampleActivities;
+
+      if (q) {
+        filteredActivities = filteredActivities.filter(activity => 
+          activity.title.toLowerCase().includes((q as string).toLowerCase()) ||
+          activity.description.toLowerCase().includes((q as string).toLowerCase())
+        );
+      }
+
+      if (type && type !== 'all') {
+        filteredActivities = filteredActivities.filter(activity => activity.activityType === type);
+      }
+
+      if (difficulty && difficulty !== 'all') {
+        filteredActivities = filteredActivities.filter(activity => activity.difficulty === difficulty);
+      }
+
+      if (duration && duration !== 'all') {
+        const durationFilter = duration as string;
+        filteredActivities = filteredActivities.filter(activity => {
+          if (durationFilter === 'short') return activity.estimatedDuration <= 7;
+          if (durationFilter === 'medium') return activity.estimatedDuration <= 30;
+          if (durationFilter === 'long') return activity.estimatedDuration > 30;
+          return true;
+        });
+      }
+
+      res.json(filteredActivities);
+    } catch (error) {
+      console.error("Search activities error:", error);
+      res.status(500).json({ error: "Failed to search activities" });
+    }
+  });
+
+  // Invite partner to activity
+  app.post("/api/partnerships/invite-to-activity", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] as string;
+      if (!userId) {
+        return res.status(401).json({ error: "User ID required" });
+      }
+
+      const { activityId, message } = req.body;
+
+      // Get user's partnerships
+      const partnerships = await storage.getUserPartnerships(userId);
+      
+      if (!partnerships || partnerships.length === 0) {
+        return res.status(404).json({ error: "No partnerships found" });
+      }
+
+      // Get activity details
+      const activity = await storage.getActivityById(activityId);
+      if (!activity) {
+        return res.status(404).json({ error: "Activity not found" });
+      }
+
+      // Send invitation message to all partners
+      const user = await storage.getUserById(userId);
+      const invitationMessage = message || `${user?.fullName || 'Your partner'} invited you to join: "${activity.title}"! 🌟`;
+
+      for (const partnership of partnerships) {
+        const partner = partnership.partner;
+        if (partner?.telegramId) {
+          try {
+            await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                chat_id: partner.telegramId,
+                text: `🤝 *Activity Invitation*\n\n${invitationMessage}\n\n*Activity:* ${activity.title}\n*Type:* ${activity.activityType || 'Activity'}\n*Duration:* ${activity.estimatedDuration} days\n\nJoin through the NALI app to start this journey together!`,
+                parse_mode: 'Markdown'
+              })
+            });
+          } catch (error) {
+            console.error(`Failed to send invitation to partner ${partner.telegramId}:`, error);
+          }
+        }
+      }
+
+      res.json({ success: true, message: "Invitations sent successfully" });
+    } catch (error) {
+      console.error("Invite partner to activity error:", error);
+      res.status(500).json({ error: "Failed to send invitations" });
+    }
+  });
+
   // Partnership routes
   app.get("/api/partnerships/user/:userId", async (req, res) => {
     try {

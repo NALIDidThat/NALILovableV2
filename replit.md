@@ -41,7 +41,7 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Applied consistent layout structure to both regular user entries and current user position section
 - Enhanced visual hierarchy with leading-tight text spacing and proper margin management throughout all card elements
 
-### ✓ Comprehensive Telegram Group Functionality Implementation
+### ✓ Comprehensive Telegram Group Functionality Implementation with Help Command Integration
 - Extended database schema with seven new tables: telegramGroups, groupMembers, groupChallenges, groupChallengeParticipants, groupMilestones, groupLeaderboards, groupNotifications
 - Added complete group management system in TelegramBotService including group creation, member management, and group commands
 - Implemented group challenge system with progress tracking, leaderboards, and collaborative milestone celebrations
@@ -52,6 +52,7 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Added group milestone tracking system with automatic notifications when members complete personal milestones
 - Enhanced Telegram bot with group event handlers for bot additions, member updates, and group interaction management
 - Created collaborative accountability features allowing group members to motivate each other and track collective progress
+- Added group commands to /help menu with dedicated "Group Accountability" section for easy discovery of group features
 
 ### ✓ Comprehensive StreakTracker UX Enhancement Implementation
 - Completely redesigned main streak display with enhanced visual hierarchy, larger flame icon animation, and improved milestone tracking

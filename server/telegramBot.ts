@@ -597,6 +597,11 @@ ${result.newStreak > 1 ? '🚀 Keep the momentum going!' : '🌟 Great start! Ch
 /invite - Send partnership invitations
 /challenge - Create partner challenges
 
+**👥 Group Accountability:**
+/naliscores - Group leaderboard rankings
+/nalirank - Your rank in group challenges
+/nalichallenge - Start group challenges
+
 **📚 Growth Resources:**
 /personaltip - Personal development insights
 /professionaltip - Career & leadership tips

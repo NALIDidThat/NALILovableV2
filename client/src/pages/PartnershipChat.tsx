@@ -412,10 +412,19 @@ function MotivationalMessaging({ partnership }: MotivationalMessagingProps) {
   const queryClient = useQueryClient();
 
   const sendMessage = async (message: string, isTemplate: boolean = false) => {
+    // Debug partnership data
+    console.log('Partnership data:', partnership);
+    console.log('Partner telegramId:', partnership?.partner?.telegramId);
+    console.log('Message:', message.trim());
+    
     if (!partnership?.partner?.telegramId || !message.trim()) {
+      const missingInfo = [];
+      if (!partnership?.partner?.telegramId) missingInfo.push('partner Telegram ID');
+      if (!message.trim()) missingInfo.push('message content');
+      
       toast({
         title: "Unable to Send",
-        description: "Partner information not available or message is empty.",
+        description: `Missing: ${missingInfo.join(' and ')}. Please check your partnership connection.`,
         variant: "destructive",
       });
       return;

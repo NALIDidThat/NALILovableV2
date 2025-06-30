@@ -2910,6 +2910,7 @@ Current conversation context: The user is chatting with you in their personal de
               id: partner.id,
               fullName: partner.fullName,
               username: partner.username,
+              telegramId: partner.telegramId,
               profileImageUrl: partner.profileImageUrl,
               currentStreak: partner.currentStreak,
               level: partner.level,

@@ -191,89 +191,111 @@ Ready to accept this partnership?`;
   private async generateInlineResults(query: string, user: any, from: any) {
     const results = [];
     
-    // Default quick actions if no query
-    if (!query) {
-      results.push(
-        {
-          type: 'article',
-          id: 'quick_stats',
-          title: '📊 Quick Stats',
-          description: 'Show your current progress and stats',
-          input_message_content: {
-            message_text: '🚀 Fetching your NALI progress stats...',
+    try {
+      // Default quick actions if no query
+      if (!query) {
+        results.push(
+          {
+            type: 'article',
+            id: 'quick_stats',
+            title: '📊 Quick Stats',
+            description: 'Show your current progress and stats',
+            input_message_content: {
+              message_text: user ? 
+                `🚀 **${user.firstName || from.first_name}'s NALI Stats**\n\n` +
+                `🎯 Level: ${this.calculateLevel(user.xpBalance || 0)}\n` +
+                `⭐ Rank: ${this.getSpaceRank(user.xpBalance || 0)}\n` +
+                `💎 Total XP: ${user.xpBalance || 0}\n` +
+                `🔥 Current Streak: ${user.currentStreak || 0} days\n\n` +
+                `Keep climbing the cosmic ranks! 🌟` :
+                `🚀 **Join NALI for Personal Growth!**\n\n` +
+                `Start tracking your progress today:\n` +
+                `• Level up with XP rewards\n` +
+                `• Build daily streaks\n` +
+                `• Climb cosmic ranks\n\n` +
+                `Use /start to begin your journey!`,
+            },
           },
-          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=📊'
-        },
-        {
-          type: 'article',
-          id: 'group_leaderboard',
-          title: '🏆 Group Leaderboard',
-          description: 'Show top performers in this group',
-          input_message_content: {
-            message_text: '🏆 Loading group leaderboard with top performers...',
+          {
+            type: 'article',
+            id: 'group_leaderboard',
+            title: '🏆 Group Leaderboard',
+            description: 'Show top performers in this group',
+            input_message_content: {
+              message_text: `🏆 **Group Leaderboard - Top Space Explorers**\n\n` +
+                           `🥇 Navigator Level (500+ XP)\n` +
+                           `🥈 Explorer Level (250+ XP)\n` +
+                           `🥉 Recruit Level (100+ XP)\n\n` +
+                           `Use /naliscores for your group's detailed rankings!`,
+            },
           },
-          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=🏆'
-        },
-        {
-          type: 'article',
-          id: 'group_challenge',
-          title: '🎯 Group Challenge',
-          description: 'Start or join a group challenge',
-          input_message_content: {
-            message_text: '🎯 Checking available group challenges...',
+          {
+            type: 'article',
+            id: 'group_challenge',
+            title: '🎯 Group Challenge',
+            description: 'Start or join a group challenge',
+            input_message_content: {
+              message_text: `🎯 **Group Challenge Central**\n\n` +
+                           `🚀 Ready to compete with your group?\n` +
+                           `💪 Available challenge types:\n` +
+                           `  • Milestone Race - Complete goals first\n` +
+                           `  • XP Competition - Earn points fastest\n` +
+                           `  • Streak Challenge - Maintain consistency\n\n` +
+                           `Use /nalichallenge to start competing!`,
+            },
           },
-          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=🎯'
-        },
-        {
-          type: 'article',
-          id: 'daily_tip',
-          title: '💡 Daily Tip',
-          description: 'Get a personal or professional development tip',
-          input_message_content: {
-            message_text: '💡 Here\'s your daily NALI tip for growth...',
-          },
-          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=💡'
-        }
-      );
-    }
-    
-    // Stats-related queries
-    else if (query.includes('stats') || query.includes('progress') || query.includes('score')) {
-      if (user) {
-        const totalXP = user.xpBalance || 0;
-        const level = this.calculateLevel(totalXP);
-        const rank = this.getSpaceRank(totalXP);
-        
-        results.push({
-          type: 'article',
-          id: 'user_stats',
-          title: `📊 ${user.firstName || from.first_name}'s Stats`,
-          description: `Level ${level} ${rank} • ${totalXP} XP`,
-          input_message_content: {
-            message_text: `🚀 **${user.firstName || from.first_name}'s NALI Stats**\n\n` +
-                         `🎯 Level: ${level}\n` +
-                         `⭐ Rank: ${rank}\n` +
-                         `💎 Total XP: ${totalXP}\n` +
-                         `🔥 Current Streak: ${user.currentStreak || 0} days\n\n` +
-                         `Keep climbing the cosmic ranks! 🌟`,
-          },
-          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=📊'
-        });
-      } else {
-        results.push({
-          type: 'article',
-          id: 'register_first',
-          title: '📊 Get Your Stats',
-          description: 'Register with NALI to track your progress',
-          input_message_content: {
-            message_text: '🚀 Join NALI to start tracking your personal growth journey!\n\nUse /start to begin your adventure.',
-          },
-          thumb_url: 'https://via.placeholder.com/64/f20789/ffffff?text=📊'
-        });
+          {
+            type: 'article',
+            id: 'daily_tip',
+            title: '💡 Daily Tip',
+            description: 'Get a personal development tip',
+            input_message_content: {
+              message_text: this.getRandomTip(),
+            },
+          }
+        );
       }
-    }
-    
-    // Leaderboard queries
+      
+      // Stats-related queries
+      else if (query.includes('stats') || query.includes('progress') || query.includes('score')) {
+        if (user) {
+          const totalXP = user.xpBalance || 0;
+          const level = this.calculateLevel(totalXP);
+          const rank = this.getSpaceRank(totalXP);
+          
+          results.push({
+            type: 'article',
+            id: 'user_stats',
+            title: `📊 ${user.firstName || from.first_name}'s Stats`,
+            description: `Level ${level} ${rank} • ${totalXP} XP`,
+            input_message_content: {
+              message_text: `🚀 **${user.firstName || from.first_name}'s NALI Stats**\n\n` +
+                           `🎯 Level: ${level}\n` +
+                           `⭐ Rank: ${rank}\n` +
+                           `💎 Total XP: ${totalXP}\n` +
+                           `🔥 Current Streak: ${user.currentStreak || 0} days\n\n` +
+                           `Keep climbing the cosmic ranks! 🌟`,
+            },
+          });
+        } else {
+          results.push({
+            type: 'article',
+            id: 'register_first',
+            title: '📊 Get Your Stats',
+            description: 'Register with NALI to track your progress',
+            input_message_content: {
+              message_text: `🚀 **Join NALI for Personal Growth!**\n\n` +
+                           `Start tracking your progress today:\n` +
+                           `• Level up with XP rewards\n` +
+                           `• Build daily streaks\n` +
+                           `• Climb cosmic ranks from Recruit to Starwalker\n\n` +
+                           `Use /start to begin your journey!`,
+            },
+          });
+        }
+      }
+      
+      // Leaderboard queries
     else if (query.includes('leaderboard') || query.includes('ranking') || query.includes('top')) {
       results.push({
         type: 'article',
@@ -410,8 +432,39 @@ Ready to accept this partnership?`;
         }
       );
     }
+      
+      return results.slice(0, 10); // Telegram allows max 50, but we'll keep it focused
+    } catch (error) {
+      console.error('Error generating inline results:', error);
+      // Return fallback help result on error
+      return [{
+        type: 'article',
+        id: 'error_fallback',
+        title: '❓ NALI Quick Help',
+        description: 'Learn what you can do with NALI',
+        input_message_content: {
+          message_text: '🚀 **NALI Quick Guide**\n\n' +
+                       '📊 Type "stats" → Get your progress\n' +
+                       '🏆 Type "leaderboard" → See group rankings\n' +
+                       '🎯 Type "challenge" → Start group competition\n' +
+                       '💡 Type "tip" → Get development advice\n' +
+                       '🚀 Type "motivate" → Get inspiration\n\n' +
+                       'Use /start to begin your NALI journey!',
+        },
+      }];
+    }
+  }
+
+  private getRandomTip(): string {
+    const tips = [
+      '💡 **Personal Development Tip**\n\nTry the 2-minute rule: If a task takes less than 2 minutes, do it immediately rather than putting it off.\n\nThis prevents small tasks from accumulating! 🚀\n\nUse /personaltip for more tips!',
+      '🎯 **Professional Development Tip**\n\nPractice the Pomodoro Technique: Work for 25 minutes, then take a 5-minute break.\n\nThis boosts focus and prevents burnout! ⏰\n\nUse /professionaltip for more career tips!',
+      '🧠 **Growth Mindset Tip**\n\nEmbrace challenges as opportunities to learn. Every setback is a setup for a comeback!\n\nYour brain grows when you push beyond comfort zones. 🌱',
+      '⚡ **Productivity Tip**\n\nUse the 80/20 rule: Focus 80% of your energy on the 20% of tasks that produce the most results.\n\nWork smarter, not harder! 📈',
+      '🎭 **Confidence Tip**\n\nPractice power posing for 2 minutes before important meetings. Standing tall with open posture actually boosts confidence hormones!\n\nFake it till you make it works! 💪'
+    ];
     
-    return results.slice(0, 10); // Telegram allows max 50, but we'll keep it focused
+    return tips[Math.floor(Math.random() * tips.length)];
   }
 
   private async answerInlineQuery(queryId: string, results: any[]) {

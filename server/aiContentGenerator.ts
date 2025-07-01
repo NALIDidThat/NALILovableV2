@@ -26,6 +26,12 @@ export class AIContentGenerator {
   
   async generatePersonalizedActivities(user: User, count: number = 5): Promise<GeneratedActivity[]> {
     try {
+      // Check if OpenAI API key is available
+      if (!process.env.OPENAI_API_KEY) {
+        console.log('No OpenAI API key found, using robust fallback content generation');
+        return this.getFallbackActivities(user);
+      }
+
       const prompt = this.createActivityGenerationPrompt(user, count);
       
       const response = await openai.chat.completions.create({
@@ -46,10 +52,10 @@ export class AIContentGenerator {
       });
 
       const result = JSON.parse(response.choices[0].message.content || '{}');
-      return result.activities || [];
+      return result.activities || this.getFallbackActivities(user);
       
     } catch (error) {
-      console.error('Error generating personalized activities:', error);
+      console.error('Error generating personalized activities, using fallback:', error);
       return this.getFallbackActivities(user);
     }
   }

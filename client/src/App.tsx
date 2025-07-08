@@ -50,6 +50,7 @@ import ExperienceDetails from "@/pages/ExperienceDetails";
 import PartnershipChat from "@/pages/PartnershipChat";
 import PartnershipActivityFeed from "@/pages/PartnershipActivityFeed";
 import CreateActivity from "@/pages/CreateActivity";
+import ActivityShare from "@/pages/ActivityShare";
 import GroupDashboard from "@/pages/GroupDashboard";
 import { WalletProvider } from "@/components/wallet/WalletProvider";
 import { WalletThemeProvider } from "@/components/wallet/WalletThemeProvider";
@@ -157,6 +158,7 @@ function Router() {
           <Route path="/insights" component={Insights} />
           <Route path="/explore" component={Explore} />
           <Route path="/create-activity" component={CreateActivity} />
+          <Route path="/activity/:id" component={ActivityShare} />
           <Route path="/journey/:activityId" component={JourneyDetail} />
           <Route path="/challenge/:challengeId" component={ChallengeDetail} />
           <Route path="/milestone-tracker" component={MilestoneTracker} />

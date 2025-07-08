@@ -335,6 +335,49 @@ export class DatabaseStorage implements IStorage {
     return activity || undefined;
   }
 
+  async getActivityMilestones(activityId: number): Promise<Milestone[]> {
+    return await db
+      .select()
+      .from(milestones)
+      .where(eq(milestones.userActivityId, activityId))
+      .orderBy(milestones.dayNumber);
+  }
+
+  async generatePersonalizedMilestones(userActivityId: number, focusArea: string, user: User): Promise<void> {
+    // Generate 3 basic milestones based on focus area
+    const milestoneTemplates = [
+      {
+        title: `Start Your ${focusArea} Journey`,
+        description: `Begin your focused work in ${focusArea}`,
+        dayNumber: 1,
+        xpReward: 50
+      },
+      {
+        title: `Build ${focusArea} Momentum`,
+        description: `Continue developing your ${focusArea} skills`,
+        dayNumber: 2,
+        xpReward: 75
+      },
+      {
+        title: `Master ${focusArea} Basics`,
+        description: `Complete fundamental work in ${focusArea}`,
+        dayNumber: 3,
+        xpReward: 100
+      }
+    ];
+
+    for (const template of milestoneTemplates) {
+      await this.createMilestone({
+        userActivityId,
+        dayNumber: template.dayNumber,
+        title: template.title,
+        description: template.description,
+        xpReward: template.xpReward,
+        status: 'pending'
+      });
+    }
+  }
+
   async getActivitiesByFocusArea(focusArea: string): Promise<Activity[]> {
     return await db.select().from(activities).where(eq(activities.focusArea, focusArea));
   }

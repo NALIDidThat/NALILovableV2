@@ -2575,6 +2575,99 @@ Current conversation context: The user is chatting with you in their personal de
 
   // Activity Creation and Management API endpoints
   
+  // Get public activity details for sharing
+  app.get("/api/activities/:id/public", async (req, res) => {
+    try {
+      const activityId = parseInt(req.params.id);
+      
+      if (isNaN(activityId)) {
+        return res.status(400).json({ error: "Invalid activity ID" });
+      }
+
+      const activity = await storage.getActivity(activityId);
+      if (!activity) {
+        return res.status(404).json({ error: "Activity not found" });
+      }
+
+      // Get milestones for this activity (from template)
+      const milestones = await storage.getActivityMilestones(activityId);
+      
+      res.json({
+        activity,
+        milestones,
+        shareableLink: `${req.protocol}://${req.get('host')}/activity/${activityId}`,
+        canStart: true
+      });
+    } catch (error) {
+      console.error("Get public activity error:", error);
+      res.status(500).json({ error: "Failed to get activity details" });
+    }
+  });
+
+  // Start a shared activity
+  app.post("/api/activities/:id/start", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] as string;
+      if (!userId) {
+        return res.status(401).json({ error: "User ID required" });
+      }
+
+      const activityId = parseInt(req.params.id);
+      
+      if (isNaN(activityId)) {
+        return res.status(400).json({ error: "Invalid activity ID" });
+      }
+
+      const activity = await storage.getActivity(activityId);
+      if (!activity) {
+        return res.status(404).json({ error: "Activity not found" });
+      }
+
+      // Check if user already has this activity
+      const existingUserActivity = await db.select()
+        .from(userActivity)
+        .where(
+          and(
+            eq(userActivity.userId, userId),
+            eq(userActivity.activityId, activityId),
+            eq(userActivity.status, 'active')
+          )
+        )
+        .limit(1);
+
+      if (existingUserActivity.length > 0) {
+        return res.status(400).json({ error: "You have already started this activity" });
+      }
+
+      // Create user activity record
+      const newUserActivity = await storage.createUserActivity({
+        userId,
+        activityId,
+        status: 'active'
+      });
+
+      // Generate personalized milestones
+      const user = await storage.getUser(userId);
+      if (user) {
+        await storage.generatePersonalizedMilestones(
+          newUserActivity.id,
+          activity.focusArea,
+          user
+        );
+      }
+
+      res.json({
+        success: true,
+        userActivityId: newUserActivity.id,
+        activity,
+        message: `Successfully started "${activity.title}"!`
+      });
+    } catch (error) {
+      console.error("Start shared activity error:", error);
+      res.status(500).json({ error: "Failed to start activity" });
+    }
+  });
+
   // Create custom activity
   app.post("/api/activities/create", async (req, res) => {
     try {
@@ -2594,31 +2687,46 @@ Current conversation context: The user is chatting with you in their personal de
         estimatedDuration
       });
 
-      // Create milestones if provided
-      if (milestones && milestones.length > 0) {
-        for (const milestone of milestones) {
-          await storage.createMilestone({
-            activityId: activity.id,
-            title: milestone.title,
-            description: milestone.description,
-            orderIndex: milestone.orderIndex,
-            xpReward: milestone.xpReward
-          });
-        }
-      }
-
-      // Create user activity record to start the activity
+      // Create user activity record first
       const userActivity = await storage.createUserActivity({
         userId,
         activityId: activity.id,
-        status: 'active',
-        startedAt: new Date()
+        status: 'active'
       });
 
+      console.log('Created userActivity with ID:', userActivity.id);
+
+      // Create milestones with userActivityId if provided
+      if (milestones && milestones.length > 0) {
+        for (const milestone of milestones) {
+          const milestoneData = {
+            userActivityId: userActivity.id,
+            dayNumber: milestone.orderIndex,
+            title: milestone.title,
+            description: milestone.description || '',
+            xpReward: milestone.xpReward,
+            status: 'pending' as const
+          };
+          console.log('Creating milestone with data:', milestoneData);
+          await storage.createMilestone(milestoneData);
+        }
+      }
+
+      // Generate sharing link for the activity
+      const shareableLink = `${req.protocol}://${req.get('host')}/activity/${activity.id}`;
+      
       res.json({ 
         success: true, 
-        activityId: activity.id, 
+        activity: {
+          id: activity.id,
+          title: activity.title,
+          description: activity.description,
+          focusArea: activity.focusArea,
+          estimatedDuration: activity.estimatedDuration,
+          totalMilestones: activity.totalMilestones
+        },
         userActivityId: userActivity.id,
+        shareableLink,
         message: "Activity created successfully" 
       });
     } catch (error) {

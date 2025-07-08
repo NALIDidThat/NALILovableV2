@@ -24,7 +24,11 @@ import {
   Star,
   TrendingUp,
   Play,
-  UserPlus
+  UserPlus,
+  Share2,
+  Copy,
+  ExternalLink,
+  CheckCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -58,6 +62,8 @@ interface Milestone {
 export default function CreateActivity() {
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState<'create' | 'generate' | 'search'>('create');
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [createdActivity, setCreatedActivity] = useState<any>(null);
   const [formData, setFormData] = useState<ActivityFormData>({
     title: '',
     description: '',
@@ -118,12 +124,9 @@ export default function CreateActivity() {
       return response.json();
     },
     onSuccess: (result) => {
-      toast({
-        title: "Activity Created!",
-        description: `Your ${formData.activityType} "${formData.title}" has been created successfully.`,
-      });
+      setCreatedActivity(result);
+      setShowSuccessModal(true);
       queryClient.invalidateQueries({ queryKey: ['/api/user-activities'] });
-      setLocation('/activity-assignment');
     },
     onError: () => {
       toast({
@@ -650,6 +653,158 @@ export default function CreateActivity() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Success Modal */}
+      {showSuccessModal && createdActivity && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white rounded-2xl p-6 max-w-md w-full space-y-6"
+          >
+            {/* Success Header */}
+            <div className="text-center">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="w-8 h-8 text-green-600" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Activity Created!</h2>
+              <p className="text-gray-600">
+                Your {formData.activityType} "{createdActivity.activity?.title || formData.title}" is ready to be shared and started.
+              </p>
+            </div>
+
+            {/* Activity Preview */}
+            <Card className="bg-gray-50">
+              <CardContent className="bg-gray-50 p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <Badge className="bg-pink-100 text-pink-800">
+                    {formData.activityType}
+                  </Badge>
+                  <span className="text-sm text-gray-500">
+                    {formData.estimatedDuration} days
+                  </span>
+                </div>
+                <h3 className="font-semibold text-gray-900 mb-1">
+                  {createdActivity.activity?.title || formData.title}
+                </h3>
+                <p className="text-sm text-gray-600 mb-3">
+                  {createdActivity.activity?.description || formData.description}
+                </p>
+                <div className="text-sm text-gray-500">
+                  Focus: {formData.focusArea} • {createdActivity.activity?.totalMilestones || generatedMilestones.length} milestones
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Sharing Options */}
+            <div className="space-y-3">
+              <h3 className="font-semibold text-gray-900">Share Your Activity</h3>
+              
+              {/* Share Link */}
+              <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg">
+                <input
+                  type="text"
+                  value={createdActivity.shareableLink || ''}
+                  readOnly
+                  className="flex-1 bg-transparent text-sm text-gray-600 outline-none"
+                />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(createdActivity.shareableLink);
+                      toast({
+                        title: "Link Copied!",
+                        description: "Activity link copied to clipboard",
+                      });
+                    } catch (error) {
+                      toast({
+                        title: "Copy Failed",
+                        description: "Unable to copy link",
+                        variant: "destructive"
+                      });
+                    }
+                  }}
+                >
+                  <Copy className="w-4 h-4" />
+                </Button>
+              </div>
+
+              {/* Quick Share */}
+              <div className="flex space-x-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="flex-1"
+                  onClick={async () => {
+                    try {
+                      await navigator.share({
+                        title: createdActivity.activity?.title || formData.title,
+                        text: `Check out this ${formData.activityType}: ${createdActivity.activity?.title || formData.title}`,
+                        url: createdActivity.shareableLink,
+                      });
+                    } catch (error) {
+                      // Fallback handled by copy button above
+                    }
+                  }}
+                >
+                  <Share2 className="w-4 h-4 mr-2" />
+                  Share
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    if (createdActivity.shareableLink) {
+                      window.open(createdActivity.shareableLink, '_blank');
+                    }
+                  }}
+                >
+                  <ExternalLink className="w-4 h-4 mr-2" />
+                  Preview
+                </Button>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex space-x-3">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => {
+                  setShowSuccessModal(false);
+                  setCreatedActivity(null);
+                  // Reset form
+                  setFormData({
+                    title: '',
+                    description: '',
+                    focusArea: 'productivity',
+                    activityType: 'journey',
+                    estimatedDuration: 7,
+                    difficulty: 'beginner',
+                    isPublic: false,
+                    invitePartner: false,
+                    partnerMessage: ''
+                  });
+                  setGeneratedMilestones([]);
+                }}
+              >
+                Create Another
+              </Button>
+              <Button
+                className="flex-1 bg-pink-600 hover:bg-pink-700"
+                onClick={() => {
+                  setShowSuccessModal(false);
+                  setLocation('/milestone-tracker');
+                }}
+              >
+                Start Activity
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 }

@@ -58,7 +58,9 @@ export default function Explore() {
   // Check URL for tab parameter and set initial state
   const urlParams = new URLSearchParams(window.location.search);
   const tabParam = urlParams.get('tab');
-  const [activeTab, setActiveTab] = useState(tabParam || 'browse');
+  // Map 'all' tab to 'browse' since we merged them
+  const initialTab = tabParam === 'all' ? 'browse' : (tabParam || 'browse');
+  const [activeTab, setActiveTab] = useState(initialTab);
   
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -304,20 +306,13 @@ export default function Explore() {
 
       <div className="container mx-auto px-4 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 bg-gray-100 p-1 rounded-lg">
+          <TabsList className="grid w-full grid-cols-3 bg-gray-100 p-1 rounded-lg">
             <TabsTrigger 
               value="browse" 
               className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=inactive]:bg-white data-[state=inactive]:text-black"
             >
               <BookOpen className="h-4 w-4 mr-2" />
-              Browse AI
-            </TabsTrigger>
-            <TabsTrigger 
-              value="all"
-              className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=inactive]:bg-white data-[state=inactive]:text-black"
-            >
-              <Target className="h-4 w-4 mr-2" />
-              All Activities
+              Browse & Discover
             </TabsTrigger>
             <TabsTrigger 
               value="generate"
@@ -331,88 +326,69 @@ export default function Explore() {
               className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=inactive]:bg-white data-[state=inactive]:text-black"
             >
               <Plus className="h-4 w-4 mr-2" />
-              Create
+              Create Custom
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="browse" className="space-y-6">
-            {/* Filters */}
-            <Card className="bg-white">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Filter className="h-5 w-5" />
-                  Filter Activities
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <div className="bg-white p-3 rounded-lg">
-                    <label className="text-sm font-medium mb-2 block">Category</label>
-                    <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                      <SelectTrigger className="bg-white">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All Categories</SelectItem>
-                        <SelectItem value="productivity">Productivity</SelectItem>
-                        <SelectItem value="learning">Learning</SelectItem>
-                        <SelectItem value="habits">Habits</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+            {/* Quick Filter Bar */}
+            <div className="flex flex-wrap items-center gap-3 bg-gray-50 p-4 rounded-lg">
+              <div className="flex items-center gap-2">
+                <Filter className="h-4 w-4 text-gray-600" />
+                <span className="text-sm font-medium text-gray-700">Filters:</span>
+              </div>
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger className="w-32 h-9 bg-white border-gray-200">
+                  <SelectValue placeholder="Category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  <SelectItem value="productivity">Productivity</SelectItem>
+                  <SelectItem value="learning">Learning</SelectItem>
+                  <SelectItem value="habits">Habits</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
+                <SelectTrigger className="w-28 h-9 bg-white border-gray-200">
+                  <SelectValue placeholder="Level" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Levels</SelectItem>
+                  <SelectItem value="beginner">Beginner</SelectItem>
+                  <SelectItem value="intermediate">Intermediate</SelectItem>
+                  <SelectItem value="advanced">Advanced</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={selectedDuration} onValueChange={setSelectedDuration}>
+                <SelectTrigger className="w-32 h-9 bg-white border-gray-200">
+                  <SelectValue placeholder="Duration" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Any Duration</SelectItem>
+                  <SelectItem value="7">Up to 1 week</SelectItem>
+                  <SelectItem value="14">Up to 2 weeks</SelectItem>
+                  <SelectItem value="30">Up to 1 month</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button 
+                onClick={handleGenerateActivities}
+                disabled={generateActivitiesMutation.isPending}
+                size="sm"
+                className="bg-[#f20789] hover:bg-[#d1056f] text-white"
+              >
+                {generateActivitiesMutation.isPending ? (
+                  <>Generating...</>
+                ) : (
+                  <>
+                    <Sparkles className="h-4 w-4 mr-2" />
+                    Generate More
+                  </>
+                )}
+              </Button>
+            </div>
 
-                  <div className="bg-white p-3 rounded-lg">
-                    <label className="text-sm font-medium mb-2 block">Difficulty</label>
-                    <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
-                      <SelectTrigger className="bg-white">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All Levels</SelectItem>
-                        <SelectItem value="beginner">Beginner</SelectItem>
-                        <SelectItem value="intermediate">Intermediate</SelectItem>
-                        <SelectItem value="advanced">Advanced</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="bg-white p-3 rounded-lg">
-                    <label className="text-sm font-medium mb-2 block">Duration</label>
-                    <Select value={selectedDuration} onValueChange={setSelectedDuration}>
-                      <SelectTrigger className="bg-white">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">Any Duration</SelectItem>
-                        <SelectItem value="7">Up to 1 week</SelectItem>
-                        <SelectItem value="14">Up to 2 weeks</SelectItem>
-                        <SelectItem value="30">Up to 1 month</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="flex items-end">
-                    <Button 
-                      onClick={handleGenerateActivities}
-                      disabled={generateActivitiesMutation.isPending}
-                      className="w-full bg-pink-600 hover:bg-pink-700"
-                    >
-                      {generateActivitiesMutation.isPending ? (
-                        <>Generating...</>
-                      ) : (
-                        <>
-                          <Sparkles className="h-4 w-4 mr-2" />
-                          Generate New
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Activities Grid */}
-            {isLoading ? (
+            {/* Combined Activities Grid - shows both AI generated and all activities */}
+            {isLoading || activitiesLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {[...Array(6)].map((_, i) => (
                   <Card key={i} className="animate-pulse bg-white">
@@ -431,111 +407,74 @@ export default function Explore() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {/* Show AI generated activities first */}
                 {exploreData?.activities?.map((activity: Activity) => {
                   const durationBadge = getDurationBadge(activity.estimatedDuration);
                   
                   return (
-                    <Card key={activity.id} className="hover:shadow-lg transition-shadow bg-white">
-                      <CardHeader>
-                        <div className="flex items-start justify-between">
-                          <div className="flex items-center gap-2">
-                            {getCategoryIcon(activity.focusArea)}
-                            <CardTitle className="text-lg">{activity.title}</CardTitle>
-                          </div>
-                          <Badge variant="secondary" className={durationBadge.color}>
-                            {durationBadge.text}
-                          </Badge>
-                        </div>
-                        <CardDescription className="line-clamp-2">
-                          {activity.description}
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-3">
-                          <div className="flex items-center gap-4 text-sm text-gray-600">
-                            <div className="flex items-center gap-1">
-                              <Target className="h-4 w-4" />
-                              {activity.totalMilestones} milestones
+                    <motion.div
+                      key={activity.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <Card className="bg-white hover:shadow-lg transition-all duration-200 border-l-4 border-l-blue-500">
+                        <CardHeader>
+                          <div className="flex items-start justify-between">
+                            <div className="flex items-center gap-2">
+                              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                              <CardTitle className="text-lg truncate">{activity.title}</CardTitle>
                             </div>
-                            <div className="flex items-center gap-1">
-                              <Clock className="h-4 w-4" />
-                              {activity.estimatedDuration} days
+                            <Badge variant="secondary" className={durationBadge.color}>
+                              {durationBadge.text}
+                            </Badge>
+                          </div>
+                          <CardDescription className="line-clamp-2">
+                            {activity.description}
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-3">
+                            <div className="flex items-center gap-4 text-sm text-gray-600">
+                              <div className="flex items-center gap-1">
+                                <Target className="h-4 w-4" />
+                                {activity.totalMilestones} milestones
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <Clock className="h-4 w-4" />
+                                {activity.estimatedDuration} days
+                              </div>
+                            </div>
+                            <div className="flex gap-2">
+                              <Button 
+                                variant="outline"
+                                className="flex-1"
+                                onClick={() => handleViewJourney(activity.id)}
+                              >
+                                View Details
+                              </Button>
+                              <Button 
+                                className="flex-1 bg-[#f20789] hover:bg-[#d1056f]"
+                                onClick={() => handleStartJourney(activity.id)}
+                                disabled={startActivityMutation.isPending}
+                              >
+                                {startActivityMutation.isPending ? 'Starting...' : 'Start Journey'}
+                              </Button>
                             </div>
                           </div>
-                          <div className="flex gap-2">
-                            <Button 
-                              variant="outline"
-                              className="flex-1"
-                              onClick={() => handleViewJourney(activity.id)}
-                            >
-                              View Details
-                            </Button>
-                            <Button 
-                              className="flex-1 bg-pink-600 hover:bg-pink-700"
-                              onClick={() => handleStartJourney(activity.id)}
-                              disabled={startActivityMutation.isPending}
-                            >
-                              {startActivityMutation.isPending ? 'Starting...' : 'Start Journey'}
-                            </Button>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
                   );
                 })}
-              </div>
-            )}
-
-            {exploreData && exploreData.totalCount === 0 && (
-              <div className="text-center py-12">
-                <Sparkles className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-600">No activities found</h3>
-                <p className="text-gray-500 mb-4">Try adjusting your filters or generate new content</p>
-                <Button onClick={handleGenerateActivities} className="bg-pink-600 hover:bg-pink-700">
-                  Generate Activities
-                </Button>
-              </div>
-            )}
-          </TabsContent>
-
-          {/* All Activities Tab - Comprehensive Activity Browser */}
-          <TabsContent value="all" className="space-y-6">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900">All Activities & Journeys</h2>
-                <p className="text-gray-600">Browse and start any activity, journey, challenge, or task</p>
-              </div>
-              <Button 
-                onClick={() => setLocation('/create-activity')}
-                className="bg-[#f20789] hover:bg-[#d1056f] text-white"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Create Custom Activity
-              </Button>
-            </div>
-
-            {activitiesLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {[...Array(6)].map((_, i) => (
-                  <Card key={i} className="animate-pulse bg-white">
-                    <CardHeader>
-                      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                      <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="h-20 bg-gray-200 rounded"></div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            ) : browsableActivities.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                {/* Show regular activities */}
                 {browsableActivities.map((activity: any) => (
                   <motion.div
-                    key={activity.id}
+                    key={`regular-${activity.id}`}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3 }}
+                    transition={{ duration: 0.3, delay: 0.1 }}
                   >
                     <Card className="bg-white hover:shadow-lg transition-all duration-200 border-l-4 border-l-transparent hover:border-l-[#f20789]">
                       <CardHeader className="pb-3">
@@ -574,20 +513,7 @@ export default function Explore() {
                           {activity.description}
                         </p>
 
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <div className="flex items-center gap-1 text-xs text-gray-500">
-                              <Target className="h-3 w-3" />
-                              {activity.totalMilestones || 5} milestones
-                            </div>
-                            <div className="flex items-center gap-1 text-xs text-gray-500">
-                              <Users className="h-3 w-3" />
-                              {activity.focusArea}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex gap-2 mt-4">
+                        <div className="flex gap-2">
                           <Button
                             size="sm"
                             variant="outline"
@@ -623,31 +549,41 @@ export default function Explore() {
                   </motion.div>
                 ))}
               </div>
-            ) : (
+            )}
+
+            {/* Empty State */}
+            {(!exploreData?.activities?.length && !browsableActivities.length) && (
               <div className="text-center py-12">
-                <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Target className="h-12 w-12 text-gray-400" />
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">No Activities Available</h3>
-                <p className="text-gray-600 mb-6">Activities are currently being loaded or generated.</p>
+                <Sparkles className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-600">No activities found</h3>
+                <p className="text-gray-500 mb-4">Try adjusting your filters or generate new content</p>
                 <div className="flex gap-3 justify-center">
-                  <Button 
-                    onClick={() => setLocation('/create-activity')}
-                    className="bg-[#f20789] hover:bg-[#d1056f] text-white"
-                  >
-                    <Plus className="h-4 w-4 mr-2" />
-                    Create Custom Activity
+                  <Button onClick={handleGenerateActivities} className="bg-[#f20789] hover:bg-[#d1056f]">
+                    <Sparkles className="h-4 w-4 mr-2" />
+                    Generate Activities
                   </Button>
                   <Button 
                     variant="outline"
-                    onClick={() => setActiveTab('browse')}
+                    onClick={() => setLocation('/create-activity')}
                   >
-                    <Rocket className="h-4 w-4 mr-2" />
-                    Browse AI Activities
+                    <Plus className="h-4 w-4 mr-2" />
+                    Create Custom
                   </Button>
                 </div>
               </div>
             )}
+            
+            {/* Quick Actions */}
+            <div className="flex justify-center pt-6">
+              <Button 
+                onClick={() => setLocation('/create-activity')}
+                variant="outline"
+                className="border-[#f20789] text-[#f20789] hover:bg-[#f20789] hover:text-white"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Create Custom Activity
+              </Button>
+            </div>
           </TabsContent>
 
           {/* AI Generate Tab */}

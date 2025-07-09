@@ -448,27 +448,30 @@ export default function Profile() {
           transition={{ delay: 0.2 }}
           className="mb-6"
         >
-          <div className="flex bg-gray-100 rounded-lg p-1">
-            {[
-              { id: 'experiences', label: 'Experiences', active: activeTab === 'experiences' },
-              { id: 'achievements', label: 'Achievements', active: activeTab === 'achievements' },
-              { id: 'communities', label: 'Communities', active: activeTab === 'communities' },
-              { id: 'ranking', label: 'Space Rank', active: activeTab === 'ranking' },
-              { id: 'redeem', label: 'Redeem', active: activeTab === 'redeem' },
-              { id: 'claimed', label: 'Claimed', active: activeTab === 'claimed' }
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-all ${
-                  tab.active 
-                    ? 'bg-white text-gray-900 shadow-sm' 
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="bg-gray-100 rounded-xl p-1.5 shadow-sm border border-gray-200">
+            <div className="grid grid-cols-3 lg:grid-cols-6 gap-1">
+              {[
+                { id: 'experiences', label: 'Experiences', shortLabel: 'Exp', active: activeTab === 'experiences' },
+                { id: 'achievements', label: 'Achievements', shortLabel: 'Awards', active: activeTab === 'achievements' },
+                { id: 'communities', label: 'Communities', shortLabel: 'Groups', active: activeTab === 'communities' },
+                { id: 'ranking', label: 'Space Rank', shortLabel: 'Rank', active: activeTab === 'ranking' },
+                { id: 'redeem', label: 'Redeem', shortLabel: 'Redeem', active: activeTab === 'redeem' },
+                { id: 'claimed', label: 'Claimed', shortLabel: 'Claimed', active: activeTab === 'claimed' }
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as any)}
+                  className={`py-3 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-200 text-center whitespace-nowrap ${
+                    tab.active 
+                      ? 'bg-white text-gray-900 shadow-md ring-1 ring-[#f20789]/20 transform scale-[1.02]' 
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
+                  }`}
+                >
+                  <span className="hidden sm:inline">{tab.label}</span>
+                  <span className="sm:hidden">{tab.shortLabel}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </motion.div>
 

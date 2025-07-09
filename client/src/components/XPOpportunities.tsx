@@ -167,192 +167,87 @@ export default function XPOpportunities({
     );
   }
 
-  // Full variant
+  // Full variant - Compact and streamlined
   return (
-    <div className="space-y-6">
-      {/* Header with Daily Progress */}
-      <Card className="border-0 shadow-lg">
-        <CardHeader className="bg-gradient-to-r from-[#f20789] to-pink-600 text-white">
-          <CardTitle className="flex items-center space-x-2">
-            <Zap className="w-6 h-6" />
-            <span>XP Earning Opportunities</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-6 bg-white">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900">Daily XP Progress</h3>
-                <p className="text-sm text-gray-600">Earn up to {maxDailyXP.toLocaleString()} XP daily</p>
+    <Card className="border-0 shadow-lg">
+      <CardHeader className="bg-gradient-to-r from-[#f20789] to-pink-600 text-white pb-3">
+        <CardTitle className="flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <Zap className="w-5 h-5" />
+            <span>XP Opportunities</span>
+          </div>
+          <Badge className="bg-white/20 text-white">
+            {dailyXPEarned}/{maxDailyXP} XP Today
+          </Badge>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="p-4 bg-white">
+        {/* Daily Progress Bar */}
+        <div className="mb-4">
+          <Progress value={dailyProgress} className="h-2" />
+          <div className="flex justify-between text-xs text-gray-500 mt-1">
+            <span>{Math.round(dailyProgress)}% Complete</span>
+            <span>{maxDailyXP - dailyXPEarned} XP remaining</span>
+          </div>
+        </div>
+
+        {/* Quick Actions Grid */}
+        <div className="grid grid-cols-2 gap-3">
+          {quickWins.slice(0, 4).map((item, index) => {
+            const Icon = item.icon;
+            const xpAction = XP_ACTIONS[item.action];
+            return (
+              <motion.div
+                key={index}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="p-3 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg cursor-pointer hover:shadow-md transition-all"
+                onClick={() => setLocation(item.path)}
+              >
+                <div className="flex items-center space-x-2">
+                  <div className="p-1.5 bg-[#f20789]/10 rounded-md">
+                    <Icon className="w-4 h-4 text-[#f20789]" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium text-sm text-gray-900 truncate">{item.label}</div>
+                    <div className="text-xs text-gray-500">+{xpAction?.baseXP || 0} XP</div>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* More Actions - Collapsed by default */}
+        <div className="mt-4 pt-3 border-t border-gray-100">
+          <div className="text-xs text-gray-500 mb-2">More Ways to Earn XP</div>
+          <div className="grid grid-cols-1 gap-2">
+            {[...coreActions.slice(0, 2), ...socialActions.slice(0, 2)].map((action, index) => (
+              <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded-md">
+                <div className="text-xs text-gray-700">{action.description}</div>
+                <Badge className="bg-gray-400 text-white text-xs">+{action.baseXP}</Badge>
               </div>
-              <div className="text-right">
-                <div className="text-2xl font-bold text-[#f20789]">{dailyXPEarned.toLocaleString()}</div>
-                <div className="text-sm text-gray-500">Today's XP</div>
+            ))}
+          </div>
+        </div>
+
+        {/* Streak Bonus */}
+        {userStreak > 0 && (
+          <div className="mt-4 pt-3 border-t border-gray-100">
+            <div className="flex items-center justify-between p-2 bg-gradient-to-r from-orange-50 to-red-50 rounded-md">
+              <div className="flex items-center space-x-2">
+                <Flame className="w-4 h-4 text-orange-500" />
+                <div className="text-sm font-medium text-gray-900">
+                  {userStreak} Day Streak
+                </div>
               </div>
+              <Badge className="bg-orange-500 text-white">
+                +{Math.min(userStreak * 5, 50)} XP Bonus
+              </Badge>
             </div>
-            <Progress value={dailyProgress} className="h-3" />
-            <div className="flex justify-between text-sm text-gray-500">
-              <span>0 XP</span>
-              <span>{Math.round(dailyProgress)}% Complete</span>
-              <span>{maxDailyXP.toLocaleString()} XP</span>
-            </div>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Quick Win Actions */}
-      <Card className="border-0 shadow-lg">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Target className="w-5 h-5 text-[#f20789]" />
-            <span>Quick XP Wins</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 bg-white">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {quickWins.map((item, index) => {
-              const Icon = item.icon;
-              const xpAction = XP_ACTIONS[item.action];
-              return (
-                <motion.div
-                  key={index}
-                  whileHover={{ scale: 1.02 }}
-                  className="p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl cursor-pointer hover:shadow-md transition-all"
-                  onClick={() => setLocation(item.path)}
-                >
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2 bg-[#f20789]/10 rounded-lg">
-                      <Icon className="w-5 h-5 text-[#f20789]" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="font-medium text-gray-900">{item.label}</div>
-                      <div className="text-sm text-gray-500">{xpAction?.description || 'Earn XP'}</div>
-                    </div>
-                    <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white">
-                      +{xpAction?.baseXP || 0} XP
-                    </Badge>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* XP Categories */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Core Activities */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Target className="w-5 h-5 text-blue-500" />
-              <span>Core Activities</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 bg-white">
-            {coreActions.slice(0, 5).map((action, index) => (
-              <div key={index} className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
-                <div className="flex-1">
-                  <div className="font-medium text-gray-900 text-sm">{action.description}</div>
-                  <div className="text-xs text-gray-500">{action.category}</div>
-                </div>
-                <Badge className="bg-blue-500 text-white">+{action.baseXP} XP</Badge>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        {/* Social Actions */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Users className="w-5 h-5 text-green-500" />
-              <span>Social & Partnership</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 bg-white">
-            {socialActions.slice(0, 5).map((action, index) => (
-              <div key={index} className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
-                <div className="flex-1">
-                  <div className="font-medium text-gray-900 text-sm">{action.description}</div>
-                  <div className="text-xs text-gray-500">{action.category}</div>
-                </div>
-                <Badge className="bg-green-500 text-white">+{action.baseXP} XP</Badge>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        {/* Engagement Actions */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Star className="w-5 h-5 text-purple-500" />
-              <span>Engagement</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 bg-white">
-            {engagementActions.slice(0, 5).map((action, index) => (
-              <div key={index} className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
-                <div className="flex-1">
-                  <div className="font-medium text-gray-900 text-sm">{action.description}</div>
-                  <div className="text-xs text-gray-500">
-                    {action.maxDaily ? `Max ${action.maxDaily}/day` : 'Unlimited'}
-                  </div>
-                </div>
-                <Badge className="bg-purple-500 text-white">+{action.baseXP} XP</Badge>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        {/* Streak Rewards */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Flame className="w-5 h-5 text-orange-500" />
-              <span>Streak Rewards</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 bg-white">
-            {streakActions.map((action, index) => (
-              <div key={index} className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
-                <div className="flex-1">
-                  <div className="font-medium text-gray-900 text-sm">{action.description}</div>
-                  <div className="text-xs text-gray-500">
-                    {userStreak >= parseInt(action.actionType.split('_')[1]) ? 'Achieved!' : 'Keep going!'}
-                  </div>
-                </div>
-                <Badge className={`${userStreak >= parseInt(action.actionType.split('_')[1]) ? 'bg-green-500' : 'bg-orange-500'} text-white`}>
-                  +{action.baseXP} XP
-                </Badge>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* XP Tips */}
-      <Card className="border-0 shadow-lg">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Gift className="w-5 h-5 text-[#f20789]" />
-            <span>XP Earning Tips</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="bg-white">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {XP_TIPS.slice(0, 8).map((tip, index) => (
-              <div key={index} className="flex items-start space-x-3 p-3 bg-gradient-to-r from-[#f20789]/10 to-pink-100 rounded-lg">
-                <div className="p-1 bg-[#f20789]/20 rounded-full mt-1">
-                  <Zap className="w-3 h-3 text-[#f20789]" />
-                </div>
-                <div className="text-sm text-gray-700">{tip}</div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

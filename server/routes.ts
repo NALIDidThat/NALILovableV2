@@ -1400,6 +1400,167 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Complete user activity/journey
+  app.post("/api/user-activities/:id/complete", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.headers['user-id'] || "demo_user_id";
+      
+      // Get user activity details
+      const userActivity = await storage.getUserActivityById(parseInt(id));
+      if (!userActivity) {
+        return res.status(404).json({ error: "User activity not found" });
+      }
+
+      // Get activity details
+      const activity = await storage.getActivity(userActivity.activityId);
+      
+      // Check if all milestones are completed
+      const milestones = await storage.getMilestonesByUserActivity(parseInt(id));
+      const completedMilestones = milestones.filter(m => m.status === 'completed');
+      
+      if (completedMilestones.length < milestones.length) {
+        return res.status(400).json({ 
+          error: "Cannot complete journey - not all milestones are finished",
+          completed: completedMilestones.length,
+          total: milestones.length
+        });
+      }
+
+      // Mark user activity as completed
+      const completedUserActivity = await storage.updateUserActivity(parseInt(id), {
+        status: 'completed',
+        completedAt: new Date()
+      });
+
+      // Calculate total XP earned
+      const totalXP = milestones.reduce((sum, m) => sum + (m.xpReward || 0), 0);
+
+      // Award completion XP bonus (10% of total milestone XP)
+      const completionBonus = Math.floor(totalXP * 0.1);
+      const totalXPWithBonus = totalXP + completionBonus;
+
+      // Update user XP
+      const user = await storage.getUser(userId.toString());
+      if (user) {
+        await storage.updateUser(userId.toString(), {
+          naliXP: (user.naliXP || 0) + completionBonus
+        });
+      }
+
+      // Log journey completion
+      await storage.logActivityAction(
+        userId.toString(),
+        'journey_completed',
+        `Completed journey: ${activity?.title || "Journey"}`,
+        userActivity.activityId,
+        parseInt(id),
+        { 
+          totalMilestones: milestones.length, 
+          totalXP: totalXPWithBonus,
+          completionBonus 
+        }
+      );
+
+      // Notify partner via Telegram
+      await telegramBot.notifyPartnerJourneyCompletion(
+        userId.toString(),
+        activity?.title || "Journey",
+        totalXPWithBonus
+      );
+
+      res.json({ 
+        success: true,
+        message: "Journey completed successfully!",
+        completedActivity: {
+          id: userActivity.id,
+          title: activity?.title,
+          focusArea: activity?.focusArea,
+          totalMilestones: milestones.length,
+          totalXP: totalXPWithBonus,
+          completionBonus
+        },
+        stats: {
+          milestonesCompleted: completedMilestones.length,
+          totalXPEarned: totalXPWithBonus,
+          completionDate: new Date()
+        }
+      });
+    } catch (error) {
+      console.error("Complete user activity error:", error);
+      res.status(500).json({ error: "Failed to complete journey" });
+    }
+  });
+
+  // Recommend next journey based on completed activity
+  app.post("/api/activities/recommend-next", async (req, res) => {
+    try {
+      const { completedActivityId, focusArea, userLevel } = req.body;
+      const userId = req.headers['user-id'] || "demo_user_id";
+      
+      // Get user's completed activities to avoid recommending duplicates
+      const userActivities = await storage.getUserActivities(userId.toString());
+      const completedActivityIds = userActivities
+        .filter(ua => ua.status === 'completed')
+        .map(ua => ua.activityId);
+
+      // Get all activities in the same focus area
+      const allActivities = await storage.getAllActivities();
+      const sameFocusActivities = allActivities.filter(activity => 
+        activity.focusArea === focusArea &&
+        !completedActivityIds.includes(activity.id) &&
+        activity.id !== completedActivityId
+      );
+
+      // Get activities from other focus areas as backup
+      const otherFocusActivities = allActivities.filter(activity => 
+        activity.focusArea !== focusArea &&
+        !completedActivityIds.includes(activity.id)
+      );
+
+      // Priority: same focus area, then other areas
+      const availableActivities = [...sameFocusActivities, ...otherFocusActivities];
+
+      if (availableActivities.length === 0) {
+        return res.json({ 
+          nextActivity: null,
+          message: "Congratulations! You've completed all available journeys. Check back for new content!"
+        });
+      }
+
+      // Select next activity based on user level and difficulty
+      const recommendedActivity = availableActivities.find(activity => {
+        const difficulty = activity.difficulty || 'beginner';
+        if (userLevel <= 2 && difficulty === 'beginner') return true;
+        if (userLevel > 2 && userLevel <= 5 && difficulty === 'intermediate') return true;
+        if (userLevel > 5 && difficulty === 'advanced') return true;
+        return false;
+      }) || availableActivities[0]; // Fallback to first available
+
+      // Get milestones for the recommended activity
+      const milestones = await storage.getMilestonesByActivity(recommendedActivity.id);
+
+      res.json({
+        nextActivity: {
+          ...recommendedActivity,
+          milestones,
+          reason: sameFocusActivities.includes(recommendedActivity) 
+            ? `Continuing your ${focusArea} journey`
+            : `Exploring ${recommendedActivity.focusArea} for well-rounded growth`
+        },
+        alternatives: availableActivities.slice(1, 4).map(activity => ({
+          id: activity.id,
+          title: activity.title,
+          focusArea: activity.focusArea,
+          difficulty: activity.difficulty
+        }))
+      });
+    } catch (error) {
+      console.error("Recommend next activity error:", error);
+      res.status(500).json({ error: "Failed to recommend next journey" });
+    }
+  });
+
   // Create user activity (alias for frontend compatibility)
   app.post("/api/user-activity", async (req, res) => {
     try {

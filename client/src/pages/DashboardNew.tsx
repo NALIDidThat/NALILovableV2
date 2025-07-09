@@ -79,6 +79,7 @@ export default function DashboardNew() {
   const [showAchievementModal, setShowAchievementModal] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
   const [celebrationEmojis, setCelebrationEmojis] = useState<Array<{id: number, x: number, y: number, emoji: string}>>([]);
+  const [autoLoadingNext, setAutoLoadingNext] = useState(false);
 
   const userId = localStorage.getItem('nali_user_id');
 
@@ -108,6 +109,94 @@ export default function DashboardNew() {
   const { data: userActivityData, isLoading: userActivityLoading } = useQuery({
     queryKey: [`/api/user-activities/user/${userId}`],
     enabled: !!userId
+  });
+
+  // Journey completion mutation
+  const completeJourneyMutation = useMutation({
+    mutationFn: async (activityId: number) => {
+      const response = await fetch(`/api/user-activities/${activityId}/complete`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'user-id': userId || ''
+        }
+      });
+      if (!response.ok) throw new Error('Failed to complete journey');
+      return response.json();
+    },
+    onSuccess: (data) => {
+      // Invalidate relevant queries
+      queryClient.invalidateQueries({ queryKey: [`/api/user-activities/user/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/goals/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/activity-history`] });
+      
+      // Show enhanced celebration
+      triggerEnhancedCelebration(data);
+      
+      // Auto-load next journey after celebration
+      setTimeout(() => {
+        autoLoadNextJourney(data.completedActivity);
+      }, 4000);
+    }
+  });
+
+  // Auto-load next journey mutation
+  const autoLoadNextMutation = useMutation({
+    mutationFn: async (completedActivity: any) => {
+      const response = await fetch('/api/activities/recommend-next', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'user-id': userId || ''
+        },
+        body: JSON.stringify({ 
+          completedActivityId: completedActivity.id,
+          focusArea: completedActivity.focusArea,
+          userLevel: currentLevel
+        })
+      });
+      if (!response.ok) throw new Error('Failed to get next journey');
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setAutoLoadingNext(false);
+      if (data.nextActivity) {
+        // Start the recommended next journey
+        startJourneyMutation.mutate(data.nextActivity.id);
+      } else {
+        // Navigate to explore page to choose next journey
+        setTimeout(() => setLocation('/explore?tab=browse'), 1000);
+      }
+    },
+    onError: () => {
+      setAutoLoadingNext(false);
+      // Fallback to explore page
+      setTimeout(() => setLocation('/explore?tab=browse'), 1000);
+    }
+  });
+
+  // Start journey mutation
+  const startJourneyMutation = useMutation({
+    mutationFn: async (activityId: number) => {
+      const response = await fetch(`/api/activities/${activityId}/start`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'user-id': userId || ''
+        }
+      });
+      if (!response.ok) throw new Error('Failed to start journey');
+      return response.json();
+    },
+    onSuccess: () => {
+      // Refresh dashboard data
+      queryClient.invalidateQueries({ queryKey: [`/api/user-activities/user/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/goals/${userId}`] });
+      
+      // Show success message
+      triggerHapticFeedback('success');
+    }
   });
 
   // Get user's weekly progress for streak calculation
@@ -250,6 +339,44 @@ export default function DashboardNew() {
         setLocation('/activity-assignment');
       }, 500);
     }, 3000);
+  };
+
+  const triggerEnhancedCelebration = (completionData: any) => {
+    triggerHapticFeedback('success');
+    setShowCelebration(true);
+    
+    // Create more dynamic celebration emojis
+    const celebrationTypes = ['🎉', '🎊', '✨', '🌟', '🎈', '🏆', '⭐', '💫', '🎯', '🚀'];
+    setCelebrationEmojis(
+      Array.from({ length: 30 }, (_, i) => ({
+        id: i,
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        emoji: celebrationTypes[Math.floor(Math.random() * celebrationTypes.length)]
+      }))
+    );
+    
+    // Play completion sound if available
+    try {
+      const audio = new Audio('/success-sound.mp3');
+      audio.volume = 0.3;
+      audio.play().catch(() => {}); // Ignore if audio fails
+    } catch (e) {
+      // Ignore audio errors
+    }
+    
+    // Clear celebration after 4 seconds
+    setTimeout(() => {
+      setShowCelebration(false);
+      setCelebrationEmojis([]);
+    }, 4000);
+  };
+
+  const autoLoadNextJourney = (completedActivity: any) => {
+    if (!completedActivity) return;
+    
+    setAutoLoadingNext(true);
+    autoLoadNextMutation.mutate(completedActivity);
   };
 
   const handleStreakUpdate = async (newStreak: number) => {
@@ -429,11 +556,13 @@ export default function DashboardNew() {
                 <div className="flex space-x-3">
                   <Button 
                     className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-primary/90 h-10 px-4 py-2 from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 border-0 bg-[#ffffff] text-[#000000]"
+                    disabled={completeJourneyMutation.isPending || autoLoadingNext}
                     onClick={() => {
                       if (currentActiveContent.type === 'activity') {
                         // Check if journey is complete
                         if (currentActiveContent.completedMilestones === currentActiveContent.totalMilestones) {
-                          triggerCelebration();
+                          // Use enhanced completion system
+                          completeJourneyMutation.mutate(currentActiveContent.id);
                         } else {
                           setLocation('/milestone-tracker');
                         }
@@ -442,11 +571,23 @@ export default function DashboardNew() {
                       }
                     }}
                   >
-                    {currentActiveContent.type === 'activity' 
-                      ? (currentActiveContent.completedMilestones === currentActiveContent.totalMilestones 
-                          ? 'Journey Complete' 
-                          : 'Continue Journey')
-                      : 'Update Progress'}
+                    {completeJourneyMutation.isPending ? (
+                      <div className="flex items-center">
+                        <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin mr-2" />
+                        Completing...
+                      </div>
+                    ) : autoLoadingNext ? (
+                      <div className="flex items-center">
+                        <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin mr-2" />
+                        Loading Next...
+                      </div>
+                    ) : (
+                      currentActiveContent.type === 'activity' 
+                        ? (currentActiveContent.completedMilestones === currentActiveContent.totalMilestones 
+                            ? 'Complete Journey' 
+                            : 'Continue Journey')
+                        : 'Update Progress'
+                    )}
                   </Button>
                   <Button 
                     variant="ghost" 
@@ -764,7 +905,7 @@ export default function DashboardNew() {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", stiffness: 260, damping: 20 }}
-              className="text-6xl font-bold text-center"
+              className="text-6xl font-bold text-center px-4"
               style={{ color: '#f20789' }}
             >
               🎉 Journey Complete! 🎉
@@ -772,9 +913,32 @@ export default function DashboardNew() {
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.5 }}
-                className="text-2xl mt-4 text-gray-800"
+                className="text-3xl mt-4 text-gray-800"
               >
-                Starting your next adventure...
+                {currentActiveContent?.title}
+              </motion.div>
+              <motion.div
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 1.0 }}
+                className="text-xl mt-4 text-gray-700"
+              >
+                +{currentActiveContent?.totalMilestones * 50 || 150} XP Earned!
+              </motion.div>
+              <motion.div
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 1.5 }}
+                className="text-lg mt-6 text-gray-600 flex items-center justify-center"
+              >
+                {autoLoadingNext ? (
+                  <>
+                    <div className="w-6 h-6 border-2 border-gray-600 border-t-transparent rounded-full animate-spin mr-3" />
+                    Finding your next perfect journey...
+                  </>
+                ) : (
+                  "🚀 Get ready for your next adventure!"
+                )}
               </motion.div>
             </motion.div>
           </div>

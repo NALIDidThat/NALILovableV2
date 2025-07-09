@@ -2047,6 +2047,54 @@ Celebrate this win together! 🎊`;
     }
   }
 
+  async notifyPartnerJourneyCompletion(userId: string, journeyTitle: string, totalXP: number) {
+    try {
+      // Get user's partnership
+      const partnership = await storage.getUserPartnership(userId);
+      if (!partnership) return;
+
+      // Get partner user details
+      const partnerId = partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
+      const partner = await storage.getUser(partnerId);
+      const user = await storage.getUser(userId);
+
+      if (!partner || !user) return;
+
+      // Send celebration notification to partner via Telegram
+      const message = `🎉🎊 INCREDIBLE NEWS! 🎊🎉
+
+Your accountability partner **${user.fullName || user.username}** just COMPLETED their entire journey: "${journeyTitle}"!
+
+🏆 Total XP Earned: ${totalXP}
+🚀 Achievement Unlocked: Journey Master
+
+This is what dedication looks like! Send them some love and motivation! 💖
+
+Ready to start your next adventure together? 🌟`;
+
+      if (partner.telegramId) {
+        await this.sendMessage(parseInt(partner.telegramId), message, {
+          inline_keyboard: [
+            [
+              { text: "🎉 Celebrate!", callback_data: "celebrate_partner" },
+              { text: "💌 Send Message", callback_data: "send_motivation" }
+            ],
+            [
+              { text: "🔥 Start New Journey", callback_data: "quick_start_activity" }
+            ]
+          ]
+        });
+        
+        // Update last interaction timestamp
+        await storage.updatePartnership(partnership.id, {
+          lastInteractionAt: new Date()
+        });
+      }
+    } catch (error) {
+      console.error("Error notifying partner of journey completion:", error);
+    }
+  }
+
   async sendWeeklyProgressSummary(userId: string) {
     try {
       const partnership = await storage.getUserPartnership(userId);

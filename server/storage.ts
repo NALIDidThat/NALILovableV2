@@ -105,6 +105,8 @@ export interface IStorage {
 
   // User activity operations
   getUserActivity(userId: string): Promise<UserActivity | undefined>;
+  getUserActivityById(id: number): Promise<UserActivity | undefined>;
+  getUserActivities(userId: string): Promise<UserActivity[]>;
   createUserActivity(userActivity: InsertUserActivity): Promise<UserActivity>;
   updateUserActivity(id: number, updates: Partial<UserActivity>): Promise<UserActivity | undefined>;
   getUserActivityWithDetails(userId: string): Promise<any>;
@@ -388,6 +390,33 @@ export class DatabaseStorage implements IStorage {
       .from(userActivity)
       .where(eq(userActivity.userId, userId));
     return userActivityRecord || undefined;
+  }
+
+  async getUserActivityById(id: number): Promise<UserActivity | undefined> {
+    try {
+      const [userActivityRecord] = await db.select()
+        .from(userActivity)
+        .where(eq(userActivity.id, id));
+        
+      return userActivityRecord || undefined;
+    } catch (error) {
+      console.error("Error getting user activity by ID:", error);
+      return undefined;
+    }
+  }
+
+  async getUserActivities(userId: string): Promise<UserActivity[]> {
+    try {
+      const userActivityRecords = await db.select()
+        .from(userActivity)
+        .where(eq(userActivity.userId, userId))
+        .orderBy(desc(userActivity.startDate));
+        
+      return userActivityRecords;
+    } catch (error) {
+      console.error("Error getting user activities:", error);
+      return [];
+    }
   }
 
   async createUserActivity(userActivityData: InsertUserActivity): Promise<UserActivity> {

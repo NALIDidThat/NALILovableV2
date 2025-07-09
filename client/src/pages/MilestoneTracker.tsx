@@ -76,6 +76,12 @@ export default function MilestoneTracker() {
     enabled: !!userId,
   });
 
+  // Fetch all user activities (active and completed)
+  const { data: allUserActivities } = useQuery({
+    queryKey: ['/api/user-activities/all', userId],
+    enabled: !!userId,
+  });
+
   // Fetch all available activities for browsing
   const { data: allActivities } = useQuery({
     queryKey: ['/api/activities'],
@@ -105,6 +111,12 @@ export default function MilestoneTracker() {
     queryKey: [`/api/achievements/user/${userId}`],
     enabled: !!userId,
   });
+
+  // Filter active activities (those with incomplete milestones)
+  const activeActivities = (allUserActivities as any[])?.filter((activity: any) => {
+    const incompleteMilestones = activity.milestones?.filter((m: any) => m.status !== 'completed') || [];
+    return incompleteMilestones.length > 0;
+  }) || [];
 
   // Calculate milestone progress variables early
   const completedMilestones = (userActivity as any)?.milestones?.filter((m: any) => m.status === 'completed').length || 0;
@@ -272,8 +284,8 @@ export default function MilestoneTracker() {
             <Card className="rounded-[20px]">
               <CardContent className="p-4 text-center bg-[#f20789] rounded-[20px]">
                 <Target className="mx-auto mb-2 text-white" size={32} />
-                <p className="text-2xl font-bold text-white">{goals?.length || 0}</p>
-                <p className="text-sm text-white/80">Active Goals</p>
+                <p className="text-2xl font-bold text-white">{activeActivities.length || 0}</p>
+                <p className="text-sm text-white/80">Active Activities</p>
               </CardContent>
             </Card>
             <Card className="rounded-[20px]">
@@ -301,23 +313,86 @@ export default function MilestoneTracker() {
                 animate={{ opacity: 1, y: 0 }}
                 className="space-y-6"
               >
-                {/* Getting Started Guide */}
-                <Card className="border-purple-200 bg-gradient-to-r from-purple-50 to-pink-50">
-                  <CardContent className="p-6">
-                    <div className="text-center mb-4">
-                      <PlayCircle className="mx-auto mb-3 text-purple-600" size={48} />
-                      <h2 className="text-xl font-semibold text-gray-900 mb-2">Ready to Start Your Journey?</h2>
-                      <p className="text-gray-600">Choose an activity and begin building your personal growth habits</p>
-                    </div>
-                    <Button 
-                      onClick={() => setLocation('/activity-assignment')}
-                      className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 h-12"
-                    >
-                      <PlayCircle className="mr-2" size={20} />
-                      Start Your First Activity
-                    </Button>
-                  </CardContent>
-                </Card>
+                {/* Active Activities Display */}
+                {activeActivities.length > 0 ? (
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold text-gray-900">Your Active Activities</h3>
+                    {activeActivities.map((activity: any, index: number) => (
+                      <motion.div
+                        key={activity.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.1 }}
+                      >
+                        <Card className="border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50">
+                          <CardContent className="p-6 bg-white">
+                            <div className="flex items-center justify-between mb-4">
+                              <div className="flex items-center space-x-3">
+                                <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center">
+                                  <PlayCircle className="text-white" size={24} />
+                                </div>
+                                <div>
+                                  <h2 className="text-xl font-semibold text-gray-900">{activity.activity?.title}</h2>
+                                  <p className="text-gray-600">{activity.activity?.description}</p>
+                                  <div className="flex items-center mt-1 space-x-2">
+                                    <Badge variant="outline" className="text-xs">
+                                      {activity.activity?.focusArea}
+                                    </Badge>
+                                    <span className="text-xs text-gray-500">
+                                      Started {new Date(activity.startDate).toLocaleDateString()}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                              <Badge className="bg-blue-500 text-white">
+                                Active
+                              </Badge>
+                            </div>
+                            
+                            <div className="grid grid-cols-3 gap-4 mb-4">
+                              <div className="text-center">
+                                <p className="text-2xl font-bold text-blue-600">{activity.completedMilestones}</p>
+                                <p className="text-sm text-gray-600">Completed</p>
+                              </div>
+                              <div className="text-center">
+                                <p className="text-2xl font-bold text-indigo-600">{activity.totalMilestones}</p>
+                                <p className="text-sm text-gray-600">Total</p>
+                              </div>
+                              <div className="text-center">
+                                <p className="text-2xl font-bold text-purple-600">{activity.progressPercentage}%</p>
+                                <p className="text-sm text-gray-600">Progress</p>
+                              </div>
+                            </div>
+
+                            <Button 
+                              onClick={() => setLocation('/journey-timeline')}
+                              className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600"
+                            >
+                              Continue Journey
+                            </Button>
+                          </CardContent>
+                        </Card>
+                      </motion.div>
+                    ))}
+                  </div>
+                ) : (
+                  <Card className="border-purple-200 bg-gradient-to-r from-purple-50 to-pink-50">
+                    <CardContent className="p-6 bg-white">
+                      <div className="text-center mb-4">
+                        <PlayCircle className="mx-auto mb-3 text-purple-600" size={48} />
+                        <h2 className="text-xl font-semibold text-gray-900 mb-2">Ready to Start Your Journey?</h2>
+                        <p className="text-gray-600">Choose an activity and begin building your personal growth habits</p>
+                      </div>
+                      <Button 
+                        onClick={() => setLocation('/activity-assignment')}
+                        className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 h-12"
+                      >
+                        <PlayCircle className="mr-2" size={20} />
+                        Start Your First Activity
+                      </Button>
+                    </CardContent>
+                  </Card>
+                )}
 
                 {/* Quick Start Options */}
                 <div className="grid gap-4">
@@ -606,7 +681,7 @@ export default function MilestoneTracker() {
                       transition={{ delay: index * 0.1 }}
                     >
                       <Card className="hover:shadow-md transition-shadow">
-                        <CardContent className="p-4">
+                        <CardContent className="p-4 bg-white">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center space-x-3">
                               <div className="w-12 h-12 bg-gradient-to-r from-pink-500 to-purple-500 rounded-lg flex items-center justify-center">
@@ -673,7 +748,7 @@ export default function MilestoneTracker() {
                   {/* Recent Activity Stats */}
                   <div className="grid grid-cols-3 gap-3 mb-4">
                     <Card className="bg-green-50 border-green-200">
-                      <CardContent className="p-3 text-center">
+                      <CardContent className="p-3 text-center bg-white">
                         <CheckCircle className="mx-auto mb-1 text-green-600" size={20} />
                         <p className="text-sm font-bold text-green-800">
                           {activityHistory.filter((h: any) => h.actionType === 'milestone_completed').length}
@@ -682,7 +757,7 @@ export default function MilestoneTracker() {
                       </CardContent>
                     </Card>
                     <Card className="bg-blue-50 border-blue-200">
-                      <CardContent className="p-3 text-center">
+                      <CardContent className="p-3 text-center bg-white">
                         <PlayCircle className="mx-auto mb-1 text-blue-600" size={20} />
                         <p className="text-sm font-bold text-blue-800">
                           {activityHistory.filter((h: any) => h.actionType === 'journey_started').length}
@@ -691,7 +766,7 @@ export default function MilestoneTracker() {
                       </CardContent>
                     </Card>
                     <Card className="bg-purple-50 border-purple-200">
-                      <CardContent className="p-3 text-center">
+                      <CardContent className="p-3 text-center bg-white">
                         <Award className="mx-auto mb-1 text-purple-600" size={20} />
                         <p className="text-sm font-bold text-purple-800">
                           {activityHistory.filter((h: any) => h.actionType === 'achievement_unlocked').length}
@@ -1268,7 +1343,7 @@ export default function MilestoneTracker() {
             <div className="space-y-4">
               {/* Current Activity - Started */}
               <Card className="border-l-4 border-l-blue-500 bg-blue-50">
-                <CardContent className="p-4">
+                <CardContent className="p-4 bg-white">
                   <div className="flex items-start justify-between">
                     <div className="flex items-start space-x-3">
                       <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mt-0.5">
@@ -1308,7 +1383,7 @@ export default function MilestoneTracker() {
                   transition={{ delay: index * 0.1 }}
                 >
                   <Card className="border-l-4 border-l-green-500 bg-green-50">
-                    <CardContent className="p-4">
+                    <CardContent className="p-4 bg-white">
                       <div className="flex items-start justify-between">
                         <div className="flex items-start space-x-3">
                           <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mt-0.5">
@@ -1340,7 +1415,7 @@ export default function MilestoneTracker() {
 
               {/* Activity Statistics */}
               <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
-                <CardContent className="p-4">
+                <CardContent className="p-4 bg-white">
                   <h4 className="font-semibold text-purple-900 mb-3">Your Journey So Far</h4>
                   <div className="grid grid-cols-3 gap-4">
                     <div className="text-center">

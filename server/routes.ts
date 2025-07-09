@@ -1271,6 +1271,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all user activities (active and completed) with milestones
+  app.get("/api/user-activities/all/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const allUserActivities = await db.select({
+        userActivity: schema.userActivity,
+        activity: schema.activities
+      })
+      .from(schema.userActivity)
+      .leftJoin(schema.activities, eq(schema.userActivity.activityId, schema.activities.id))
+      .where(eq(schema.userActivity.userId, userId))
+      .orderBy(desc(schema.userActivity.startDate));
+
+      const enrichedActivities = await Promise.all(
+        allUserActivities.map(async ({ userActivity, activity }) => {
+          // Get milestones for this user activity
+          const milestones = await db.select()
+            .from(schema.milestones)
+            .where(eq(schema.milestones.userActivityId, userActivity.id))
+            .orderBy(schema.milestones.dayNumber);
+          
+          const completedMilestones = milestones.filter(m => m.status === 'completed');
+          const progressPercentage = milestones.length > 0 
+            ? Math.round((completedMilestones.length / milestones.length) * 100) 
+            : 0;
+
+          return {
+            ...userActivity,
+            activity,
+            milestones,
+            completedMilestones: completedMilestones.length,
+            totalMilestones: milestones.length,
+            progressPercentage
+          };
+        })
+      );
+
+      res.json(enrichedActivities);
+    } catch (error) {
+      console.error("Get all user activities error:", error);
+      res.status(500).json({ error: "Failed to get user activities" });
+    }
+  });
+
   // Alias route for frontend compatibility
   app.get("/api/user-activity/user/:userId", async (req, res) => {
     try {

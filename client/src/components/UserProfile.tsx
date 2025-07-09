@@ -149,7 +149,7 @@ export default function UserProfile({ userId, isOpen, onClose }: UserProfileProp
         {/* Content */}
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-3 mb-6">
+            <TabsList className="grid w-full grid-cols-3 mb-6 bg-white">
               <TabsTrigger value="overview" className="text-sm">Overview</TabsTrigger>
               <TabsTrigger value="experiences" className="text-sm">Experiences</TabsTrigger>
               <TabsTrigger value="achievements" className="text-sm">Achievements</TabsTrigger>
@@ -159,7 +159,7 @@ export default function UserProfile({ userId, isOpen, onClose }: UserProfileProp
               {/* Stats Grid */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <Card className="bg-blue-50 border-blue-200">
-                  <CardContent className="p-4 text-center">
+                  <CardContent className="p-4 text-center bg-white">
                     <Star className="text-blue-600 mx-auto mb-2" size={24} />
                     <div className="text-2xl font-bold text-blue-900">{stats.totalXP || user.totalXP || 0}</div>
                     <div className="text-xs text-blue-700">Total XP</div>
@@ -167,7 +167,7 @@ export default function UserProfile({ userId, isOpen, onClose }: UserProfileProp
                 </Card>
                 
                 <Card className="bg-orange-50 border-orange-200">
-                  <CardContent className="p-4 text-center">
+                  <CardContent className="p-4 text-center bg-white">
                     <Flame className="text-orange-600 mx-auto mb-2" size={24} />
                     <div className="text-2xl font-bold text-orange-900">{stats.currentStreak || user.currentStreak || 0}</div>
                     <div className="text-xs text-orange-700">Day Streak</div>
@@ -175,7 +175,7 @@ export default function UserProfile({ userId, isOpen, onClose }: UserProfileProp
                 </Card>
                 
                 <Card className="bg-green-50 border-green-200">
-                  <CardContent className="p-4 text-center">
+                  <CardContent className="p-4 text-center bg-white">
                     <Target className="text-green-600 mx-auto mb-2" size={24} />
                     <div className="text-2xl font-bold text-green-900">{stats.milestonesCompleted || user.milestonesCompleted || 0}</div>
                     <div className="text-xs text-green-700">Milestones</div>
@@ -183,7 +183,7 @@ export default function UserProfile({ userId, isOpen, onClose }: UserProfileProp
                 </Card>
                 
                 <Card className="bg-purple-50 border-purple-200">
-                  <CardContent className="p-4 text-center">
+                  <CardContent className="p-4 text-center bg-white">
                     <Award className="text-purple-600 mx-auto mb-2" size={24} />
                     <div className="text-2xl font-bold text-purple-900">{stats.achievementsUnlocked || user.achievementsUnlocked || 0}</div>
                     <div className="text-xs text-purple-700">Achievements</div>
@@ -199,7 +199,7 @@ export default function UserProfile({ userId, isOpen, onClose }: UserProfileProp
                     <span>Activity Summary</span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-3 bg-white">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Activities Completed</span>
                     <span className="font-semibold">{stats.activitiesCompleted || 0}</span>
@@ -234,7 +234,7 @@ export default function UserProfile({ userId, isOpen, onClose }: UserProfileProp
                     transition={{ delay: index * 0.1 }}
                   >
                     <Card className="hover:shadow-md transition-shadow">
-                      <CardContent className="p-4">
+                      <CardContent className="p-4 bg-white">
                         <div className="flex items-start space-x-3">
                           <div className="flex-shrink-0 mt-1">
                             {getExperienceIcon(exp.type)}
@@ -288,7 +288,7 @@ export default function UserProfile({ userId, isOpen, onClose }: UserProfileProp
                     transition={{ delay: index * 0.1 }}
                   >
                     <Card className={`text-center ${achievement.isUnlocked ? 'border-yellow-200 bg-yellow-50' : 'border-gray-200'}`}>
-                      <CardContent className="p-4">
+                      <CardContent className="p-4 bg-white">
                         <div className={`w-12 h-12 mx-auto mb-2 rounded-full flex items-center justify-center ${
                           achievement.isUnlocked ? 'bg-yellow-100' : 'bg-gray-100'
                         }`}>

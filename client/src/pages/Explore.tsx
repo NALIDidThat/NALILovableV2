@@ -341,103 +341,128 @@ export default function Explore() {
           </div>
 
           <TabsContent value="browse" className="space-y-8">
-            {/* Enhanced Filter Bar with Modern Design */}
+            {/* Enhanced Filter Bar with Mobile-First Design */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="bg-gradient-to-r from-white to-gray-50 p-6 rounded-2xl border border-gray-200 shadow-sm"
+              className="bg-gradient-to-r from-white via-gray-50 to-white p-4 sm:p-6 rounded-2xl border border-gray-200 shadow-sm"
             >
-              <div className="flex flex-wrap items-center gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gradient-to-r from-[#f20789] to-pink-600 rounded-xl flex items-center justify-center">
-                    <Filter className="h-5 w-5 text-white" />
-                  </div>
-                  <div>
-                    <span className="text-lg font-semibold text-gray-800">Smart Filters</span>
-                    <p className="text-sm text-gray-600">Find your perfect activity match</p>
-                  </div>
+              {/* Header Section */}
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 bg-gradient-to-r from-[#f20789] to-pink-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <Filter className="h-5 w-5 text-white" />
                 </div>
+                <div className="min-w-0">
+                  <span className="text-lg font-semibold text-gray-800 block">Smart Filters</span>
+                  <p className="text-sm text-gray-600">Find your perfect activity match</p>
+                </div>
+              </div>
+              
+              {/* Filter Controls - Mobile Optimized */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                  <SelectTrigger className="h-11 bg-white border-gray-300 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                    <SelectValue placeholder="Category" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white">
+                    <SelectItem value="all">All Categories</SelectItem>
+                    <SelectItem value="productivity">Productivity</SelectItem>
+                    <SelectItem value="learning">Learning</SelectItem>
+                    <SelectItem value="habits">Habits</SelectItem>
+                  </SelectContent>
+                </Select>
                 
-                <div className="flex-1 flex flex-wrap items-center gap-3 min-w-0">
-                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                    <SelectTrigger className="w-40 h-11 bg-white border-gray-300 rounded-xl shadow-sm hover:shadow-md transition-shadow">
-                      <SelectValue placeholder="Category" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white">
-                      <SelectItem value="all">All Categories</SelectItem>
-                      <SelectItem value="productivity">Productivity</SelectItem>
-                      <SelectItem value="learning">Learning</SelectItem>
-                      <SelectItem value="habits">Habits</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  
-                  <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
-                    <SelectTrigger className="w-36 h-11 bg-white border-gray-300 rounded-xl shadow-sm hover:shadow-md transition-shadow">
-                      <SelectValue placeholder="Level" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white">
-                      <SelectItem value="all">All Levels</SelectItem>
-                      <SelectItem value="beginner">Beginner</SelectItem>
-                      <SelectItem value="intermediate">Intermediate</SelectItem>
-                      <SelectItem value="advanced">Advanced</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  
-                  <Select value={selectedDuration} onValueChange={setSelectedDuration}>
-                    <SelectTrigger className="w-40 h-11 bg-white border-gray-300 rounded-xl shadow-sm hover:shadow-md transition-shadow">
-                      <SelectValue placeholder="Duration" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white">
-                      <SelectItem value="all">Any Duration</SelectItem>
-                      <SelectItem value="7">Up to 1 week</SelectItem>
-                      <SelectItem value="14">Up to 2 weeks</SelectItem>
-                      <SelectItem value="30">Up to 1 month</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  
-                  <Button 
-                    onClick={handleGenerateActivities}
-                    disabled={generateActivitiesMutation.isPending}
-                    className="h-11 px-6 bg-gradient-to-r from-[#f20789] to-pink-600 hover:from-[#d1056f] hover:to-pink-700 text-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-105"
-                  >
-                    {generateActivitiesMutation.isPending ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                        Generating...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="h-5 w-5 mr-2" />
-                        Generate More
-                      </>
-                    )}
-                  </Button>
-                </div>
+                <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
+                  <SelectTrigger className="h-11 bg-white border-gray-300 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                    <SelectValue placeholder="Level" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white">
+                    <SelectItem value="all">All Levels</SelectItem>
+                    <SelectItem value="beginner">Beginner</SelectItem>
+                    <SelectItem value="intermediate">Intermediate</SelectItem>
+                    <SelectItem value="advanced">Advanced</SelectItem>
+                  </SelectContent>
+                </Select>
+                
+                <Select value={selectedDuration} onValueChange={setSelectedDuration}>
+                  <SelectTrigger className="h-11 bg-white border-gray-300 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                    <SelectValue placeholder="Duration" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white">
+                    <SelectItem value="all">Any Duration</SelectItem>
+                    <SelectItem value="7">Up to 1 week</SelectItem>
+                    <SelectItem value="14">Up to 2 weeks</SelectItem>
+                    <SelectItem value="30">Up to 1 month</SelectItem>
+                  </SelectContent>
+                </Select>
+                
+                <Button 
+                  onClick={handleGenerateActivities}
+                  disabled={generateActivitiesMutation.isPending}
+                  className="h-11 px-6 bg-gradient-to-r from-[#f20789] to-pink-600 hover:from-[#d1056f] hover:to-pink-700 text-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-105"
+                >
+                  {generateActivitiesMutation.isPending ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                      <span className="hidden sm:inline">Generating...</span>
+                      <span className="sm:hidden">...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-5 w-5 mr-2" />
+                      <span className="hidden sm:inline">Generate More</span>
+                      <span className="sm:hidden">Generate</span>
+                    </>
+                  )}
+                </Button>
+              </div>
+              
+              {/* Filter Summary */}
+              <div className="flex flex-wrap gap-2">
+                {selectedCategory !== 'all' && (
+                  <Badge variant="secondary" className="bg-[#f20789]/10 text-[#f20789] border-[#f20789]/20">
+                    {selectedCategory}
+                  </Badge>
+                )}
+                {selectedDifficulty !== 'all' && (
+                  <Badge variant="secondary" className="bg-blue-50 text-blue-700 border-blue-200">
+                    {selectedDifficulty}
+                  </Badge>
+                )}
+                {selectedDuration !== 'all' && (
+                  <Badge variant="secondary" className="bg-green-50 text-green-700 border-green-200">
+                    {selectedDuration === '7' ? '1 week' : selectedDuration === '14' ? '2 weeks' : '1 month'}
+                  </Badge>
+                )}
               </div>
             </motion.div>
 
-            {/* Combined Activities Grid - shows both AI generated and all activities */}
+            {/* Enhanced Activities Grid with Modern Design */}
             {isLoading || activitiesLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
                 {[...Array(6)].map((_, i) => (
-                  <Card key={i} className="animate-pulse bg-white">
-                    <CardHeader>
-                      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                      <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                  <Card key={i} className="animate-pulse bg-white shadow-sm">
+                    <CardHeader className="pb-3">
+                      <div className="h-5 bg-gray-200 rounded-lg w-3/4"></div>
+                      <div className="h-4 bg-gray-200 rounded w-1/2 mt-2"></div>
                     </CardHeader>
                     <CardContent>
-                      <div className="space-y-2">
-                        <div className="h-3 bg-gray-200 rounded"></div>
-                        <div className="h-3 bg-gray-200 rounded w-5/6"></div>
+                      <div className="space-y-3">
+                        <div className="h-4 bg-gray-200 rounded"></div>
+                        <div className="h-4 bg-gray-200 rounded w-5/6"></div>
+                        <div className="flex gap-2 mt-4">
+                          <div className="h-9 bg-gray-200 rounded-lg flex-1"></div>
+                          <div className="h-9 bg-gray-200 rounded-lg flex-1"></div>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {/* Show AI generated activities first */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+                {/* Enhanced AI Generated Activities */}
                 {exploreData?.activities?.map((activity: Activity) => {
                   const durationBadge = getDurationBadge(activity.estimatedDuration);
                   
@@ -448,47 +473,114 @@ export default function Explore() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3 }}
                     >
-                      <Card className="bg-white hover:shadow-lg transition-all duration-200 border-l-4 border-l-blue-500">
-                        <CardHeader>
-                          <div className="flex items-start justify-between">
-                            <div className="flex items-center gap-2">
-                              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                              <CardTitle className="text-lg truncate">{activity.title}</CardTitle>
-                            </div>
-                            <Badge variant="secondary" className={durationBadge.color}>
-                              {durationBadge.text}
-                            </Badge>
-                          </div>
-                          <CardDescription className="line-clamp-2">
-                            {activity.description}
-                          </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="space-y-3">
-                            <div className="flex items-center gap-4 text-sm text-gray-600">
-                              <div className="flex items-center gap-1">
-                                <Target className="h-4 w-4" />
-                                {activity.totalMilestones} milestones
+                      <Card className="bg-white hover:shadow-xl transition-all duration-300 border border-blue-200 hover:border-blue-400 transform hover:-translate-y-1 rounded-xl overflow-hidden">
+                        {/* AI Generated Card Header with Special Styling */}
+                        <div className="relative">
+                          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-blue-600"></div>
+                          <CardHeader className="pb-4 pt-6">
+                            <div className="flex items-start gap-4">
+                              {/* AI Icon Container */}
+                              <div className="flex-shrink-0">
+                                <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl flex items-center justify-center">
+                                  <Sparkles className="h-6 w-6 text-blue-600" />
+                                </div>
                               </div>
-                              <div className="flex items-center gap-1">
-                                <Clock className="h-4 w-4" />
-                                {activity.estimatedDuration} days
+                              
+                              {/* Content Area */}
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-start justify-between gap-3 mb-3">
+                                  <CardTitle className="text-xl font-bold text-gray-900 line-clamp-2 leading-tight">
+                                    {activity.title}
+                                  </CardTitle>
+                                </div>
+                                
+                                {/* Enhanced Badges Row */}
+                                <div className="flex flex-wrap items-center gap-2 mb-3">
+                                  <Badge className="bg-blue-100 text-blue-700 border-blue-300 text-xs font-medium">
+                                    ✨ AI Generated
+                                  </Badge>
+                                  <Badge variant="secondary" className={`${durationBadge.color} text-xs font-medium`}>
+                                    {durationBadge.text}
+                                  </Badge>
+                                  <Badge className="bg-[#f20789]/10 text-[#f20789] border-[#f20789]/20 text-xs font-medium">
+                                    250 XP
+                                  </Badge>
+                                </div>
+                                
+                                {/* Description */}
+                                <CardDescription className="line-clamp-3 text-gray-600 leading-relaxed">
+                                  {activity.description}
+                                </CardDescription>
                               </div>
                             </div>
-                            <div className="flex gap-2">
+                          </CardHeader>
+                        </div>
+
+                        {/* Enhanced Content Section */}
+                        <CardContent className="pt-0 pb-6">
+                          <div className="space-y-5">
+                            {/* Stats Grid with Blue Theme */}
+                            <div className="grid grid-cols-2 gap-4">
+                              <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <Target className="h-4 w-4 text-blue-600" />
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-blue-700 font-medium uppercase tracking-wide">Milestones</p>
+                                    <p className="text-sm font-bold text-blue-800">
+                                      {activity.totalMilestones} steps
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              <div className="bg-green-50 rounded-lg p-3 border border-green-200">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <Clock className="h-4 w-4 text-green-600" />
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-green-700 font-medium uppercase tracking-wide">Duration</p>
+                                    <p className="text-sm font-bold text-green-800">
+                                      {activity.estimatedDuration} days
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            {/* Action Buttons */}
+                            <div className="flex flex-col sm:flex-row gap-3">
                               <Button 
                                 variant="outline"
-                                className="flex-1"
+                                size="default"
+                                className="flex-1 border-2 border-blue-300 text-blue-700 hover:bg-blue-50 hover:border-blue-400 h-11 font-medium"
                                 onClick={() => handleViewJourney(activity.id)}
                               >
-                                View Details
+                                <BookOpen className="h-4 w-4 mr-2" />
+                                <span className="hidden sm:inline">View Details</span>
+                                <span className="sm:hidden">View</span>
                               </Button>
                               <Button 
-                                className="flex-1 bg-[#f20789] hover:bg-[#d1056f]"
+                                size="default"
+                                className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white h-11 font-medium shadow-md hover:shadow-lg"
                                 onClick={() => handleStartJourney(activity.id)}
                                 disabled={startActivityMutation.isPending}
                               >
-                                {startActivityMutation.isPending ? 'Starting...' : 'Start Journey'}
+                                {startActivityMutation.isPending ? (
+                                  <>
+                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                                    <span className="hidden sm:inline">Starting...</span>
+                                    <span className="sm:hidden">...</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Play className="h-4 w-4 mr-2" />
+                                    <span className="hidden sm:inline">Start Journey</span>
+                                    <span className="sm:hidden">Start</span>
+                                  </>
+                                )}
                               </Button>
                             </div>
                           </div>
@@ -498,7 +590,7 @@ export default function Explore() {
                   );
                 })}
                 
-                {/* Show regular activities */}
+                {/* Enhanced Regular Activities */}
                 {browsableActivities.map((activity: any) => (
                   <motion.div
                     key={`regular-${activity.id}`}
@@ -506,73 +598,121 @@ export default function Explore() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3, delay: 0.1 }}
                   >
-                    <Card className="bg-white hover:shadow-lg transition-all duration-200 border-l-4 border-l-transparent hover:border-l-[#f20789]">
-                      <CardHeader className="pb-3">
-                        <div className="flex items-start justify-between">
-                          <div className="flex items-center gap-3">
-                            {getActivityTypeIcon(activity.type || 'activity')}
-                            <div>
-                              <h3 className="font-semibold text-gray-900 truncate">
-                                {activity.title}
-                              </h3>
-                              <div className="flex items-center gap-2 mt-1">
-                                <Badge className={getDifficultyBadgeColor(activity.difficulty || 'easy')}>
+                    <Card className="bg-white hover:shadow-xl transition-all duration-300 border border-gray-200 hover:border-[#f20789]/30 transform hover:-translate-y-1 rounded-xl overflow-hidden">
+                      {/* Card Header with Enhanced Layout */}
+                      <div className="relative">
+                        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#f20789] to-pink-600"></div>
+                        <CardHeader className="pb-4 pt-6">
+                          <div className="flex items-start gap-4">
+                            {/* Icon Container */}
+                            <div className="flex-shrink-0">
+                              <div className="w-12 h-12 bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center">
+                                {getActivityTypeIcon(activity.type || 'activity')}
+                              </div>
+                            </div>
+                            
+                            {/* Content Area */}
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-start justify-between gap-3 mb-3">
+                                <h3 className="font-bold text-gray-900 line-clamp-2 leading-tight text-xl">
+                                  {activity.title}
+                                </h3>
+                              </div>
+                              
+                              {/* Badges Row */}
+                              <div className="flex flex-wrap items-center gap-2 mb-3">
+                                <Badge className={`${getDifficultyBadgeColor(activity.difficulty || 'easy')} text-xs font-medium`}>
                                   {activity.difficulty || 'Easy'}
                                 </Badge>
-                                <Badge variant="outline" className="text-xs">
+                                <Badge variant="outline" className="text-xs border-gray-300 bg-gray-50">
                                   {activity.type || 'Activity'}
                                 </Badge>
+                                <Badge className="bg-[#f20789]/10 text-[#f20789] border-[#f20789]/20 text-xs font-medium">
+                                  {activity.xpReward || 100} XP
+                                </Badge>
+                              </div>
+                              
+                              {/* Description */}
+                              <p className="text-sm text-gray-600 line-clamp-3 leading-relaxed">
+                                {activity.description}
+                              </p>
+                            </div>
+                          </div>
+                        </CardHeader>
+                      </div>
+
+                      {/* Enhanced Content Section */}
+                      <CardContent className="pt-0 pb-6">
+                        <div className="space-y-5">
+                          {/* Stats Grid */}
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="bg-green-50 rounded-lg p-3 border border-green-200">
+                              <div className="flex items-center gap-2">
+                                <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                                  <Clock className="h-4 w-4 text-green-600" />
+                                </div>
+                                <div>
+                                  <p className="text-xs text-green-700 font-medium uppercase tracking-wide">Duration</p>
+                                  <p className="text-sm font-bold text-green-800">
+                                    {activity.estimatedDuration || activity.duration || 7} days
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
+                              <div className="flex items-center gap-2">
+                                <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                                  <Target className="h-4 w-4 text-blue-600" />
+                                </div>
+                                <div>
+                                  <p className="text-xs text-blue-700 font-medium uppercase tracking-wide">Steps</p>
+                                  <p className="text-sm font-bold text-blue-800">
+                                    {activity.totalMilestones || 5} milestones
+                                  </p>
+                                </div>
                               </div>
                             </div>
                           </div>
-                          <div className="text-right">
-                            <div className="flex items-center gap-1 text-sm text-gray-600">
-                              <Clock className="h-3 w-3" />
-                              {activity.estimatedDuration || activity.duration || 7} days
-                            </div>
-                            <div className="flex items-center gap-1 text-sm text-[#f20789] font-medium">
-                              <Star className="h-3 w-3" />
-                              {activity.xpReward || 100} XP
-                            </div>
+                          
+                          {/* Action Buttons */}
+                          <div className="flex flex-col sm:flex-row gap-3">
+                            <Button
+                              size="default"
+                              variant="outline"
+                              onClick={() => {
+                                const route = activity.type === 'journey' ? `/journey/${activity.id}` :
+                                            activity.type === 'challenge' ? `/challenge/${activity.id}` :
+                                            `/activity-details/${activity.id}`;
+                                setLocation(route);
+                              }}
+                              className="flex-1 border-2 border-gray-300 hover:border-gray-400 hover:bg-gray-50 h-11 font-medium"
+                            >
+                              <BookOpen className="h-4 w-4 mr-2" />
+                              <span className="hidden sm:inline">View Details</span>
+                              <span className="sm:hidden">View</span>
+                            </Button>
+                            <Button
+                              size="default"
+                              onClick={() => handleStartActivity(activity)}
+                              disabled={isStarting}
+                              className="flex-1 bg-gradient-to-r from-[#f20789] to-pink-600 hover:from-[#d1056f] hover:to-pink-700 text-white h-11 font-medium shadow-md hover:shadow-lg"
+                            >
+                              {isStarting ? (
+                                <>
+                                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                                  <span className="hidden sm:inline">Starting...</span>
+                                  <span className="sm:hidden">...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Play className="h-4 w-4 mr-2" />
+                                  <span className="hidden sm:inline">Start Journey</span>
+                                  <span className="sm:hidden">Start</span>
+                                </>
+                              )}
+                            </Button>
                           </div>
-                        </div>
-                      </CardHeader>
-
-                      <CardContent className="pt-0">
-                        <p className="text-sm text-gray-600 mb-4 line-clamp-2">
-                          {activity.description}
-                        </p>
-
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              const route = activity.type === 'journey' ? `/journey/${activity.id}` :
-                                          activity.type === 'challenge' ? `/challenge/${activity.id}` :
-                                          `/activity-details/${activity.id}`;
-                              setLocation(route);
-                            }}
-                            className="flex-1"
-                          >
-                            <BookOpen className="h-4 w-4 mr-1" />
-                            View Details
-                          </Button>
-                          <Button
-                            size="sm"
-                            onClick={() => handleStartActivity(activity)}
-                            disabled={isStarting}
-                            className="flex-1 bg-[#f20789] hover:bg-[#d1056f] text-white"
-                          >
-                            {isStarting ? (
-                              <>Starting...</>
-                            ) : (
-                              <>
-                                <Play className="h-4 w-4 mr-1" />
-                                Start Now
-                              </>
-                            )}
-                          </Button>
                         </div>
                       </CardContent>
                     </Card>
@@ -581,39 +721,63 @@ export default function Explore() {
               </div>
             )}
 
-            {/* Empty State */}
+            {/* Enhanced Empty State */}
             {(!exploreData?.activities?.length && !browsableActivities.length) && (
-              <div className="text-center py-12">
-                <Sparkles className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-600">No activities found</h3>
-                <p className="text-gray-500 mb-4">Try adjusting your filters or generate new content</p>
-                <div className="flex gap-3 justify-center">
-                  <Button onClick={handleGenerateActivities} className="bg-[#f20789] hover:bg-[#d1056f]">
-                    <Sparkles className="h-4 w-4 mr-2" />
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+                className="text-center py-16 px-4"
+              >
+                <div className="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <Sparkles className="h-10 w-10 text-gray-400" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-700 mb-2">No activities found</h3>
+                <p className="text-gray-500 mb-8 max-w-md mx-auto">
+                  Try adjusting your filters or generate new personalized content to get started
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
+                  <Button 
+                    onClick={handleGenerateActivities} 
+                    className="flex-1 bg-gradient-to-r from-[#f20789] to-pink-600 hover:from-[#d1056f] hover:to-pink-700 h-12"
+                  >
+                    <Sparkles className="h-5 w-5 mr-2" />
                     Generate Activities
                   </Button>
                   <Button 
                     variant="outline"
                     onClick={() => setLocation('/create-activity')}
+                    className="flex-1 border-[#f20789] text-[#f20789] hover:bg-[#f20789] hover:text-white h-12"
                   >
-                    <Plus className="h-4 w-4 mr-2" />
+                    <Plus className="h-5 w-5 mr-2" />
                     Create Custom
                   </Button>
                 </div>
-              </div>
+              </motion.div>
             )}
             
-            {/* Quick Actions */}
-            <div className="flex justify-center pt-6">
-              <Button 
-                onClick={() => setLocation('/create-activity')}
-                variant="outline"
-                className="border-[#f20789] text-[#f20789] hover:bg-[#f20789] hover:text-white"
+            {/* Enhanced Quick Actions Section */}
+            {(exploreData?.activities?.length || browsableActivities.length) && (
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.2 }}
+                className="bg-gradient-to-r from-gray-50 to-white p-6 rounded-2xl border border-gray-200"
               >
-                <Plus className="h-4 w-4 mr-2" />
-                Create Custom Activity
-              </Button>
-            </div>
+                <div className="text-center">
+                  <h4 className="font-semibold text-gray-800 mb-2">Want something different?</h4>
+                  <p className="text-sm text-gray-600 mb-4">Create a completely personalized activity journey</p>
+                  <Button 
+                    onClick={() => setLocation('/create-activity')}
+                    variant="outline"
+                    className="border-[#f20789] text-[#f20789] hover:bg-[#f20789] hover:text-white h-11 px-6"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Create Custom Activity
+                  </Button>
+                </div>
+              </motion.div>
+            )}
           </TabsContent>
 
           {/* AI Generate Tab */}

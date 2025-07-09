@@ -147,6 +147,10 @@ export interface IStorage {
   createPartnershipReminder(reminder: InsertPartnershipReminder): Promise<PartnershipReminder>;
   getActiveReminders(userId: string): Promise<PartnershipReminder[]>;
   markReminderAsSent(reminderId: number): Promise<PartnershipReminder | undefined>;
+
+  // XP Management operations
+  awardXP(userId: string, xpAmount: number, reason?: string): Promise<User | undefined>;
+  getUserTotalXP(userId: string): Promise<number>;
   
   // Motivational features
   sendMotivationalNudge(partnershipId: number, targetUserId: string, message: string): Promise<PartnershipMessage>;
@@ -2469,6 +2473,49 @@ export class DatabaseStorage implements IStorage {
       content: `🎉 Just completed: ${milestoneData.title}! ${milestoneData.xpReward}XP earned`,
       metadata: milestoneData
     });
+  }
+
+  // XP Management operations
+  async awardXP(userId: string, xpAmount: number, reason?: string): Promise<User | undefined> {
+    const user = await this.getUser(userId);
+    if (!user) return undefined;
+
+    const newXP = (user.naliXP || 0) + xpAmount;
+    const newLevel = this.calculateLevel(newXP);
+
+    const [updatedUser] = await db.update(users)
+      .set({ 
+        naliXP: newXP, 
+        level: newLevel,
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, userId))
+      .returning();
+
+    // Log activity history for XP award
+    if (reason) {
+      await this.logActivityHistory({
+        userId,
+        activityType: 'xp_earned',
+        activityId: null,
+        activityTitle: reason,
+        description: `Earned ${xpAmount} XP: ${reason}`,
+        xpEarned: xpAmount,
+        timestamp: new Date()
+      });
+    }
+
+    return updatedUser || undefined;
+  }
+
+  async getUserTotalXP(userId: string): Promise<number> {
+    const user = await this.getUser(userId);
+    return user?.naliXP || 0;
+  }
+
+  private calculateLevel(xp: number): number {
+    // Calculate level based on XP (100 XP per level)
+    return Math.floor(xp / 100) + 1;
   }
 
   // Leaderboard operations

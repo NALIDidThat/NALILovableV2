@@ -122,6 +122,14 @@ export default function DashboardNew() {
     enabled: !!userId
   });
 
+  // Get real-time XP data
+  const { data: xpData, isLoading: xpLoading } = useQuery({
+    queryKey: [`/api/users/${userId}/xp`],
+    enabled: !!userId,
+    refetchInterval: 5000, // Refresh every 5 seconds for real-time updates
+    refetchIntervalInBackground: true
+  });
+
   const goals = (goalsData as Goal[]) || [];
   const userDataForXP = (userData as any) || null;
   
@@ -156,12 +164,14 @@ export default function DashboardNew() {
     return totalCalculated;
   };
 
-  // Use stored XP from user data (updated by backend when XP is earned)
+  // Use real-time XP data from dedicated endpoint (most accurate)
+  const realtimeXP = (xpData as any)?.totalXP || 0;
   const storedXP = userDataForXP?.naliXP || 0;
   const calculatedXP = calculateTotalXPFromSources();
   
-  // Use calculated XP if it's higher than stored (to catch any discrepancies)
-  const totalUserXP = Math.max(storedXP, calculatedXP);
+  // Use real-time XP if available, otherwise use highest calculated value
+  const totalUserXP = realtimeXP || Math.max(storedXP, calculatedXP);
+  const currentLevel = (xpData as any)?.level || userDataForXP?.level || 1;
   
   // Check for active activities from multiple sources
   const activeGoal = goals.find(goal => goal.status === 'active' || goal.status === 'in_progress');
@@ -672,7 +682,7 @@ export default function DashboardNew() {
                 <TrendingUp className="text-white" size={24} />
               </div>
               <p className="text-2xl font-bold text-white">{totalUserXP}</p>
-              <p className="text-sm text-white/80">Total XP</p>
+              <p className="text-sm text-white/80">Total XP • L{currentLevel}</p>
             </CardContent>
           </Card>
 

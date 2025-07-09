@@ -2887,7 +2887,7 @@ Your progress will sync across all platforms. Ready to track your first mileston
       }
 
       const result = await response.json();
-      const xpReward = milestone.xpReward || 50;
+      const xpReward = result.xpAwarded || milestone.xpReward || 50;
 
       const keyboard = {
         inline_keyboard: [

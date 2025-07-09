@@ -2436,8 +2436,12 @@ To test: Send /start to @NALIDotFun_AI_Bot in Telegram`;
   app.post("/api/milestones/:id/complete", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const { userId } = req.body;
+      const userId = req.body.userId || req.headers['user-id'];
       
+      if (!userId) {
+        return res.status(400).json({ error: "User ID required" });
+      }
+
       const milestone = await storage.updateMilestone(id, {
         status: 'completed',
         completedAt: new Date(),
@@ -2447,12 +2451,14 @@ To test: Send /start to @NALIDotFun_AI_Bot in Telegram`;
         return res.status(404).json({ error: "Milestone not found" });
       }
 
-      // Award XP for milestone completion
-      const user = await storage.getUser(userId);
-      if (user) {
+      // Award XP for milestone completion using the new awardXP method
+      const xpAmount = milestone.xpReward || 50;
+      const updatedUser = await storage.awardXP(userId, xpAmount, `Milestone: ${milestone.title}`);
+      
+      if (updatedUser) {
+        // Update streak
         await storage.updateUser(userId, {
-          naliXP: (user.naliXP || 0) + 50,
-          currentStreak: (user.currentStreak || 0) + 1,
+          currentStreak: (updatedUser.currentStreak || 0) + 1,
         });
       }
 
@@ -2470,7 +2476,9 @@ To test: Send /start to @NALIDotFun_AI_Bot in Telegram`;
       res.json({ 
         milestone, 
         milestoneTitle: milestone.title,
-        xpAwarded: milestone.xpReward || 50 
+        xpAwarded: xpAmount,
+        newXP: updatedUser?.naliXP || 0,
+        newLevel: updatedUser?.level || 1
       });
     } catch (error) {
       console.error("Complete milestone error:", error);
@@ -2492,6 +2500,50 @@ To test: Send /start to @NALIDotFun_AI_Bot in Telegram`;
     } catch (error) {
       console.error("Get weekly progress error:", error);
       res.status(500).json({ error: "Failed to get weekly progress" });
+    }
+  });
+
+  // XP Management endpoints
+  app.get("/api/users/:userId/xp", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const totalXP = await storage.getUserTotalXP(userId);
+      const user = await storage.getUser(userId);
+      
+      res.json({ 
+        totalXP,
+        level: user?.level || 1,
+        currentStreak: user?.currentStreak || 0
+      });
+    } catch (error) {
+      console.error("Get user XP error:", error);
+      res.status(500).json({ error: "Failed to get user XP" });
+    }
+  });
+
+  app.post("/api/users/:userId/award-xp", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { amount, reason } = req.body;
+      
+      if (!amount || amount <= 0) {
+        return res.status(400).json({ error: "Valid XP amount required" });
+      }
+      
+      const updatedUser = await storage.awardXP(userId, amount, reason);
+      
+      if (!updatedUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      res.json({ 
+        totalXP: updatedUser.naliXP,
+        level: updatedUser.level,
+        xpAwarded: amount
+      });
+    } catch (error) {
+      console.error("Award XP error:", error);
+      res.status(500).json({ error: "Failed to award XP" });
     }
   });
 

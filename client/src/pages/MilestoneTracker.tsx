@@ -100,6 +100,14 @@ export default function MilestoneTracker() {
     enabled: !!userId,
   });
 
+  // Get real-time XP data
+  const { data: xpData } = useQuery({
+    queryKey: [`/api/users/${userId}/xp`],
+    enabled: !!userId,
+    refetchInterval: 3000, // Refresh every 3 seconds
+    refetchIntervalInBackground: true
+  });
+
   // Fetch user activity history for comprehensive tracking
   const { data: activityHistory } = useQuery({
     queryKey: [`/api/activity-history/${userId}`],
@@ -276,7 +284,18 @@ export default function MilestoneTracker() {
               Back
             </Button>
             <h1 className="text-xl font-bold text-gray-900">Activity Hub</h1>
-            <div></div>
+            {/* XP Display */}
+            {xpData && (
+              <div className="bg-gradient-to-r from-[#f20789] to-pink-600 rounded-xl px-3 py-1.5 text-white">
+                <div className="flex items-center space-x-2">
+                  <Zap size={14} />
+                  <span className="text-sm font-semibold">{(xpData as any).totalXP} XP</span>
+                  <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full">
+                    L{(xpData as any).level}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Overview Cards */}

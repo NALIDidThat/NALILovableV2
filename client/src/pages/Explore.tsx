@@ -304,88 +304,118 @@ export default function Explore() {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-6 py-10">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 bg-gray-100 p-1 rounded-lg">
-            <TabsTrigger 
-              value="browse" 
-              className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=inactive]:bg-white data-[state=inactive]:text-black"
-            >
-              <BookOpen className="h-4 w-4 mr-2" />
-              Browse & Discover
-            </TabsTrigger>
-            <TabsTrigger 
-              value="generate"
-              className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=inactive]:bg-white data-[state=inactive]:text-black"
-            >
-              <Sparkles className="h-4 w-4 mr-2" />
-              AI Generate
-            </TabsTrigger>
-            <TabsTrigger 
-              value="create"
-              className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=inactive]:bg-white data-[state=inactive]:text-black"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Create Custom
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="browse" className="space-y-6">
-            {/* Quick Filter Bar */}
-            <div className="flex flex-wrap items-center gap-3 bg-gray-50 p-4 rounded-lg">
-              <div className="flex items-center gap-2">
-                <Filter className="h-4 w-4 text-gray-600" />
-                <span className="text-sm font-medium text-gray-700">Filters:</span>
-              </div>
-              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-32 h-9 bg-white border-gray-200">
-                  <SelectValue placeholder="Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  <SelectItem value="productivity">Productivity</SelectItem>
-                  <SelectItem value="learning">Learning</SelectItem>
-                  <SelectItem value="habits">Habits</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
-                <SelectTrigger className="w-28 h-9 bg-white border-gray-200">
-                  <SelectValue placeholder="Level" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Levels</SelectItem>
-                  <SelectItem value="beginner">Beginner</SelectItem>
-                  <SelectItem value="intermediate">Intermediate</SelectItem>
-                  <SelectItem value="advanced">Advanced</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select value={selectedDuration} onValueChange={setSelectedDuration}>
-                <SelectTrigger className="w-32 h-9 bg-white border-gray-200">
-                  <SelectValue placeholder="Duration" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Any Duration</SelectItem>
-                  <SelectItem value="7">Up to 1 week</SelectItem>
-                  <SelectItem value="14">Up to 2 weeks</SelectItem>
-                  <SelectItem value="30">Up to 1 month</SelectItem>
-                </SelectContent>
-              </Select>
-              <Button 
-                onClick={handleGenerateActivities}
-                disabled={generateActivitiesMutation.isPending}
-                size="sm"
-                className="bg-[#f20789] hover:bg-[#d1056f] text-white"
+          {/* Enhanced Tab Navigation with Modern Design */}
+          <div className="relative mb-8">
+            <TabsList className="grid w-full grid-cols-3 bg-white border-2 border-gray-200 p-2 rounded-2xl shadow-lg">
+              <TabsTrigger 
+                value="browse" 
+                className="relative py-4 px-6 rounded-xl transition-all duration-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#f20789] data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:scale-105 data-[state=inactive]:bg-transparent data-[state=inactive]:text-gray-600 data-[state=inactive]:hover:bg-gray-50 data-[state=inactive]:hover:text-gray-800"
               >
-                {generateActivitiesMutation.isPending ? (
-                  <>Generating...</>
-                ) : (
-                  <>
-                    <Sparkles className="h-4 w-4 mr-2" />
-                    Generate More
-                  </>
-                )}
-              </Button>
+                <BookOpen className="h-5 w-5 mr-2" />
+                <span className="font-semibold">Browse & Discover</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="generate"
+                className="relative py-4 px-6 rounded-xl transition-all duration-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#f20789] data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:scale-105 data-[state=inactive]:bg-transparent data-[state=inactive]:text-gray-600 data-[state=inactive]:hover:bg-gray-50 data-[state=inactive]:hover:text-gray-800"
+              >
+                <Sparkles className="h-5 w-5 mr-2" />
+                <span className="font-semibold">AI Generate</span>
+              </TabsTrigger>
+              <TabsTrigger 
+                value="create"
+                className="relative py-4 px-6 rounded-xl transition-all duration-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#f20789] data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:scale-105 data-[state=inactive]:bg-transparent data-[state=inactive]:text-gray-600 data-[state=inactive]:hover:bg-gray-50 data-[state=inactive]:hover:text-gray-800"
+              >
+                <Plus className="h-5 w-5 mr-2" />
+                <span className="font-semibold">Create Custom</span>
+              </TabsTrigger>
+            </TabsList>
+            
+            {/* Visual indicator dots */}
+            <div className="flex justify-center mt-4 space-x-2">
+              <div className={`w-2 h-2 rounded-full transition-all duration-300 ${activeTab === 'browse' ? 'bg-[#f20789] scale-125' : 'bg-gray-300'}`}></div>
+              <div className={`w-2 h-2 rounded-full transition-all duration-300 ${activeTab === 'generate' ? 'bg-[#f20789] scale-125' : 'bg-gray-300'}`}></div>
+              <div className={`w-2 h-2 rounded-full transition-all duration-300 ${activeTab === 'create' ? 'bg-[#f20789] scale-125' : 'bg-gray-300'}`}></div>
             </div>
+          </div>
+
+          <TabsContent value="browse" className="space-y-8">
+            {/* Enhanced Filter Bar with Modern Design */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="bg-gradient-to-r from-white to-gray-50 p-6 rounded-2xl border border-gray-200 shadow-sm"
+            >
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-r from-[#f20789] to-pink-600 rounded-xl flex items-center justify-center">
+                    <Filter className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <span className="text-lg font-semibold text-gray-800">Smart Filters</span>
+                    <p className="text-sm text-gray-600">Find your perfect activity match</p>
+                  </div>
+                </div>
+                
+                <div className="flex-1 flex flex-wrap items-center gap-3 min-w-0">
+                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                    <SelectTrigger className="w-40 h-11 bg-white border-gray-300 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                      <SelectValue placeholder="Category" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white">
+                      <SelectItem value="all">All Categories</SelectItem>
+                      <SelectItem value="productivity">Productivity</SelectItem>
+                      <SelectItem value="learning">Learning</SelectItem>
+                      <SelectItem value="habits">Habits</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  
+                  <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
+                    <SelectTrigger className="w-36 h-11 bg-white border-gray-300 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                      <SelectValue placeholder="Level" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white">
+                      <SelectItem value="all">All Levels</SelectItem>
+                      <SelectItem value="beginner">Beginner</SelectItem>
+                      <SelectItem value="intermediate">Intermediate</SelectItem>
+                      <SelectItem value="advanced">Advanced</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  
+                  <Select value={selectedDuration} onValueChange={setSelectedDuration}>
+                    <SelectTrigger className="w-40 h-11 bg-white border-gray-300 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                      <SelectValue placeholder="Duration" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white">
+                      <SelectItem value="all">Any Duration</SelectItem>
+                      <SelectItem value="7">Up to 1 week</SelectItem>
+                      <SelectItem value="14">Up to 2 weeks</SelectItem>
+                      <SelectItem value="30">Up to 1 month</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  
+                  <Button 
+                    onClick={handleGenerateActivities}
+                    disabled={generateActivitiesMutation.isPending}
+                    className="h-11 px-6 bg-gradient-to-r from-[#f20789] to-pink-600 hover:from-[#d1056f] hover:to-pink-700 text-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-105"
+                  >
+                    {generateActivitiesMutation.isPending ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-5 w-5 mr-2" />
+                        Generate More
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </motion.div>
 
             {/* Combined Activities Grid - shows both AI generated and all activities */}
             {isLoading || activitiesLoading ? (

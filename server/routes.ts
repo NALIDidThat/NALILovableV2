@@ -4440,6 +4440,113 @@ ${creator?.fullName || creator?.username} challenged you to a ${challengeType}!
     }
   });
 
+  // Group XP Tracking API Endpoints
+  
+  // Create a group contribution (used by Telegram bot)
+  app.post("/api/group-contributions", async (req, res) => {
+    try {
+      const { userId, groupId, contributionType, xpEarned, description, metadata } = req.body;
+      
+      if (!userId || !groupId || !contributionType) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+
+      const contribution = await storage.createUserGroupContribution({
+        userId,
+        groupId,
+        contributionType,
+        xpEarned: xpEarned || 0,
+        description,
+        metadata
+      });
+
+      res.json({ 
+        success: true, 
+        contribution,
+        message: "Group contribution recorded successfully"
+      });
+    } catch (error) {
+      console.error("Create group contribution error:", error);
+      res.status(500).json({ error: "Failed to record group contribution" });
+    }
+  });
+
+  // Get user's group contributions
+  app.get("/api/users/:userId/group-contributions", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { groupId } = req.query;
+      
+      const contributions = await storage.getUserGroupContributions(
+        userId, 
+        groupId ? parseInt(groupId as string) : undefined
+      );
+
+      res.json(contributions);
+    } catch (error) {
+      console.error("Get user group contributions error:", error);
+      res.status(500).json({ error: "Failed to get group contributions" });
+    }
+  });
+
+  // Get user's group stats across all groups
+  app.get("/api/users/:userId/group-stats", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const stats = await storage.getUserGroupStats(userId);
+      const summary = await storage.getUserGroupContributionSummary(userId);
+
+      res.json({
+        groupStats: stats,
+        summary,
+        message: "Retrieved user group statistics successfully"
+      });
+    } catch (error) {
+      console.error("Get user group stats error:", error);
+      res.status(500).json({ error: "Failed to get group statistics" });
+    }
+  });
+
+  // Get group contributions leaderboard
+  app.get("/api/groups/:groupId/leaderboard", async (req, res) => {
+    try {
+      const { groupId } = req.params;
+      const { limit = 10 } = req.query;
+      
+      const leaderboard = await storage.getGroupContributionsLeaderboard(
+        parseInt(groupId), 
+        parseInt(limit as string)
+      );
+
+      res.json({
+        leaderboard,
+        groupId: parseInt(groupId),
+        message: "Retrieved group leaderboard successfully"
+      });
+    } catch (error) {
+      console.error("Get group leaderboard error:", error);
+      res.status(500).json({ error: "Failed to get group leaderboard" });
+    }
+  });
+
+  // Get user's group contribution summary
+  app.get("/api/users/:userId/group-summary", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const summary = await storage.getUserGroupContributionSummary(userId);
+
+      res.json({
+        ...summary,
+        message: "Retrieved user group summary successfully"
+      });
+    } catch (error) {
+      console.error("Get user group summary error:", error);
+      res.status(500).json({ error: "Failed to get group summary" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

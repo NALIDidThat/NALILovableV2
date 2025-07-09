@@ -23,6 +23,8 @@ import {
   groupMilestones,
   groupLeaderboards,
   groupNotifications,
+  userGroupContributions,
+  userGroupStats,
   type User,
   type InsertUser,
   type UpsertUser,
@@ -69,6 +71,10 @@ import {
   type InsertGroupLeaderboard,
   type GroupNotification,
   type InsertGroupNotification,
+  type UserGroupContribution,
+  type InsertUserGroupContribution,
+  type UserGroupStats,
+  type InsertUserGroupStats,
   type InsertUserPreference,
   type ActivityHistory,
   type InsertActivityHistory,
@@ -239,6 +245,14 @@ export interface IStorage {
   getMilestonesByChallenge(challengeId: number): Promise<Milestone[]>;
   completeMilestone(completion: InsertMilestoneCompletion): Promise<MilestoneCompletion>;
   getMilestoneCompletions(userChallengeId: number): Promise<MilestoneCompletion[]>;
+
+  // Group XP Tracking
+  createUserGroupContribution(contribution: InsertUserGroupContribution): Promise<UserGroupContribution>;
+  getUserGroupContributions(userId: string, groupId?: number): Promise<UserGroupContribution[]>;
+  getUserGroupStats(userId: string): Promise<UserGroupStats[]>;
+  updateUserGroupStats(userId: string, groupId: number, contributionData: { xpEarned: number, contributionType: string }): Promise<void>;
+  getGroupContributionsLeaderboard(groupId: number, limit?: number): Promise<any[]>;
+  getUserGroupContributionSummary(userId: string): Promise<{ totalGroups: number, totalXP: number, totalContributions: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -343,40 +357,7 @@ export class DatabaseStorage implements IStorage {
       .orderBy(milestones.dayNumber);
   }
 
-  async generatePersonalizedMilestones(userActivityId: number, focusArea: string, user: User): Promise<void> {
-    // Generate 3 basic milestones based on focus area
-    const milestoneTemplates = [
-      {
-        title: `Start Your ${focusArea} Journey`,
-        description: `Begin your focused work in ${focusArea}`,
-        dayNumber: 1,
-        xpReward: 50
-      },
-      {
-        title: `Build ${focusArea} Momentum`,
-        description: `Continue developing your ${focusArea} skills`,
-        dayNumber: 2,
-        xpReward: 75
-      },
-      {
-        title: `Master ${focusArea} Basics`,
-        description: `Complete fundamental work in ${focusArea}`,
-        dayNumber: 3,
-        xpReward: 100
-      }
-    ];
 
-    for (const template of milestoneTemplates) {
-      await this.createMilestone({
-        userActivityId,
-        dayNumber: template.dayNumber,
-        title: template.title,
-        description: template.description,
-        xpReward: template.xpReward,
-        status: 'pending'
-      });
-    }
-  }
 
   async getActivitiesByFocusArea(focusArea: string): Promise<Activity[]> {
     return await db.select().from(activities).where(eq(activities.focusArea, focusArea));
@@ -2541,6 +2522,112 @@ export class DatabaseStorage implements IStorage {
   async createUser(userData: any): Promise<User> {
     const [user] = await db.insert(users).values(userData).returning();
     return user;
+  }
+
+  // Group XP Tracking Methods
+  async createUserGroupContribution(contribution: InsertUserGroupContribution): Promise<UserGroupContribution> {
+    const [created] = await db.insert(userGroupContributions).values(contribution).returning();
+    
+    // Update user group stats
+    await this.updateUserGroupStats(contribution.userId, contribution.groupId, {
+      xpEarned: contribution.xpEarned || 0,
+      contributionType: contribution.contributionType
+    });
+    
+    return created;
+  }
+
+  async getUserGroupContributions(userId: string, groupId?: number): Promise<UserGroupContribution[]> {
+    if (groupId) {
+      return await db.select().from(userGroupContributions)
+        .where(and(eq(userGroupContributions.userId, userId), eq(userGroupContributions.groupId, groupId)))
+        .orderBy(desc(userGroupContributions.timestamp));
+    }
+    
+    return await db.select().from(userGroupContributions)
+      .where(eq(userGroupContributions.userId, userId))
+      .orderBy(desc(userGroupContributions.timestamp));
+  }
+
+  async getUserGroupStats(userId: string): Promise<UserGroupStats[]> {
+    return await db.select().from(userGroupStats)
+      .where(eq(userGroupStats.userId, userId))
+      .orderBy(desc(userGroupStats.totalXpEarned));
+  }
+
+  async updateUserGroupStats(userId: string, groupId: number, contributionData: { xpEarned: number, contributionType: string }): Promise<void> {
+    const [existingStats] = await db.select().from(userGroupStats)
+      .where(and(eq(userGroupStats.userId, userId), eq(userGroupStats.groupId, groupId)));
+    
+    if (existingStats) {
+      // Update existing stats
+      await db.update(userGroupStats)
+        .set({
+          totalXpEarned: existingStats.totalXpEarned + contributionData.xpEarned,
+          totalContributions: existingStats.totalContributions + 1,
+          lastContributionAt: new Date(),
+          updatedAt: new Date(),
+          contributionLevel: this.calculateContributionLevel(existingStats.totalContributions + 1)
+        })
+        .where(and(eq(userGroupStats.userId, userId), eq(userGroupStats.groupId, groupId)));
+    } else {
+      // Create new stats record
+      await db.insert(userGroupStats).values({
+        userId,
+        groupId,
+        totalXpEarned: contributionData.xpEarned,
+        totalContributions: 1,
+        rank: null,
+        contributionLevel: 'newcomer',
+        lastContributionAt: new Date(),
+        updatedAt: new Date()
+      });
+    }
+  }
+
+  async getGroupContributionsLeaderboard(groupId: number, limit: number = 10): Promise<any[]> {
+    const leaderboard = await db.select({
+      userId: userGroupStats.userId,
+      totalXpEarned: userGroupStats.totalXpEarned,
+      totalContributions: userGroupStats.totalContributions,
+      contributionLevel: userGroupStats.contributionLevel,
+      lastContributionAt: userGroupStats.lastContributionAt,
+      userName: users.firstName,
+      userLastName: users.lastName,
+      userUsername: users.username
+    })
+    .from(userGroupStats)
+    .innerJoin(users, eq(userGroupStats.userId, users.id))
+    .where(eq(userGroupStats.groupId, groupId))
+    .orderBy(desc(userGroupStats.totalXpEarned))
+    .limit(limit);
+    
+    return leaderboard;
+  }
+
+  async getUserGroupContributionSummary(userId: string): Promise<{ totalGroups: number, totalXP: number, totalContributions: number }> {
+    const stats = await db.select({
+      totalGroups: sql<number>`COUNT(*)`,
+      totalXP: sql<number>`SUM(${userGroupStats.totalXpEarned})`,
+      totalContributions: sql<number>`SUM(${userGroupStats.totalContributions})`
+    })
+    .from(userGroupStats)
+    .where(eq(userGroupStats.userId, userId));
+    
+    const result = stats[0];
+    return {
+      totalGroups: result?.totalGroups || 0,
+      totalXP: result?.totalXP || 0,
+      totalContributions: result?.totalContributions || 0
+    };
+  }
+
+  private calculateContributionLevel(totalContributions: number): 'newcomer' | 'contributor' | 'active' | 'champion' | 'legend' {
+    if (totalContributions >= 100) return 'legend';
+    if (totalContributions >= 50) return 'champion';
+    if (totalContributions >= 20) return 'active';
+    if (totalContributions >= 5) return 'contributor';
+    return 'newcomer';
   }
 }
 

@@ -17,6 +17,7 @@ import {
   Star,
   Flame,
   MessageCircle,
+  MessageSquare,
   Activity
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,7 @@ import Leaderboard from "@/components/Leaderboard";
 
 export default function Profile() {
   const [, setLocation] = useLocation();
-  const [activeTab, setActiveTab] = useState<'experiences' | 'achievements' | 'ranking' | 'redeem' | 'claimed'>('experiences');
+  const [activeTab, setActiveTab] = useState<'experiences' | 'achievements' | 'communities' | 'ranking' | 'redeem' | 'claimed'>('experiences');
   const [isEditingNickname, setIsEditingNickname] = useState(false);
   const [nickname, setNickname] = useState('');
   const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null);
@@ -273,6 +274,26 @@ export default function Profile() {
     enabled: !!userId,
   });
 
+  // Fetch user group statistics
+  const { data: groupStats, isLoading: groupStatsLoading } = useQuery({
+    queryKey: ['/api/users', userId, 'group-stats'],
+    queryFn: async () => {
+      const res = await fetch(`/api/users/${userId}/group-stats`);
+      return res.json();
+    },
+    enabled: !!userId,
+  });
+
+  // Fetch user group contributions
+  const { data: groupContributions, isLoading: groupContributionsLoading } = useQuery({
+    queryKey: ['/api/users', userId, 'group-contributions'],
+    queryFn: async () => {
+      const res = await fetch(`/api/users/${userId}/group-contributions`);
+      return res.json();
+    },
+    enabled: !!userId,
+  });
+
   // Create timeline entries from actual user data
   const timelineEntries = [
     // Add completed milestones as experiences
@@ -431,6 +452,7 @@ export default function Profile() {
             {[
               { id: 'experiences', label: 'Experiences', active: activeTab === 'experiences' },
               { id: 'achievements', label: 'Achievements', active: activeTab === 'achievements' },
+              { id: 'communities', label: 'Communities', active: activeTab === 'communities' },
               { id: 'ranking', label: 'Space Rank', active: activeTab === 'ranking' },
               { id: 'redeem', label: 'Redeem', active: activeTab === 'redeem' },
               { id: 'claimed', label: 'Claimed', active: activeTab === 'claimed' }
@@ -1315,6 +1337,183 @@ export default function Profile() {
                     <li className="flex items-start space-x-2">
                       <span className="text-blue-500 font-bold">•</span>
                       <span>Try different focus areas to collect specialized achievement sets</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Communities Section */}
+        {activeTab === 'communities' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="space-y-6"
+          >
+            {/* Communities Header */}
+            <div className="text-center space-y-3">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-2xl shadow-lg mb-2">
+                <Users className="w-8 h-8 text-white" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-1">Telegram Communities</h2>
+                <p className="text-gray-600 text-sm">Track your XP contributions across Telegram groups</p>
+              </div>
+            </div>
+
+            {/* Group Stats Summary */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+              <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-pink-50 to-rose-50">
+                <CardContent className="p-6 text-center relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-pink-200/20 to-rose-200/20 rounded-full -translate-y-6 translate-x-6"></div>
+                  <div className="relative z-10">
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-xl mb-3 group-hover:scale-110 transition-transform duration-300">
+                      <Users className="w-6 h-6 text-white" />
+                    </div>
+                    <p className="text-3xl font-bold text-gray-900 mb-1">{groupStats?.summary?.totalGroups || 0}</p>
+                    <p className="text-sm font-medium text-gray-600">Groups Joined</p>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-pink-50 to-rose-50">
+                <CardContent className="p-6 text-center relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-pink-200/20 to-rose-200/20 rounded-full -translate-y-6 translate-x-6"></div>
+                  <div className="relative z-10">
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-xl mb-3 group-hover:scale-110 transition-transform duration-300">
+                      <Trophy className="w-6 h-6 text-white" />
+                    </div>
+                    <p className="text-3xl font-bold text-gray-900 mb-1">{groupStats?.summary?.totalXP || 0}</p>
+                    <p className="text-sm font-medium text-gray-600">Group XP Earned</p>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-pink-50 to-rose-50">
+                <CardContent className="p-6 text-center relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-pink-200/20 to-rose-200/20 rounded-full -translate-y-6 translate-x-6"></div>
+                  <div className="relative z-10">
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-xl mb-3 group-hover:scale-110 transition-transform duration-300">
+                      <MessageSquare className="w-6 h-6 text-white" />
+                    </div>
+                    <p className="text-3xl font-bold text-gray-900 mb-1">{groupStats?.summary?.totalContributions || 0}</p>
+                    <p className="text-sm font-medium text-gray-600">Contributions Made</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Group Stats by Community */}
+            {groupStats?.groupStats && groupStats.groupStats.length > 0 ? (
+              <div className="space-y-4">
+                <h3 className="text-xl font-bold text-gray-900">Your Community Stats</h3>
+                <div className="space-y-3">
+                  {groupStats.groupStats.map((stat: any, index: number) => (
+                    <Card key={stat.groupId} className="bg-white border border-gray-200 hover:shadow-md transition-shadow">
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                              <Users className="w-6 h-6 text-white" />
+                            </div>
+                            <div>
+                              <h4 className="font-semibold text-gray-900">Group #{stat.groupId}</h4>
+                              <div className="flex items-center space-x-4 text-sm text-gray-600">
+                                <span>{stat.totalContributions} contributions</span>
+                                <span className="capitalize">{stat.contributionLevel} level</span>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="flex items-center text-yellow-600">
+                              <Trophy className="w-4 h-4 mr-1" />
+                              <span className="font-bold">{stat.totalXpEarned}</span>
+                            </div>
+                            <p className="text-gray-500 text-xs">XP earned</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-8 bg-gray-50 rounded-xl">
+                <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <h4 className="text-lg font-semibold text-gray-700 mb-2">No Community Activity Yet</h4>
+                <p className="text-gray-600 mb-4">Join Telegram groups with @NALIDotFun_AI_Bot to start earning group XP!</p>
+                <Button 
+                  onClick={() => window.open('https://t.me/NALIDotFun_AI_Bot', '_blank')}
+                  className="bg-gradient-to-r from-[#f20789] to-purple-500 hover:from-[#d1066f] hover:to-purple-600 text-white"
+                >
+                  Connect with Bot
+                </Button>
+              </div>
+            )}
+
+            {/* Recent Group Contributions */}
+            {groupContributions && groupContributions.length > 0 && (
+              <div className="space-y-4">
+                <h3 className="text-xl font-bold text-gray-900">Recent Contributions</h3>
+                <div className="space-y-3">
+                  {groupContributions.slice(0, 5).map((contribution: any) => (
+                    <Card key={contribution.id} className="bg-white border border-gray-200">
+                      <CardContent className="p-4">
+                        <div className="flex items-center space-x-4">
+                          <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-blue-500 rounded-full flex items-center justify-center">
+                            <MessageSquare className="w-5 h-5 text-white" />
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-gray-900 capitalize">{contribution.contributionType}</h4>
+                            <p className="text-gray-600 text-sm">
+                              Group #{contribution.groupId} • {new Date(contribution.timestamp).toLocaleDateString()}
+                            </p>
+                            {contribution.description && (
+                              <p className="text-gray-500 text-xs mt-1">{contribution.description}</p>
+                            )}
+                          </div>
+                          {contribution.xpEarned > 0 && (
+                            <div className="text-right">
+                              <div className="flex items-center text-yellow-600">
+                                <Trophy className="w-4 h-4 mr-1" />
+                                <span className="font-bold">+{contribution.xpEarned}</span>
+                              </div>
+                              <p className="text-gray-500 text-xs">XP</p>
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Community Engagement Tips */}
+            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-100">
+              <div className="flex items-start space-x-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center">
+                    <Users className="w-6 h-6 text-white" />
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <h4 className="text-lg font-semibold text-gray-900 mb-2">How to Earn Group XP</h4>
+                  <ul className="space-y-2 text-sm text-gray-700">
+                    <li className="flex items-start space-x-2">
+                      <span className="text-blue-500 font-bold">•</span>
+                      <span>Complete milestones while @NALIDotFun_AI_Bot is in your Telegram groups</span>
+                    </li>
+                    <li className="flex items-start space-x-2">
+                      <span className="text-blue-500 font-bold">•</span>
+                      <span>Participate in group challenges and discussions</span>
+                    </li>
+                    <li className="flex items-start space-x-2">
+                      <span className="text-blue-500 font-bold">•</span>
+                      <span>Use bot commands like /stats and /leaderboard in groups</span>
                     </li>
                   </ul>
                 </div>

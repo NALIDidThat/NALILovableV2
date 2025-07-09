@@ -507,6 +507,48 @@ export const insertGroupNotificationSchema = createInsertSchema(groupNotificatio
   createdAt: true,
 });
 
+// User Group XP Contributions Tracking
+export const userGroupContributions = pgTable("user_group_contributions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  groupId: integer("group_id").references(() => telegramGroups.id).notNull(),
+  contributionType: text("contribution_type", { 
+    enum: ["message_sent", "milestone_shared", "achievement_shared", "help_provided", "motivation_sent", "challenge_joined"] 
+  }).notNull(),
+  xpEarned: integer("xp_earned").default(0).notNull(),
+  description: text("description").notNull(),
+  metadata: jsonb("metadata"), // Additional context like message content, milestone details
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
+// User Group Participation Summary
+export const userGroupStats = pgTable("user_group_stats", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  groupId: integer("group_id").references(() => telegramGroups.id).notNull(),
+  totalXpEarned: integer("total_xp_earned").default(0).notNull(),
+  totalContributions: integer("total_contributions").default(0).notNull(),
+  rank: integer("rank"),
+  contributionLevel: text("contribution_level", { 
+    enum: ["newcomer", "contributor", "active", "champion", "legend"] 
+  }).default("newcomer").notNull(),
+  joinedAt: timestamp("joined_at").defaultNow().notNull(),
+  lastContributionAt: timestamp("last_contribution_at"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertUserGroupContributionSchema = createInsertSchema(userGroupContributions).omit({
+  id: true,
+  timestamp: true,
+});
+
+export const insertUserGroupStatsSchema = createInsertSchema(userGroupStats).omit({
+  id: true,
+  joinedAt: true,
+  lastContributionAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -582,3 +624,10 @@ export type InsertPartnershipActivity = z.infer<typeof insertPartnershipActivity
 
 export type PartnershipReminder = typeof partnershipReminders.$inferSelect;
 export type InsertPartnershipReminder = z.infer<typeof insertPartnershipReminderSchema>;
+
+// Group XP Tracking types
+export type UserGroupContribution = typeof userGroupContributions.$inferSelect;
+export type InsertUserGroupContribution = z.infer<typeof insertUserGroupContributionSchema>;
+
+export type UserGroupStats = typeof userGroupStats.$inferSelect;
+export type InsertUserGroupStats = z.infer<typeof insertUserGroupStatsSchema>;

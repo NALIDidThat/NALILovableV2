@@ -14,6 +14,22 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (July 9, 2025)
 
+### ✓ Fixed Daily Check-In Component Disappearing Behavior
+- Updated DailyCheckIn component to completely hide card after user completes check-in instead of showing "Checked In!" state
+- Implemented early return with null when user has already checked in today for cleaner dashboard interface
+- Added smooth exit animation and simplified component logic by removing conditional styling
+- Enhanced user experience by removing completed tasks from view and focusing on actionable items
+- Daily check-in card now only appears when user needs to complete their check-in, disappearing after completion until next day
+
+### ✓ Partnership Invitation Database Error Fix Implementation
+- Successfully resolved critical partnership invitation creation failure caused by NaN database error
+- Fixed backend parameter validation where empty body requests caused parseInt(activityId) to return NaN
+- Added proper default activity handling (Morning Routine Builder) for missing activityId parameters
+- Enhanced invitation code generation and Telegram bot link formatting with proper invite_ prefix handling
+- Updated frontend authentication to use correct localStorage key prioritizing currentUserId over nali_user_id
+- Tested and validated invitation creation API working properly with generated codes (7scbjy7n5wq, 6vh6enm2o6l)
+- Complete end-to-end partnership invitation flow now operational without database errors
+
 ### ✓ Complete Partnership Invitation and Milestone Viewing System Implementation
 - Successfully tested and validated complete partnership invitation workflow with functional invitation code generation and Telegram bot integration
 - Created comprehensive PartnerMilestones.tsx component with partner progress tracking, milestone completion visualization, and achievement displays

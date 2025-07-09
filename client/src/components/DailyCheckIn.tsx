@@ -93,66 +93,50 @@ export default function DailyCheckIn({ user, onCheckInSuccess }: DailyCheckInPro
 
   const alreadyCheckedIn = isCheckedInToday() || hasCheckedIn;
 
+  // Hide the component completely if user has already checked in
+  if (alreadyCheckedIn) {
+    return null;
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
       transition={{ delay: 0.15, duration: 0.5 }}
     >
-      <Card className={`rounded-2xl border-0 shadow-lg transition-all duration-300 ${
-        alreadyCheckedIn 
-          ? 'bg-green-500' 
-          : 'bg-gradient-to-r from-[#f20789] to-[#ff1493]'
-      }`}>
+      <Card className="rounded-2xl border-0 shadow-lg transition-all duration-300 bg-gradient-to-r from-[#f20789] to-[#ff1493]">
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                alreadyCheckedIn ? 'bg-white/20' : 'bg-white/20'
-              }`}>
-                {alreadyCheckedIn ? (
-                  <CheckCircle className="text-white" size={24} />
-                ) : (
-                  <Calendar className="text-white" size={24} />
-                )}
+              <div className="w-12 h-12 rounded-full flex items-center justify-center bg-white/20">
+                <Calendar className="text-white" size={24} />
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-white">
-                  {alreadyCheckedIn ? 'Checked In!' : 'Daily Check-In'}
+                  Daily Check-In
                 </h3>
                 <p className="text-white/80 text-sm">
-                  {alreadyCheckedIn 
-                    ? 'Great job! Come back tomorrow' 
-                    : 'Earn 5 NALI XP for checking in today'
-                  }
+                  Earn 5 NALI XP for checking in today
                 </p>
               </div>
             </div>
 
             <div className="flex flex-col items-center space-y-2">
-              {!alreadyCheckedIn ? (
-                <Button
-                  onClick={handleCheckIn}
-                  disabled={checkInMutation.isPending}
-                  className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0 min-w-[100px]"
-                >
-                  {checkInMutation.isPending ? (
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <>
-                      <Gift size={16} className="mr-2" />
-                      Check In
-                    </>
-                  )}
-                </Button>
-              ) : (
-                <div className="text-center">
-                  <div className="flex items-center justify-center space-x-1">
-                    <Zap className="text-yellow-300" size={16} />
-                    <span className="text-white font-semibold">+5 XP</span>
-                  </div>
-                </div>
-              )}
+              <Button
+                onClick={handleCheckIn}
+                disabled={checkInMutation.isPending}
+                className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white border-0 min-w-[100px]"
+              >
+                {checkInMutation.isPending ? (
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <>
+                    <Gift size={16} className="mr-2" />
+                    Check In
+                  </>
+                )}
+              </Button>
               
               {user?.currentStreak > 0 && (
                 <div className="text-center">

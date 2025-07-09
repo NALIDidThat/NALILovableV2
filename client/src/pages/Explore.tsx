@@ -307,33 +307,33 @@ export default function Explore() {
       <div className="container mx-auto px-6 py-10">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           {/* Enhanced Tab Navigation with Modern Design */}
-          <div className="relative mb-8">
+          <div className="relative mb-12">
             <TabsList className="grid w-full grid-cols-3 bg-white border-2 border-gray-200 p-2 rounded-2xl shadow-lg">
               <TabsTrigger 
                 value="browse" 
-                className="relative py-4 px-6 rounded-xl transition-all duration-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#f20789] data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:scale-105 data-[state=inactive]:bg-transparent data-[state=inactive]:text-gray-600 data-[state=inactive]:hover:bg-gray-50 data-[state=inactive]:hover:text-gray-800"
+                className="relative py-3 px-4 rounded-xl transition-all duration-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#f20789] data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=inactive]:bg-transparent data-[state=inactive]:text-gray-600 data-[state=inactive]:hover:bg-gray-50 data-[state=inactive]:hover:text-gray-800"
               >
-                <BookOpen className="h-5 w-5 mr-2" />
-                <span className="font-semibold">Browse & Discover</span>
+                <BookOpen className="h-4 w-4 mr-2" />
+                <span className="font-semibold text-sm">Browse & Discover</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="generate"
-                className="relative py-4 px-6 rounded-xl transition-all duration-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#f20789] data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:scale-105 data-[state=inactive]:bg-transparent data-[state=inactive]:text-gray-600 data-[state=inactive]:hover:bg-gray-50 data-[state=inactive]:hover:text-gray-800"
+                className="relative py-3 px-4 rounded-xl transition-all duration-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#f20789] data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=inactive]:bg-transparent data-[state=inactive]:text-gray-600 data-[state=inactive]:hover:bg-gray-50 data-[state=inactive]:hover:text-gray-800"
               >
-                <Sparkles className="h-5 w-5 mr-2" />
-                <span className="font-semibold">AI Generate</span>
+                <Sparkles className="h-4 w-4 mr-2" />
+                <span className="font-semibold text-sm">AI Generate</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="create"
-                className="relative py-4 px-6 rounded-xl transition-all duration-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#f20789] data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:scale-105 data-[state=inactive]:bg-transparent data-[state=inactive]:text-gray-600 data-[state=inactive]:hover:bg-gray-50 data-[state=inactive]:hover:text-gray-800"
+                className="relative py-3 px-4 rounded-xl transition-all duration-300 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#f20789] data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=inactive]:bg-transparent data-[state=inactive]:text-gray-600 data-[state=inactive]:hover:bg-gray-50 data-[state=inactive]:hover:text-gray-800"
               >
-                <Plus className="h-5 w-5 mr-2" />
-                <span className="font-semibold">Create Custom</span>
+                <Plus className="h-4 w-4 mr-2" />
+                <span className="font-semibold text-sm">Create Custom</span>
               </TabsTrigger>
             </TabsList>
             
-            {/* Visual indicator dots */}
-            <div className="flex justify-center mt-4 space-x-2">
+            {/* Visual indicator dots with proper spacing */}
+            <div className="flex justify-center mt-6 space-x-2">
               <div className={`w-2 h-2 rounded-full transition-all duration-300 ${activeTab === 'browse' ? 'bg-[#f20789] scale-125' : 'bg-gray-300'}`}></div>
               <div className={`w-2 h-2 rounded-full transition-all duration-300 ${activeTab === 'generate' ? 'bg-[#f20789] scale-125' : 'bg-gray-300'}`}></div>
               <div className={`w-2 h-2 rounded-full transition-all duration-300 ${activeTab === 'create' ? 'bg-[#f20789] scale-125' : 'bg-gray-300'}`}></div>

@@ -686,7 +686,7 @@ export default function Explore() {
                                             `/activity-details/${activity.id}`;
                                 setLocation(route);
                               }}
-                              className="flex-1 border-2 border-gray-300 hover:border-gray-400 hover:bg-gray-50 h-11 font-medium"
+                              className="flex-1 border-2 border-gray-300 hover:border-gray-400 bg-white hover:bg-white h-11 font-medium"
                             >
                               <BookOpen className="h-4 w-4 mr-2" />
                               <span className="hidden sm:inline">View Details</span>

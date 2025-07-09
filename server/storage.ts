@@ -1809,13 +1809,68 @@ export class DatabaseStorage implements IStorage {
       }
     }
 
-    // Interest alignment
+    // NEW: Personality-based scoring
+    if (user.personality && Array.isArray(user.personality)) {
+      user.personality.forEach(trait => {
+        // Map personality traits to activity focus areas
+        if (trait === 'adventurous' && activity.focusArea.includes('learning')) score += 15;
+        if (trait === 'organized' && activity.focusArea.includes('productivity')) score += 15;
+        if (trait === 'social' && activity.focusArea.includes('communication')) score += 15;
+        if (trait === 'creative' && activity.focusArea.includes('creativity')) score += 15;
+        if (trait === 'analytical' && activity.focusArea.includes('learning')) score += 15;
+        if (trait === 'ambitious' && activity.estimatedDuration > 14) score += 10;
+        if (trait === 'patient' && activity.estimatedDuration > 21) score += 10;
+        if (trait === 'focused' && activity.focusArea.includes('mindfulness')) score += 15;
+      });
+    }
+
+    // Enhanced interest alignment with more specific matching
     if (user.interests && user.interests.length > 0) {
       const activityKeywords = [activity.title.toLowerCase(), activity.description.toLowerCase()].join(' ');
-      const matchingInterests = user.interests.filter(interest => 
-        activityKeywords.includes(interest.toLowerCase())
-      );
-      score += matchingInterests.length * 5;
+      
+      user.interests.forEach(interest => {
+        // Direct keyword matching
+        if (activityKeywords.includes(interest.toLowerCase())) {
+          score += 15;
+        }
+        
+        // Semantic matching for better personalization
+        if (interest === 'fitness' && activity.focusArea.includes('health')) score += 20;
+        if (interest === 'technology' && activity.focusArea.includes('learning')) score += 20;
+        if (interest === 'mindfulness' && activity.focusArea.includes('mindfulness')) score += 20;
+        if (interest === 'creativity' && activity.focusArea.includes('creativity')) score += 20;
+        if (interest === 'career' && activity.focusArea.includes('productivity')) score += 20;
+        if (interest === 'relationships' && activity.focusArea.includes('communication')) score += 20;
+        if (interest === 'learning' && activity.focusArea.includes('learning')) score += 20;
+        if (interest === 'entrepreneurship' && activity.focusArea.includes('productivity')) score += 20;
+      });
+    }
+
+    // NEW: Goal alignment scoring
+    if (user.primaryGoals && Array.isArray(user.primaryGoals)) {
+      user.primaryGoals.forEach(goal => {
+        // Map goals to activity focus areas for better recommendations
+        if (goal === 'career growth' && activity.focusArea.includes('productivity')) score += 25;
+        if (goal === 'health improvement' && activity.focusArea.includes('health')) score += 25;
+        if (goal === 'skill development' && activity.focusArea.includes('learning')) score += 25;
+        if (goal === 'mindfulness practice' && activity.focusArea.includes('mindfulness')) score += 25;
+        if (goal === 'creativity boost' && activity.focusArea.includes('creativity')) score += 25;
+        if (goal === 'better relationships' && activity.focusArea.includes('communication')) score += 25;
+      });
+    }
+
+    // NEW: Time commitment alignment
+    if (user.timeCommitment) {
+      if (user.timeCommitment === '15-30 mins' && activity.estimatedDuration <= 7) score += 15;
+      if (user.timeCommitment === '30-60 mins' && activity.estimatedDuration <= 14) score += 15;
+      if (user.timeCommitment === '1+ hours' && activity.estimatedDuration > 14) score += 15;
+    }
+
+    // NEW: Experience level alignment
+    if (user.experience) {
+      if (user.experience === 'beginner' && activity.estimatedDuration <= 7) score += 10;
+      if (user.experience === 'intermediate' && activity.estimatedDuration <= 21) score += 10;
+      if (user.experience === 'experienced' && activity.estimatedDuration > 14) score += 10;
     }
 
     // Preference-based adjustments
@@ -1839,13 +1894,97 @@ export class DatabaseStorage implements IStorage {
       reasons.push(`Matches your focus area: ${activity.focusArea}`);
     }
 
+    // NEW: Personality-based reasons
+    if (user.personality && Array.isArray(user.personality)) {
+      const personalityMatches: string[] = [];
+      user.personality.forEach(trait => {
+        if (trait === 'adventurous' && activity.focusArea.includes('learning')) {
+          personalityMatches.push('appeals to your adventurous nature');
+        }
+        if (trait === 'organized' && activity.focusArea.includes('productivity')) {
+          personalityMatches.push('suits your organized approach');
+        }
+        if (trait === 'social' && activity.focusArea.includes('communication')) {
+          personalityMatches.push('matches your social personality');
+        }
+        if (trait === 'creative' && activity.focusArea.includes('creativity')) {
+          personalityMatches.push('nurtures your creative side');
+        }
+        if (trait === 'analytical' && activity.focusArea.includes('learning')) {
+          personalityMatches.push('fits your analytical mindset');
+        }
+        if (trait === 'ambitious' && activity.estimatedDuration > 14) {
+          personalityMatches.push('challenges your ambitious goals');
+        }
+        if (trait === 'focused' && activity.focusArea.includes('mindfulness')) {
+          personalityMatches.push('develops your natural focus');
+        }
+      });
+      if (personalityMatches.length > 0) {
+        reasons.push(`Perfect for you - ${personalityMatches[0]}`);
+      }
+    }
+
+    // Enhanced interest-based reasons
     if (user.interests && user.interests.length > 0) {
-      const activityKeywords = [activity.title.toLowerCase(), activity.description.toLowerCase()].join(' ');
-      const matchingInterests = user.interests.filter(interest => 
-        activityKeywords.includes(interest.toLowerCase())
-      );
-      if (matchingInterests.length > 0) {
-        reasons.push(`Aligns with your interests: ${matchingInterests.join(', ')}`);
+      const interestMatches: string[] = [];
+      user.interests.forEach(interest => {
+        if (interest === 'fitness' && activity.focusArea.includes('health')) {
+          interestMatches.push('fitness passion');
+        }
+        if (interest === 'technology' && activity.focusArea.includes('learning')) {
+          interestMatches.push('tech interests');
+        }
+        if (interest === 'mindfulness' && activity.focusArea.includes('mindfulness')) {
+          interestMatches.push('mindfulness practice');
+        }
+        if (interest === 'creativity' && activity.focusArea.includes('creativity')) {
+          interestMatches.push('creative interests');
+        }
+        if (interest === 'career' && activity.focusArea.includes('productivity')) {
+          interestMatches.push('career development goals');
+        }
+        if (interest === 'relationships' && activity.focusArea.includes('communication')) {
+          interestMatches.push('relationship building interests');
+        }
+      });
+      
+      if (interestMatches.length > 0) {
+        reasons.push(`Aligns with your ${interestMatches.slice(0, 2).join(' and ')}`);
+      } else {
+        // Fallback to keyword matching
+        const activityKeywords = [activity.title.toLowerCase(), activity.description.toLowerCase()].join(' ');
+        const matchingInterests = user.interests.filter(interest => 
+          activityKeywords.includes(interest.toLowerCase())
+        );
+        if (matchingInterests.length > 0) {
+          reasons.push(`Matches your interests: ${matchingInterests.slice(0, 2).join(', ')}`);
+        }
+      }
+    }
+
+    // NEW: Goal-based reasons
+    if (user.primaryGoals && Array.isArray(user.primaryGoals)) {
+      const goalMatches: string[] = [];
+      user.primaryGoals.forEach(goal => {
+        if (goal === 'career growth' && activity.focusArea.includes('productivity')) {
+          goalMatches.push('career growth aspirations');
+        }
+        if (goal === 'health improvement' && activity.focusArea.includes('health')) {
+          goalMatches.push('health improvement goals');
+        }
+        if (goal === 'skill development' && activity.focusArea.includes('learning')) {
+          goalMatches.push('skill development objectives');
+        }
+        if (goal === 'mindfulness practice' && activity.focusArea.includes('mindfulness')) {
+          goalMatches.push('mindfulness practice goals');
+        }
+        if (goal === 'creativity boost' && activity.focusArea.includes('creativity')) {
+          goalMatches.push('creativity enhancement goals');
+        }
+      });
+      if (goalMatches.length > 0) {
+        reasons.push(`Supports your ${goalMatches[0]}`);
       }
     }
 
@@ -1856,6 +1995,19 @@ export class DatabaseStorage implements IStorage {
       reasons.push('Challenging duration to push your growth');
     }
 
+    // Time commitment alignment
+    if (user.timeCommitment) {
+      if (user.timeCommitment === '15-30 mins' && activity.estimatedDuration <= 7) {
+        reasons.push("Fits your preferred short-session commitment");
+      }
+      if (user.timeCommitment === '30-60 mins' && activity.estimatedDuration <= 14) {
+        reasons.push("Matches your medium-length commitment preference");
+      }
+      if (user.timeCommitment === '1+ hours' && activity.estimatedDuration > 14) {
+        reasons.push("Suits your dedication to longer challenges");
+      }
+    }
+
     if (user.availableTimePerDay) {
       const estimatedDailyTime = (activity.estimatedDuration * 30) / activity.estimatedDuration;
       if (estimatedDailyTime <= user.availableTimePerDay) {
@@ -1864,10 +2016,10 @@ export class DatabaseStorage implements IStorage {
     }
 
     if (reasons.length === 0) {
-      reasons.push('Recommended based on your profile and activity patterns');
+      reasons.push('Recommended based on your personalized profile');
     }
 
-    return reasons;
+    return reasons.slice(0, 3); // Limit to top 3 reasons for readability
   }
 
   private matchesDifficulty(activity: Activity, difficulty: string): boolean {

@@ -49,6 +49,12 @@ export const users = pgTable("users", {
   // Interests and goals
   primaryGoals: text("primary_goals").array(), // Array of goal categories
   interests: text("interests").array(), // Array of specific interests
+  personality: text("personality").array(), // Array of personality traits
+  timeCommitment: text("time_commitment"), // Time commitment preference
+  experience: text("experience"), // Experience level
+  motivation: text("motivation"), // User's motivation description
+  preferredChallenges: text("preferred_challenges").array(), // Array of preferred challenge types
+  customGoal: text("custom_goal"), // User's custom goal
   previousExperience: text("previous_experience"), // Text description
   availableTimePerDay: integer("available_time_per_day"), // Minutes per day
   

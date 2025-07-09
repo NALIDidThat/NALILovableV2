@@ -52,6 +52,7 @@ import PartnershipActivityFeed from "@/pages/PartnershipActivityFeed";
 import CreateActivity from "@/pages/CreateActivity";
 import ActivityShare from "@/pages/ActivityShare";
 import GroupDashboard from "@/pages/GroupDashboard";
+import OnboardingFlow from "@/pages/OnboardingFlow";
 import { WalletProvider } from "@/components/wallet/WalletProvider";
 import { WalletThemeProvider } from "@/components/wallet/WalletThemeProvider";
 
@@ -73,6 +74,7 @@ function Router() {
     '/signup',
     '/auth',
     '/welcome-sequence',
+    '/onboarding-flow',
     '/onboarding/quick-start',
     '/onboarding/welcome',
     '/onboarding/user-type',
@@ -94,6 +96,7 @@ function Router() {
     '/signup',
     '/auth',
     '/welcome-sequence',
+    '/onboarding-flow',
     '/onboarding/quick-start',
     '/onboarding/welcome',
     '/onboarding/user-type',
@@ -125,6 +128,9 @@ function Router() {
           
           {/* Welcome sequence for new users */}
           <Route path="/welcome-sequence" component={WelcomeSequence} />
+          
+          {/* Personalized onboarding flow */}
+          <Route path="/onboarding-flow" component={OnboardingFlow} />
           
           {/* Simple onboarding flow */}
           <Route path="/onboarding/welcome" component={Welcome} />

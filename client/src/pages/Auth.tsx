@@ -62,7 +62,12 @@ export default function Auth() {
           description: userData.isNewUser ? "Account created successfully." : "Successfully logged in.",
         });
         
-        setLocation(userData.isNewUser ? '/profile' : '/dashboard');
+        // Redirect based on onboarding status
+        if (userData.isNewUser || !userData.user?.hasCompletedOnboarding) {
+          setLocation('/onboarding-flow');
+        } else {
+          setLocation('/dashboard');
+        }
       } else {
         const errorData = await response.json();
         throw new Error(errorData.message || 'Failed to authenticate with wallet');
@@ -171,10 +176,8 @@ export default function Auth() {
         });
         
         // Redirect based on onboarding status for authenticated users
-        if (!userData.isNewUser && userData.user.hasCompletedOnboarding) {
-          setLocation('/dashboard');
-        } else if (userData.isNewUser || !userData.user.hasCompletedOnboarding) {
-          setLocation('/onboarding/profile-setup');
+        if (userData.isNewUser || !userData.user?.hasCompletedOnboarding) {
+          setLocation('/onboarding-flow');
         } else {
           setLocation('/dashboard');
         }

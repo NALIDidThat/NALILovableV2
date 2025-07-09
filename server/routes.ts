@@ -2919,6 +2919,60 @@ Current conversation context: The user is chatting with you in their personal de
     }
   });
 
+  // User onboarding endpoint
+  app.post("/api/users/onboarding", async (req, res) => {
+    try {
+      const { userId, personality, interests, goals, timeCommitment, experience, motivation, preferredChallenges, customGoal } = req.body;
+      
+      if (!userId) {
+        return res.status(400).json({ error: "User ID is required" });
+      }
+
+      // Update user with onboarding data
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Update the user with onboarding information
+      await storage.updateUser(userId, {
+        personality,
+        interests,
+        primaryGoals: goals,
+        timeCommitment,
+        experience,
+        motivation,
+        preferredChallenges,
+        customGoal,
+        hasCompletedOnboarding: true,
+        onboardingStep: 7
+      });
+
+      console.log(`User ${userId} completed onboarding with:`, {
+        personality: personality?.length || 0,
+        interests: interests?.length || 0,
+        goals: goals?.length || 0,
+        timeCommitment,
+        experience
+      });
+
+      res.json({ 
+        success: true, 
+        message: "Onboarding completed successfully",
+        personalizedData: {
+          personality,
+          interests, 
+          goals,
+          timeCommitment,
+          experience
+        }
+      });
+    } catch (error) {
+      console.error("Onboarding error:", error);
+      res.status(500).json({ error: "Failed to complete onboarding" });
+    }
+  });
+
   // XP System API Endpoints
   app.post("/api/users/award-xp", async (req, res) => {
     try {

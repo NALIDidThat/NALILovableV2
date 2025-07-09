@@ -555,7 +555,7 @@ export default function Explore() {
                               <Button 
                                 variant="outline"
                                 size="default"
-                                className="flex-1 border-2 border-blue-300 text-blue-700 hover:bg-blue-50 hover:border-blue-400 h-11 font-medium"
+                                className="flex-1 border-2 border-blue-300 text-blue-700 bg-white hover:bg-white hover:border-blue-400 h-11 font-medium"
                                 onClick={() => handleViewJourney(activity.id)}
                               >
                                 <BookOpen className="h-4 w-4 mr-2" />

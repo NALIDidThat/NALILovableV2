@@ -1,14 +1,37 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
+import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Sparkles, Clock, Target, Brain, Zap, Filter, Plus } from 'lucide-react';
+import { 
+  Sparkles, 
+  Clock, 
+  Target, 
+  Brain, 
+  Zap, 
+  Filter, 
+  Plus, 
+  Trophy,
+  Route,
+  CheckCircle,
+  ArrowRight,
+  Star,
+  Calendar,
+  Users,
+  Play,
+  Rocket,
+  BookOpen,
+  Share2
+} from 'lucide-react';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
+import { useActivityLifecycle } from '@/components/ActivityLifecycleManager';
+import { playSound } from '@/lib/sounds';
+import { triggerHapticFeedback } from '@/lib/telegram';
 
 interface Activity {
   id: number;
@@ -17,15 +40,29 @@ interface Activity {
   focusArea: string;
   totalMilestones: number;
   estimatedDuration: number;
+  type?: 'activity' | 'task' | 'journey' | 'challenge';
+  difficulty?: 'easy' | 'medium' | 'hard';
+  duration?: number;
+  xpReward?: number;
+  category?: string;
+  isCompleted?: boolean;
+  progress?: number;
+  dueDate?: string;
 }
 
 export default function Explore() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedDifficulty, setSelectedDifficulty] = useState('all');
   const [selectedDuration, setSelectedDuration] = useState('all');
-  const [activeTab, setActiveTab] = useState('browse');
+  
+  // Check URL for tab parameter and set initial state
+  const urlParams = new URLSearchParams(window.location.search);
+  const tabParam = urlParams.get('tab');
+  const [activeTab, setActiveTab] = useState(tabParam || 'browse');
+  
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { startActivity, isStarting } = useActivityLifecycle();
 
   // Fetch available activities with filters
   const { data: exploreData, isLoading } = useQuery({
@@ -33,6 +70,16 @@ export default function Explore() {
     queryFn: () => 
       fetch(`/api/ai/explore-activities?category=${selectedCategory}&difficulty=${selectedDifficulty}&duration=${selectedDuration}`)
         .then(res => res.json())
+  });
+
+  // Fetch all activities for browsing
+  const { data: allActivities = [], isLoading: activitiesLoading } = useQuery({
+    queryKey: ['/api/activities'],
+  });
+
+  // Fetch user's current active activities
+  const { data: userActivities } = useQuery({
+    queryKey: ['/api/user-activities/user', localStorage.getItem('nali_user_id')],
   });
 
   // Generate new activities mutation
@@ -129,6 +176,78 @@ export default function Explore() {
     },
   });
 
+  // Helper functions for activity management
+  const getActivityTypeIcon = (type: string) => {
+    switch (type) {
+      case 'journey': return <Route className="text-purple-500" size={20} />;
+      case 'challenge': return <Trophy className="text-orange-500" size={20} />;
+      case 'task': return <CheckCircle className="text-green-500" size={20} />;
+      case 'activity': 
+      default: return <Target className="text-blue-500" size={20} />;
+    }
+  };
+
+  const getActivityTypeColor = (type: string) => {
+    switch (type) {
+      case 'journey': return 'from-purple-500 to-indigo-500';
+      case 'challenge': return 'from-orange-500 to-red-500';
+      case 'task': return 'from-green-500 to-emerald-500';
+      case 'activity':
+      default: return 'from-blue-500 to-cyan-500';
+    }
+  };
+
+  const getDifficultyBadgeColor = (difficulty: string) => {
+    switch (difficulty) {
+      case 'easy': return 'bg-green-100 text-green-800';
+      case 'medium': return 'bg-yellow-100 text-yellow-800';
+      case 'hard': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const handleStartActivity = async (activity: any) => {
+    if (!activity) return;
+    
+    triggerHapticFeedback('medium');
+    playSound('welcomeStepForward');
+    
+    try {
+      const userId = localStorage.getItem('nali_user_id');
+      if (!userId) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to start activities.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      await startActivity(activity.id, 'journey');
+      
+      toast({
+        title: "Activity Started!",
+        description: `You've successfully started "${activity.title}". Good luck on your journey!`,
+      });
+
+      // Navigate to milestone tracker after starting
+      setTimeout(() => {
+        setLocation('/milestone-tracker');
+      }, 1500);
+      
+    } catch (error) {
+      console.error('Error starting activity:', error);
+      toast({
+        title: "Start Failed",
+        description: "Unable to start this activity. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const activities = exploreData?.activities || [];
+  const browsableActivities = allActivities?.activities?.slice(0, 20) || [];
+
   const handleGenerateActivities = () => {
     generateActivitiesMutation.mutate({
       focusArea: selectedCategory === 'all' ? 'productivity' : selectedCategory,
@@ -175,28 +294,44 @@ export default function Explore() {
         <div className="container mx-auto px-4 py-8">
           <div className="flex items-center gap-3 mb-4">
             <Sparkles className="h-8 w-8" />
-            <h1 className="text-3xl font-bold">Explore AI Journeys</h1>
+            <h1 className="text-3xl font-bold">Activity Hub</h1>
           </div>
           <p className="text-pink-100 text-lg">
-            Discover unlimited, personalized growth experiences powered by AI
+            Browse, create, and start activities, journeys, challenges, and tasks - all in one place
           </p>
         </div>
       </div>
 
       <div className="container mx-auto px-4 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 bg-gray-100 p-1 rounded-lg">
+          <TabsList className="grid w-full grid-cols-4 bg-gray-100 p-1 rounded-lg">
             <TabsTrigger 
               value="browse" 
               className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=inactive]:bg-white data-[state=inactive]:text-black"
             >
-              Browse Activities
+              <BookOpen className="h-4 w-4 mr-2" />
+              Browse AI
+            </TabsTrigger>
+            <TabsTrigger 
+              value="all"
+              className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=inactive]:bg-white data-[state=inactive]:text-black"
+            >
+              <Target className="h-4 w-4 mr-2" />
+              All Activities
+            </TabsTrigger>
+            <TabsTrigger 
+              value="generate"
+              className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=inactive]:bg-white data-[state=inactive]:text-black"
+            >
+              <Sparkles className="h-4 w-4 mr-2" />
+              AI Generate
             </TabsTrigger>
             <TabsTrigger 
               value="create"
               className="data-[state=active]:bg-[#f20789] data-[state=active]:text-white data-[state=inactive]:bg-white data-[state=inactive]:text-black"
             >
-              Create Journey
+              <Plus className="h-4 w-4 mr-2" />
+              Create
             </TabsTrigger>
           </TabsList>
 
@@ -361,6 +496,287 @@ export default function Explore() {
                 </Button>
               </div>
             )}
+          </TabsContent>
+
+          {/* All Activities Tab - Comprehensive Activity Browser */}
+          <TabsContent value="all" className="space-y-6">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900">All Activities & Journeys</h2>
+                <p className="text-gray-600">Browse and start any activity, journey, challenge, or task</p>
+              </div>
+              <Button 
+                onClick={() => setLocation('/create-activity')}
+                className="bg-[#f20789] hover:bg-[#d1056f] text-white"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Create Custom Activity
+              </Button>
+            </div>
+
+            {activitiesLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[...Array(6)].map((_, i) => (
+                  <Card key={i} className="animate-pulse bg-white">
+                    <CardHeader>
+                      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                      <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-20 bg-gray-200 rounded"></div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : browsableActivities.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {browsableActivities.map((activity: any) => (
+                  <motion.div
+                    key={activity.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <Card className="bg-white hover:shadow-lg transition-all duration-200 border-l-4 border-l-transparent hover:border-l-[#f20789]">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-center gap-3">
+                            {getActivityTypeIcon(activity.type || 'activity')}
+                            <div>
+                              <h3 className="font-semibold text-gray-900 truncate">
+                                {activity.title}
+                              </h3>
+                              <div className="flex items-center gap-2 mt-1">
+                                <Badge className={getDifficultyBadgeColor(activity.difficulty || 'easy')}>
+                                  {activity.difficulty || 'Easy'}
+                                </Badge>
+                                <Badge variant="outline" className="text-xs">
+                                  {activity.type || 'Activity'}
+                                </Badge>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="flex items-center gap-1 text-sm text-gray-600">
+                              <Clock className="h-3 w-3" />
+                              {activity.estimatedDuration || activity.duration || 7} days
+                            </div>
+                            <div className="flex items-center gap-1 text-sm text-[#f20789] font-medium">
+                              <Star className="h-3 w-3" />
+                              {activity.xpReward || 100} XP
+                            </div>
+                          </div>
+                        </div>
+                      </CardHeader>
+
+                      <CardContent className="pt-0">
+                        <p className="text-sm text-gray-600 mb-4 line-clamp-2">
+                          {activity.description}
+                        </p>
+
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1 text-xs text-gray-500">
+                              <Target className="h-3 w-3" />
+                              {activity.totalMilestones || 5} milestones
+                            </div>
+                            <div className="flex items-center gap-1 text-xs text-gray-500">
+                              <Users className="h-3 w-3" />
+                              {activity.focusArea}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex gap-2 mt-4">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              const route = activity.type === 'journey' ? `/journey/${activity.id}` :
+                                          activity.type === 'challenge' ? `/challenge/${activity.id}` :
+                                          `/activity-details/${activity.id}`;
+                              setLocation(route);
+                            }}
+                            className="flex-1"
+                          >
+                            <BookOpen className="h-4 w-4 mr-1" />
+                            View Details
+                          </Button>
+                          <Button
+                            size="sm"
+                            onClick={() => handleStartActivity(activity)}
+                            disabled={isStarting}
+                            className="flex-1 bg-[#f20789] hover:bg-[#d1056f] text-white"
+                          >
+                            {isStarting ? (
+                              <>Starting...</>
+                            ) : (
+                              <>
+                                <Play className="h-4 w-4 mr-1" />
+                                Start Now
+                              </>
+                            )}
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Target className="h-12 w-12 text-gray-400" />
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">No Activities Available</h3>
+                <p className="text-gray-600 mb-6">Activities are currently being loaded or generated.</p>
+                <div className="flex gap-3 justify-center">
+                  <Button 
+                    onClick={() => setLocation('/create-activity')}
+                    className="bg-[#f20789] hover:bg-[#d1056f] text-white"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Create Custom Activity
+                  </Button>
+                  <Button 
+                    variant="outline"
+                    onClick={() => setActiveTab('browse')}
+                  >
+                    <Rocket className="h-4 w-4 mr-2" />
+                    Browse AI Activities
+                  </Button>
+                </div>
+              </div>
+            )}
+          </TabsContent>
+
+          {/* AI Generate Tab */}
+          <TabsContent value="generate" className="space-y-6">
+            <div className="text-center py-12">
+              <div className="w-24 h-24 bg-gradient-to-br from-[#f20789] to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Sparkles className="h-12 w-12 text-white" />
+              </div>
+              <h3 className="text-2xl font-bold text-gray-900 mb-2">AI-Powered Activity Generation</h3>
+              <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+                Generate personalized activities, journeys, and challenges tailored to your goals using advanced AI technology.
+              </p>
+              
+              {generateJourneyMutation.data?.journey && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mb-8"
+                >
+                  <Card className="bg-gradient-to-r from-green-50 to-emerald-50 border-green-200 max-w-2xl mx-auto">
+                    <CardHeader>
+                      <CardTitle className="text-green-800 flex items-center gap-2">
+                        <CheckCircle className="h-5 w-5" />
+                        Journey Created Successfully!
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <h4 className="font-semibold text-green-900 mb-2">
+                        {generateJourneyMutation.data.journey.title}
+                      </h4>
+                      <p className="text-green-700 mb-4">
+                        {generateJourneyMutation.data.journey.description}
+                      </p>
+                      <div className="grid grid-cols-3 gap-4 mb-4">
+                        {generateJourneyMutation.data.journey.activities.slice(0, 3).map((activity: Activity, index: number) => (
+                          <div key={index} className="bg-white rounded-lg p-3 border border-green-200">
+                            <h5 className="font-medium text-green-900 text-sm mb-1">{activity.title}</h5>
+                            <p className="text-xs text-green-700 truncate">{activity.description}</p>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="flex gap-3 justify-center">
+                        <Button 
+                          onClick={() => handleStartJourney(generateJourneyMutation.data.journey.id)}
+                          className="bg-green-600 hover:bg-green-700 text-white"
+                        >
+                          <Play className="h-4 w-4 mr-2" />
+                          Start This Journey
+                        </Button>
+                        <Button 
+                          variant="outline"
+                          onClick={() => handleViewJourney(generateJourneyMutation.data.journey.id)}
+                          className="border-green-300 text-green-700 hover:bg-green-50"
+                        >
+                          <BookOpen className="h-4 w-4 mr-2" />
+                          View Details
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                <Card className="bg-white hover:shadow-lg transition-shadow">
+                  <CardHeader className="text-center pb-3">
+                    <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Brain className="h-6 w-6 text-blue-600" />
+                    </div>
+                    <CardTitle className="text-lg">Quick Journey</CardTitle>
+                  </CardHeader>
+                  <CardContent className="text-center">
+                    <p className="text-gray-600 mb-4">7-day focused improvement journey</p>
+                    <Button 
+                      onClick={() => handleGenerateJourney('productivity', 7, 'easy')}
+                      disabled={generateJourneyMutation.isPending}
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                    >
+                      Generate 7-Day Journey
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-white hover:shadow-lg transition-shadow">
+                  <CardHeader className="text-center pb-3">
+                    <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Target className="h-6 w-6 text-purple-600" />
+                    </div>
+                    <CardTitle className="text-lg">Deep Dive</CardTitle>
+                  </CardHeader>
+                  <CardContent className="text-center">
+                    <p className="text-gray-600 mb-4">21-day comprehensive transformation</p>
+                    <Button 
+                      onClick={() => handleGenerateJourney('personal-growth', 21, 'medium')}
+                      disabled={generateJourneyMutation.isPending}
+                      className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+                    >
+                      Generate 21-Day Journey
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-white hover:shadow-lg transition-shadow">
+                  <CardHeader className="text-center pb-3">
+                    <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Rocket className="h-6 w-6 text-orange-600" />
+                    </div>
+                    <CardTitle className="text-lg">Challenge Mode</CardTitle>
+                  </CardHeader>
+                  <CardContent className="text-center">
+                    <p className="text-gray-600 mb-4">30-day intensive challenge</p>
+                    <Button 
+                      onClick={() => handleGenerateJourney('habits', 30, 'hard')}
+                      disabled={generateJourneyMutation.isPending}
+                      className="w-full bg-orange-600 hover:bg-orange-700 text-white"
+                    >
+                      Generate 30-Day Challenge
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {generateJourneyMutation.isPending && (
+                <div className="flex items-center justify-center gap-3 mt-8">
+                  <div className="w-6 h-6 border-4 border-[#f20789] border-t-transparent rounded-full animate-spin"></div>
+                  <span className="text-gray-600">Generating your personalized journey...</span>
+                </div>
+              )}
+            </div>
           </TabsContent>
 
           <TabsContent value="create" className="space-y-6">

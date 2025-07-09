@@ -484,10 +484,10 @@ export default function JourneyTimeline() {
                 You've completed your {activity.title} journey!
               </p>
               <Button 
-                onClick={() => setLocation('/activity-assignment')}
+                onClick={() => setLocation('/explore?tab=all')}
                 className="bg-green-600 hover:bg-green-700"
               >
-                Start Another Journey
+                Explore New Adventures
               </Button>
             </CardContent>
           </Card>

@@ -14,6 +14,18 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (July 9, 2025)
 
+### ✓ Comprehensive Activity Hub Implementation with Activity-Assignment Merger
+- Merged activity-assignment page functionality into enhanced Explore page to eliminate slow loading and create unified experience
+- Transformed Explore page into comprehensive "Activity Hub" with 4 tabs: Browse AI, All Activities, AI Generate, and Create
+- Added new "All Activities" tab displaying all available activities, journeys, challenges, and tasks with start functionality
+- Enhanced "AI Generate" tab with quick journey generation options (7-day, 21-day, 30-day) and personalized themes
+- Updated journey completion flow to redirect to enhanced explore page (/explore?tab=all) instead of slow activity-assignment page
+- Fixed ActivityLifecycleManager and JourneyTimeline to navigate to Activity Hub after completion for seamless experience
+- Added URL parameter support for tab switching allowing direct navigation to specific explore sections
+- Enhanced header to reflect comprehensive nature as "Activity Hub" for browsing, creating, and starting all activity types
+- Consolidated activity browsing, creation, AI generation, and sharing capabilities into single unified location
+- Improved user flow by eliminating separate activity-assignment page that caused loading delays and fragmented experience
+
 ### ✓ Enhanced Leaderboard Structure and Clickable User Profiles Implementation
 - Fixed leaderboard overlapping elements by improving layout structure with proper flex-shrink-0 and spacing
 - Enhanced user information display with additional stats: activities completed, current streak, and location

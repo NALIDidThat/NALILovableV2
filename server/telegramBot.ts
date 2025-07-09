@@ -553,6 +553,21 @@ Ready to accept this partnership?`;
       await this.handleDailyTipsMenu(from, chatId);
     } else if (data === 'sync_progress') {
       await this.handleSyncProgress(from, chatId);
+    } else if (data.startsWith('start_activity_')) {
+      const activityId = parseInt(data.replace('start_activity_', ''));
+      await this.handleStartActivityNative(from, chatId, activityId);
+    } else if (data.startsWith('complete_milestone_')) {
+      const milestoneId = parseInt(data.replace('complete_milestone_', ''));
+      await this.handleCompleteMilestoneNative(from, chatId, milestoneId);
+    } else if (data === 'browse_more') {
+      await this.handleBrowseActivities(from, chatId);
+    } else if (data === 'track_current') {
+      await this.handleTrackProgress(from, chatId);
+    } else if (data === 'quick_start_native') {
+      await this.handleQuickStartNative(from, chatId);
+    } else if (data.startsWith('filter_')) {
+      const filterType = data.replace('filter_', '');
+      await this.handleFilteredActivities(from, chatId, filterType);
     }
 
     // Answer callback query to remove loading state
@@ -636,6 +651,14 @@ What would you like to do?`;
       await this.handleCreateActivityCommand(from, chatId);
     } else if (text === '/milestone') {
       await this.handleMilestoneCommand(from, chatId);
+    } else if (text === '/quickstart') {
+      await this.handleQuickStartNative(from, chatId);
+    } else if (text === '/browse') {
+      await this.handleBrowseActivities(from, chatId);
+    } else if (text === '/track') {
+      await this.handleTrackProgress(from, chatId);
+    } else if (text === '/complete') {
+      await this.handleCompleteMilestone(from, chatId);
     } else if (text === '/naliscores') {
       await this.handleNaliScoresCommand(from, chatId);
     } else if (text === '/nalirank') {
@@ -939,6 +962,10 @@ ${result.newStreak > 1 ? '🚀 Keep the momentum going!' : '🌟 Great start! Ch
 /ai - Chat with NALI AI coach
 
 **🎯 Activity Management:**
+/quickstart - Start popular activities instantly
+/browse - Browse activities by category  
+/track - View current progress
+/complete - Mark milestones complete
 /goals - Browse & start new activities
 /create - Quick activity creation
 /milestone - Complete current milestone
@@ -2524,7 +2551,8 @@ All activities sync instantly across platforms!`;
         const keyboard = {
           inline_keyboard: [
             [
-              { text: "🎯 Start Activity", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/explore" } }
+              { text: "🚀 Quick Start", callback_data: "quick_start_native" },
+              { text: "🎯 Browse All", callback_data: "browse_more" }
             ]
           ]
         };
@@ -2533,14 +2561,17 @@ All activities sync instantly across platforms!`;
         return;
       }
 
-      const milestones = await storage.getActivityMilestones(userActivity.activityId);
-      const completedMilestones = await storage.getCompletedMilestones(user.id);
-      const nextMilestone = milestones.find(m => !completedMilestones.some(cm => cm.id === m.id));
+      const milestones = await storage.getUserMilestones(userActivity.id);
+      const nextMilestone = milestones.find(m => m.status === 'pending');
 
       const keyboard = {
         inline_keyboard: [
           [
-            { text: "📱 View Journey", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/milestone-tracker" } }
+            { text: "✅ Complete Current", callback_data: `complete_milestone_${nextMilestone?.id || 0}` }
+          ],
+          [
+            { text: "📊 Track Progress", callback_data: "track_current" },
+            { text: "📱 View in App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/milestone-tracker" } }
           ]
         ]
       };
@@ -2550,16 +2581,445 @@ All activities sync instantly across platforms!`;
       if (nextMilestone) {
         message += `**Next Up:** ${nextMilestone.title}\n`;
         message += `**Reward:** ${nextMilestone.xpReward || 50} XP\n`;
-        message += `**Progress:** ${completedMilestones.length}/${milestones.length} completed\n\n`;
-        message += `Complete this milestone in the app to earn XP and continue your journey!`;
+        message += `**Progress:** ${milestones.filter(m => m.status === 'completed').length}/${milestones.length} completed\n\n`;
+        message += `Complete this milestone to earn XP and continue your journey!`;
       } else {
         message += `🎉 **Journey Complete!**\n\nAll milestones finished! Start a new journey to continue growing.`;
+        keyboard.inline_keyboard = [
+          [
+            { text: "🚀 Start New Journey", callback_data: "quick_start_native" }
+          ]
+        ];
       }
 
       await this.sendMessage(chatId, message, keyboard);
     } catch (error) {
       console.error('Error handling milestone command:', error);
       await this.sendMessage(chatId, "❌ Could not fetch milestone info. Try again later!");
+    }
+  }
+
+  // Native Bot Activity Management
+  private async handleQuickStartNative(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please use /start to register first!");
+        return;
+      }
+
+      // Get popular activities from database
+      const activities = await storage.getAllActivities();
+      const popularActivities = activities.slice(0, 6); // First 6 activities
+
+      const keyboard = {
+        inline_keyboard: popularActivities.map(activity => [
+          { text: `${this.getActivityEmoji(activity.focusArea)} ${activity.title}`, callback_data: `start_activity_${activity.id}` }
+        ]).concat([
+          [
+            { text: "📋 Browse More", callback_data: "browse_more" },
+            { text: "📱 Open App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/explore" } }
+          ]
+        ])
+      };
+
+      const message = `🚀 **Quick Start Activities**
+
+Pick an activity to start your journey instantly:
+
+${popularActivities.map(activity => 
+        `${this.getActivityEmoji(activity.focusArea)} **${activity.title}**\n   ${activity.estimatedDuration || 30} mins • ${activity.totalMilestones || 3} milestones`
+      ).join('\n\n')}
+
+All progress syncs with your NALI app!`;
+
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error handling quick start native:', error);
+      await this.sendMessage(chatId, "❌ Could not load activities. Try again later!");
+    }
+  }
+
+  private async handleBrowseActivities(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please use /start to register first!");
+        return;
+      }
+
+      const activities = await storage.getAllActivities();
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "🧠 Learning", callback_data: "filter_learning" },
+            { text: "💪 Health", callback_data: "filter_health" }
+          ],
+          [
+            { text: "🎯 Productivity", callback_data: "filter_productivity" },
+            { text: "🧘 Mindfulness", callback_data: "filter_mindfulness" }
+          ],
+          [
+            { text: "📱 View All in App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/explore" } }
+          ]
+        ]
+      };
+
+      const message = `📋 **Browse Activities**
+
+**Available Categories:**
+• 🧠 **Learning:** Skills, reading, courses
+• 💪 **Health:** Fitness, nutrition, wellness  
+• 🎯 **Productivity:** Organization, habits
+• 🧘 **Mindfulness:** Meditation, reflection
+
+**Total Available:** ${activities.length} activities
+
+Choose a category or view all in the app!`;
+
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error handling browse activities:', error);
+      await this.sendMessage(chatId, "❌ Could not load activities. Try again later!");
+    }
+  }
+
+  private async handleTrackProgress(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please use /start to register first!");
+        return;
+      }
+
+      const userActivity = await storage.getUserActivity(user.id);
+      if (!userActivity) {
+        await this.sendMessage(chatId, "🎯 **No Active Journey**\n\nStart an activity first to track progress!");
+        return;
+      }
+
+      const activity = await storage.getActivity(userActivity.activityId);
+      const milestones = await storage.getUserMilestones(userActivity.id);
+      const completedCount = milestones.filter(m => m.status === 'completed').length;
+      const totalCount = milestones.length;
+      const progressPercent = Math.round((completedCount / totalCount) * 100);
+
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "✅ Complete Current", callback_data: `complete_milestone_${milestones.find(m => m.status === 'pending')?.id || 0}` }
+          ],
+          [
+            { text: "📱 Detailed View", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/milestone-tracker" } }
+          ]
+        ]
+      };
+
+      const progressBar = this.generateProgressBar(progressPercent);
+      
+      const message = `📊 **Progress Tracking**
+
+🎯 **Current Journey:** ${activity?.title}
+📅 **Started:** ${userActivity.startedAt ? new Date(userActivity.startedAt).toLocaleDateString() : 'Today'}
+
+**Progress:**
+${progressBar} ${progressPercent}%
+✅ Completed: ${completedCount}/${totalCount} milestones
+
+**Current Milestone:**
+${milestones.find(m => m.status === 'pending')?.title || 'Journey Complete!'}
+
+Ready to complete your next milestone?`;
+
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error handling track progress:', error);
+      await this.sendMessage(chatId, "❌ Could not track progress. Try again later!");
+    }
+  }
+
+  private async handleCompleteMilestone(from: any, chatId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please use /start to register first!");
+        return;
+      }
+
+      const userActivity = await storage.getUserActivity(user.id);
+      if (!userActivity) {
+        await this.sendMessage(chatId, "🎯 **No Active Journey**\n\nStart an activity first to complete milestones!");
+        return;
+      }
+
+      const milestones = await storage.getUserMilestones(userActivity.id);
+      const pendingMilestone = milestones.find(m => m.status === 'pending');
+
+      if (!pendingMilestone) {
+        await this.sendMessage(chatId, "🎉 **All Milestones Complete!**\n\nStart a new journey to continue growing!");
+        return;
+      }
+
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "✅ Mark Complete", callback_data: `complete_milestone_${pendingMilestone.id}` }
+          ],
+          [
+            { text: "📊 View Progress", callback_data: "track_current" }
+          ]
+        ]
+      };
+
+      const message = `🎯 **Ready to Complete?**
+
+**Current Milestone:**
+${pendingMilestone.title}
+
+**Reward:** ${pendingMilestone.xpReward || 50} XP
+
+**Description:**
+${pendingMilestone.description || 'Complete this milestone to continue your journey!'}
+
+Tap "Mark Complete" when you've finished this milestone!`;
+
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error handling complete milestone:', error);
+      await this.sendMessage(chatId, "❌ Could not load milestone. Try again later!");
+    }
+  }
+
+  private async handleStartActivityNative(from: any, chatId: number, activityId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please use /start to register first!");
+        return;
+      }
+
+      // Check if user already has an active activity
+      const existingActivity = await storage.getUserActivity(user.id);
+      if (existingActivity && existingActivity.status === 'active') {
+        const keyboard = {
+          inline_keyboard: [
+            [
+              { text: "📊 Track Current", callback_data: "track_current" },
+              { text: "🔄 Switch Journey", callback_data: `start_activity_${activityId}` }
+            ]
+          ]
+        };
+        
+        await this.sendMessage(chatId, "⚠️ **Active Journey Detected**\n\nYou already have an active journey. Track your current progress or switch to a new one?", keyboard);
+        return;
+      }
+
+      // Start the activity using the existing API
+      const response = await fetch(`http://localhost:5000/api/activities/${activityId}/start`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'user-id': user.id
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to start activity');
+      }
+
+      const result = await response.json();
+      const activity = result.activity;
+
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "📊 Track Progress", callback_data: "track_current" },
+            { text: "📱 View in App", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/milestone-tracker" } }
+          ]
+        ]
+      };
+
+      const message = `🎉 **Journey Started!**
+
+✅ **${activity.title}** is now active!
+
+**Details:**
+• Focus Area: ${activity.focusArea}
+• Duration: ${activity.estimatedDuration || 30} minutes
+• Milestones: ${activity.totalMilestones || 3}
+
+Your progress will sync across all platforms. Ready to track your first milestone?`;
+
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error starting activity native:', error);
+      await this.sendMessage(chatId, "❌ Could not start activity. Try again later!");
+    }
+  }
+
+  private async handleCompleteMilestoneNative(from: any, chatId: number, milestoneId: number) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please use /start to register first!");
+        return;
+      }
+
+      // Get milestone details first for celebration
+      const milestone = await storage.getMilestone(milestoneId);
+      if (!milestone) {
+        await this.sendMessage(chatId, "❌ Milestone not found.");
+        return;
+      }
+
+      // Complete the milestone using the existing API endpoint
+      const response = await fetch(`http://localhost:5000/api/milestones/${milestoneId}/complete`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'user-id': user.id
+        },
+        body: JSON.stringify({ userId: user.id })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to complete milestone');
+      }
+
+      const result = await response.json();
+      const xpReward = milestone.xpReward || 50;
+
+      const keyboard = {
+        inline_keyboard: [
+          [
+            { text: "📊 View Progress", callback_data: "track_current" },
+            { text: "🎯 Next Milestone", callback_data: "track_current" }
+          ]
+        ]
+      };
+
+      const celebrationMessage = this.getMilestoneCelebration(xpReward);
+
+      const message = `${celebrationMessage} **Milestone Complete!**
+
+✅ **${milestone.title}**
+🎁 **Earned:** ${xpReward} XP
+
+**Your achievement has been synced across all platforms!**
+
+Ready for your next challenge?`;
+
+      await this.sendMessage(chatId, message, keyboard);
+
+      // Notify accountability partners if they exist
+      await this.notifyPartnersOfMilestone(user.id, milestone.title, xpReward);
+
+    } catch (error) {
+      console.error('Error completing milestone native:', error);
+      await this.sendMessage(chatId, "❌ Could not complete milestone. Try again later!");
+    }
+  }
+
+  // Helper methods
+  private getActivityEmoji(focusArea: string): string {
+    const emojiMap: { [key: string]: string } = {
+      'learning': '🧠',
+      'health': '💪',
+      'productivity': '🎯',
+      'mindfulness': '🧘',
+      'creativity': '🎨',
+      'social': '🤝',
+      'career': '💼',
+      'fitness': '🏃',
+      'nutrition': '🥗',
+      'reading': '📚'
+    };
+    return emojiMap[focusArea.toLowerCase()] || '⭐';
+  }
+
+  private generateProgressBar(percentage: number): string {
+    const filled = Math.floor(percentage / 10);
+    const empty = 10 - filled;
+    return '█'.repeat(filled) + '░'.repeat(empty);
+  }
+
+  private getMilestoneCelebration(xpReward: number): string {
+    if (xpReward >= 150) return '🔥';
+    if (xpReward >= 100) return '🎯';
+    if (xpReward >= 50) return '⭐';
+    return '🎉';
+  }
+
+  private async notifyPartnersOfMilestone(userId: string, milestoneTitle: string, xpReward: number) {
+    try {
+      const partnerships = await storage.getUserPartnerships(userId);
+      const user = await storage.getUser(userId);
+      
+      for (const partnership of partnerships) {
+        const partnerId = partnership.user1Id === userId ? partnership.user2Id : partnership.user1Id;
+        const partner = await storage.getUser(partnerId);
+        
+        if (partner?.telegramId) {
+          const message = `🎉 **Partner Achievement!**
+
+**${user?.fullName || user?.username}** completed:
+"${milestoneTitle}"
+
+🎁 Earned: ${xpReward} XP
+
+Keep motivating each other! 💪`;
+
+          await this.sendMessage(parseInt(partner.telegramId), message);
+        }
+      }
+    } catch (error) {
+      console.error('Error notifying partners:', error);
+    }
+  }
+
+  private async handleFilteredActivities(from: any, chatId: number, filterType: string) {
+    try {
+      const user = await storage.getUser(`tg_${from.id}`);
+      if (!user) {
+        await this.sendMessage(chatId, "Please use /start to register first!");
+        return;
+      }
+
+      const allActivities = await storage.getAllActivities();
+      const filteredActivities = allActivities.filter(activity => 
+        activity.focusArea?.toLowerCase().includes(filterType.toLowerCase())
+      ).slice(0, 8); // Limit to 8 activities
+
+      if (filteredActivities.length === 0) {
+        await this.sendMessage(chatId, `📋 **${filterType.charAt(0).toUpperCase() + filterType.slice(1)} Activities**\n\nNo activities found in this category. Try browsing other categories or check the full app!`);
+        return;
+      }
+
+      const keyboard = {
+        inline_keyboard: filteredActivities.map(activity => [
+          { text: `${this.getActivityEmoji(activity.focusArea)} ${activity.title}`, callback_data: `start_activity_${activity.id}` }
+        ]).concat([
+          [
+            { text: "🔙 Back to Categories", callback_data: "browse_more" },
+            { text: "📱 View All", web_app: { url: "https://70d03a2d-378a-4d08-b7b0-f03bbdcf667f-00-1jodhjtxg6x2f.kirk.replit.dev/explore" } }
+          ]
+        ])
+      };
+
+      const message = `📋 **${filterType.charAt(0).toUpperCase() + filterType.slice(1)} Activities**
+
+Found ${filteredActivities.length} activities in this category:
+
+${filteredActivities.map(activity => 
+        `${this.getActivityEmoji(activity.focusArea)} **${activity.title}**\n   ${activity.estimatedDuration || 30} mins • ${activity.totalMilestones || 3} milestones`
+      ).join('\n\n')}
+
+Tap any activity to start instantly!`;
+
+      await this.sendMessage(chatId, message, keyboard);
+    } catch (error) {
+      console.error('Error handling filtered activities:', error);
+      await this.sendMessage(chatId, "❌ Could not load filtered activities. Try again later!");
     }
   }
 

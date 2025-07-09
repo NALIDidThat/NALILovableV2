@@ -564,7 +564,7 @@ export default function Explore() {
                               </Button>
                               <Button 
                                 size="default"
-                                className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white h-11 font-medium shadow-md hover:shadow-lg"
+                                className="flex-1 bg-gradient-to-r from-[#f20789] to-pink-600 hover:from-[#d1056f] hover:to-pink-700 text-white h-11 font-medium shadow-md hover:shadow-lg"
                                 onClick={() => handleStartJourney(activity.id)}
                                 disabled={startActivityMutation.isPending}
                               >

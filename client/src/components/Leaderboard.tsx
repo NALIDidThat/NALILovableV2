@@ -1,11 +1,12 @@
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Trophy, Star, Flame, Target, Award, Medal, Crown, Users, TrendingUp, Calendar } from "lucide-react";
+import { Trophy, Star, Flame, Target, Award, Medal, Crown, Users, TrendingUp, Calendar, Eye } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import UserProfile from "@/components/UserProfile";
 
 interface LeaderboardProps {
   variant?: 'full' | 'compact' | 'mini';
@@ -23,7 +24,14 @@ export default function Leaderboard({
   title = "Leaderboard"
 }: LeaderboardProps) {
   const [selectedType, setSelectedType] = useState(defaultType);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [showUserProfile, setShowUserProfile] = useState(false);
   const userId = localStorage.getItem('nali_user_id');
+
+  const handleUserClick = (clickedUserId: string) => {
+    setSelectedUserId(clickedUserId);
+    setShowUserProfile(true);
+  };
 
   const { data: leaderboardData, isLoading } = useQuery({
     queryKey: [`/api/leaderboard/${selectedType}`],
@@ -184,35 +192,50 @@ export default function Leaderboard({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
-              className={`flex items-center p-4 rounded-xl border transition-all ${
+              className={`flex items-center p-4 rounded-xl border transition-all cursor-pointer hover:shadow-lg ${
                 user.isCurrentUser 
                   ? 'border-[#f20789] bg-gradient-to-r from-pink-50 to-rose-50' 
-                  : 'border-gray-200 hover:border-gray-300 bg-white'
+                  : 'border-gray-200 hover:border-gray-300 bg-white hover:bg-gray-50'
               }`}
+              onClick={() => handleUserClick(user.id)}
             >
               {/* Rank Badge */}
-              <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center mr-4">
+              <div className="flex-shrink-0 w-10 h-10 flex items-center justify-center mr-3">
                 {getRankIcon(user.rank, user.badge)}
               </div>
 
               {/* User Avatar */}
               <div className="flex-shrink-0 mr-3">
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-sm ${
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm ${
                   user.isCurrentUser ? 'bg-[#f20789]' : 'bg-gradient-to-br from-gray-400 to-gray-600'
                 }`}>
                   {user.fullName?.charAt(0) || user.username?.charAt(0) || 'U'}
                 </div>
               </div>
 
-              {/* User Info */}
-              <div className="flex-1 min-w-0 mr-4">
-                <h4 className={`font-semibold text-base leading-tight mb-1 ${user.isCurrentUser ? 'text-[#f20789]' : 'text-gray-900'}`}>
-                  <span className="truncate block">
+              {/* User Info - Improved Layout */}
+              <div className="flex-1 min-w-0 mr-3">
+                <div className="flex items-center justify-between mb-1">
+                  <h4 className={`font-semibold text-sm leading-tight truncate ${user.isCurrentUser ? 'text-[#f20789]' : 'text-gray-900'}`}>
                     {user.fullName || user.username}
-                    {user.isCurrentUser && <span className="text-sm text-gray-600 ml-1">(You)</span>}
-                  </span>
-                </h4>
-                <div className="flex items-center space-x-2 text-sm text-gray-600">
+                    {user.isCurrentUser && <span className="text-xs text-gray-600 ml-1">(You)</span>}
+                  </h4>
+                  {variant === 'full' && (
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="h-6 w-6 p-0 opacity-60 hover:opacity-100"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleUserClick(user.id);
+                      }}
+                    >
+                      <Eye size={12} />
+                    </Button>
+                  )}
+                </div>
+                
+                <div className="flex items-center text-xs text-gray-600 space-x-2">
                   <span>Level {user.level}</span>
                   {user.focusArea && (
                     <>
@@ -220,20 +243,53 @@ export default function Leaderboard({
                       <span className="capitalize truncate">{user.focusArea}</span>
                     </>
                   )}
+                  {variant === 'full' && user.activitiesCompleted > 0 && (
+                    <>
+                      <span>•</span>
+                      <span>{user.activitiesCompleted} activities</span>
+                    </>
+                  )}
                 </div>
-                {variant === 'full' && user.location && (
-                  <div className="text-xs text-gray-500 mt-1 truncate">
-                    📍 {user.location}
+                
+                {variant === 'full' && (
+                  <div className="flex items-center text-xs text-gray-500 mt-1 space-x-2">
+                    {user.location && (
+                      <span className="truncate">📍 {user.location}</span>
+                    )}
+                    {user.currentStreak > 0 && (
+                      <>
+                        {user.location && <span>•</span>}
+                        <span className="flex items-center space-x-1">
+                          <Flame size={10} />
+                          <span>{user.currentStreak} day streak</span>
+                        </span>
+                      </>
+                    )}
                   </div>
                 )}
               </div>
 
-              {/* Stats */}
+              {/* Stats - Clickable XP */}
               <div className="flex-shrink-0 text-right">
-                <div className="flex items-center justify-end space-x-1 text-lg font-bold text-gray-900">
+                <div 
+                  className={`flex items-center justify-end space-x-1 text-base font-bold transition-colors ${
+                    selectedType === 'xp' 
+                      ? 'text-[#f20789] hover:text-pink-700 cursor-pointer' 
+                      : 'text-gray-900'
+                  }`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (selectedType === 'xp') {
+                      handleUserClick(user.id);
+                    }
+                  }}
+                >
                   {getTypeIcon(selectedType)}
                   <span>{getStatValue(user, selectedType)}</span>
                 </div>
+                {variant === 'full' && selectedType === 'xp' && (
+                  <div className="text-xs text-gray-500 mt-1">Click to view</div>
+                )}
               </div>
             </motion.div>
           ))}
@@ -245,27 +301,44 @@ export default function Leaderboard({
               animate={{ opacity: 1 }}
               className="border-t-2 border-gray-200 pt-4 mt-6"
             >
-              <div className="flex items-center p-4 rounded-xl border-2 border-[#f20789] bg-gradient-to-r from-pink-50 to-rose-50">
+              <div 
+                className="flex items-center p-4 rounded-xl border-2 border-[#f20789] bg-gradient-to-r from-pink-50 to-rose-50 cursor-pointer hover:shadow-lg transition-all"
+                onClick={() => handleUserClick(currentUser.id)}
+              >
                 {/* Rank Badge */}
-                <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center mr-4">
-                  <span className="text-[#f20789] font-bold text-lg">#{currentUser.rank}</span>
+                <div className="flex-shrink-0 w-10 h-10 flex items-center justify-center mr-3">
+                  <span className="text-[#f20789] font-bold text-base">#{currentUser.rank}</span>
                 </div>
 
                 {/* User Avatar */}
                 <div className="flex-shrink-0 mr-3">
-                  <div className="w-12 h-12 bg-[#f20789] rounded-full flex items-center justify-center text-white font-bold text-sm">
+                  <div className="w-10 h-10 bg-[#f20789] rounded-full flex items-center justify-center text-white font-bold text-sm">
                     {currentUser.fullName?.charAt(0) || currentUser.username?.charAt(0) || 'U'}
                   </div>
                 </div>
 
                 {/* User Info */}
-                <div className="flex-1 min-w-0 mr-4">
-                  <h4 className="font-semibold text-base leading-tight mb-1 text-[#f20789]">
-                    <span className="truncate block">
+                <div className="flex-1 min-w-0 mr-3">
+                  <div className="flex items-center justify-between mb-1">
+                    <h4 className="font-semibold text-sm leading-tight truncate text-[#f20789]">
                       {currentUser.fullName || currentUser.username} (You)
-                    </span>
-                  </h4>
-                  <div className="flex items-center space-x-2 text-sm text-gray-600">
+                    </h4>
+                    {variant === 'full' && (
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="h-6 w-6 p-0 opacity-60 hover:opacity-100 text-[#f20789]"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleUserClick(currentUser.id);
+                        }}
+                      >
+                        <Eye size={12} />
+                      </Button>
+                    )}
+                  </div>
+                  
+                  <div className="flex items-center text-xs text-gray-600 space-x-2">
                     <span>Level {currentUser.level}</span>
                     {currentUser.focusArea && (
                       <>
@@ -273,20 +346,53 @@ export default function Leaderboard({
                         <span className="capitalize truncate">{currentUser.focusArea}</span>
                       </>
                     )}
+                    {variant === 'full' && currentUser.activitiesCompleted > 0 && (
+                      <>
+                        <span>•</span>
+                        <span>{currentUser.activitiesCompleted} activities</span>
+                      </>
+                    )}
                   </div>
-                  {variant === 'full' && currentUser.location && (
-                    <div className="text-xs text-gray-500 mt-1 truncate">
-                      📍 {currentUser.location}
+                  
+                  {variant === 'full' && (
+                    <div className="flex items-center text-xs text-gray-500 mt-1 space-x-2">
+                      {currentUser.location && (
+                        <span className="truncate">📍 {currentUser.location}</span>
+                      )}
+                      {currentUser.currentStreak > 0 && (
+                        <>
+                          {currentUser.location && <span>•</span>}
+                          <span className="flex items-center space-x-1">
+                            <Flame size={10} />
+                            <span>{currentUser.currentStreak} day streak</span>
+                          </span>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
 
                 {/* Stats */}
                 <div className="flex-shrink-0 text-right">
-                  <div className="flex items-center justify-end space-x-1 text-lg font-bold text-[#f20789]">
+                  <div 
+                    className={`flex items-center justify-end space-x-1 text-base font-bold transition-colors ${
+                      selectedType === 'xp' 
+                        ? 'text-[#f20789] hover:text-pink-700 cursor-pointer' 
+                        : 'text-[#f20789]'
+                    }`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (selectedType === 'xp') {
+                        handleUserClick(currentUser.id);
+                      }
+                    }}
+                  >
                     {getTypeIcon(selectedType)}
                     <span>{getStatValue(currentUser, selectedType)}</span>
                   </div>
+                  {variant === 'full' && selectedType === 'xp' && (
+                    <div className="text-xs text-gray-500 mt-1">Click to view</div>
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -301,6 +407,16 @@ export default function Leaderboard({
           </div>
         )}
       </CardContent>
+
+      {/* User Profile Modal */}
+      <UserProfile 
+        userId={selectedUserId || ''} 
+        isOpen={showUserProfile} 
+        onClose={() => {
+          setShowUserProfile(false);
+          setSelectedUserId(null);
+        }} 
+      />
     </Card>
   );
 }

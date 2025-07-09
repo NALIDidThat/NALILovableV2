@@ -3215,6 +3215,131 @@ Current conversation context: The user is chatting with you in their personal de
     }
   });
 
+  // Get user profile data
+  app.get('/api/users/:userId/profile', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      res.json(user);
+    } catch (error) {
+      console.error('Error fetching user profile:', error);
+      res.status(500).json({ error: 'Failed to fetch user profile' });
+    }
+  });
+
+  // Get user experiences (activity history)
+  app.get('/api/users/:userId/experiences', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      // Get activity history
+      const activityHistory = await storage.getActivityHistory(userId, 10);
+      
+      // Get completed milestones
+      const milestones = await storage.getUserMilestones(userId);
+      const completedMilestones = milestones.filter(m => m.status === 'completed');
+      
+      // Get user achievements
+      const achievements = await storage.getUserAchievements(userId);
+      const unlockedAchievements = achievements.filter(a => a.isUnlocked);
+      
+      // Get user check-ins
+      const checkIns = await storage.getUserCheckIns(userId);
+      
+      // Combine all experiences
+      const experiences = [
+        ...activityHistory.map(activity => ({
+          id: activity.id,
+          type: 'activity',
+          title: activity.activityTitle || 'Activity',
+          description: activity.activityDescription || 'User started an activity',
+          createdAt: activity.createdAt,
+          xpEarned: 0
+        })),
+        ...completedMilestones.slice(0, 5).map(milestone => ({
+          id: milestone.id,
+          type: 'milestone',
+          title: milestone.title,
+          description: milestone.description,
+          completedAt: milestone.completedAt,
+          createdAt: milestone.completedAt,
+          xpEarned: milestone.xpReward
+        })),
+        ...unlockedAchievements.slice(0, 3).map(achievement => ({
+          id: achievement.id,
+          type: 'achievement',
+          title: achievement.name,
+          description: achievement.description,
+          createdAt: achievement.unlockedAt,
+          xpEarned: achievement.xpReward
+        })),
+        ...checkIns.slice(0, 3).map(checkIn => ({
+          id: checkIn.id,
+          type: 'checkin',
+          title: 'Daily Check-in',
+          description: `Day ${checkIn.dayNumber} check-in`,
+          createdAt: checkIn.createdAt,
+          xpEarned: 10
+        }))
+      ];
+      
+      // Sort by most recent first
+      experiences.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      
+      res.json(experiences.slice(0, 15)); // Return latest 15 experiences
+    } catch (error) {
+      console.error('Error fetching user experiences:', error);
+      res.status(500).json({ error: 'Failed to fetch user experiences' });
+    }
+  });
+
+  // Get user stats
+  app.get('/api/users/:userId/stats', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      
+      // Get detailed stats
+      const milestones = await storage.getUserMilestones(userId);
+      const achievements = await storage.getUserAchievements(userId);
+      const activities = await storage.getActivityHistory(userId, 100);
+      const goals = await storage.getUserGoals(userId);
+      const checkIns = await storage.getUserCheckIns(userId);
+      
+      const stats = {
+        totalXP: user.totalXP || 0,
+        currentStreak: user.currentStreak || 0,
+        milestonesCompleted: milestones.filter(m => m.status === 'completed').length,
+        achievementsUnlocked: achievements.filter(a => a.isUnlocked).length,
+        activitiesCompleted: activities.length,
+        activeGoals: goals.filter(g => g.status === 'active').length,
+        totalCheckIns: checkIns.length,
+        achievements: achievements.map(a => ({
+          id: a.id,
+          name: a.name,
+          description: a.description,
+          isUnlocked: a.isUnlocked,
+          unlockedAt: a.unlockedAt,
+          xpReward: a.xpReward || 0
+        }))
+      };
+      
+      res.json(stats);
+    } catch (error) {
+      console.error('Error fetching user stats:', error);
+      res.status(500).json({ error: 'Failed to fetch user stats' });
+    }
+  });
+
   // Enhanced Partnership Communication Routes with Real-time Synchronization
   
   // Get all user partnerships (max 3) with comprehensive partner data

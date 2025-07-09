@@ -12,6 +12,30 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Tailwind CSS with mobile-first responsive design
 - Web Audio API for ambient sound feedback
 
+## Recent Changes (July 9, 2025)
+
+### ✓ Enhanced Leaderboard Structure and Clickable User Profiles Implementation
+- Fixed leaderboard overlapping elements by improving layout structure with proper flex-shrink-0 and spacing
+- Enhanced user information display with additional stats: activities completed, current streak, and location
+- Made user XP clickable and viewable with comprehensive user profile modal system
+- Created UserProfile component with tabs for overview, experiences, and achievements
+- Added backend API endpoints for user profile data, experiences, and detailed stats
+- Improved leaderboard visual hierarchy with better element sizing and consistent spacing
+- Enhanced user cards with hover effects, visual feedback, and eye icons for profile viewing
+- Added click handlers for entire user cards and specific XP values to open detailed profiles
+- Implemented real-time user experience tracking showing milestones, activities, check-ins, and achievements
+- Enhanced partnership messaging system functionality with real-time synchronization across all components
+
+### ✓ Comprehensive Activity Creation and Sharing System Implementation
+- Enhanced CreateActivity page with success modal displaying shareable links after activity creation
+- Added comprehensive sharing functionality with clipboard copy, native share API, and preview options
+- Created ActivityShare page for users to view and join shared activities from invitation links
+- Implemented proper activity start/join endpoints with validation and user activity creation
+- Enhanced activity creation workflow with immediate sharing options and "Create Another" functionality
+- Fixed all activity types (challenges, journeys, tasks, experiences) to create properly with milestones
+- Added comprehensive error handling and success notifications throughout sharing process
+- Integrated activity sharing with partnership invitation system for seamless collaboration
+
 ## Recent Changes (July 1, 2025)
 
 ### ✓ Comprehensive Inline Mode System with API-Independent Content Generation Implementation

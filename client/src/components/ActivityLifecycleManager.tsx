@@ -276,9 +276,9 @@ export const useActivityCompletion = () => {
         description: `Amazing work! You earned ${result.completionData.totalXP} XP and completed ${result.completionData.completedMilestones} milestones.`,
       });
 
-      // Navigate to explore page for next journey
+      // Navigate to Activity Hub for next journey
       setTimeout(() => {
-        setLocation('/explore?tab=all');
+        setLocation('/explore');
       }, 2000);
     }
   });

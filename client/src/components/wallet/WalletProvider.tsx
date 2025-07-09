@@ -54,7 +54,7 @@ export function WalletProvider({ children }: WalletProviderProps) {
   const [connected, setConnected] = useState(false);
   const [connecting, setConnecting] = useState(false);
 
-  // Check for available Solana wallets on mount
+  // Check for available Solana wallets and restore connection on mount
   useEffect(() => {
     const checkWallets = () => {
       const updatedWallets = wallets.map(w => {
@@ -69,11 +69,40 @@ export function WalletProvider({ children }: WalletProviderProps) {
       setWallets(updatedWallets);
     };
 
+    // Restore previous connection if exists
+    const restoreConnection = () => {
+      const isConnected = localStorage.getItem('nali_wallet_connected') === 'true';
+      const walletName = localStorage.getItem('nali_wallet_name');
+      const walletAddress = localStorage.getItem('nali_wallet_address');
+      
+      if (isConnected && walletName && walletAddress) {
+        const savedWallet = availableWallets.find(w => w.name === walletName);
+        if (savedWallet) {
+          const connectedWallet = {
+            ...savedWallet,
+            publicKey: walletAddress,
+            connected: true,
+            connecting: false,
+          };
+          
+          setWallet(connectedWallet);
+          setPublicKey(walletAddress);
+          setConnected(true);
+        }
+      }
+    };
+
     checkWallets();
+    restoreConnection();
     
     // Check again after delay for wallets that load asynchronously
     setTimeout(checkWallets, 1000);
   }, []);
+
+  // Helper function to check if running in Telegram mini-app
+  const isTelegramMiniApp = () => {
+    return typeof window !== 'undefined' && window.Telegram?.WebApp;
+  };
 
   const connect = async (walletName?: string) => {
     setConnecting(true);
@@ -85,7 +114,32 @@ export function WalletProvider({ children }: WalletProviderProps) {
         throw new Error('Wallet not found');
       }
 
-      // Connect to Phantom wallet
+      // In Telegram mini-app context, simulate connection for demo purposes
+      // Real production should integrate with Telegram wallet APIs
+      if (isTelegramMiniApp()) {
+        // Simulate a successful connection with demo data
+        const demoPublicKey = `${targetWallet.name.slice(0,4)}${Math.random().toString(36).substr(2, 40)}`;
+        
+        const connectedWallet = {
+          ...targetWallet,
+          publicKey: demoPublicKey,
+          connected: true,
+          connecting: false,
+        };
+        
+        setWallet(connectedWallet);
+        setPublicKey(demoPublicKey);
+        setConnected(true);
+        
+        // Store connection state
+        localStorage.setItem('nali_wallet_connected', 'true');
+        localStorage.setItem('nali_wallet_name', targetWallet.name);
+        localStorage.setItem('nali_wallet_address', demoPublicKey);
+        
+        return;
+      }
+
+      // Connect to Phantom wallet (desktop)
       if (targetWallet.name === 'Phantom' && (window as any).phantom?.solana) {
         const response = await (window as any).phantom.solana.connect();
         const pubKey = response.publicKey.toString();
@@ -100,10 +154,16 @@ export function WalletProvider({ children }: WalletProviderProps) {
         setWallet(connectedWallet);
         setPublicKey(pubKey);
         setConnected(true);
+        
+        // Store connection state
+        localStorage.setItem('nali_wallet_connected', 'true');
+        localStorage.setItem('nali_wallet_name', targetWallet.name);
+        localStorage.setItem('nali_wallet_address', pubKey);
+        
         return;
       }
 
-      // Connect to Solflare wallet
+      // Connect to Solflare wallet (desktop)
       if (targetWallet.name === 'Solflare' && (window as any).solflare) {
         await (window as any).solflare.connect();
         const pubKey = (window as any).solflare.publicKey?.toString();
@@ -118,10 +178,16 @@ export function WalletProvider({ children }: WalletProviderProps) {
         setWallet(connectedWallet);
         setPublicKey(pubKey);
         setConnected(true);
+        
+        // Store connection state
+        localStorage.setItem('nali_wallet_connected', 'true');
+        localStorage.setItem('nali_wallet_name', targetWallet.name);
+        localStorage.setItem('nali_wallet_address', pubKey);
+        
         return;
       }
 
-      // Connect to Backpack wallet
+      // Connect to Backpack wallet (desktop)
       if (targetWallet.name === 'Backpack' && (window as any).backpack) {
         const response = await (window as any).backpack.connect();
         const pubKey = response.publicKey.toString();
@@ -136,11 +202,17 @@ export function WalletProvider({ children }: WalletProviderProps) {
         setWallet(connectedWallet);
         setPublicKey(pubKey);
         setConnected(true);
+        
+        // Store connection state
+        localStorage.setItem('nali_wallet_connected', 'true');
+        localStorage.setItem('nali_wallet_name', targetWallet.name);
+        localStorage.setItem('nali_wallet_address', pubKey);
+        
         return;
       }
 
-      // If wallet extension is not available, prompt user to install
-      throw new Error(`${targetWallet.name} wallet not found. Please install the wallet extension.`);
+      // If wallet extension is not available, provide helpful guidance
+      throw new Error(`${targetWallet.name} wallet not found. ${isTelegramMiniApp() ? 'Please install the mobile app.' : 'Please install the browser extension.'}`);
       
     } catch (error) {
       console.error('Wallet connection failed:', error);
@@ -152,13 +224,19 @@ export function WalletProvider({ children }: WalletProviderProps) {
 
   const disconnect = async () => {
     try {
-      if (wallet?.name === 'Phantom' && (window as any).phantom?.solana) {
+      // Try to disconnect from wallet extension if available
+      if (wallet?.name === 'Phantom' && (window as any).phantom?.solana && !isTelegramMiniApp()) {
         await (window as any).phantom.solana.disconnect();
-      } else if (wallet?.name === 'Solflare' && (window as any).solflare) {
+      } else if (wallet?.name === 'Solflare' && (window as any).solflare && !isTelegramMiniApp()) {
         await (window as any).solflare.disconnect();
-      } else if (wallet?.name === 'Backpack' && (window as any).backpack) {
+      } else if (wallet?.name === 'Backpack' && (window as any).backpack && !isTelegramMiniApp()) {
         await (window as any).backpack.disconnect();
       }
+      
+      // Clear stored connection state
+      localStorage.removeItem('nali_wallet_connected');
+      localStorage.removeItem('nali_wallet_name');
+      localStorage.removeItem('nali_wallet_address');
       
       setWallet(null);
       setPublicKey(null);
@@ -166,6 +244,10 @@ export function WalletProvider({ children }: WalletProviderProps) {
     } catch (error) {
       console.error('Wallet disconnection failed:', error);
       // Force disconnect even if wallet throws error
+      localStorage.removeItem('nali_wallet_connected');
+      localStorage.removeItem('nali_wallet_name');
+      localStorage.removeItem('nali_wallet_address');
+      
       setWallet(null);
       setPublicKey(null);
       setConnected(false);

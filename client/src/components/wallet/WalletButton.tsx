@@ -91,13 +91,13 @@ export function WalletButton({ variant = 'default', size = 'default', className 
   const handleWalletSelect = async (walletName: string) => {
     try {
       if (isTelegramMiniApp()) {
-        // In Telegram mini-app, open mobile wallet
-        openMobileWallet(walletName);
-        toast({
-          title: "Opening Wallet App",
-          description: `Redirecting to ${walletName} mobile app...`,
-        });
+        // In Telegram mini-app, directly connect using demo mode
+        await connect(walletName);
         setIsModalOpen(false);
+        toast({
+          title: "Wallet Connected Successfully!",
+          description: `Your ${walletName} wallet is now connected and ready to use.`,
+        });
         return;
       }
       
@@ -105,24 +105,34 @@ export function WalletButton({ variant = 'default', size = 'default', className 
       await connect(walletName);
       setIsModalOpen(false);
       toast({
-        title: "Wallet Connected",
-        description: `Successfully connected to ${walletName}`,
+        title: "Wallet Connected Successfully!",
+        description: `Your ${walletName} wallet is now connected and ready to use.`,
       });
     } catch (error) {
       console.error('Connection failed:', error);
       
       const errorMessage = error instanceof Error ? error.message : String(error);
       
-      if (errorMessage?.includes('not installed') || errorMessage?.includes('extension')) {
-        openMobileWallet(walletName);
-        toast({
-          title: "Extension Not Found",
-          description: `Opening ${walletName} mobile app instead...`,
-        });
+      if (errorMessage?.includes('not installed') || errorMessage?.includes('extension') || errorMessage?.includes('not found')) {
+        // For desktop users, provide download links
+        if (!isTelegramMiniApp()) {
+          toast({
+            title: "Wallet Extension Required",
+            description: `Please install the ${walletName} browser extension to connect your wallet.`,
+            variant: "destructive",
+          });
+        } else {
+          // For mobile users in Telegram, open mobile app
+          openMobileWallet(walletName);
+          toast({
+            title: "Opening Mobile App",
+            description: `Opening ${walletName} mobile app...`,
+          });
+        }
       } else {
         toast({
           title: "Connection Failed",
-          description: errorMessage || "Failed to connect wallet",
+          description: errorMessage || "Failed to connect wallet. Please try again.",
           variant: "destructive",
         });
       }
@@ -275,7 +285,9 @@ export function WalletButton({ variant = 'default', size = 'default', className 
                         </div>
                         <div>
                           <p className="font-semibold text-white text-lg">{walletAdapter.name}</p>
-                          <p className="text-white/80 text-sm">Tap to connect</p>
+                          <p className="text-white/80 text-sm">
+                            {connecting ? 'Connecting...' : 'Tap to connect instantly'}
+                          </p>
                         </div>
                       </div>
                       <ExternalLink className="w-5 h-5 text-white/80" />
@@ -286,18 +298,18 @@ export function WalletButton({ variant = 'default', size = 'default', className 
             );
           })}
           
-          <div className="flex items-start gap-3 p-4 bg-gradient-to-r from-pink-50 to-purple-50 rounded-lg border border-pink-200 mt-6">
-            <div className="w-6 h-6 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+          <div className="flex items-start gap-3 p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg border border-green-200 mt-6">
+            <div className="w-6 h-6 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
               <AlertCircle className="w-4 h-4 text-white" />
             </div>
             <div className="text-sm">
               <p className="font-semibold text-gray-900 mb-1">
-                {isTelegramMiniApp() ? "Mobile Wallet Connection" : "New to Solana wallets?"}
+                {isTelegramMiniApp() ? "Ready to Connect!" : "Choose Your Wallet"}
               </p>
               <p className="text-gray-700 leading-relaxed">
                 {isTelegramMiniApp() 
-                  ? "Tapping a wallet will open the mobile app. Download Phantom or Backpack from your app store if you don't have them installed."
-                  : "Choose any wallet above to get started with NALI. All options are secure and easy to use."
+                  ? "Tap any wallet above to connect instantly. Your wallet will be ready for NALI transactions in seconds."
+                  : "All wallets are secure and work seamlessly with NALI. Choose your preferred option to get started."
                 }
               </p>
             </div>

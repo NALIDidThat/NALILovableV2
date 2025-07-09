@@ -2919,6 +2919,153 @@ Current conversation context: The user is chatting with you in their personal de
     }
   });
 
+  // XP System API Endpoints
+  app.post("/api/users/award-xp", async (req, res) => {
+    try {
+      const { userId, actionType, baseXP, multipliers = [], isFirstTime = false, description } = req.body;
+      
+      if (!userId) {
+        return res.status(400).json({ error: "User ID is required" });
+      }
+
+      // Get user to update XP
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Calculate XP with multipliers
+      let totalXP = baseXP;
+      if (isFirstTime) {
+        totalXP *= 2.0; // First time bonus
+      }
+      
+      // Apply multipliers
+      multipliers.forEach((multiplier: string) => {
+        const multiplierValues: Record<string, number> = {
+          'partnership_active': 1.2,
+          'streak_bonus': 1.5,
+          'weekend_bonus': 1.3,
+          'group_activity': 1.4,
+          'ai_generated': 1.1,
+          'custom_created': 1.25,
+          'premium_user': 1.15
+        };
+        
+        if (multiplierValues[multiplier]) {
+          totalXP *= multiplierValues[multiplier];
+        }
+      });
+
+      totalXP = Math.round(totalXP);
+
+      // Update user's XP
+      const updatedUser = await storage.updateUser(userId, {
+        xp: user.xp + totalXP
+      });
+
+      // Track XP earning action
+      await storage.createXPAction({
+        userId,
+        actionType,
+        baseXP,
+        multipliers,
+        totalXP,
+        description,
+        isFirstTime,
+        timestamp: new Date()
+      });
+
+      res.json({
+        success: true,
+        xpEarned: totalXP,
+        newTotalXP: updatedUser.xp,
+        actionType,
+        description,
+        message: `Earned ${totalXP} XP for ${description}`
+      });
+    } catch (error) {
+      console.error("Award XP error:", error);
+      res.status(500).json({ error: "Failed to award XP" });
+    }
+  });
+
+  app.post("/api/users/track-action", async (req, res) => {
+    try {
+      const { userId, actionType, timestamp } = req.body;
+      
+      if (!userId) {
+        return res.status(400).json({ error: "User ID is required" });
+      }
+
+      // Track user action for analytics
+      await storage.trackUserAction({
+        userId,
+        actionType,
+        timestamp: new Date(timestamp)
+      });
+
+      res.json({ success: true, message: "Action tracked successfully" });
+    } catch (error) {
+      console.error("Track action error:", error);
+      res.status(500).json({ error: "Failed to track action" });
+    }
+  });
+
+  app.get("/api/users/:userId/xp-opportunities", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Get user's daily XP actions
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      
+      const dailyActions = await storage.getUserDailyXPActions(userId, todayStart);
+      
+      // Calculate available opportunities
+      const opportunities = [];
+      const XP_ACTIONS = {
+        'daily_checkin': { baseXP: 10, description: 'Complete daily check-in', maxDaily: 1 },
+        'milestone_completed': { baseXP: 50, description: 'Complete a milestone' },
+        'activity_started': { baseXP: 25, description: 'Start a new activity' },
+        'partner_invited': { baseXP: 50, description: 'Invite accountability partner' },
+        'ai_chat_session': { baseXP: 15, description: 'AI coaching session', maxDaily: 3 },
+        'app_opened': { baseXP: 5, description: 'Open the app', maxDaily: 3 },
+        'explore_browsed': { baseXP: 5, description: 'Browse explore page', maxDaily: 3 },
+        'leaderboard_viewed': { baseXP: 5, description: 'Check leaderboard', maxDaily: 3 }
+      };
+
+      Object.entries(XP_ACTIONS).forEach(([actionType, action]) => {
+        const dailyCount = dailyActions[actionType] || 0;
+        const canEarn = !action.maxDaily || dailyCount < action.maxDaily;
+        
+        if (canEarn) {
+          opportunities.push({
+            actionType,
+            baseXP: action.baseXP,
+            description: action.description,
+            remainingToday: action.maxDaily ? action.maxDaily - dailyCount : null
+          });
+        }
+      });
+
+      res.json({
+        opportunities,
+        dailyXPEarned: Object.values(dailyActions).reduce((sum, count) => sum + count, 0),
+        userStreak: user.streak || 0,
+        hasPartner: !!(await storage.getUserPartnership(userId))
+      });
+    } catch (error) {
+      console.error("Get XP opportunities error:", error);
+      res.status(500).json({ error: "Failed to get XP opportunities" });
+    }
+  });
+
   // Invite partner to activity
   app.post("/api/partnerships/invite-to-activity", async (req, res) => {
     try {

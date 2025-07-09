@@ -28,6 +28,7 @@ import { useTelegram } from '@/hooks/use-telegram';
 import ChallengeRecommendations from '@/components/ChallengeRecommendations';
 import DailyCheckIn from '@/components/DailyCheckIn';
 import StreakTracker from '@/components/StreakTracker';
+import XPOpportunities from '@/components/XPOpportunities';
 
 import AchievementBadge, { Achievement } from '@/components/AchievementBadge';
 import AchievementUnlockModal from '@/components/AchievementUnlockModal';
@@ -702,11 +703,26 @@ export default function DashboardNew() {
           />
         </motion.div>
 
-        {/* Personalized Recommendations Section - Moved to Bottom */}
+        {/* XP Opportunities Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6, duration: 0.5 }}
+          className="mb-6"
+        >
+          <XPOpportunities 
+            userXP={totalUserXP}
+            dailyXPEarned={0}
+            userStreak={currentUser?.currentStreak || 0}
+            hasPartner={!!partnershipData?.partnership}
+          />
+        </motion.div>
+
+        {/* Personalized Recommendations Section - Moved to Bottom */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.7, duration: 0.5 }}
           className="mb-6"
         >
           <ChallengeRecommendations />

@@ -248,6 +248,11 @@ export interface IStorage {
 
   // Group XP Tracking
   createUserGroupContribution(contribution: InsertUserGroupContribution): Promise<UserGroupContribution>;
+  
+  // XP System Operations
+  createXPAction(xpAction: any): Promise<any>;
+  trackUserAction(actionData: any): Promise<any>;
+  getUserDailyXPActions(userId: string, date: Date): Promise<Record<string, number>>;
   getUserGroupContributions(userId: string, groupId?: number): Promise<UserGroupContribution[]>;
   getUserGroupStats(userId: string): Promise<UserGroupStats[]>;
   updateUserGroupStats(userId: string, groupId: number, contributionData: { xpEarned: number, contributionType: string }): Promise<void>;
@@ -2628,6 +2633,25 @@ export class DatabaseStorage implements IStorage {
     if (totalContributions >= 20) return 'active';
     if (totalContributions >= 5) return 'contributor';
     return 'newcomer';
+  }
+
+  // XP System Operations
+  async createXPAction(xpAction: any): Promise<any> {
+    // For now, just log the XP action - in a full implementation, this would save to a database table
+    console.log('XP Action created:', xpAction);
+    return xpAction;
+  }
+
+  async trackUserAction(actionData: any): Promise<any> {
+    // For now, just log the action - in a full implementation, this would save to a database table
+    console.log('User action tracked:', actionData);
+    return actionData;
+  }
+
+  async getUserDailyXPActions(userId: string, date: Date): Promise<Record<string, number>> {
+    // For now, return empty object - in a full implementation, this would query a database table
+    // This would count how many times each action was performed by the user today
+    return {};
   }
 }
 

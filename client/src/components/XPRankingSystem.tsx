@@ -33,18 +33,23 @@ interface XPRankingSystemProps {
   onRankUp?: (newRank: string) => void;
 }
 
-// Space-themed ranking system
+// Space-themed ranking system with 15 cosmic progression ranks
 const RANK_THRESHOLDS = [
-  { level: 1, rank: "Cadet", xp: 0, icon: "🚀", color: "from-gray-400 to-gray-500" },
-  { level: 2, rank: "Space Pilot", xp: 100, icon: "👨‍🚀", color: "from-blue-400 to-blue-500" },
-  { level: 3, rank: "Star Navigator", xp: 300, icon: "⭐", color: "from-yellow-400 to-yellow-500" },
-  { level: 4, rank: "Planet Explorer", xp: 600, icon: "🌍", color: "from-green-400 to-green-500" },
-  { level: 5, rank: "Galaxy Scout", xp: 1000, icon: "🌌", color: "from-purple-400 to-purple-500" },
-  { level: 6, rank: "Nebula Ranger", xp: 1500, icon: "☄️", color: "from-indigo-400 to-indigo-500" },
-  { level: 7, rank: "Solar Captain", xp: 2200, icon: "☀️", color: "from-orange-400 to-orange-500" },
-  { level: 8, rank: "Cosmic Commander", xp: 3000, icon: "🛸", color: "from-pink-400 to-pink-500" },
-  { level: 9, rank: "Universe Admiral", xp: 4000, icon: "👑", color: "from-red-400 to-red-500" },
-  { level: 10, rank: "Infinity Legend", xp: 5500, icon: "💫", color: "from-[#f20789] to-pink-600" },
+  { level: 1, rank: "Recruit", xp: 0, icon: "🚀", color: "from-gray-500 to-gray-600" },
+  { level: 2, rank: "Cadet", xp: 50, icon: "🌟", color: "from-blue-400 to-blue-500" },
+  { level: 3, rank: "Explorer", xp: 120, icon: "🌌", color: "from-blue-500 to-blue-600" },
+  { level: 4, rank: "Navigator", xp: 220, icon: "🧭", color: "from-cyan-500 to-cyan-600" },
+  { level: 5, rank: "Scout", xp: 350, icon: "🔭", color: "from-teal-500 to-teal-600" },
+  { level: 6, rank: "Pilot", xp: 520, icon: "🛸", color: "from-green-500 to-green-600" },
+  { level: 7, rank: "Captain", xp: 750, icon: "⭐", color: "from-yellow-500 to-yellow-600" },
+  { level: 8, rank: "Major", xp: 1050, icon: "🎖️", color: "from-amber-500 to-amber-600" },
+  { level: 9, rank: "Commander", xp: 1420, icon: "🏅", color: "from-orange-500 to-orange-600" },
+  { level: 10, rank: "Colonel", xp: 1880, icon: "⚡", color: "from-red-500 to-red-600" },
+  { level: 11, rank: "Admiral", xp: 2450, icon: "👑", color: "from-purple-500 to-purple-600" },
+  { level: 12, rank: "Marshal", xp: 3150, icon: "💎", color: "from-indigo-500 to-indigo-600" },
+  { level: 13, rank: "Guardian", xp: 4000, icon: "🛡️", color: "from-violet-500 to-violet-600" },
+  { level: 14, rank: "Legend", xp: 5000, icon: "🌠", color: "from-pink-500 to-pink-600" },
+  { level: 15, rank: "Starwalker", xp: 6500, icon: "✨", color: "from-rose-500 to-rose-600" }
 ];
 
 export default function XPRankingSystem({ userXP, onRankUp }: XPRankingSystemProps) {
@@ -68,7 +73,7 @@ export default function XPRankingSystem({ userXP, onRankUp }: XPRankingSystemPro
       : null;
 
     // Calculate prestige if max level
-    const prestigeLevel = nextRankInfo ? 0 : Math.floor((xp - 5500) / 2000) + 1;
+    const prestigeLevel = nextRankInfo ? 0 : Math.floor((xp - 6500) / 3000) + 1;
 
     return {
       currentXP: xp,
@@ -76,8 +81,8 @@ export default function XPRankingSystem({ userXP, onRankUp }: XPRankingSystemPro
       currentLevel: currentRankInfo.level,
       nextRank: nextRankInfo?.rank || "Prestige " + (prestigeLevel + 1),
       nextLevel: nextRankInfo?.level || currentRankInfo.level + 1,
-      xpToNextRank: nextRankInfo ? nextRankInfo.xp - xp : 2000 - ((xp - 5500) % 2000),
-      totalXPForNextRank: nextRankInfo?.xp || (5500 + (prestigeLevel * 2000)),
+      xpToNextRank: nextRankInfo ? nextRankInfo.xp - xp : 3000 - ((xp - 6500) % 3000),
+      totalXPForNextRank: nextRankInfo?.xp || (6500 + (prestigeLevel * 3000)),
       rankIcon: currentRankInfo.icon,
       rankColor: currentRankInfo.color,
       prestigeLevel: prestigeLevel > 0 ? prestigeLevel : undefined

@@ -78,7 +78,7 @@ function InvitePartnerButton() {
 
   const createInviteMutation = useMutation({
     mutationFn: async () => {
-      const userId = localStorage.getItem('nali_user_id');
+      const userId = localStorage.getItem('currentUserId') || localStorage.getItem('nali_user_id');
       const response = await fetch('/api/partnerships/invite', {
         method: 'POST',
         headers: {

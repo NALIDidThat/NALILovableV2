@@ -3837,17 +3837,21 @@ Current conversation context: The user is chatting with you in their personal de
       }
 
       // Create invitation code
-      const invitationCode = 'invite_' + Math.random().toString(36).substring(2, 15);
+      const invitationCode = Math.random().toString(36).substring(2, 15);
+      
+      // Default to a general activity if none specified
+      const defaultActivityId = 1; // Morning Routine Builder as default
+      const finalActivityId = activityId ? parseInt(activityId) : defaultActivityId;
       
       // Create invitation record
       const invitation = await db.insert(schema.partnershipInvitations)
         .values({
           invitationCode: invitationCode,
           requesterId: userId,
-          activityId: parseInt(activityId),
+          activityId: finalActivityId,
           status: 'pending',
-          invitationType: 'username',
-          partnerUsername: partnerUsername,
+          invitationType: partnerUsername ? 'username' : 'link',
+          partnerUsername: partnerUsername || null,
           expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
         })
         .returning();
@@ -3856,32 +3860,35 @@ Current conversation context: The user is chatting with you in their personal de
       const inviter = await storage.getUser(userId);
       const activity = await db.select()
         .from(schema.activities)
-        .where(eq(schema.activities.id, parseInt(activityId)))
+        .where(eq(schema.activities.id, finalActivityId))
         .limit(1);
 
       // Send Telegram invitation if partnerUsername exists
-      try {
-        await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: `@${partnerUsername}`,
-            text: `🤝 Partnership Invitation from ${inviter?.fullName || inviter?.username}!\n\n` +
-                  `You've been invited to be accountability partners for "${activity[0]?.title || 'a personal growth journey'}".\n\n` +
-                  `Click the link below to accept:\n` +
-                  `https://t.me/NALIDotFun_AI_Bot?start=${invitationCode}`,
-            parse_mode: 'HTML'
-          })
-        });
-      } catch (telegramError) {
-        console.error("Telegram invitation error:", telegramError);
-        // Continue even if Telegram fails
+      if (partnerUsername) {
+        try {
+          await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: `@${partnerUsername}`,
+              text: `🤝 Partnership Invitation from ${inviter?.fullName || inviter?.username}!\n\n` +
+                    `You've been invited to be accountability partners for "${activity[0]?.title || 'a personal growth journey'}".\n\n` +
+                    `Click the link below to accept:\n` +
+                    `https://t.me/NALIDotFun_AI_Bot?start=invite_${invitationCode}`,
+              parse_mode: 'HTML'
+            })
+          });
+        } catch (telegramError) {
+          console.error("Telegram invitation error:", telegramError);
+          // Continue even if Telegram fails
+        }
       }
 
       res.json({ 
-        message: "Invitation sent successfully",
+        message: "Invitation created successfully",
         invitationCode,
-        invitationLink: `https://t.me/NALIDotFun_AI_Bot?start=${invitationCode}`
+        inviteCode: invitationCode, // Also return as inviteCode for frontend compatibility
+        invitationLink: `https://t.me/NALIDotFun_AI_Bot?start=invite_${invitationCode}`
       });
     } catch (error) {
       console.error("Create invitation error:", error);

@@ -115,13 +115,13 @@ function MultiPartnerManager() {
   // Invite partner mutation
   const invitePartnerMutation = useMutation({
     mutationFn: async ({ username, activityId }: { username: string; activityId: string }) => {
-      const response = await fetch('/api/partnerships/invite', {
+      const response = await fetch('/api/partnership/invite', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
           'user-id': userId || '' 
         },
-        body: JSON.stringify({ partnerUsername: username, activityId: parseInt(activityId) })
+        body: JSON.stringify({ userId: userId, activityId: parseInt(activityId), inviteMessage: `${username} wants to be your accountability partner!` })
       });
       
       if (!response.ok) {

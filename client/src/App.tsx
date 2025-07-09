@@ -49,6 +49,7 @@ import SoundSettings from "@/pages/SoundSettings";
 import ExperienceDetails from "@/pages/ExperienceDetails";
 import PartnershipChat from "@/pages/PartnershipChat";
 import PartnershipActivityFeed from "@/pages/PartnershipActivityFeed";
+import PartnerMilestones from "@/pages/PartnerMilestones";
 import CreateActivity from "@/pages/CreateActivity";
 import ActivityShare from "@/pages/ActivityShare";
 import GroupDashboard from "@/pages/GroupDashboard";
@@ -174,6 +175,7 @@ function Router() {
           <Route path="/ai-agent" component={AIAgent} />
           <Route path="/partnership-chat" component={PartnershipChat} />
           <Route path="/partnership-activity" component={PartnershipActivityFeed} />
+          <Route path="/partner-milestones" component={PartnerMilestones} />
           <Route path="/group-dashboard" component={GroupDashboard} />
           <Route path="/wallet" component={Wallet} />
           <Route path="/settings" component={Settings} />

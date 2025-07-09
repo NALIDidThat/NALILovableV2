@@ -891,6 +891,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get user milestones by user ID
+  app.get("/api/milestones/user/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      // Get user's active activity
+      const userActivity = await storage.getUserActivityWithDetails(userId);
+      if (!userActivity) {
+        return res.json([]);
+      }
+      
+      // Get milestones for this user activity
+      const milestones = await storage.getUserMilestones(userActivity.id);
+      
+      res.json(milestones || []);
+    } catch (error) {
+      console.error("Error fetching user milestones:", error);
+      res.status(500).json({ message: "Failed to fetch milestones" });
+    }
+  });
+
   // Get user by ID or Telegram ID
   app.get("/api/users/:id", async (req, res) => {
     try {

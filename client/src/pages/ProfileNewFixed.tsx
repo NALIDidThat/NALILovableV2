@@ -1,0 +1,592 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { 
+  CheckCircle, 
+  Trophy, 
+  Award, 
+  BarChart3,
+  Edit,
+  Users,
+  UserPlus,
+  LogIn,
+  Target,
+  Calendar,
+  Plus,
+  Star,
+  Flame,
+  MessageCircle,
+  MessageSquare,
+  Activity
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useTelegram } from "@/hooks/use-telegram";
+import BottomNavigation from "@/components/BottomNavigation";
+import Timeline from "@/components/Timeline";
+import AchievementBadge, { Achievement } from "@/components/AchievementBadge";
+import AchievementUnlockModal from "@/components/AchievementUnlockModal";
+import XPRankingSystem from "@/components/XPRankingSystem";
+import Leaderboard from "@/components/Leaderboard";
+
+export default function Profile() {
+  const [, setLocation] = useLocation();
+  const [activeTab, setActiveTab] = useState<'experiences' | 'achievements' | 'communities' | 'ranking' | 'redeem' | 'claimed'>('experiences');
+  const [isEditingNickname, setIsEditingNickname] = useState(false);
+  const [nickname, setNickname] = useState('');
+  const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null);
+  const [showAchievementModal, setShowAchievementModal] = useState(false);
+  const { toast } = useToast();
+  const { user: telegramUser } = useTelegram();
+  const userId = localStorage.getItem('nali_user_id');
+  const isLoggedIn = !!userId;
+
+  const { data: userData, isLoading } = useQuery({
+    queryKey: [`/api/users/${userId}`],
+    enabled: !!userId,
+    refetchOnWindowFocus: true,
+    refetchInterval: 15000,
+    staleTime: 0,
+  });
+
+  const { data: userActivity } = useQuery({
+    queryKey: [`/api/user-activities/user/${userId}`],
+    enabled: !!userId,
+    refetchOnWindowFocus: true,
+  });
+
+  const { data: activityHistory } = useQuery({
+    queryKey: ['/api/activity-history'],
+    enabled: !!userId,
+    refetchOnWindowFocus: true,
+  });
+
+  const { data: partnership } = useQuery({
+    queryKey: [`/api/partnerships/${userId}`],
+    enabled: !!userId,
+    refetchOnWindowFocus: true,
+  });
+
+  const { data: userGoals } = useQuery({
+    queryKey: [`/api/goals/${userId}`],
+    enabled: !!userId,
+    refetchOnWindowFocus: true,
+  });
+
+  const { data: userCheckins } = useQuery({
+    queryKey: [`/api/users/checkins/${userId}`],
+    enabled: !!userId,
+    refetchOnWindowFocus: true,
+  });
+
+  const { data: completedJourneys } = useQuery({
+    queryKey: [`/api/user-activities/completed/${userId}`],
+    enabled: !!userId,
+    refetchOnWindowFocus: true,
+  });
+
+  const { data: userAchievements } = useQuery({
+    queryKey: [`/api/achievements/user/${userId}`],
+    enabled: !!userId,
+    refetchOnWindowFocus: true,
+  });
+
+  const nicknameMutation = useMutation({
+    mutationFn: async (newNickname: string) => {
+      const response = await apiRequest('PATCH', `/api/users/${userId}`, {
+        nickname: newNickname
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
+      setIsEditingNickname(false);
+      toast({
+        title: "Nickname updated",
+        description: "Your nickname has been successfully updated!"
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update nickname. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const completeMilestoneMutation = useMutation({
+    mutationFn: async (milestoneId: number) => {
+      const response = await apiRequest('POST', `/api/milestones/${milestoneId}/complete`);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: [`/api/user-activities/user/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
+      toast({
+        title: "🎉 Milestone Complete!",
+        description: `You earned ${data.xpReward} XP! Keep up the great work!`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to complete milestone. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  if (!isLoggedIn) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <LogIn className="w-16 h-16 text-gray-400 mx-auto" />
+          <h2 className="text-2xl font-bold text-gray-900">Please log in</h2>
+          <p className="text-gray-600">You need to be logged in to view your profile</p>
+          <Button onClick={() => setLocation('/auth')} className="bg-[#f20789] hover:bg-[#d1066f] text-white">
+            Log In
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="w-8 h-8 border-4 border-[#f20789] border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="text-gray-600">Loading your profile...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const user = userData || {};
+  const displayName = user?.nickname || telegramUser?.first_name || user?.fullName || 'NALI User';
+  const userAvatar = telegramUser?.photo_url || user?.profilePicture || '';
+
+  // Calculate XP from multiple sources
+  const achievementXP = userAchievements?.reduce((total: number, achievement: any) => 
+    total + (achievement.unlocked ? (achievement.xpReward || 0) : 0), 0) || 0;
+  const checkinXP = userCheckins?.reduce((total: number, checkin: any) => 
+    total + (checkin.xpEarned || 5), 0) || 0;
+  const milestoneXP = userActivity?.milestones?.filter((m: any) => m.status === 'completed')
+    ?.reduce((total: number, milestone: any) => total + (milestone.xpReward || 0), 0) || 0;
+  const goalXP = userGoals?.filter((g: any) => g.status === 'completed')
+    ?.reduce((total: number, goal: any) => total + (goal.totalXP || 0), 0) || 0;
+  const journeyXP = completedJourneys?.reduce((total: number, journey: any) => 
+    total + (journey.totalXP || 0), 0) || 0;
+
+  const calculatedXP = achievementXP + checkinXP + milestoneXP + goalXP + journeyXP;
+  const totalXP = Math.max(user?.totalXP || 0, calculatedXP);
+
+  // Achievement stats
+  const allAchievements = userAchievements || [];
+  const unlockedAchievements = allAchievements.filter((achievement: any) => achievement.unlocked);
+
+  const handleEditNickname = () => {
+    setNickname(user?.nickname || displayName);
+    setIsEditingNickname(true);
+  };
+
+  const handleSaveNickname = () => {
+    if (nickname.trim()) {
+      nicknameMutation.mutate(nickname.trim());
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditingNickname(false);
+    setNickname('');
+  };
+
+  const handleCompleteMilestone = (milestoneId: number) => {
+    completeMilestoneMutation.mutate(milestoneId);
+  };
+
+  const handleAchievementClick = (achievement: Achievement) => {
+    setSelectedAchievement(achievement);
+    setShowAchievementModal(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
+      <div className="max-w-lg mx-auto p-4 sm:p-6 pb-24">
+        
+        {/* Enhanced Profile Header with Background Pattern */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="relative mb-8 overflow-hidden"
+        >
+          {/* Background Card */}
+          <div className="relative bg-gradient-to-br from-[#f20789] via-purple-600 to-blue-600 rounded-3xl p-6 text-white shadow-2xl">
+            {/* Decorative Elements */}
+            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
+            <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12"></div>
+            
+            <div className="relative z-10">
+              {/* Profile Picture with Enhanced Styling */}
+              <div className="flex items-start justify-between mb-6">
+                <div className="flex items-center space-x-4">
+                  <motion.div 
+                    className="relative"
+                    whileHover={{ scale: 1.05 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <Avatar className="w-20 h-20 border-4 border-white/20 shadow-xl">
+                      <AvatarImage src={userAvatar} alt={displayName} />
+                      <AvatarFallback className="bg-gradient-to-br from-white/20 to-white/10 text-white text-2xl font-bold backdrop-blur-sm">
+                        {displayName.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    {/* Enhanced Verification Badge */}
+                    <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center shadow-lg border-2 border-white">
+                      <CheckCircle size={16} className="text-white" />
+                    </div>
+                    {/* Level Badge */}
+                    <div className="absolute -top-2 -left-2 w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center shadow-lg border-2 border-white">
+                      <span className="text-white text-xs font-bold">{user.level || '1'}</span>
+                    </div>
+                  </motion.div>
+                  
+                  <div className="flex-1">
+                    {/* Display Name with Edit Option */}
+                    {!isEditingNickname ? (
+                      <div className="flex items-center space-x-2 mb-2">
+                        <h1 className="text-xl font-bold text-white">{displayName}</h1>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="p-1 h-auto hover:bg-white/10"
+                          onClick={handleEditNickname}
+                        >
+                          <Edit size={14} className="text-white/80" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center space-x-2 mb-2">
+                        <Input
+                          value={nickname}
+                          onChange={(e) => setNickname(e.target.value)}
+                          placeholder="Enter nickname"
+                          className="text-sm font-bold bg-white/10 border-white/20 text-white placeholder:text-white/60"
+                          maxLength={20}
+                        />
+                        <div className="flex space-x-1">
+                          <Button
+                            size="sm"
+                            onClick={handleSaveNickname}
+                            disabled={nicknameMutation.isPending || !nickname.trim()}
+                            className="h-7 px-2 bg-emerald-500 hover:bg-emerald-600"
+                          >
+                            ✓
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleCancelEdit}
+                            className="h-7 px-2 border-white/30 text-white hover:bg-white/10"
+                          >
+                            ✕
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Username and Status */}
+                    {(telegramUser?.username || user?.telegramUsername || user?.username) && (
+                      <p className="text-white/80 text-sm mb-1">
+                        @{telegramUser?.username || user?.telegramUsername || user?.username}
+                      </p>
+                    )}
+                    
+                    {/* Member Badge */}
+                    <div className="inline-flex items-center px-3 py-1 bg-white/20 rounded-full backdrop-blur-sm">
+                      <div className="w-2 h-2 bg-emerald-400 rounded-full mr-2 animate-pulse"></div>
+                      <span className="text-white/90 text-xs font-medium">Active Member</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Enhanced Stats Row */}
+              <div className="grid grid-cols-3 gap-4">
+                <motion.div 
+                  className="text-center p-4 bg-white/10 rounded-2xl backdrop-blur-sm border border-white/20"
+                  whileHover={{ scale: 1.05, backgroundColor: "rgba(255,255,255,0.15)" }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <div className="text-2xl font-bold text-white mb-1">{user.level || '1'}</div>
+                  <div className="text-white/80 text-xs font-medium">Level</div>
+                </motion.div>
+                
+                <motion.div 
+                  className="text-center p-4 bg-white/10 rounded-2xl backdrop-blur-sm border border-white/20"
+                  whileHover={{ scale: 1.05, backgroundColor: "rgba(255,255,255,0.15)" }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <div className="flex items-center justify-center mb-1">
+                    <Trophy className="w-5 h-5 text-yellow-400 mr-1" />
+                    <span className="text-2xl font-bold text-white">{totalXP}</span>
+                  </div>
+                  <div className="text-white/80 text-xs font-medium">NALI XP</div>
+                </motion.div>
+                
+                <motion.div 
+                  className="text-center p-4 bg-white/10 rounded-2xl backdrop-blur-sm border border-white/20"
+                  whileHover={{ scale: 1.05, backgroundColor: "rgba(255,255,255,0.15)" }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <div className="text-2xl font-bold text-white mb-1">
+                    {userAchievements?.filter(a => a.unlocked)?.length || 0}
+                  </div>
+                  <div className="text-white/80 text-xs font-medium">Achievements</div>
+                </motion.div>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Enhanced Tab Navigation */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="mb-8"
+        >
+          <div className="bg-white rounded-2xl p-2 shadow-lg border border-gray-100">
+            <div className="grid grid-cols-3 lg:grid-cols-6 gap-2">
+              {[
+                { id: 'experiences', label: 'Journey', shortLabel: 'Journey', icon: Target, active: activeTab === 'experiences' },
+                { id: 'achievements', label: 'Awards', shortLabel: 'Awards', icon: Trophy, active: activeTab === 'achievements' },
+                { id: 'communities', label: 'Social', shortLabel: 'Social', icon: Users, active: activeTab === 'communities' },
+                { id: 'ranking', label: 'Rank', shortLabel: 'Rank', icon: Award, active: activeTab === 'ranking' },
+                { id: 'redeem', label: 'Shop', shortLabel: 'Shop', icon: Star, active: activeTab === 'redeem' },
+                { id: 'claimed', label: 'Items', shortLabel: 'Items', icon: CheckCircle, active: activeTab === 'claimed' }
+              ].map((tab) => (
+                <motion.button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as any)}
+                  className={`relative py-3 px-3 text-xs font-semibold rounded-xl transition-all duration-300 text-center whitespace-nowrap overflow-hidden ${
+                    tab.active 
+                      ? 'bg-gradient-to-r from-[#f20789] to-purple-600 text-white shadow-lg transform scale-[1.02]' 
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50 hover:scale-[1.01]'
+                  }`}
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  {tab.active && (
+                    <motion.div
+                      className="absolute inset-0 bg-gradient-to-r from-[#f20789] to-purple-600"
+                      layoutId="activeTab"
+                      transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                    />
+                  )}
+                  <div className="relative z-10 flex flex-col items-center space-y-1">
+                    <tab.icon className={`w-4 h-4 ${tab.active ? 'text-white' : 'text-gray-500'}`} />
+                    <span className="hidden sm:inline">{tab.label}</span>
+                    <span className="sm:hidden">{tab.shortLabel}</span>
+                  </div>
+                </motion.button>
+              ))}
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Tab Content */}
+        {activeTab === 'experiences' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="space-y-6"
+          >
+            {/* Journey Overview Stats */}
+            <div className="grid grid-cols-2 gap-4">
+              <Card className="border-0 shadow-lg">
+                <CardContent className="p-4 bg-white">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center">
+                      <CheckCircle className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <div className="text-2xl font-bold text-emerald-700">
+                        {userActivity?.milestones?.filter((m: any) => m.status === 'completed').length || 0}
+                      </div>
+                      <div className="text-emerald-600 text-sm font-medium">Completed</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card className="border-0 shadow-lg">
+                <CardContent className="p-4 bg-white">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center">
+                      <Target className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <div className="text-2xl font-bold text-blue-700">
+                        {userActivity ? 1 : 0}
+                      </div>
+                      <div className="text-blue-600 text-sm font-medium">Active</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Journey Empty State */}
+            <Card className="border-0 shadow-lg">
+              <CardContent className="p-8 bg-white text-center">
+                <div className="p-6 bg-[#f20789]/10 rounded-3xl inline-flex mb-6">
+                  <Trophy className="w-16 h-16 text-[#f20789]" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">Start Your Growth Journey</h3>
+                <p className="text-gray-600 mb-6">Transform your goals into achievements with our guided personal development system</p>
+                <div className="space-y-3">
+                  <Button 
+                    className="w-full bg-gradient-to-r from-[#f20789] to-purple-600 text-white"
+                    onClick={() => setLocation('/explore')}
+                  >
+                    <Target className="w-5 h-5 mr-2" />
+                    Browse All Activities
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="w-full"
+                    onClick={() => setLocation('/activity-assignment')}
+                  >
+                    <Plus className="w-5 h-5 mr-2" />
+                    Create Custom Goal
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {activeTab === 'achievements' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="space-y-6"
+          >
+            <div className="text-center">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-2xl shadow-lg mb-4">
+                <Trophy className="w-8 h-8 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Achievement Center</h2>
+              <p className="text-gray-600">Track your progress and celebrate your milestones</p>
+            </div>
+
+            {/* Achievement Stats */}
+            <div className="grid grid-cols-3 gap-4">
+              <Card className="border-0 shadow-lg">
+                <CardContent className="p-4 bg-white text-center">
+                  <div className="w-12 h-12 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                    <Trophy className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="text-2xl font-bold text-gray-900">{unlockedAchievements.length}</div>
+                  <div className="text-sm text-gray-600">Unlocked</div>
+                </CardContent>
+              </Card>
+              
+              <Card className="border-0 shadow-lg">
+                <CardContent className="p-4 bg-white text-center">
+                  <div className="w-12 h-12 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                    <Award className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="text-2xl font-bold text-gray-900">{totalXP}</div>
+                  <div className="text-sm text-gray-600">Total XP</div>
+                </CardContent>
+              </Card>
+              
+              <Card className="border-0 shadow-lg">
+                <CardContent className="p-4 bg-white text-center">
+                  <div className="w-12 h-12 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                    <BarChart3 className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="text-2xl font-bold text-gray-900">
+                    {allAchievements.length > 0 ? Math.round((unlockedAchievements.length / allAchievements.length) * 100) : 0}%
+                  </div>
+                  <div className="text-sm text-gray-600">Complete</div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Achievement Badges */}
+            {unlockedAchievements.length > 0 ? (
+              <div className="grid grid-cols-2 gap-4">
+                {unlockedAchievements.slice(0, 6).map((achievement: any) => (
+                  <motion.div
+                    key={achievement.id}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    <AchievementBadge 
+                      achievement={achievement} 
+                      onClick={() => handleAchievementClick(achievement)}
+                    />
+                  </motion.div>
+                ))}
+              </div>
+            ) : (
+              <Card className="border-0 shadow-lg">
+                <CardContent className="p-8 bg-white text-center">
+                  <Trophy className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">No Achievements Yet</h3>
+                  <p className="text-gray-600 mb-4">Complete activities and milestones to unlock achievements!</p>
+                  <Button 
+                    onClick={() => setLocation('/explore')}
+                    className="bg-gradient-to-r from-[#f20789] to-purple-500 text-white"
+                  >
+                    Start Your Journey
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+          </motion.div>
+        )}
+
+        {activeTab === 'ranking' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="space-y-6"
+          >
+            <XPRankingSystem userXP={totalXP} />
+            <Leaderboard variant="full" />
+          </motion.div>
+        )}
+
+        {/* Achievement Modal */}
+        {selectedAchievement && (
+          <AchievementUnlockModal
+            achievement={selectedAchievement}
+            isOpen={showAchievementModal}
+            onClose={() => {
+              setShowAchievementModal(false);
+              setSelectedAchievement(null);
+            }}
+          />
+        )}
+
+        <BottomNavigation />
+      </div>
+    </div>
+  );
+}

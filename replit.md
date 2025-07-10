@@ -14,6 +14,16 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (July 10, 2025)
 
+### ✓ Cleaned Up Incomplete Implementation Issues and Navigation Flow Fixes
+- Removed duplicate activity assignment routes by eliminating `/activity-assignment-old` route that pointed to outdated ActivityAssignment component
+- Consolidated activity assignment functionality to use only ActivityHub component via `/activity-assignment` route
+- Removed incomplete wallet transaction components (SendTransaction, ReceiveTransaction, SwapTransaction, TransactionService) that contained placeholder/TODO content
+- Simplified Wallet.tsx component to display wallet connection and balance without broken transaction functionality
+- Fixed import references and removed unused ActivityAssignment component import from App.tsx
+- Enhanced wallet interface to show "coming soon" placeholders for send/receive/swap features instead of broken modals
+- Improved application stability by removing incomplete features that could cause navigation confusion
+- Streamlined codebase by eliminating technical debt from unfinished wallet integration features
+
 ### ✓ Enhanced Profile Overview UX with Modern Interactive Design Implementation
 - Completely redesigned Profile Overview CardContent section with comprehensive mobile-first responsive optimization
 - Transformed static profile information display into interactive cards with hover animations and spring transitions

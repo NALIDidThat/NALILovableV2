@@ -7,52 +7,20 @@ import { useWallet } from '@/components/wallet/WalletProvider';
 import { useWalletTheme } from '@/components/wallet/WalletThemeProvider';
 import { WalletThemeSelector } from '@/components/wallet/WalletThemeSelector';
 import { WalletButton } from '@/components/wallet/WalletButton';
-import { SendTransaction } from '@/components/wallet/SendTransaction';
-import { ReceiveTransaction } from '@/components/wallet/ReceiveTransaction';
-import { SwapTransaction } from '@/components/wallet/SwapTransaction';
-import { transactionService } from '@/components/wallet/TransactionService';
+
 import { useLocation } from 'wouter';
 
 export default function Wallet() {
   const [, setLocation] = useLocation();
   const { wallet, connected, publicKey } = useWallet();
   const { currentTheme } = useWalletTheme();
-  const [sendModalOpen, setSendModalOpen] = useState(false);
-  const [receiveModalOpen, setReceiveModalOpen] = useState(false);
-  const [swapModalOpen, setSwapModalOpen] = useState(false);
+
   const [showThemeSelector, setShowThemeSelector] = useState(false);
   const [balanceData, setBalanceData] = useState({
     balance: 0,
     usdValue: 0,
     naliBalance: 0
   });
-  const [transactions, setTransactions] = useState<any[]>([]);
-
-  // Load real wallet data when connected
-  useEffect(() => {
-    const loadWalletData = async () => {
-      if (connected && publicKey) {
-        try {
-          const [balance, naliBalance, recentTxs] = await Promise.all([
-            transactionService.getBalance(publicKey),
-            transactionService.getTokenBalance(publicKey, 'NALI'),
-            transactionService.getRecentTransactions(publicKey)
-          ]);
-
-          setBalanceData({
-            balance,
-            usdValue: balance * 122, // Mock SOL price
-            naliBalance
-          });
-          setTransactions(recentTxs);
-        } catch (error) {
-          console.error('Failed to load wallet data:', error);
-        }
-      }
-    };
-
-    loadWalletData();
-  }, [connected, publicKey]);
 
   return (
     <div 
@@ -221,7 +189,7 @@ export default function Wallet() {
                     backgroundColor: currentTheme.cardColor,
                     borderColor: `${currentTheme.accentColor}20`
                   }}
-                  onClick={() => setSendModalOpen(true)}
+                  onClick={() => console.log('Send feature coming soon')}
                 >
                   <CardContent className="p-4 text-center">
                     <div 
@@ -245,7 +213,7 @@ export default function Wallet() {
                     backgroundColor: currentTheme.cardColor,
                     borderColor: `${currentTheme.accentColor}20`
                   }}
-                  onClick={() => setReceiveModalOpen(true)}
+                  onClick={() => console.log('Receive feature coming soon')}
                 >
                   <CardContent className="p-4 text-center">
                     <div 
@@ -269,7 +237,7 @@ export default function Wallet() {
                     backgroundColor: currentTheme.cardColor,
                     borderColor: `${currentTheme.accentColor}20`
                   }}
-                  onClick={() => setSwapModalOpen(true)}
+                  onClick={() => console.log('Swap feature coming soon')}
                 >
                   <CardContent className="p-4 text-center">
                     <div 
@@ -340,7 +308,12 @@ export default function Wallet() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    {transactions.map((tx: any) => (
+                    {/* Transaction history will be available once wallet integration is complete */}
+                    <div className="text-center py-8 text-gray-500">
+                      <History className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                      <p>Transaction history will appear here once you start using your wallet</p>
+                    </div>
+                    {[].map((tx: any) => (
                       <div key={tx.signature} className="flex items-center justify-between p-3 rounded-lg border bg-white">
                         <div className="flex items-center gap-3">
                           <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
@@ -375,39 +348,7 @@ export default function Wallet() {
         )}
       </div>
 
-      {/* Transaction Modals */}
-      <SendTransaction 
-        isOpen={sendModalOpen} 
-        onClose={() => setSendModalOpen(false)}
-        onSuccess={(signature) => {
-          console.log('Transaction successful:', signature);
-          // Refresh wallet data after successful transaction
-          if (connected && publicKey) {
-            transactionService.getBalance(publicKey).then(balance => {
-              setBalanceData(prev => ({ ...prev, balance, usdValue: balance * 122 }));
-            });
-          }
-        }}
-      />
-      
-      <ReceiveTransaction 
-        isOpen={receiveModalOpen} 
-        onClose={() => setReceiveModalOpen(false)}
-      />
-      
-      <SwapTransaction 
-        isOpen={swapModalOpen} 
-        onClose={() => setSwapModalOpen(false)}
-        onSuccess={(signature) => {
-          console.log('Swap successful:', signature);
-          // Refresh wallet data after successful swap
-          if (connected && publicKey) {
-            transactionService.getBalance(publicKey).then(balance => {
-              setBalanceData(prev => ({ ...prev, balance, usdValue: balance * 122 }));
-            });
-          }
-        }}
-      />
+
     </div>
   );
 }

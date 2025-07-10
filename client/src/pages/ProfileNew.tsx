@@ -18,13 +18,18 @@ import {
   Flame,
   MessageCircle,
   MessageSquare,
-  Activity
+  Activity,
+  Sparkles,
+  Crown,
+  Gem,
+  Info
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useTelegram } from "@/hooks/use-telegram";
@@ -42,10 +47,53 @@ export default function Profile() {
   const [nickname, setNickname] = useState('');
   const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null);
   const [showAchievementModal, setShowAchievementModal] = useState(false);
+  const [showRarityGuide, setShowRarityGuide] = useState(false);
+  const [redeemedItems, setRedeemedItems] = useState<string[]>([]);
+  const [showRedeemAnimation, setShowRedeemAnimation] = useState<string | null>(null);
   const { toast } = useToast();
   const { user: telegramUser } = useTelegram();
   const userId = localStorage.getItem('nali_user_id');
   const isLoggedIn = !!userId;
+
+  // Rarity system definitions
+  const rarityConfig = {
+    common: { color: 'bg-gray-500', textColor: 'text-gray-600', name: 'Common', icon: Star, glow: 'shadow-gray-200' },
+    rare: { color: 'bg-blue-500', textColor: 'text-blue-600', name: 'Rare', icon: Gem, glow: 'shadow-blue-200' },
+    epic: { color: 'bg-purple-500', textColor: 'text-purple-600', name: 'Epic', icon: Sparkles, glow: 'shadow-purple-200' },
+    legendary: { color: 'bg-orange-500', textColor: 'text-orange-600', name: 'Legendary', icon: Crown, glow: 'shadow-orange-200' }
+  };
+
+  // Shop items with rarity and exclusivity
+  const shopItems = {
+    premium: [
+      { id: 'ai_coach_pro', name: 'AI Coach Pro', price: 500, rarity: 'legendary', exclusive: true, description: 'Unlimited AI coaching sessions' },
+      { id: 'advanced_analytics', name: 'Advanced Analytics', price: 300, rarity: 'epic', exclusive: false, description: 'Detailed progress insights' },
+      { id: 'priority_partnership', name: 'Priority Partnership', price: 200, rarity: 'rare', exclusive: false, description: 'Enhanced partner matching' }
+    ],
+    cosmetic: [
+      { id: 'golden_frame', name: 'Golden Avatar Frame', price: 150, rarity: 'epic', exclusive: true, description: 'Exclusive golden border' },
+      { id: 'achievement_badge', name: 'Achievement Badge', price: 100, rarity: 'rare', exclusive: false, description: 'Special achievement display' },
+      { id: 'completion_effects', name: 'Completion Effects', price: 75, rarity: 'rare', exclusive: false, description: 'Animated milestone celebrations' },
+      { id: 'custom_theme', name: 'Custom Theme', price: 50, rarity: 'common', exclusive: false, description: 'Personalized color scheme' }
+    ]
+  };
+
+  // Redeem item function with animations
+  const handleRedeemItem = (itemId: string, itemName: string, price: number) => {
+    if (totalXP < price) return;
+    
+    setShowRedeemAnimation(itemId);
+    setRedeemedItems(prev => [...prev, itemId]);
+    
+    toast({
+      title: "🎉 Item Unlocked!",
+      description: `You successfully redeemed ${itemName} for ${price} XP!`,
+      duration: 4000,
+    });
+
+    // Clear animation after delay
+    setTimeout(() => setShowRedeemAnimation(null), 2000);
+  };
 
   const { data: userData, isLoading } = useQuery({
     queryKey: [`/api/users/${userId}`],
@@ -757,6 +805,65 @@ export default function Profile() {
               </div>
               <h2 className="text-2xl font-bold text-gray-900 mb-2">XP Rewards Shop</h2>
               <p className="text-gray-600">Redeem your hard-earned XP for exclusive rewards and benefits</p>
+              
+              {/* Rarity Guide Button */}
+              <Dialog open={showRarityGuide} onOpenChange={setShowRarityGuide}>
+                <DialogTrigger asChild>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="mt-3 border-[#f20789] text-[#f20789] hover:bg-[#f20789] hover:text-white"
+                  >
+                    <Info className="w-4 h-4 mr-2" />
+                    Rarity Guide
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md">
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center space-x-2">
+                      <Sparkles className="w-5 h-5 text-[#f20789]" />
+                      <span>Item Rarity & Exclusivity Guide</span>
+                    </DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4 pt-4">
+                    <div className="space-y-3">
+                      {Object.entries(rarityConfig).map(([key, config]) => {
+                        const IconComponent = config.icon;
+                        return (
+                          <div key={key} className="flex items-center space-x-3 p-3 bg-gray-50 rounded-xl">
+                            <div className={`w-10 h-10 ${config.color} rounded-xl flex items-center justify-center`}>
+                              <IconComponent className="w-5 h-5 text-white" />
+                            </div>
+                            <div>
+                              <h4 className={`font-semibold ${config.textColor} capitalize`}>{config.name}</h4>
+                              <p className="text-gray-600 text-sm">
+                                {key === 'common' && 'Standard items available to all users'}
+                                {key === 'rare' && 'Special items with enhanced features'}
+                                {key === 'epic' && 'Premium items with exclusive benefits'}
+                                {key === 'legendary' && 'Ultra-rare items with maximum perks'}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    
+                    <div className="border-t pt-4">
+                      <h4 className="font-semibold text-gray-900 mb-2">Exclusivity Indicators</h4>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex items-center space-x-2">
+                          <Crown className="w-4 h-4 text-orange-500" />
+                          <span className="text-gray-700">Limited Edition - Only available for a limited time</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Sparkles className="w-4 h-4 text-purple-500" />
+                          <span className="text-gray-700">Exclusive - Special unlock requirements</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
 
             {/* XP Balance Card */}
@@ -805,71 +912,74 @@ export default function Profile() {
                   Premium Features
                 </h3>
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-purple-50 rounded-xl border border-purple-100">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center">
-                        <Target className="w-5 h-5 text-white" />
-                      </div>
-                      <div>
-                        <h4 className="font-semibold text-gray-900">AI Coach Pro</h4>
-                        <p className="text-gray-600 text-sm">Unlimited AI coaching sessions</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-lg font-bold text-purple-600">500 XP</div>
-                      <Button 
-                        size="sm" 
-                        className="bg-purple-500 hover:bg-purple-600 text-white"
-                        disabled={totalXP < 500}
+                  {shopItems.premium.map((item) => {
+                    const rarity = rarityConfig[item.rarity as keyof typeof rarityConfig];
+                    const RarityIcon = rarity.icon;
+                    const isRedeemed = redeemedItems.includes(item.id);
+                    const isAnimating = showRedeemAnimation === item.id;
+                    
+                    return (
+                      <motion.div
+                        key={item.id}
+                        className={`relative flex items-center justify-between p-4 rounded-xl border transition-all duration-300 ${
+                          isRedeemed ? 'bg-emerald-50 border-emerald-200' : 'bg-gray-50 border-gray-100 hover:shadow-lg'
+                        } ${isAnimating ? `animate-pulse ${rarity.glow}` : ''}`}
+                        whileHover={{ scale: 1.02, y: -2 }}
+                        whileTap={{ scale: 0.98 }}
                       >
-                        {totalXP >= 500 ? 'Redeem' : 'Need More XP'}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between p-4 bg-blue-50 rounded-xl border border-blue-100">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center">
-                        <Activity className="w-5 h-5 text-white" />
-                      </div>
-                      <div>
-                        <h4 className="font-semibold text-gray-900">Advanced Analytics</h4>
-                        <p className="text-gray-600 text-sm">Detailed progress insights</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-lg font-bold text-blue-600">300 XP</div>
-                      <Button 
-                        size="sm" 
-                        className="bg-blue-500 hover:bg-blue-600 text-white"
-                        disabled={totalXP < 300}
-                      >
-                        {totalXP >= 300 ? 'Redeem' : 'Need More XP'}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between p-4 bg-emerald-50 rounded-xl border border-emerald-100">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center">
-                        <Users className="w-5 h-5 text-white" />
-                      </div>
-                      <div>
-                        <h4 className="font-semibold text-gray-900">Priority Partnership</h4>
-                        <p className="text-gray-600 text-sm">Enhanced partner matching</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-lg font-bold text-emerald-600">200 XP</div>
-                      <Button 
-                        size="sm" 
-                        className="bg-emerald-500 hover:bg-emerald-600 text-white"
-                        disabled={totalXP < 200}
-                      >
-                        {totalXP >= 200 ? 'Redeem' : 'Need More XP'}
-                      </Button>
-                    </div>
-                  </div>
+                        {/* Rarity indicator */}
+                        <div className="absolute top-2 right-2 flex items-center space-x-1">
+                          <RarityIcon className={`w-4 h-4 ${rarity.textColor}`} />
+                          {item.exclusive && <Crown className="w-3 h-3 text-orange-500" />}
+                        </div>
+                        
+                        <div className="flex items-center space-x-3">
+                          <div className={`w-10 h-10 ${rarity.color} rounded-xl flex items-center justify-center relative`}>
+                            <Target className="w-5 h-5 text-white" />
+                            {isAnimating && (
+                              <motion.div
+                                className="absolute inset-0 rounded-xl bg-white/30"
+                                animate={{ scale: [1, 1.2, 1], opacity: [0.7, 0, 0.7] }}
+                                transition={{ duration: 0.6, repeat: 3 }}
+                              />
+                            )}
+                          </div>
+                          <div>
+                            <div className="flex items-center space-x-2">
+                              <h4 className="font-semibold text-gray-900">{item.name}</h4>
+                              <span className={`text-xs px-2 py-1 rounded-full ${rarity.color} text-white capitalize`}>
+                                {item.rarity}
+                              </span>
+                            </div>
+                            <p className="text-gray-600 text-sm">{item.description}</p>
+                          </div>
+                        </div>
+                        
+                        <div className="text-right">
+                          <div className={`text-lg font-bold ${rarity.textColor}`}>{item.price} XP</div>
+                          <Button 
+                            size="sm" 
+                            className={`${rarity.color} hover:opacity-90 text-white transition-all duration-300`}
+                            disabled={totalXP < item.price || isRedeemed}
+                            onClick={() => handleRedeemItem(item.id, item.name, item.price)}
+                          >
+                            {isRedeemed ? '✓ Owned' : totalXP >= item.price ? 'Redeem' : 'Need More XP'}
+                          </Button>
+                        </div>
+                        
+                        {/* Unlock animation effect */}
+                        {isAnimating && (
+                          <motion.div
+                            className="absolute inset-0 rounded-xl bg-gradient-to-r from-yellow-400/20 to-orange-400/20 pointer-events-none"
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 1.2 }}
+                            transition={{ duration: 0.5 }}
+                          />
+                        )}
+                      </motion.div>
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>
@@ -882,73 +992,81 @@ export default function Profile() {
                   Profile Customization
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="p-4 bg-gradient-to-br from-pink-50 to-rose-50 rounded-xl border border-pink-100">
-                    <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
-                      <Star className="w-6 h-6 text-white" />
-                    </div>
-                    <h4 className="font-semibold text-gray-900 text-center mb-2">Golden Avatar Frame</h4>
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-pink-600 mb-2">150 XP</div>
-                      <Button 
-                        size="sm" 
-                        className="w-full bg-pink-500 hover:bg-pink-600 text-white"
-                        disabled={totalXP < 150}
+                  {shopItems.cosmetic.map((item) => {
+                    const rarity = rarityConfig[item.rarity as keyof typeof rarityConfig];
+                    const RarityIcon = rarity.icon;
+                    const isRedeemed = redeemedItems.includes(item.id);
+                    const isAnimating = showRedeemAnimation === item.id;
+                    
+                    return (
+                      <motion.div
+                        key={item.id}
+                        className={`relative p-4 rounded-xl border transition-all duration-300 ${
+                          isRedeemed ? 'bg-emerald-50 border-emerald-200' : 'bg-gradient-to-br from-gray-50 to-gray-100 border-gray-200 hover:shadow-xl'
+                        } ${isAnimating ? `animate-pulse ${rarity.glow}` : ''}`}
+                        whileHover={{ scale: 1.05, y: -3 }}
+                        whileTap={{ scale: 0.95 }}
                       >
-                        {totalXP >= 150 ? 'Redeem' : 'Locked'}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="p-4 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl border border-indigo-100">
-                    <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
-                      <Trophy className="w-6 h-6 text-white" />
-                    </div>
-                    <h4 className="font-semibold text-gray-900 text-center mb-2">Achievement Badge</h4>
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-indigo-600 mb-2">100 XP</div>
-                      <Button 
-                        size="sm" 
-                        className="w-full bg-indigo-500 hover:bg-indigo-600 text-white"
-                        disabled={totalXP < 100}
-                      >
-                        {totalXP >= 100 ? 'Redeem' : 'Locked'}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="p-4 bg-gradient-to-br from-amber-50 to-yellow-50 rounded-xl border border-amber-100">
-                    <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
-                      <CheckCircle className="w-6 h-6 text-white" />
-                    </div>
-                    <h4 className="font-semibold text-gray-900 text-center mb-2">Completion Effects</h4>
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-amber-600 mb-2">75 XP</div>
-                      <Button 
-                        size="sm" 
-                        className="w-full bg-amber-500 hover:bg-amber-600 text-white"
-                        disabled={totalXP < 75}
-                      >
-                        {totalXP >= 75 ? 'Redeem' : 'Locked'}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="p-4 bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl border border-teal-100">
-                    <div className="w-12 h-12 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
-                      <Activity className="w-6 h-6 text-white" />
-                    </div>
-                    <h4 className="font-semibold text-gray-900 text-center mb-2">Custom Theme</h4>
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-teal-600 mb-2">50 XP</div>
-                      <Button 
-                        size="sm" 
-                        className="w-full bg-teal-500 hover:bg-teal-600 text-white"
-                        disabled={totalXP < 50}
-                      >
-                        {totalXP >= 50 ? 'Redeem' : 'Locked'}
-                      </Button>
-                    </div>
-                  </div>
+                        {/* Rarity indicator */}
+                        <div className="absolute top-2 right-2 flex items-center space-x-1">
+                          <RarityIcon className={`w-3 h-3 ${rarity.textColor}`} />
+                          {item.exclusive && <Crown className="w-3 h-3 text-orange-500" />}
+                        </div>
+                        
+                        <div className={`w-12 h-12 ${rarity.color} rounded-xl mx-auto mb-3 flex items-center justify-center relative`}>
+                          <Star className="w-6 h-6 text-white" />
+                          {isAnimating && (
+                            <motion.div
+                              className="absolute inset-0 rounded-xl bg-white/30"
+                              animate={{ scale: [1, 1.2, 1], opacity: [0.7, 0, 0.7] }}
+                              transition={{ duration: 0.6, repeat: 3 }}
+                            />
+                          )}
+                        </div>
+                        
+                        <div className="text-center">
+                          <div className="flex items-center justify-center space-x-1 mb-2">
+                            <h4 className="font-semibold text-gray-900 text-sm">{item.name}</h4>
+                          </div>
+                          <span className={`inline-block text-xs px-2 py-1 rounded-full ${rarity.color} text-white capitalize mb-2`}>
+                            {item.rarity}
+                          </span>
+                          <div className={`text-lg font-bold ${rarity.textColor} mb-2`}>{item.price} XP</div>
+                          <Button 
+                            size="sm" 
+                            className={`w-full ${rarity.color} hover:opacity-90 text-white transition-all duration-300`}
+                            disabled={totalXP < item.price || isRedeemed}
+                            onClick={() => handleRedeemItem(item.id, item.name, item.price)}
+                          >
+                            {isRedeemed ? '✓ Owned' : totalXP >= item.price ? 'Redeem' : 'Locked'}
+                          </Button>
+                        </div>
+                        
+                        {/* Unlock animation effect */}
+                        {isAnimating && (
+                          <motion.div
+                            className="absolute inset-0 rounded-xl bg-gradient-to-r from-yellow-400/20 to-orange-400/20 pointer-events-none"
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 1.2 }}
+                            transition={{ duration: 0.5 }}
+                          />
+                        )}
+                        
+                        {/* Collection sparkle effect for redeemed items */}
+                        {isRedeemed && (
+                          <motion.div
+                            className="absolute -top-1 -right-1 w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center"
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            transition={{ type: "spring", stiffness: 500, damping: 25 }}
+                          >
+                            <CheckCircle className="w-4 h-4 text-white" />
+                          </motion.div>
+                        )}
+                      </motion.div>
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>
@@ -1003,7 +1121,9 @@ export default function Profile() {
                   <div className="w-12 h-12 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
                     <Trophy className="w-6 h-6 text-white" />
                   </div>
-                  <div className="text-2xl font-bold text-gray-900">0</div>
+                  <div className="text-2xl font-bold text-gray-900">
+                    {redeemedItems.filter(id => shopItems.premium.some(item => item.id === id)).length}
+                  </div>
                   <div className="text-sm text-gray-600">Premium Items</div>
                 </CardContent>
               </Card>
@@ -1013,7 +1133,9 @@ export default function Profile() {
                   <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
                     <Star className="w-6 h-6 text-white" />
                   </div>
-                  <div className="text-2xl font-bold text-gray-900">0</div>
+                  <div className="text-2xl font-bold text-gray-900">
+                    {redeemedItems.filter(id => shopItems.cosmetic.some(item => item.id === id)).length}
+                  </div>
                   <div className="text-sm text-gray-600">Cosmetics</div>
                 </CardContent>
               </Card>
@@ -1023,39 +1145,81 @@ export default function Profile() {
                   <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
                     <Award className="w-6 h-6 text-white" />
                   </div>
-                  <div className="text-2xl font-bold text-gray-900">{totalXP}</div>
-                  <div className="text-sm text-gray-600">Total XP Spent</div>
+                  <div className="text-2xl font-bold text-gray-900">
+                    {redeemedItems.reduce((total, id) => {
+                      const item = [...shopItems.premium, ...shopItems.cosmetic].find(item => item.id === id);
+                      return total + (item?.price || 0);
+                    }, 0)}
+                  </div>
+                  <div className="text-sm text-gray-600">XP Spent</div>
                 </CardContent>
               </Card>
             </div>
 
-            {/* Empty State */}
-            <Card className="border-0 shadow-lg">
-              <CardContent className="p-12 bg-white text-center">
-                <div className="p-6 bg-gray-100 rounded-3xl inline-flex mb-6">
-                  <CheckCircle className="w-16 h-16 text-gray-400" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-4">No Items Yet</h3>
-                <p className="text-gray-600 mb-6">Start redeeming XP rewards to build your collection of premium features and cosmetic items</p>
-                <div className="space-y-3">
-                  <Button 
-                    className="w-full bg-gradient-to-r from-[#f20789] to-purple-600 text-white"
-                    onClick={() => setActiveTab('redeem')}
-                  >
-                    <Star className="w-5 h-5 mr-2" />
-                    Browse Shop
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    className="w-full"
-                    onClick={() => setLocation('/explore')}
-                  >
-                    <Target className="w-5 h-5 mr-2" />
-                    Earn More XP
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            {/* Collection Display or Empty State */}
+            {redeemedItems.length > 0 ? (
+              <Card className="border-0 shadow-lg">
+                <CardContent className="p-6 bg-white">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">My Collection</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    {redeemedItems.map((itemId) => {
+                      const item = [...shopItems.premium, ...shopItems.cosmetic].find(item => item.id === itemId);
+                      if (!item) return null;
+                      
+                      const rarity = rarityConfig[item.rarity as keyof typeof rarityConfig];
+                      const RarityIcon = rarity.icon;
+                      
+                      return (
+                        <motion.div
+                          key={itemId}
+                          className="p-4 bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl border-2 border-emerald-200"
+                          whileHover={{ scale: 1.02 }}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.3 }}
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <RarityIcon className={`w-4 h-4 ${rarity.textColor}`} />
+                            <CheckCircle className="w-5 h-5 text-emerald-500" />
+                          </div>
+                          <h4 className="font-semibold text-gray-900 text-sm mb-1">{item.name}</h4>
+                          <span className={`inline-block text-xs px-2 py-1 rounded-full ${rarity.color} text-white capitalize`}>
+                            {item.rarity}
+                          </span>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card className="border-0 shadow-lg">
+                <CardContent className="p-12 bg-white text-center">
+                  <div className="p-6 bg-gray-100 rounded-3xl inline-flex mb-6">
+                    <CheckCircle className="w-16 h-16 text-gray-400" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-4">No Items Yet</h3>
+                  <p className="text-gray-600 mb-6">Start redeeming XP rewards to build your collection of premium features and cosmetic items</p>
+                  <div className="space-y-3">
+                    <Button 
+                      className="w-full bg-gradient-to-r from-[#f20789] to-purple-600 text-white"
+                      onClick={() => setActiveTab('redeem')}
+                    >
+                      <Star className="w-5 h-5 mr-2" />
+                      Browse Shop
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      className="w-full"
+                      onClick={() => setLocation('/explore')}
+                    >
+                      <Target className="w-5 h-5 mr-2" />
+                      Earn More XP
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
             {/* How to Use Items */}
             <Card className="border-0 shadow-lg">

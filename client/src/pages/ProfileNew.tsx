@@ -895,7 +895,7 @@ export default function Profile() {
                     Rarity Guide
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-md">
+                <DialogContent className="max-w-md bg-white border-0 shadow-2xl">
                   <DialogHeader>
                     <DialogTitle className="flex items-center space-x-2">
                       <Sparkles className="w-5 h-5 text-[#f20789]" />

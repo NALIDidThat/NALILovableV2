@@ -14,6 +14,12 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 
 ## Recent Changes (July 10, 2025)
 
+### ✓ Fixed Dialog Background UI Issue in XP Rewards Shop Implementation
+- Enhanced DialogContent component in ProfileNew.tsx with proper white background and improved shadow styling
+- Fixed visual contrast issues where dialog content wasn't clearly visible against background
+- Applied consistent styling with bg-white, border-0, and shadow-2xl for professional appearance
+- Improved user experience in Rarity Guide modal with better content visibility and readability
+
 ### ✓ Comprehensive Explore Page UX Enhancement with Modern Interactive Design Implementation
 - Completely redesigned Explore page with enhanced visual hierarchy, modern interactive elements, and improved user engagement
 - Added real-time statistics bar showing AI activities, browse activities, active journeys, and total XP available with gradient backgrounds

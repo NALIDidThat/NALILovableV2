@@ -359,49 +359,188 @@ export default function MemoryGame() {
 
   // Render player setup screen
   const renderSetupScreen = () => (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 p-6 flex items-center justify-center">
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 p-6 flex items-center justify-center relative overflow-hidden">
+      {/* Animated background elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-2 h-2 bg-white/20 rounded-full"
+            animate={{
+              x: [0, 100, 0],
+              y: [0, -100, 0],
+              opacity: [0, 1, 0],
+            }}
+            transition={{
+              duration: 4 + i,
+              repeat: Infinity,
+              delay: i * 0.8,
+            }}
+            style={{
+              left: `${10 + i * 12}%`,
+              top: `${20 + i * 8}%`,
+            }}
+          />
+        ))}
+      </div>
+
       <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-md"
+        initial={{ opacity: 0, scale: 0.8, y: 50 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ 
+          type: "spring", 
+          stiffness: 200, 
+          damping: 20,
+          duration: 0.8 
+        }}
+        className="w-full max-w-md relative z-10"
       >
-        <Card className="bg-white/10 backdrop-blur-lg border-white/20">
-          <CardHeader className="text-center">
-            <CardTitle className="text-white text-xl">Player Setup</CardTitle>
+        <Card className="bg-white/10 backdrop-blur-xl border-white/30 shadow-2xl">
+          <CardHeader className="text-center pb-6">
+            <motion.div
+              animate={{ 
+                scale: [1, 1.05, 1],
+                rotate: [0, 1, -1, 0]
+              }}
+              transition={{ duration: 3, repeat: Infinity }}
+              className="text-4xl mb-3"
+            >
+              🚀
+            </motion.div>
+            <CardTitle className="text-white text-2xl font-bold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">
+              Ready for Launch?
+            </CardTitle>
+            <p className="text-purple-200 text-sm mt-2">Prepare for your cosmic memory journey</p>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-8">
             {userId && userData ? (
-              <div className="text-center">
-                <div className="w-16 h-16 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full mx-auto mb-4 flex items-center justify-center">
-                  <User size={24} className="text-white" />
-                </div>
-                <h3 className="text-white font-semibold">Welcome back!</h3>
-                <p className="text-purple-200">
-                  {userData.firstName || userData.nickname || 'NALI Player'}
-                </p>
-                <Badge className="mt-2 bg-green-500/20 text-green-300 border-green-500/30">
-                  Connected Account
-                </Badge>
-              </div>
-            ) : (
-              <div className="text-center">
-                <p className="text-purple-200 mb-4">Play as guest or connect your NALI account for persistent XP!</p>
-                <Button
-                  variant="outline"
-                  onClick={() => setLocation('/auth')}
-                  className="bg-white/10 border-white/20 text-white hover:bg-white/20"
+              <motion.div 
+                className="text-center"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                <motion.div 
+                  className="w-20 h-20 bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 rounded-full mx-auto mb-4 flex items-center justify-center relative overflow-hidden"
+                  whileHover={{ scale: 1.1 }}
+                  animate={{ 
+                    boxShadow: [
+                      '0 0 20px rgba(236, 72, 153, 0.3)',
+                      '0 0 30px rgba(168, 85, 247, 0.4)',
+                      '0 0 20px rgba(236, 72, 153, 0.3)'
+                    ]
+                  }}
+                  transition={{ duration: 2, repeat: Infinity }}
                 >
-                  Connect NALI Account
-                </Button>
-              </div>
+                  <User size={28} className="text-white relative z-10" />
+                  <motion.div
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                    animate={{ x: [-100, 100] }}
+                    transition={{ duration: 2, repeat: Infinity, repeatDelay: 1 }}
+                  />
+                </motion.div>
+                
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.5 }}
+                >
+                  <h3 className="text-white font-bold text-lg mb-1">Welcome back, Space Explorer!</h3>
+                  <p className="text-purple-200 font-medium">
+                    {userData.firstName || userData.nickname || 'NALI Player'}
+                  </p>
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.7, type: "spring" }}
+                  >
+                    <Badge className="mt-3 bg-green-500/20 text-green-300 border-green-500/50 px-3 py-1">
+                      <Zap size={12} className="mr-1" />
+                      Account Connected
+                    </Badge>
+                  </motion.div>
+                </motion.div>
+              </motion.div>
+            ) : (
+              <motion.div 
+                className="text-center"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                <motion.div
+                  className="w-16 h-16 bg-gradient-to-r from-gray-500 to-purple-500 rounded-full mx-auto mb-4 flex items-center justify-center"
+                  animate={{ 
+                    rotate: [0, 360],
+                    scale: [1, 1.1, 1]
+                  }}
+                  transition={{ duration: 3, repeat: Infinity }}
+                >
+                  <User size={24} className="text-white" />
+                </motion.div>
+                
+                <div className="bg-white/5 rounded-xl p-4 mb-4 border border-white/10">
+                  <p className="text-purple-200 mb-3 text-sm leading-relaxed">
+                    Connect your NALI account for persistent XP tracking and leaderboard participation!
+                  </p>
+                  <p className="text-purple-300 text-xs">
+                    Or continue as guest for casual play
+                  </p>
+                </div>
+                
+                <motion.div
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <Button
+                    variant="outline"
+                    onClick={() => setLocation('/auth')}
+                    className="bg-white/10 border-white/30 text-white hover:bg-white/20 hover:border-white/40 transition-all duration-200"
+                  >
+                    <Zap className="mr-2" size={16} />
+                    Connect NALI Account
+                  </Button>
+                </motion.div>
+              </motion.div>
             )}
 
-            <Button 
-              onClick={setupPlayer}
-              className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white"
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
             >
-              Continue to Game
-            </Button>
+              <Button 
+                onClick={setupPlayer}
+                className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white font-semibold py-3 shadow-lg hover:shadow-xl transition-all duration-200 relative overflow-hidden"
+              >
+                <motion.div
+                  className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                  animate={{ x: [-100, 100] }}
+                  transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}
+                />
+                <Brain className="mr-2" size={18} />
+                <span className="relative z-10">Launch Memory Mission</span>
+              </Button>
+            </motion.div>
+
+            {/* XP Preview */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.8 }}
+              className="bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-xl p-3 border border-purple-500/20"
+            >
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-purple-200">Starting XP:</span>
+                <span className="text-pink-400 font-semibold">0 XP</span>
+              </div>
+              <div className="flex items-center justify-between text-sm mt-1">
+                <span className="text-purple-200">Per Round:</span>
+                <span className="text-green-400 font-semibold">+5 XP</span>
+              </div>
+            </motion.div>
           </CardContent>
         </Card>
       </motion.div>

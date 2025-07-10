@@ -45,6 +45,7 @@ import Achievements from "@/pages/Achievements";
 import MilestoneTracker from "@/pages/MilestoneTracker";
 import TaskDetails from "@/pages/TaskDetails";
 import AIAgent from "@/pages/AIAgent";
+import MemoryGame from "@/pages/MemoryGame";
 import WelcomeSequence from "@/pages/WelcomeSequence";
 import Settings from "@/pages/Settings";
 import SoundSettings from "@/pages/SoundSettings";
@@ -177,6 +178,7 @@ function Router() {
           <Route path="/milestones" component={MilestoneTracker} />
           <Route path="/task-details/:goalId?" component={TaskDetails} />
           <Route path="/ai-agent" component={AIAgent} />
+          <Route path="/memory-game" component={MemoryGame} />
           <Route path="/partnership-chat" component={PartnershipChat} />
           <Route path="/partnership-activity" component={PartnershipActivityFeed} />
           <Route path="/partner-milestones" component={PartnerMilestones} />

@@ -1,0 +1,779 @@
+import { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, Star, Trophy, Zap, RotateCcw, Share2, User } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { useLocation } from 'wouter';
+import { triggerHapticFeedback } from '@/lib/telegram';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { apiRequest, queryClient } from '@/lib/queryClient';
+
+interface GameState {
+  level: number;
+  blocks: number[];
+  correctSequence: number[];
+  playerSequence: number[];
+  gameStatus: 'waiting' | 'playing' | 'gameOver' | 'showSequence';
+  currentXP: number;
+  totalMoves: number;
+  showBlocks: boolean;
+}
+
+interface LeaderboardEntry {
+  id: string;
+  playerName: string;
+  level: number;
+  xp: number;
+  moves: number;
+  timestamp: string;
+}
+
+interface Player {
+  name: string;
+  connected: boolean;
+}
+
+export default function MemoryGame() {
+  const [, setLocation] = useLocation();
+  const [gameState, setGameState] = useState<GameState>({
+    level: 1,
+    blocks: [],
+    correctSequence: [],
+    playerSequence: [],
+    gameStatus: 'waiting',
+    currentXP: 0,
+    totalMoves: 0,
+    showBlocks: false
+  });
+  
+  const [player, setPlayer] = useState<Player>({ name: '', connected: false });
+  const [gameScreen, setGameScreen] = useState<'welcome' | 'setup' | 'instructions' | 'game' | 'gameOver' | 'leaderboard'>('welcome');
+  const [selectedTempo, setSelectedTempo] = useState<'today' | 'week' | 'allTime'>('allTime');
+  const [confetti, setConfetti] = useState<Array<{id: number, x: number, y: number}>>([]);
+
+  const userId = localStorage.getItem('nali_user_id');
+
+  // Get user data for connected player experience
+  const { data: userData } = useQuery({
+    queryKey: [`/api/users/${userId}`],
+    enabled: !!userId,
+  });
+
+  // Submit score mutation
+  const submitScoreMutation = useMutation({
+    mutationFn: (scoreData: { level: number, xp: number, moves: number }) => 
+      apiRequest('/api/memory-game/submit-score', {
+        method: 'POST',
+        body: JSON.stringify({
+          userId,
+          playerName: player.name || userData?.firstName || userData?.nickname || 'Anonymous',
+          ...scoreData
+        })
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/memory-game/leaderboard'] });
+    }
+  });
+
+  // Get leaderboard data
+  const { data: leaderboardData, isLoading: leaderboardLoading } = useQuery({
+    queryKey: ['/api/memory-game/leaderboard', selectedTempo],
+    queryFn: () => apiRequest(`/api/memory-game/leaderboard?period=${selectedTempo}`)
+  });
+
+  // Initialize game
+  const initializeGame = useCallback(() => {
+    const blockCount = 5 + gameState.level; // Start with 6 blocks (5 + 1)
+    const sequence = Array.from({ length: blockCount }, (_, i) => i);
+    
+    // Shuffle the sequence for block positions but keep correct order 0,1,2...
+    const blocks = [...sequence].sort(() => Math.random() - 0.5);
+    
+    setGameState(prev => ({
+      ...prev,
+      blocks,
+      correctSequence: sequence,
+      playerSequence: [],
+      gameStatus: 'showSequence',
+      showBlocks: true
+    }));
+
+    // Show sequence briefly, then hide
+    setTimeout(() => {
+      setGameState(prev => ({
+        ...prev,
+        gameStatus: 'playing',
+        showBlocks: false
+      }));
+    }, 2000);
+  }, [gameState.level]);
+
+  // Start new game
+  const startNewGame = () => {
+    setGameState({
+      level: 1,
+      blocks: [],
+      correctSequence: [],
+      playerSequence: [],
+      gameStatus: 'waiting',
+      currentXP: 0,
+      totalMoves: 0,
+      showBlocks: false
+    });
+    setGameScreen('game');
+    initializeGame();
+  };
+
+  // Handle block click
+  const handleBlockClick = (blockIndex: number) => {
+    if (gameState.gameStatus !== 'playing') return;
+    
+    triggerHapticFeedback('light');
+    
+    const clickedValue = gameState.blocks[blockIndex];
+    const expectedValue = gameState.playerSequence.length;
+    
+    setGameState(prev => ({
+      ...prev,
+      playerSequence: [...prev.playerSequence, clickedValue],
+      totalMoves: prev.totalMoves + 1
+    }));
+
+    if (clickedValue === expectedValue) {
+      // Correct click
+      if (gameState.playerSequence.length + 1 === gameState.blocks.length) {
+        // Round complete!
+        const roundXP = 5;
+        const bonusXP = gameState.level % 10 === 0 ? 25 : gameState.level % 25 === 0 ? 50 : 0;
+        const totalXP = roundXP + bonusXP;
+        
+        setGameState(prev => ({
+          ...prev,
+          level: prev.level + 1,
+          currentXP: prev.currentXP + totalXP,
+          gameStatus: 'waiting'
+        }));
+
+        // Show celebration
+        if (bonusXP > 0) {
+          triggerCelebration();
+        }
+
+        // Start next level after brief delay
+        setTimeout(() => {
+          initializeGame();
+        }, 1500);
+      }
+    } else {
+      // Wrong click - game over
+      setGameState(prev => ({
+        ...prev,
+        gameStatus: 'gameOver'
+      }));
+      
+      // Submit score
+      submitScoreMutation.mutate({
+        level: gameState.level,
+        xp: gameState.currentXP,
+        moves: gameState.totalMoves
+      });
+      
+      setGameScreen('gameOver');
+    }
+  };
+
+  // Trigger celebration animation
+  const triggerCelebration = () => {
+    const newConfetti = Array.from({ length: 15 }, (_, i) => ({
+      id: Date.now() + i,
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight
+    }));
+    setConfetti(newConfetti);
+    
+    setTimeout(() => setConfetti([]), 3000);
+  };
+
+  // Setup player
+  const setupPlayer = () => {
+    if (userId && userData) {
+      setPlayer({
+        name: userData.firstName || userData.nickname || 'NALI Player',
+        connected: true
+      });
+    }
+    setGameScreen('instructions');
+  };
+
+  // Render welcome screen
+  const renderWelcomeScreen = () => (
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 relative overflow-hidden">
+      {/* Animated stars background */}
+      <div className="absolute inset-0">
+        {Array.from({ length: 20 }).map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-1 h-1 bg-white rounded-full"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+            }}
+            animate={{
+              opacity: [0.3, 1, 0.3],
+              scale: [1, 1.5, 1],
+            }}
+            transition={{
+              duration: 3,
+              repeat: Infinity,
+              delay: Math.random() * 3,
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center p-6">
+        {/* Header */}
+        <div className="absolute top-4 left-4">
+          <Button 
+            variant="ghost" 
+            size="sm"
+            onClick={() => setLocation('/dashboard')}
+            className="text-white hover:bg-white/10"
+          >
+            <ArrowLeft size={20} className="mr-2" />
+            Back
+          </Button>
+        </div>
+
+        {/* Main content */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center max-w-md mx-auto"
+        >
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            className="w-24 h-24 mx-auto mb-6 relative"
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full blur-xl opacity-50" />
+            <div className="relative w-full h-full bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center">
+              <Brain size={32} className="text-white" />
+            </div>
+          </motion.div>
+
+          <h1 className="text-4xl font-bold text-white mb-2">
+            NALI XP Memory Launch
+          </h1>
+          <p className="text-purple-200 mb-8 text-lg">
+            🌌 Climb the cosmos with every correct guess!
+          </p>
+
+          <Card className="bg-white/10 backdrop-blur-lg border-white/20 mb-8">
+            <CardContent className="p-6 text-center">
+              <div className="grid grid-cols-2 gap-4 text-white">
+                <div>
+                  <div className="text-2xl font-bold text-pink-400">5XP</div>
+                  <div className="text-sm text-purple-200">Per Round</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-purple-400">+25XP</div>
+                  <div className="text-sm text-purple-200">Streak Bonus</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <motion.div
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            <Button 
+              onClick={() => setGameScreen('setup')}
+              className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white px-8 py-3 text-lg font-semibold rounded-2xl shadow-lg"
+            >
+              <Zap className="mr-2" size={20} />
+              Play Now
+            </Button>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1 }}
+            className="mt-6"
+          >
+            <Button 
+              variant="ghost"
+              onClick={() => setGameScreen('leaderboard')}
+              className="text-purple-200 hover:text-white hover:bg-white/10"
+            >
+              <Trophy className="mr-2" size={16} />
+              View Leaderboard
+            </Button>
+          </motion.div>
+        </motion.div>
+      </div>
+    </div>
+  );
+
+  // Render player setup screen
+  const renderSetupScreen = () => (
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 p-6 flex items-center justify-center">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="w-full max-w-md"
+      >
+        <Card className="bg-white/10 backdrop-blur-lg border-white/20">
+          <CardHeader className="text-center">
+            <CardTitle className="text-white text-xl">Player Setup</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {userId && userData ? (
+              <div className="text-center">
+                <div className="w-16 h-16 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full mx-auto mb-4 flex items-center justify-center">
+                  <User size={24} className="text-white" />
+                </div>
+                <h3 className="text-white font-semibold">Welcome back!</h3>
+                <p className="text-purple-200">
+                  {userData.firstName || userData.nickname || 'NALI Player'}
+                </p>
+                <Badge className="mt-2 bg-green-500/20 text-green-300 border-green-500/30">
+                  Connected Account
+                </Badge>
+              </div>
+            ) : (
+              <div className="text-center">
+                <p className="text-purple-200 mb-4">Play as guest or connect your NALI account for persistent XP!</p>
+                <Button
+                  variant="outline"
+                  onClick={() => setLocation('/auth')}
+                  className="bg-white/10 border-white/20 text-white hover:bg-white/20"
+                >
+                  Connect NALI Account
+                </Button>
+              </div>
+            )}
+
+            <Button 
+              onClick={setupPlayer}
+              className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white"
+            >
+              Continue to Game
+            </Button>
+          </CardContent>
+        </Card>
+      </motion.div>
+    </div>
+  );
+
+  // Render instructions screen
+  const renderInstructionsScreen = () => (
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 p-6 flex items-center justify-center">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="w-full max-w-lg"
+      >
+        <Card className="bg-white/10 backdrop-blur-lg border-white/20">
+          <CardHeader className="text-center">
+            <CardTitle className="text-white text-xl">How to Play</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-4 text-purple-100">
+              <div className="flex items-start space-x-3">
+                <div className="w-6 h-6 bg-pink-500 rounded-full flex items-center justify-center text-white text-sm font-bold">1</div>
+                <p>Watch the sequence of numbers briefly displayed</p>
+              </div>
+              <div className="flex items-start space-x-3">
+                <div className="w-6 h-6 bg-pink-500 rounded-full flex items-center justify-center text-white text-sm font-bold">2</div>
+                <p>Tap blocks in ascending order (0 → 1 → 2...)</p>
+              </div>
+              <div className="flex items-start space-x-3">
+                <div className="w-6 h-6 bg-pink-500 rounded-full flex items-center justify-center text-white text-sm font-bold">3</div>
+                <p>Each correct round adds a new block and gives +5XP</p>
+              </div>
+              <div className="flex items-start space-x-3">
+                <div className="w-6 h-6 bg-pink-500 rounded-full flex items-center justify-center text-white text-sm font-bold">4</div>
+                <p>Get bonus XP at milestone levels!</p>
+              </div>
+            </div>
+
+            {/* Demo animation */}
+            <div className="bg-white/5 rounded-xl p-4">
+              <p className="text-purple-200 text-sm mb-3 text-center">Example sequence:</p>
+              <div className="grid grid-cols-3 gap-2 max-w-32 mx-auto">
+                {[0, 1, 2].map((num, index) => (
+                  <motion.div
+                    key={num}
+                    className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-500 rounded-lg flex items-center justify-center text-white text-sm font-bold"
+                    animate={{
+                      scale: [1, 1.2, 1],
+                      boxShadow: ['0 0 0px rgba(236, 72, 153, 0)', '0 0 20px rgba(236, 72, 153, 0.5)', '0 0 0px rgba(236, 72, 153, 0)']
+                    }}
+                    transition={{
+                      duration: 0.8,
+                      delay: index * 0.3,
+                      repeat: Infinity,
+                      repeatDelay: 2
+                    }}
+                  >
+                    {num}
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+
+            <Button 
+              onClick={() => startNewGame()}
+              className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white"
+            >
+              Start Playing!
+            </Button>
+          </CardContent>
+        </Card>
+      </motion.div>
+    </div>
+  );
+
+  // Render game screen
+  const renderGameScreen = () => (
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 relative overflow-hidden">
+      {/* Confetti */}
+      <AnimatePresence>
+        {confetti.map((particle) => (
+          <motion.div
+            key={particle.id}
+            className="absolute text-2xl"
+            style={{ left: particle.x, top: particle.y }}
+            initial={{ opacity: 1, scale: 0 }}
+            animate={{ 
+              opacity: 0, 
+              scale: 1,
+              y: particle.y + 100,
+              rotate: 360
+            }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 3 }}
+          >
+            🌟
+          </motion.div>
+        ))}
+      </AnimatePresence>
+
+      {/* Header */}
+      <div className="flex justify-between items-center p-4">
+        <Button 
+          variant="ghost" 
+          size="sm"
+          onClick={() => setGameScreen('welcome')}
+          className="text-white hover:bg-white/10"
+        >
+          <ArrowLeft size={20} className="mr-2" />
+          Menu
+        </Button>
+        
+        <div className="flex items-center space-x-4 text-white">
+          <div className="text-center">
+            <div className="text-sm text-purple-200">Level</div>
+            <div className="text-xl font-bold">{gameState.level}</div>
+          </div>
+          <div className="text-center">
+            <div className="text-sm text-purple-200">XP</div>
+            <div className="text-xl font-bold text-pink-400">{gameState.currentXP}</div>
+          </div>
+          <div className="text-center">
+            <div className="text-sm text-purple-200">Moves</div>
+            <div className="text-xl font-bold">{gameState.totalMoves}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Game area */}
+      <div className="flex-1 flex items-center justify-center p-6">
+        <div className="w-full max-w-sm">
+          {gameState.gameStatus === 'showSequence' && (
+            <div className="text-center mb-6">
+              <p className="text-white text-lg mb-2">Memorize the sequence!</p>
+              <motion.div
+                animate={{ scale: [1, 1.1, 1] }}
+                transition={{ duration: 0.5, repeat: Infinity }}
+                className="text-pink-400 font-semibold"
+              >
+                Level {gameState.level}
+              </motion.div>
+            </div>
+          )}
+
+          {gameState.gameStatus === 'playing' && (
+            <div className="text-center mb-6">
+              <p className="text-white text-lg">Tap in order: 0 → 1 → 2...</p>
+              <p className="text-purple-200 text-sm">Next: {gameState.playerSequence.length}</p>
+            </div>
+          )}
+
+          {/* Game grid */}
+          <div 
+            className="grid gap-3 mx-auto"
+            style={{
+              gridTemplateColumns: `repeat(${Math.ceil(Math.sqrt(gameState.blocks.length))}, 1fr)`,
+              maxWidth: '300px'
+            }}
+          >
+            <AnimatePresence>
+              {gameState.blocks.map((value, index) => (
+                <motion.button
+                  key={`${gameState.level}-${index}`}
+                  initial={{ scale: 0, rotate: -180 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ 
+                    delay: index * 0.1,
+                    type: "spring",
+                    stiffness: 200
+                  }}
+                  onClick={() => handleBlockClick(index)}
+                  disabled={gameState.gameStatus !== 'playing'}
+                  className={`
+                    aspect-square rounded-xl text-white font-bold text-lg relative overflow-hidden
+                    ${gameState.gameStatus === 'playing' 
+                      ? 'bg-gradient-to-br from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 active:scale-95' 
+                      : 'bg-gradient-to-br from-pink-500 to-purple-500'
+                    }
+                    transition-all duration-200 shadow-lg
+                  `}
+                  style={{ minHeight: '60px' }}
+                >
+                  {/* Show number during sequence or if already clicked correctly */}
+                  <AnimatePresence>
+                    {(gameState.showBlocks || gameState.playerSequence.includes(value)) && (
+                      <motion.span
+                        initial={{ opacity: 0, scale: 0 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0 }}
+                        className="absolute inset-0 flex items-center justify-center"
+                      >
+                        {value}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                  
+                  {/* Particle effect for correct clicks */}
+                  {gameState.playerSequence.includes(value) && (
+                    <motion.div
+                      className="absolute inset-0 pointer-events-none"
+                      initial={{ scale: 0 }}
+                      animate={{ scale: [0, 1.5, 0] }}
+                      transition={{ duration: 0.6 }}
+                    >
+                      <div className="absolute inset-0 bg-green-400 rounded-xl opacity-30" />
+                    </motion.div>
+                  )}
+                </motion.button>
+              ))}
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  // Render game over screen
+  const renderGameOverScreen = () => (
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 p-6 flex items-center justify-center">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="w-full max-w-md text-center"
+      >
+        <motion.div
+          animate={{ rotate: [0, -10, 10, -10, 0] }}
+          transition={{ duration: 0.5 }}
+          className="text-6xl mb-4"
+        >
+          🌌
+        </motion.div>
+        
+        <h2 className="text-3xl font-bold text-white mb-2">Mission Failed!</h2>
+        <p className="text-purple-200 mb-6">
+          You reached Level {gameState.level} and earned {gameState.currentXP} XP
+        </p>
+
+        <Card className="bg-white/10 backdrop-blur-lg border-white/20 mb-6">
+          <CardContent className="p-6">
+            <div className="grid grid-cols-3 gap-4 text-center text-white">
+              <div>
+                <div className="text-2xl font-bold text-pink-400">{gameState.level}</div>
+                <div className="text-sm text-purple-200">Level</div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-purple-400">{gameState.currentXP}</div>
+                <div className="text-sm text-purple-200">XP Earned</div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-blue-400">{gameState.totalMoves}</div>
+                <div className="text-sm text-purple-200">Total Moves</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="space-y-3">
+          <Button 
+            onClick={startNewGame}
+            className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white"
+          >
+            <RotateCcw className="mr-2" size={16} />
+            Play Again
+          </Button>
+          
+          <Button 
+            variant="outline"
+            onClick={() => setGameScreen('leaderboard')}
+            className="w-full bg-white/10 border-white/20 text-white hover:bg-white/20"
+          >
+            <Trophy className="mr-2" size={16} />
+            View Leaderboard
+          </Button>
+          
+          <Button 
+            variant="ghost"
+            onClick={() => setGameScreen('welcome')}
+            className="w-full text-purple-200 hover:text-white hover:bg-white/10"
+          >
+            Back to Menu
+          </Button>
+        </div>
+      </motion.div>
+    </div>
+  );
+
+  // Render leaderboard screen
+  const renderLeaderboardScreen = () => (
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 p-6">
+      <div className="max-w-md mx-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <Button 
+            variant="ghost" 
+            size="sm"
+            onClick={() => setGameScreen('welcome')}
+            className="text-white hover:bg-white/10"
+          >
+            <ArrowLeft size={20} className="mr-2" />
+            Back
+          </Button>
+          <h1 className="text-2xl font-bold text-white">Leaderboard</h1>
+          <div className="w-16" /> {/* Spacer */}
+        </div>
+
+        {/* Time filter */}
+        <div className="flex rounded-xl bg-white/10 backdrop-blur-sm p-1 mb-6">
+          {[
+            { key: 'today', label: 'Today' },
+            { key: 'week', label: 'This Week' },
+            { key: 'allTime', label: 'All Time' }
+          ].map((period) => (
+            <button
+              key={period.key}
+              onClick={() => setSelectedTempo(period.key as any)}
+              className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-all ${
+                selectedTempo === period.key
+                  ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-lg'
+                  : 'text-purple-200 hover:text-white'
+              }`}
+            >
+              {period.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Leaderboard */}
+        <div className="space-y-3">
+          {leaderboardLoading ? (
+            Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="bg-white/10 backdrop-blur-sm rounded-xl p-4 animate-pulse">
+                <div className="flex items-center space-x-3">
+                  <div className="w-8 h-8 bg-white/20 rounded-full" />
+                  <div className="flex-1">
+                    <div className="w-24 h-4 bg-white/20 rounded mb-1" />
+                    <div className="w-16 h-3 bg-white/20 rounded" />
+                  </div>
+                  <div className="w-12 h-4 bg-white/20 rounded" />
+                </div>
+              </div>
+            ))
+          ) : leaderboardData && leaderboardData.length > 0 ? (
+            leaderboardData.slice(0, 10).map((entry: LeaderboardEntry, index: number) => (
+              <motion.div
+                key={entry.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+                className={`bg-white/10 backdrop-blur-sm rounded-xl p-4 ${
+                  index < 3 ? 'ring-2 ring-yellow-400/50' : ''
+                }`}
+              >
+                <div className="flex items-center space-x-3">
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${
+                    index === 0 ? 'bg-yellow-500 text-white' :
+                    index === 1 ? 'bg-gray-400 text-white' :
+                    index === 2 ? 'bg-amber-600 text-white' :
+                    'bg-white/20 text-purple-200'
+                  }`}>
+                    {index < 3 ? ['👑', '🥈', '🥉'][index] : index + 1}
+                  </div>
+                  
+                  <div className="flex-1">
+                    <div className="text-white font-semibold">
+                      {entry.playerName}
+                    </div>
+                    <div className="text-purple-200 text-sm">
+                      Level {entry.level} • {entry.moves} moves
+                    </div>
+                  </div>
+                  
+                  <div className="text-right">
+                    <div className="text-pink-400 font-bold">{entry.xp} XP</div>
+                  </div>
+                </div>
+              </motion.div>
+            ))
+          ) : (
+            <div className="text-center py-12">
+              <div className="text-6xl mb-4">🌌</div>
+              <p className="text-purple-200">No scores yet!</p>
+              <p className="text-purple-300 text-sm">Be the first to reach the stars.</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
+  // Initialize first game when component mounts
+  useEffect(() => {
+    if (gameScreen === 'game' && gameState.gameStatus === 'waiting' && gameState.level === 1) {
+      initializeGame();
+    }
+  }, [gameScreen, gameState.gameStatus, gameState.level, initializeGame]);
+
+  // Render current screen
+  switch (gameScreen) {
+    case 'welcome':
+      return renderWelcomeScreen();
+    case 'setup':
+      return renderSetupScreen();
+    case 'instructions':
+      return renderInstructionsScreen();
+    case 'game':
+      return renderGameScreen();
+    case 'gameOver':
+      return renderGameOverScreen();
+    case 'leaderboard':
+      return renderLeaderboardScreen();
+    default:
+      return renderWelcomeScreen();
+  }
+}

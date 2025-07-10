@@ -5074,6 +5074,10 @@ ${creator?.fullName || creator?.username} challenged you to a ${challengeType}!
   
   // Register Social Feed routes
   registerSocialFeedRoutes(app);
+  
+  // Register Memory Game routes
+  const memoryGameRoutes = await import('./routes-memory-game');
+  memoryGameRoutes.registerMemoryGameRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;

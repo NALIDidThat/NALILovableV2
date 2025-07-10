@@ -1,0 +1,93 @@
+A space-themed interactive memory game for NALI Dot Fun that awards XP, trains cognitive skills, and features a real-time leaderboard system.
+
+🌌 Game Title:
+NALI XP Memory Launch
+"Climb the cosmos with every correct guess!"
+
+🧠 Core Gameplay Loop:
+Game begins with a grid of 6 blocks.
+
+Each block is randomly assigned a hidden number in a non-visible, sequential order, starting from 0 up to X.
+
+Player must tap blocks in ascending numerical order (e.g., 0 → 1 → 2...).
+
+If correct, the round ends, a new block is added, and the next round begins.
+
+If wrong, the game ends.
+
+🧩 The challenge scales to Level 100 or until failure.
+
+🎁 XP & Progression System:
+✅ Each completed round = +5XP
+
+🧠 Streak bonus at milestones (e.g., +25XP at level 10, +50XP at level 25, etc.)
+
+Real-time XP counter in top-right UI
+
+XP is stored locally or optionally in NALI user account for future rewards or unlockables
+
+📈 Leaderboard System:
+🥇 Shows Top 10 players globally (or by region) based on:
+
+Total XP earned
+
+Highest Level reached
+
+Fewest moves to win rounds (tie-breaker)
+
+Players submit their name/username before playing or connect wallet/login via NALI
+
+After each game, scores are uploaded and compared
+
+Leaderboard updates dynamically on the home screen and game-over screen
+
+Option to filter by time period: Today / This Week / All-Time
+
+🧾 Game Flow:
+Welcome Screen
+
+Cosmic background
+
+“Play Now” button
+
+XP & Leaderboard preview
+
+Player Setup
+
+Name (optional)
+
+Connect Wallet (optional for persistent XP)
+
+How To Play
+
+Instructions on how block-tapping works
+
+Visual demo animation (or tooltip-based)
+
+Gameplay Mode
+
+Block grid (starts at 6, increases each round)
+
+XP + Level Tracker
+
+Moves Tracker (optional)
+
+Animated space UI (stars, galaxies, floating icons)
+
+Game Over Screen
+
+Message: “🌌 Mission Failed! You reached Level X and earned Y XP.”
+
+Retry button
+
+“Submit to Leaderboard” if not already submitted
+
+Option to share score on social or copy leaderboard link
+
+Leaderboard Screen
+
+Tabs: Top XP, Top Levels, Fastest Runs
+
+Search bar to find a specific player
+
+Animated avatars for top 3

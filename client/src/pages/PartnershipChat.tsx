@@ -731,54 +731,73 @@ export default function PartnershipChat() {
   const partnership = Array.isArray(partnerships) && partnerships.length > 0 ? partnerships[0] : null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-pink-50 pb-20">
+    <div className="min-h-screen bg-gradient-to-br from-white via-[#f20789]/5 to-purple-50 pb-20">
       <div className="p-6 space-y-6">
-        {/* Enhanced Header */}
+        {/* Enhanced Header with Gradient */}
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-between"
+          className="relative"
         >
-          <Button 
-            variant="ghost" 
-            size="sm"
-            onClick={() => setLocation('/dashboard')}
-            className="hover:bg-[#f20789]/10 transition-colors"
-          >
-            <ArrowLeft size={16} className="mr-2" />
-            Dashboard
-          </Button>
-          <div className="text-center">
-            <h1 className="text-xl font-bold text-gray-900">Partnership Hub</h1>
-            <p className="text-sm text-gray-600">Connect, communicate, and grow together</p>
+          <div className="bg-gradient-to-r from-[#f20789] to-purple-600 rounded-3xl p-6 text-white shadow-xl">
+            <div className="flex items-center justify-between mb-4">
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setLocation('/dashboard')}
+                className="hover:bg-white/20 text-white transition-colors"
+              >
+                <ArrowLeft size={16} className="mr-2" />
+                Dashboard
+              </Button>
+              <div className="flex items-center space-x-2">
+                <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                <span className="text-sm text-white/90">Live</span>
+              </div>
+            </div>
+            <div className="text-center">
+              <h1 className="text-2xl font-bold mb-2">Partnership Hub</h1>
+              <p className="text-white/90">Your accountability partner command center</p>
+            </div>
           </div>
-          <div className="w-8"></div>
         </motion.div>
 
-        {/* Partnership Stats Banner */}
+        {/* Partnership Stats Cards */}
         <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="bg-gradient-to-r from-[#f20789] to-pink-600 rounded-2xl p-4 text-white shadow-lg"
+          className="grid grid-cols-3 gap-4"
         >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
-                <Users className="text-white" size={24} />
+          <Card className="border-0 shadow-lg bg-white">
+            <CardContent className="p-4 text-center">
+              <div className="w-12 h-12 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                <Users className="text-white" size={20} />
               </div>
-              <div>
-                <h3 className="font-semibold">Active Partnerships</h3>
-                <p className="text-sm text-white/80">
-                  {Array.isArray(partnerships) ? partnerships.length : 0} of 3 connections
-                </p>
+              <div className="text-2xl font-bold text-gray-900">{Array.isArray(partnerships) ? partnerships.length : 0}</div>
+              <div className="text-sm text-gray-600">Active Partners</div>
+            </CardContent>
+          </Card>
+          
+          <Card className="border-0 shadow-lg bg-white">
+            <CardContent className="p-4 text-center">
+              <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                <MessageCircle className="text-white" size={20} />
               </div>
-            </div>
-            <div className="text-right">
-              <div className="text-2xl font-bold">{Array.isArray(partnerships) ? partnerships.length : 0}</div>
-              <div className="text-xs text-white/80">Partners</div>
-            </div>
-          </div>
+              <div className="text-2xl font-bold text-gray-900">12</div>
+              <div className="text-sm text-gray-600">Messages</div>
+            </CardContent>
+          </Card>
+          
+          <Card className="border-0 shadow-lg bg-white">
+            <CardContent className="p-4 text-center">
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                <Calendar className="text-white" size={20} />
+              </div>
+              <div className="text-2xl font-bold text-gray-900">5</div>
+              <div className="text-sm text-gray-600">Days</div>
+            </CardContent>
+          </Card>
         </motion.div>
 
         {/* Multi-Partner Management Section */}
@@ -799,105 +818,96 @@ export default function PartnershipChat() {
         >
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <div className="relative mb-6">
-              {/* Tab List with Enhanced Design */}
-              <div className="bg-gradient-to-r from-gray-50 to-white p-2 rounded-2xl border border-gray-200 shadow-lg">
-                <div className="grid grid-cols-3 gap-1 relative">
-                  {/* Active Tab Background Indicator */}
-                  <motion.div
-                    className="absolute top-0 bottom-0 bg-gradient-to-r from-[#f20789] to-pink-600 rounded-xl shadow-md"
-                    layoutId="activeTab"
-                    initial={false}
-                    animate={{
-                      x: activeTab === 'overview' ? '0%' : 
-                         activeTab === 'features' ? '100%' : '200%',
-                      width: '33.333%'
-                    }}
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  />
-                  
-                  {/* Tab Triggers */}
-                  <motion.button
-                    onClick={() => setActiveTab('overview')}
-                    className={`relative z-10 flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-medium transition-all duration-300 ${
-                      activeTab === 'overview' 
-                        ? 'text-white' 
-                        : 'text-gray-600 hover:text-[#f20789] hover:bg-white/50'
-                    }`}
-                    whileHover={{ scale: activeTab !== 'overview' ? 1.02 : 1 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
+              {/* Modern Tab Navigation */}
+              <Card className="border-0 shadow-xl bg-white">
+                <CardContent className="p-2">
+                  <div className="grid grid-cols-3 gap-1 relative">
+                    {/* Active Tab Background */}
                     <motion.div
-                      animate={{ rotate: activeTab === 'overview' ? 0 : -5 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <MessageCircle size={18} />
-                    </motion.div>
-                    <span className="font-semibold">Overview</span>
-                  </motion.button>
-                  
-                  <motion.button
-                    onClick={() => setActiveTab('features')}
-                    className={`relative z-10 flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-medium transition-all duration-300 ${
-                      activeTab === 'features' 
-                        ? 'text-white' 
-                        : 'text-gray-600 hover:text-[#f20789] hover:bg-white/50'
-                    }`}
-                    whileHover={{ scale: activeTab !== 'features' ? 1.02 : 1 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    <motion.div
-                      animate={{ rotate: activeTab === 'features' ? 0 : -5 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <Zap size={18} />
-                    </motion.div>
-                    <span className="font-semibold">Features</span>
-                  </motion.button>
-                  
-                  <motion.button
-                    onClick={() => setActiveTab('coming-soon')}
-                    className={`relative z-10 flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-medium transition-all duration-300 ${
-                      activeTab === 'coming-soon' 
-                        ? 'text-white' 
-                        : 'text-gray-600 hover:text-[#f20789] hover:bg-white/50'
-                    }`}
-                    whileHover={{ scale: activeTab !== 'coming-soon' ? 1.02 : 1 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    <motion.div
-                      animate={{ 
-                        rotate: activeTab === 'coming-soon' ? 0 : -5,
-                        scale: activeTab === 'coming-soon' ? [1, 1.1, 1] : 1
+                      className="absolute top-0 bottom-0 bg-gradient-to-r from-[#f20789] to-purple-600 rounded-2xl shadow-lg"
+                      layoutId="activeTab"
+                      initial={false}
+                      animate={{
+                        x: activeTab === 'overview' ? '0%' : 
+                           activeTab === 'features' ? '100%' : '200%',
+                        width: '33.333%'
                       }}
-                      transition={{ 
-                        duration: activeTab === 'coming-soon' ? 0.6 : 0.2,
-                        repeat: activeTab === 'coming-soon' ? Infinity : 0,
-                        repeatDelay: 2
-                      }}
+                      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                    />
+                    
+                    {/* Tab Buttons */}
+                    <motion.button
+                      onClick={() => setActiveTab('overview')}
+                      className={`relative z-10 flex flex-col items-center justify-center gap-2 py-4 px-3 rounded-2xl font-medium transition-all duration-300 ${
+                        activeTab === 'overview' 
+                          ? 'text-white' 
+                          : 'text-gray-600 hover:text-[#f20789] hover:bg-gray-50'
+                      }`}
+                      whileHover={{ scale: activeTab !== 'overview' ? 1.05 : 1 }}
+                      whileTap={{ scale: 0.95 }}
                     >
-                      <Sparkles size={18} />
-                    </motion.div>
-                    <span className="font-semibold">Future</span>
-                  </motion.button>
-                </div>
-              </div>
-              
-              {/* Tab Indicator Dots */}
-              <div className="flex justify-center mt-3 space-x-2">
-                {['overview', 'features', 'coming-soon'].map((tab, index) => (
-                  <motion.div
-                    key={tab}
-                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                      activeTab === tab ? 'bg-[#f20789] w-6' : 'bg-gray-300'
-                    }`}
-                    animate={{ 
-                      scale: activeTab === tab ? 1.2 : 1,
-                      backgroundColor: activeTab === tab ? '#f20789' : '#d1d5db'
-                    }}
-                    transition={{ duration: 0.3 }}
-                  />
-                ))}
-              </div>
+                      <motion.div
+                        animate={{ 
+                          rotate: activeTab === 'overview' ? [0, -5, 5, 0] : 0,
+                          scale: activeTab === 'overview' ? 1.1 : 1
+                        }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        <MessageCircle size={20} />
+                      </motion.div>
+                      <span className="text-xs font-semibold">Overview</span>
+                    </motion.button>
+                    
+                    <motion.button
+                      onClick={() => setActiveTab('features')}
+                      className={`relative z-10 flex flex-col items-center justify-center gap-2 py-4 px-3 rounded-2xl font-medium transition-all duration-300 ${
+                        activeTab === 'features' 
+                          ? 'text-white' 
+                          : 'text-gray-600 hover:text-[#f20789] hover:bg-gray-50'
+                      }`}
+                      whileHover={{ scale: activeTab !== 'features' ? 1.05 : 1 }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      <motion.div
+                        animate={{ 
+                          rotate: activeTab === 'features' ? [0, -5, 5, 0] : 0,
+                          scale: activeTab === 'features' ? 1.1 : 1
+                        }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        <Zap size={20} />
+                      </motion.div>
+                      <span className="text-xs font-semibold">Features</span>
+                    </motion.button>
+                    
+                    <motion.button
+                      onClick={() => setActiveTab('coming-soon')}
+                      className={`relative z-10 flex flex-col items-center justify-center gap-2 py-4 px-3 rounded-2xl font-medium transition-all duration-300 ${
+                        activeTab === 'coming-soon' 
+                          ? 'text-white' 
+                          : 'text-gray-600 hover:text-[#f20789] hover:bg-gray-50'
+                      }`}
+                      whileHover={{ scale: activeTab !== 'coming-soon' ? 1.05 : 1 }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      <motion.div
+                        animate={{ 
+                          rotate: activeTab === 'coming-soon' ? [0, 360] : 0,
+                          scale: activeTab === 'coming-soon' ? [1, 1.2, 1] : 1
+                        }}
+                        transition={{ 
+                          duration: activeTab === 'coming-soon' ? 2 : 0.3,
+                          repeat: activeTab === 'coming-soon' ? Infinity : 0,
+                          repeatDelay: 1
+                        }}
+                      >
+                        <Sparkles size={20} />
+                      </motion.div>
+                      <span className="text-xs font-semibold">Future</span>
+                    </motion.button>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
             
             {/* Overview Tab */}
@@ -908,30 +918,36 @@ export default function PartnershipChat() {
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.4, ease: "easeOut" }}
               >
-              <Card className="rounded-2xl border-0 shadow-lg bg-white">
+              <Card className="border-0 shadow-xl bg-gradient-to-br from-white to-gray-50">
                 <CardHeader className="pb-4">
-                  <CardTitle className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                    <MessageCircle className="text-[#f20789]" size={24} />
-                    Partnership Communication Hub
-                  </CardTitle>
-                  <p className="text-sm text-gray-600">
-                    Your central command center for accountability partnerships
-                  </p>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-2xl flex items-center justify-center shadow-lg">
+                        <MessageCircle className="text-white" size={24} />
+                      </div>
+                      <div>
+                        <CardTitle className="text-xl font-bold text-gray-900">Communication Hub</CardTitle>
+                        <p className="text-sm text-gray-600">Your partnership command center</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                      <span className="text-xs text-emerald-600 font-medium">Active</span>
+                    </div>
+                  </div>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="grid grid-cols-2 gap-4">
                     <motion.div 
-                      className="group relative overflow-hidden text-center p-5 bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl border border-blue-200 hover:shadow-lg transition-all cursor-pointer"
-                      whileHover={{ scale: 1.03, y: -3 }}
-                      whileTap={{ scale: 0.97 }}
+                      className="group relative overflow-hidden text-center p-6 bg-gradient-to-br from-[#f20789]/10 to-purple-100 rounded-3xl border-2 border-[#f20789]/20 hover:border-[#f20789]/40 hover:shadow-xl transition-all cursor-pointer"
+                      whileHover={{ scale: 1.05, y: -5 }}
+                      whileTap={{ scale: 0.95 }}
                       transition={{ duration: 0.2 }}
                       onClick={() => {
-                        // Open messaging interface - scroll to motivational messaging section
                         const messagingSection = document.querySelector('[data-messaging-section]');
                         if (messagingSection) {
                           messagingSection.scrollIntoView({ behavior: 'smooth' });
                         } else {
-                          // If no messaging section, show quick action
                           toast({
                             title: "Direct Messaging",
                             description: "Opening direct messaging interface...",
@@ -939,48 +955,37 @@ export default function PartnershipChat() {
                         }
                       }}
                     >
-                      <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-200/30 to-blue-300/20 rounded-full -translate-y-8 translate-x-8 group-hover:scale-110 transition-transform"></div>
+                      <div className="absolute -top-6 -right-6 w-24 h-24 bg-gradient-to-br from-[#f20789]/20 to-purple-200/30 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
                       <div className="relative z-10">
-                        <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow">
-                          <MessageCircle className="text-white" size={28} />
+                        <div className="w-16 h-16 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-3xl mx-auto mb-4 flex items-center justify-center shadow-xl group-hover:shadow-2xl transition-shadow">
+                          <MessageCircle className="text-white" size={32} />
                         </div>
-                        <h4 className="font-bold text-gray-900 mb-2 text-sm">Direct Messaging</h4>
-                        <p className="text-xs text-gray-600 leading-relaxed">Send encouragement and motivation via Telegram instantly</p>
-                        <div className="mt-3 flex items-center justify-center gap-1">
-                          <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
-                          <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
-                          <div className="w-1.5 h-1.5 bg-blue-300 rounded-full"></div>
-                        </div>
+                        <h4 className="font-bold text-gray-900 mb-2">Direct Messaging</h4>
+                        <p className="text-sm text-gray-600 leading-relaxed">Send instant encouragement via Telegram</p>
                       </div>
                     </motion.div>
                     
                     <motion.div 
-                      className="group relative overflow-hidden text-center p-5 bg-gradient-to-br from-emerald-50 to-green-100 rounded-2xl border border-emerald-200 hover:shadow-lg transition-all cursor-pointer"
-                      whileHover={{ scale: 1.03, y: -3 }}
-                      whileTap={{ scale: 0.97 }}
+                      className="group relative overflow-hidden text-center p-6 bg-gradient-to-br from-emerald-50 to-green-100 rounded-3xl border-2 border-emerald-200 hover:border-emerald-400 hover:shadow-xl transition-all cursor-pointer"
+                      whileHover={{ scale: 1.05, y: -5 }}
+                      whileTap={{ scale: 0.95 }}
                       transition={{ duration: 0.2 }}
                       onClick={() => setLocation('/partnership-activity')}
                     >
-                      <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-200/30 to-green-300/20 rounded-full -translate-y-8 translate-x-8 group-hover:scale-110 transition-transform"></div>
+                      <div className="absolute -top-6 -right-6 w-24 h-24 bg-gradient-to-br from-emerald-200/30 to-green-200/30 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
                       <div className="relative z-10">
-                        <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow">
-                          <TrendingUp className="text-white" size={28} />
+                        <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-green-600 rounded-3xl mx-auto mb-4 flex items-center justify-center shadow-xl group-hover:shadow-2xl transition-shadow">
+                          <TrendingUp className="text-white" size={32} />
                         </div>
-                        <h4 className="font-bold text-gray-900 mb-2 text-sm">Progress Tracking</h4>
-                        <p className="text-xs text-gray-600 leading-relaxed">Monitor shared achievements and milestone completion</p>
-                        <div className="mt-3 flex items-center justify-center gap-1">
-                          <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
-                          <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full"></div>
-                          <div className="w-1.5 h-1.5 bg-emerald-300 rounded-full"></div>
-                        </div>
+                        <h4 className="font-bold text-gray-900 mb-2">Progress Tracking</h4>
+                        <p className="text-sm text-gray-600 leading-relaxed">Monitor shared achievements and milestones</p>
                       </div>
                     </motion.div>
                     
-                    {/* Enhanced MotivationalMessaging with matching style */}
                     <motion.div 
-                      className="group relative overflow-hidden text-center p-5 bg-gradient-to-br from-[#f20789]/10 to-pink-100 rounded-2xl border border-[#f20789]/20 hover:shadow-lg transition-all cursor-pointer"
-                      whileHover={{ scale: 1.03, y: -3 }}
-                      whileTap={{ scale: 0.97 }}
+                      className="group relative overflow-hidden text-center p-6 bg-gradient-to-br from-blue-50 to-indigo-100 rounded-3xl border-2 border-blue-200 hover:border-blue-400 hover:shadow-xl transition-all cursor-pointer"
+                      whileHover={{ scale: 1.05, y: -5 }}
+                      whileTap={{ scale: 0.95 }}
                       transition={{ duration: 0.2 }}
                       onClick={() => {
                         setShowMessageInterface(!showMessageInterface);
@@ -990,28 +995,22 @@ export default function PartnershipChat() {
                         });
                       }}
                     >
-                      <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-[#f20789]/20 to-pink-300/20 rounded-full -translate-y-8 translate-x-8 group-hover:scale-110 transition-transform"></div>
+                      <div className="absolute -top-6 -right-6 w-24 h-24 bg-gradient-to-br from-blue-200/30 to-indigo-200/30 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
                       <div className="relative z-10">
-                        <div className="w-14 h-14 bg-gradient-to-br from-[#f20789] to-pink-500 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow">
-                          <Heart className="text-white" size={28} />
+                        <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-3xl mx-auto mb-4 flex items-center justify-center shadow-xl group-hover:shadow-2xl transition-shadow">
+                          <Heart className="text-white" size={32} />
                         </div>
-                        <h4 className="font-bold text-gray-900 mb-2 text-sm">Motivational Hub</h4>
-                        <p className="text-xs text-gray-600 leading-relaxed">Send pre-built motivational templates and custom messages</p>
-                        <div className="mt-3 flex items-center justify-center gap-1">
-                          <div className="w-1.5 h-1.5 bg-[#f20789] rounded-full"></div>
-                          <div className="w-1.5 h-1.5 bg-pink-400 rounded-full"></div>
-                          <div className="w-1.5 h-1.5 bg-pink-300 rounded-full"></div>
-                        </div>
+                        <h4 className="font-bold text-gray-900 mb-2">Motivational Hub</h4>
+                        <p className="text-sm text-gray-600 leading-relaxed">Pre-built templates and custom messages</p>
                       </div>
                     </motion.div>
                     
                     <motion.div 
-                      className="group relative overflow-hidden text-center p-5 bg-gradient-to-br from-amber-50 to-orange-100 rounded-2xl border border-amber-200 hover:shadow-lg transition-all cursor-pointer"
-                      whileHover={{ scale: 1.03, y: -3 }}
-                      whileTap={{ scale: 0.97 }}
+                      className="group relative overflow-hidden text-center p-6 bg-gradient-to-br from-amber-50 to-orange-100 rounded-3xl border-2 border-amber-200 hover:border-amber-400 hover:shadow-xl transition-all cursor-pointer"
+                      whileHover={{ scale: 1.05, y: -5 }}
+                      whileTap={{ scale: 0.95 }}
                       transition={{ duration: 0.2 }}
                       onClick={() => {
-                        // Show celebration animation and navigate to achievements
                         toast({
                           title: "🎉 Celebrations!",
                           description: "Opening celebration and achievements center...",
@@ -1019,39 +1018,42 @@ export default function PartnershipChat() {
                         setTimeout(() => setLocation('/achievements'), 1000);
                       }}
                     >
-                      <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-amber-200/30 to-orange-300/20 rounded-full -translate-y-8 translate-x-8 group-hover:scale-110 transition-transform"></div>
+                      <div className="absolute -top-6 -right-6 w-24 h-24 bg-gradient-to-br from-amber-200/30 to-orange-200/30 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
                       <div className="relative z-10">
-                        <div className="w-14 h-14 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow">
-                          <Trophy className="text-white" size={28} />
+                        <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-orange-600 rounded-3xl mx-auto mb-4 flex items-center justify-center shadow-xl group-hover:shadow-2xl transition-shadow">
+                          <Trophy className="text-white" size={32} />
                         </div>
-                        <h4 className="font-bold text-gray-900 mb-2 text-sm">Celebrations</h4>
-                        <p className="text-xs text-gray-600 leading-relaxed">Celebrate achievements and milestones together in real-time</p>
-                        <div className="mt-3 flex items-center justify-center gap-1">
-                          <div className="w-1.5 h-1.5 bg-amber-500 rounded-full"></div>
-                          <div className="w-1.5 h-1.5 bg-amber-400 rounded-full"></div>
-                          <div className="w-1.5 h-1.5 bg-amber-300 rounded-full"></div>
-                        </div>
+                        <h4 className="font-bold text-gray-900 mb-2">Celebrations</h4>
+                        <p className="text-sm text-gray-600 leading-relaxed">Celebrate achievements and milestones together</p>
                       </div>
                     </motion.div>
                   </div>
                   
-                  {/* Quick Stats */}
-                  <div className="bg-gray-50 rounded-xl p-4">
-                    <h4 className="font-medium text-gray-900 mb-3">Partnership Activity</h4>
+                  {/* Enhanced Partnership Metrics */}
+                  <div className="bg-gradient-to-r from-[#f20789]/5 to-purple-50 rounded-2xl p-6 border border-[#f20789]/10">
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="font-bold text-gray-900 flex items-center gap-2">
+                        <Activity className="text-[#f20789]" size={20} />
+                        Partnership Metrics
+                      </h4>
+                      <div className="text-xs text-[#f20789] font-medium bg-[#f20789]/10 px-3 py-1 rounded-full">
+                        Last 7 days
+                      </div>
+                    </div>
                     <div className="grid grid-cols-3 gap-4 text-center">
-                      <div>
-                        <div className="text-2xl font-bold text-[#f20789]">
+                      <div className="bg-white rounded-xl p-4 shadow-sm">
+                        <div className="text-2xl font-bold text-[#f20789] mb-1">
                           {Array.isArray(partnerships) ? partnerships.length : 0}
                         </div>
-                        <div className="text-xs text-gray-600">Active Partners</div>
+                        <div className="text-xs text-gray-600 font-medium">Active Partners</div>
                       </div>
-                      <div>
-                        <div className="text-2xl font-bold text-green-600">12</div>
-                        <div className="text-xs text-gray-600">Messages Sent</div>
+                      <div className="bg-white rounded-xl p-4 shadow-sm">
+                        <div className="text-2xl font-bold text-emerald-600 mb-1">12</div>
+                        <div className="text-xs text-gray-600 font-medium">Messages Sent</div>
                       </div>
-                      <div>
-                        <div className="text-2xl font-bold text-blue-600">5</div>
-                        <div className="text-xs text-gray-600">Days Connected</div>
+                      <div className="bg-white rounded-xl p-4 shadow-sm">
+                        <div className="text-2xl font-bold text-blue-600 mb-1">5</div>
+                        <div className="text-xs text-gray-600 font-medium">Days Connected</div>
                       </div>
                     </div>
                   </div>

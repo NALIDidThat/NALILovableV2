@@ -10,6 +10,7 @@ import * as schema from "@shared/schema";
 import { eq, or, and, sql, desc, inArray } from "drizzle-orm";
 import { aiContentGenerator } from "./aiContentGenerator";
 import { registerActivityHubRoutes } from "./routes-activity-hub";
+import { registerSocialFeedRoutes } from "./routes-social-feed";
 
 // NALI response generation patterns
 const naliPatterns = {
@@ -5070,6 +5071,9 @@ ${creator?.fullName || creator?.username} challenged you to a ${challengeType}!
 
   // Register Activity Hub routes
   registerActivityHubRoutes(app);
+  
+  // Register Social Feed routes
+  registerSocialFeedRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;

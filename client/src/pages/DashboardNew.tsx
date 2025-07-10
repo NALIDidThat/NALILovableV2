@@ -29,6 +29,7 @@ import ChallengeRecommendations from '@/components/ChallengeRecommendations';
 import DailyCheckIn from '@/components/DailyCheckIn';
 import StreakTracker from '@/components/StreakTracker';
 import XPOpportunities from '@/components/XPOpportunities';
+import SocialFeed from '@/components/SocialFeed';
 
 import AchievementBadge, { Achievement } from '@/components/AchievementBadge';
 import AchievementUnlockModal from '@/components/AchievementUnlockModal';
@@ -854,11 +855,23 @@ export default function DashboardNew() {
           />
         </motion.div>
 
+        {/* Social Feed - Show when user has accountability partners */}
+        {partnershipData && Array.isArray(partnershipData) && partnershipData.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6, duration: 0.5 }}
+            className="mb-6"
+          >
+            <SocialFeed />
+          </motion.div>
+        )}
+
         {/* XP Opportunities Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.5 }}
+          transition={{ delay: 0.7, duration: 0.5 }}
           className="mb-6"
         >
           <XPOpportunities 

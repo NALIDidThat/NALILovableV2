@@ -27,16 +27,24 @@ export default function Dashboard() {
     }
   });
 
-  // Fetch user's current activity
-  const { data: userActivity, isLoading } = useQuery({
-    queryKey: ['/api/user-activity'],
+  // Fetch user's current activities
+  const { data: userActivities, isLoading } = useQuery({
+    queryKey: ['/api/user-activities/user'],
     queryFn: async () => {
-      const response = await fetch('/api/user-activity');
-      if (!response.ok) throw new Error('Failed to fetch user activity');
+      const userId = localStorage.getItem('nali_user_id') || localStorage.getItem('currentUserId');
+      if (!userId) return [];
+      
+      const response = await fetch(`/api/user-activities/all/${userId}`);
+      if (!response.ok) throw new Error('Failed to fetch user activities');
       return response.json();
     },
     enabled: !!user
   });
+
+  // Get the most recent active activity
+  const currentActivity = userActivities?.find((activity: any) => 
+    activity.status === 'active' || activity.status === 'in-progress'
+  ) || userActivities?.[0];
 
   // Fetch user progress
   const { data: userProgress } = useQuery({
@@ -87,7 +95,7 @@ export default function Dashboard() {
                 {getGreeting()}, {user?.user?.telegramUsername || user?.user?.firstName || user?.user?.username || 'there'}!
               </h1>
               <p className="text-gray-600 text-sm mt-1">
-                {userActivity ? 'Continue your growth journey' : 'Ready to start your growth journey?'}
+                {currentActivity ? 'Continue your growth journey' : 'Ready to start your growth journey?'}
               </p>
             </div>
             <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center">
@@ -97,38 +105,59 @@ export default function Dashboard() {
         </motion.div>
 
         {/* Current Activity */}
-        {userActivity ? (
+        {currentActivity ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1, duration: 0.3 }}
-            className="bg-[#f20789] rounded-2xl p-6 mb-6 text-white"
+            className="bg-[#f20789] rounded-2xl p-6 mb-6 text-white cursor-pointer hover:bg-[#d1066f] transition-colors"
+            onClick={() => {
+              // Navigate to the appropriate detail page based on activity type
+              const activityType = currentActivity.activity?.type || 'activity';
+              if (activityType === 'journey') {
+                setLocation(`/journey/${currentActivity.activityId}`);
+              } else if (activityType === 'challenge') {
+                setLocation(`/challenge/${currentActivity.activityId}`);
+              } else {
+                setLocation('/milestone-tracker');
+              }
+            }}
           >
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold">Current Activity</h2>
-              <Button 
-                variant="ghost" 
-                size="sm"
-                className="text-white hover:bg-white/20"
-                onClick={() => setLocation('/milestones')}
-              >
-                View Progress
-              </Button>
+              <h2 className="text-lg font-bold">Active Journey</h2>
+              <div className="flex items-center gap-2">
+                <span className="text-xs bg-white/20 px-2 py-1 rounded-full">
+                  {currentActivity.status === 'active' ? 'In Progress' : 'Started'}
+                </span>
+                <ArrowRight size={16} />
+              </div>
             </div>
             
             <div className="mb-4">
-              <h3 className="font-semibold text-lg mb-2">{userActivity.activity?.title}</h3>
-              <p className="text-white/90 text-sm">{userActivity.activity?.description}</p>
+              <h3 className="font-semibold text-lg mb-2">{currentActivity.activity?.title}</h3>
+              <p className="text-white/90 text-sm line-clamp-2">{currentActivity.activity?.description}</p>
             </div>
             
             <div className="flex items-center justify-between">
               <div className="text-sm">
                 <span className="text-white/80">Progress: </span>
-                <span className="font-semibold">{userActivity.progress || 0}%</span>
+                <span className="font-semibold">{currentActivity.progressPercentage || 0}%</span>
               </div>
               <div className="text-sm">
-                <span className="text-white/80">XP Earned: </span>
-                <span className="font-semibold">{userActivity.xpEarned || 0}</span>
+                <span className="text-white/80">Milestones: </span>
+                <span className="font-semibold">
+                  {currentActivity.completedMilestones || 0}/{currentActivity.totalMilestones || 0}
+                </span>
+              </div>
+            </div>
+            
+            {/* Progress Bar */}
+            <div className="mt-4">
+              <div className="w-full bg-white/20 rounded-full h-2">
+                <div 
+                  className="bg-white h-2 rounded-full transition-all duration-300"
+                  style={{ width: `${currentActivity.progressPercentage || 0}%` }}
+                />
               </div>
             </div>
           </motion.div>

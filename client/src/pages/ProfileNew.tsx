@@ -103,11 +103,17 @@ export default function Profile() {
     staleTime: 0,
   });
 
-  const { data: userActivity } = useQuery({
-    queryKey: [`/api/user-activities/user/${userId}`],
+  // Fetch user activities (all activities started by user)
+  const { data: userActivities } = useQuery({
+    queryKey: [`/api/user-activities/all/${userId}`],
     enabled: !!userId,
     refetchOnWindowFocus: true,
   });
+
+  // Get active activities
+  const activeActivities = userActivities?.filter((activity: any) => 
+    activity.status === 'active' || activity.status === 'in-progress'
+  ) || [];
 
   const { data: activityHistory } = useQuery({
     queryKey: ['/api/activity-history'],
@@ -175,7 +181,7 @@ export default function Profile() {
       return response.json();
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: [`/api/user-activities/user/${userId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/user-activities/all/${userId}`] });
       queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
       toast({
         title: "🎉 Milestone Complete!",
@@ -226,8 +232,10 @@ export default function Profile() {
     total + (achievement.unlocked ? (achievement.xpReward || 0) : 0), 0) || 0;
   const checkinXP = userCheckins?.reduce((total: number, checkin: any) => 
     total + (checkin.xpEarned || 5), 0) || 0;
-  const milestoneXP = userActivity?.milestones?.filter((m: any) => m.status === 'completed')
-    ?.reduce((total: number, milestone: any) => total + (milestone.xpReward || 0), 0) || 0;
+  const milestoneXP = userActivities?.reduce((total: number, userActivity: any) => {
+    const completedMilestones = userActivity.milestones?.filter((m: any) => m.status === 'completed') || [];
+    return total + completedMilestones.reduce((sum: number, milestone: any) => sum + (milestone.xpReward || 0), 0);
+  }, 0) || 0;
   const goalXP = userGoals?.filter((g: any) => g.status === 'completed')
     ?.reduce((total: number, goal: any) => total + (goal.totalXP || 0), 0) || 0;
   const journeyXP = completedJourneys?.reduce((total: number, journey: any) => 
@@ -470,7 +478,8 @@ export default function Profile() {
                     </div>
                     <div>
                       <div className="text-2xl font-bold text-emerald-700">
-                        {userActivity?.milestones?.filter((m: any) => m.status === 'completed').length || 0}
+                        {userActivities?.reduce((total: number, activity: any) => 
+                          total + (activity.completedMilestones || 0), 0) || 0}
                       </div>
                       <div className="text-emerald-600 text-sm font-medium">Completed</div>
                     </div>
@@ -486,7 +495,7 @@ export default function Profile() {
                     </div>
                     <div>
                       <div className="text-2xl font-bold text-blue-700">
-                        {userActivity ? 1 : 0}
+                        {activeActivities.length}
                       </div>
                       <div className="text-blue-600 text-sm font-medium">Active</div>
                     </div>
@@ -495,33 +504,101 @@ export default function Profile() {
               </Card>
             </div>
 
-            {/* Journey Empty State */}
-            <Card className="border-0 shadow-lg">
-              <CardContent className="p-8 bg-white text-center">
-                <div className="p-6 bg-[#f20789]/10 rounded-3xl inline-flex mb-6">
-                  <Trophy className="w-16 h-16 text-[#f20789]" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-4">Start Your Growth Journey</h3>
-                <p className="text-gray-600 mb-6">Transform your goals into achievements with our guided personal development system</p>
-                <div className="space-y-3">
-                  <Button 
-                    className="w-full bg-gradient-to-r from-[#f20789] to-purple-600 text-white"
-                    onClick={() => setLocation('/explore')}
-                  >
-                    <Target className="w-5 h-5 mr-2" />
-                    Browse All Activities
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    className="w-full"
-                    onClick={() => setLocation('/activity-assignment')}
-                  >
-                    <Plus className="w-5 h-5 mr-2" />
-                    Create Custom Goal
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            {/* Active Activities */}
+            {activeActivities.length > 0 ? (
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Active Journeys</h3>
+                {activeActivities.map((userActivity: any) => (
+                  <Card key={userActivity.id} className="border-0 shadow-lg hover:shadow-xl transition-shadow cursor-pointer">
+                    <CardContent 
+                      className="p-6 bg-white"
+                      onClick={() => {
+                        // Navigate to the appropriate page based on activity type
+                        const activityType = userActivity.activity?.type || 'activity';
+                        if (activityType === 'journey') {
+                          setLocation(`/journey/${userActivity.activityId}`);
+                        } else if (activityType === 'challenge') {
+                          setLocation(`/challenge/${userActivity.activityId}`);
+                        } else {
+                          setLocation('/milestone-tracker');
+                        }
+                      }}
+                    >
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-3">
+                            <div className="w-10 h-10 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-xl flex items-center justify-center">
+                              <Target className="w-5 h-5 text-white" />
+                            </div>
+                            <div>
+                              <h4 className="font-semibold text-gray-900">{userActivity.activity?.title}</h4>
+                              <p className="text-sm text-gray-600">{userActivity.activity?.focusArea}</p>
+                            </div>
+                          </div>
+                          
+                          <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+                            {userActivity.activity?.description}
+                          </p>
+                          
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="text-sm text-gray-600">
+                              Progress: {userActivity.progressPercentage || 0}%
+                            </div>
+                            <div className="text-sm text-gray-600">
+                              {userActivity.completedMilestones || 0}/{userActivity.totalMilestones || 0} milestones
+                            </div>
+                          </div>
+                          
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div 
+                              className="bg-gradient-to-r from-[#f20789] to-purple-500 h-2 rounded-full transition-all duration-300"
+                              style={{ width: `${userActivity.progressPercentage || 0}%` }}
+                            />
+                          </div>
+                        </div>
+                        
+                        <div className="ml-4">
+                          <Button 
+                            size="sm"
+                            className="bg-gradient-to-r from-[#f20789] to-purple-600 text-white"
+                          >
+                            Continue
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              /* Journey Empty State */
+              <Card className="border-0 shadow-lg">
+                <CardContent className="p-8 bg-white text-center">
+                  <div className="p-6 bg-[#f20789]/10 rounded-3xl inline-flex mb-6">
+                    <Trophy className="w-16 h-16 text-[#f20789]" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-4">Start Your Growth Journey</h3>
+                  <p className="text-gray-600 mb-6">Transform your goals into achievements with our guided personal development system</p>
+                  <div className="space-y-3">
+                    <Button 
+                      className="w-full bg-gradient-to-r from-[#f20789] to-purple-600 text-white"
+                      onClick={() => setLocation('/explore')}
+                    >
+                      <Target className="w-5 h-5 mr-2" />
+                      Browse All Activities
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      className="w-full"
+                      onClick={() => setLocation('/activity-assignment')}
+                    >
+                      <Plus className="w-5 h-5 mr-2" />
+                      Create Custom Goal
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
           </motion.div>
         )}
 

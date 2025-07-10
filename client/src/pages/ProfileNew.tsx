@@ -743,6 +743,360 @@ export default function Profile() {
           </motion.div>
         )}
 
+        {activeTab === 'redeem' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="space-y-6"
+          >
+            {/* Shop Header */}
+            <div className="text-center">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-2xl shadow-lg mb-4">
+                <Star className="w-8 h-8 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">XP Rewards Shop</h2>
+              <p className="text-gray-600">Redeem your hard-earned XP for exclusive rewards and benefits</p>
+            </div>
+
+            {/* XP Balance Card */}
+            <Card className="border-0 shadow-lg">
+              <CardContent className="p-6 bg-gradient-to-r from-[#f20789] to-purple-600 text-white">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-lg font-semibold mb-1">Available XP Balance</h3>
+                    <div className="text-3xl font-bold">{totalXP} XP</div>
+                  </div>
+                  <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center">
+                    <Star className="w-8 h-8 text-white" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Shop Categories */}
+            <div className="grid grid-cols-2 gap-4 mb-6">
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-shadow cursor-pointer">
+                <CardContent className="p-4 bg-white text-center">
+                  <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                    <Trophy className="w-6 h-6 text-white" />
+                  </div>
+                  <h4 className="font-semibold text-gray-900 mb-1">Premium Features</h4>
+                  <p className="text-gray-600 text-xs">Unlock advanced functionality</p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-shadow cursor-pointer">
+                <CardContent className="p-4 bg-white text-center">
+                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                    <Award className="w-6 h-6 text-white" />
+                  </div>
+                  <h4 className="font-semibold text-gray-900 mb-1">Cosmetic Items</h4>
+                  <p className="text-gray-600 text-xs">Customize your profile</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Premium Features */}
+            <Card className="border-0 shadow-lg">
+              <CardContent className="p-6 bg-white">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                  <Trophy className="w-5 h-5 text-purple-600 mr-2" />
+                  Premium Features
+                </h3>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-4 bg-purple-50 rounded-xl border border-purple-100">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center">
+                        <Target className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-gray-900">AI Coach Pro</h4>
+                        <p className="text-gray-600 text-sm">Unlimited AI coaching sessions</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-lg font-bold text-purple-600">500 XP</div>
+                      <Button 
+                        size="sm" 
+                        className="bg-purple-500 hover:bg-purple-600 text-white"
+                        disabled={totalXP < 500}
+                      >
+                        {totalXP >= 500 ? 'Redeem' : 'Need More XP'}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between p-4 bg-blue-50 rounded-xl border border-blue-100">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center">
+                        <Activity className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-gray-900">Advanced Analytics</h4>
+                        <p className="text-gray-600 text-sm">Detailed progress insights</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-lg font-bold text-blue-600">300 XP</div>
+                      <Button 
+                        size="sm" 
+                        className="bg-blue-500 hover:bg-blue-600 text-white"
+                        disabled={totalXP < 300}
+                      >
+                        {totalXP >= 300 ? 'Redeem' : 'Need More XP'}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center">
+                        <Users className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-gray-900">Priority Partnership</h4>
+                        <p className="text-gray-600 text-sm">Enhanced partner matching</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-lg font-bold text-emerald-600">200 XP</div>
+                      <Button 
+                        size="sm" 
+                        className="bg-emerald-500 hover:bg-emerald-600 text-white"
+                        disabled={totalXP < 200}
+                      >
+                        {totalXP >= 200 ? 'Redeem' : 'Need More XP'}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Cosmetic Items */}
+            <Card className="border-0 shadow-lg">
+              <CardContent className="p-6 bg-white">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                  <Award className="w-5 h-5 text-emerald-600 mr-2" />
+                  Profile Customization
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-4 bg-gradient-to-br from-pink-50 to-rose-50 rounded-xl border border-pink-100">
+                    <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                      <Star className="w-6 h-6 text-white" />
+                    </div>
+                    <h4 className="font-semibold text-gray-900 text-center mb-2">Golden Avatar Frame</h4>
+                    <div className="text-center">
+                      <div className="text-lg font-bold text-pink-600 mb-2">150 XP</div>
+                      <Button 
+                        size="sm" 
+                        className="w-full bg-pink-500 hover:bg-pink-600 text-white"
+                        disabled={totalXP < 150}
+                      >
+                        {totalXP >= 150 ? 'Redeem' : 'Locked'}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl border border-indigo-100">
+                    <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                      <Trophy className="w-6 h-6 text-white" />
+                    </div>
+                    <h4 className="font-semibold text-gray-900 text-center mb-2">Achievement Badge</h4>
+                    <div className="text-center">
+                      <div className="text-lg font-bold text-indigo-600 mb-2">100 XP</div>
+                      <Button 
+                        size="sm" 
+                        className="w-full bg-indigo-500 hover:bg-indigo-600 text-white"
+                        disabled={totalXP < 100}
+                      >
+                        {totalXP >= 100 ? 'Redeem' : 'Locked'}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-gradient-to-br from-amber-50 to-yellow-50 rounded-xl border border-amber-100">
+                    <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                      <CheckCircle className="w-6 h-6 text-white" />
+                    </div>
+                    <h4 className="font-semibold text-gray-900 text-center mb-2">Completion Effects</h4>
+                    <div className="text-center">
+                      <div className="text-lg font-bold text-amber-600 mb-2">75 XP</div>
+                      <Button 
+                        size="sm" 
+                        className="w-full bg-amber-500 hover:bg-amber-600 text-white"
+                        disabled={totalXP < 75}
+                      >
+                        {totalXP >= 75 ? 'Redeem' : 'Locked'}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl border border-teal-100">
+                    <div className="w-12 h-12 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                      <Activity className="w-6 h-6 text-white" />
+                    </div>
+                    <h4 className="font-semibold text-gray-900 text-center mb-2">Custom Theme</h4>
+                    <div className="text-center">
+                      <div className="text-lg font-bold text-teal-600 mb-2">50 XP</div>
+                      <Button 
+                        size="sm" 
+                        className="w-full bg-teal-500 hover:bg-teal-600 text-white"
+                        disabled={totalXP < 50}
+                      >
+                        {totalXP >= 50 ? 'Redeem' : 'Locked'}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* XP Earning Tips */}
+            <Card className="border-0 shadow-lg">
+              <CardContent className="p-6 bg-gradient-to-r from-blue-50 to-indigo-50">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">💡 Earn More XP</h3>
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-4 h-4 text-emerald-600" />
+                    <span className="text-gray-700">Complete milestones: 10-200 XP</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-4 h-4 text-emerald-600" />
+                    <span className="text-gray-700">Daily check-ins: 5 XP</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-4 h-4 text-emerald-600" />
+                    <span className="text-gray-700">Achievement unlocks: 25-100 XP</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-4 h-4 text-emerald-600" />
+                    <span className="text-gray-700">Partnership activities: Bonus XP</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {activeTab === 'claimed' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="space-y-6"
+          >
+            {/* Items Header */}
+            <div className="text-center">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-2xl shadow-lg mb-4">
+                <CheckCircle className="w-8 h-8 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">My Items</h2>
+              <p className="text-gray-600">View and manage your redeemed rewards and achievements</p>
+            </div>
+
+            {/* Items Stats */}
+            <div className="grid grid-cols-3 gap-4">
+              <Card className="border-0 shadow-lg">
+                <CardContent className="p-4 bg-white text-center">
+                  <div className="w-12 h-12 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                    <Trophy className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="text-2xl font-bold text-gray-900">0</div>
+                  <div className="text-sm text-gray-600">Premium Items</div>
+                </CardContent>
+              </Card>
+              
+              <Card className="border-0 shadow-lg">
+                <CardContent className="p-4 bg-white text-center">
+                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                    <Star className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="text-2xl font-bold text-gray-900">0</div>
+                  <div className="text-sm text-gray-600">Cosmetics</div>
+                </CardContent>
+              </Card>
+              
+              <Card className="border-0 shadow-lg">
+                <CardContent className="p-4 bg-white text-center">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                    <Award className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="text-2xl font-bold text-gray-900">{totalXP}</div>
+                  <div className="text-sm text-gray-600">Total XP Spent</div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Empty State */}
+            <Card className="border-0 shadow-lg">
+              <CardContent className="p-12 bg-white text-center">
+                <div className="p-6 bg-gray-100 rounded-3xl inline-flex mb-6">
+                  <CheckCircle className="w-16 h-16 text-gray-400" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">No Items Yet</h3>
+                <p className="text-gray-600 mb-6">Start redeeming XP rewards to build your collection of premium features and cosmetic items</p>
+                <div className="space-y-3">
+                  <Button 
+                    className="w-full bg-gradient-to-r from-[#f20789] to-purple-600 text-white"
+                    onClick={() => setActiveTab('redeem')}
+                  >
+                    <Star className="w-5 h-5 mr-2" />
+                    Browse Shop
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="w-full"
+                    onClick={() => setLocation('/explore')}
+                  >
+                    <Target className="w-5 h-5 mr-2" />
+                    Earn More XP
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* How to Use Items */}
+            <Card className="border-0 shadow-lg">
+              <CardContent className="p-6 bg-gradient-to-r from-purple-50 to-indigo-50">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">🎯 How to Use Your Items</h3>
+                <div className="space-y-3 text-sm">
+                  <div className="flex items-start space-x-3">
+                    <div className="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center mt-0.5">
+                      <span className="text-white text-xs font-bold">1</span>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-gray-900">Premium Features</h4>
+                      <p className="text-gray-600">Automatically activated after redemption. Access via your dashboard or settings.</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-start space-x-3">
+                    <div className="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center mt-0.5">
+                      <span className="text-white text-xs font-bold">2</span>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-gray-900">Cosmetic Items</h4>
+                      <p className="text-gray-600">Apply from your profile settings to customize your appearance and avatar.</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-start space-x-3">
+                    <div className="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center mt-0.5">
+                      <span className="text-white text-xs font-bold">3</span>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-gray-900">Achievement Badges</h4>
+                      <p className="text-gray-600">Display on your profile to showcase your accomplishments to partners and the community.</p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
         {/* Achievement Modal */}
         {selectedAchievement && (
           <AchievementUnlockModal

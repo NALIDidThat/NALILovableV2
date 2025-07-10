@@ -9,6 +9,7 @@ import { db } from "./db";
 import * as schema from "@shared/schema";
 import { eq, or, and, sql, desc, inArray } from "drizzle-orm";
 import { aiContentGenerator } from "./aiContentGenerator";
+import { registerActivityHubRoutes } from "./routes-activity-hub";
 
 // NALI response generation patterns
 const naliPatterns = {
@@ -5066,6 +5067,9 @@ ${creator?.fullName || creator?.username} challenged you to a ${challengeType}!
       res.status(500).json({ error: "Failed to get group summary" });
     }
   });
+
+  // Register Activity Hub routes
+  registerActivityHubRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;

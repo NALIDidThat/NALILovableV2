@@ -111,3 +111,28 @@ export const getTelegramUser = () => {
   const webApp = getTelegramWebApp();
   return webApp?.initDataUnsafe?.user || null;
 };
+
+export const useTelegram = () => {
+  const webApp = getTelegramWebApp();
+  
+  const shareToTelegram = (text: string, url?: string) => {
+    if (webApp) {
+      // Use Telegram Web App's sharing capabilities if available
+      const shareText = url ? `${text}\n\n${url}` : text;
+      
+      // For now, we'll copy to clipboard as a fallback
+      navigator.clipboard.writeText(shareText).then(() => {
+        console.log('Shared content copied to clipboard');
+      }).catch(() => {
+        console.log('Failed to copy to clipboard');
+      });
+    }
+  };
+
+  return {
+    webApp,
+    shareToTelegram,
+    isInTelegram: !!webApp,
+    user: webApp?.initDataUnsafe?.user
+  };
+};

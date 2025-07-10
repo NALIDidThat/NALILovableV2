@@ -2,6 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Mobile-first responsive utility classes */
+@layer utilities {
+  .touch-target {
+    min-height: 44px; /* iOS minimum touch target */
+    min-width: 44px;
+  }
+  
+  .mobile-padding {
+    @apply px-4 sm:px-6 lg:px-8;
+  }
+  
+  .responsive-text {
+    @apply text-sm sm:text-base lg:text-lg;
+  }
+  
+  .responsive-grid {
+    @apply grid-cols-1 sm:grid-cols-2 lg:grid-cols-3;
+  }
+}
+
 /* Safe area utilities for Telegram and web compatibility */
 @layer utilities {
   .pt-safe-top {

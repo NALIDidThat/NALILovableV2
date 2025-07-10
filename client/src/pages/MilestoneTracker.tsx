@@ -83,10 +83,13 @@ export default function MilestoneTracker() {
   });
 
   // Fetch all available activities for browsing
-  const { data: allActivities } = useQuery({
+  const { data: activitiesData } = useQuery({
     queryKey: ['/api/activities'],
     enabled: !!userId,
   });
+
+  // Extract activities array from the response
+  const allActivities = (activitiesData as any)?.activities || [];
 
   // Fetch user goals
   const { data: goals } = useQuery({
@@ -234,21 +237,34 @@ export default function MilestoneTracker() {
           status: 'active'
         })
       });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to start activity');
+      }
+      
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      // Invalidate all relevant queries to refresh the UI
       queryClient.invalidateQueries({ queryKey: ['/api/user-activities/user', userId] });
+      queryClient.invalidateQueries({ queryKey: ['/api/user-activities/all', userId] });
       queryClient.invalidateQueries({ queryKey: ['/api/activity-history', userId] });
       queryClient.invalidateQueries({ queryKey: ['/api/goals', userId] });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+      
       toast({
         title: "Journey Started!",
-        description: "Your new journey has been activated and you can now track your progress.",
+        description: "Your new activity has been activated and you can now track your progress.",
       });
+      
+      // Switch to Current tab to show the active activity
+      setActiveTab('current');
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         title: "Failed to Start Journey",
-        description: "Unable to start this journey. Please try again.",
+        description: error.message || "Unable to start this journey. Please try again.",
         variant: "destructive",
       });
     },
@@ -310,7 +326,7 @@ export default function MilestoneTracker() {
             <Card className="rounded-[20px]">
               <CardContent className="p-4 text-center bg-[#f20789] rounded-[20px]">
                 <Trophy className="mx-auto mb-2 text-white" size={32} />
-                <p className="text-2xl font-bold text-white">{allActivities?.length || 0}</p>
+                <p className="text-2xl font-bold text-white">{allActivities.length || 0}</p>
                 <p className="text-sm text-white/80">Available Activities</p>
               </CardContent>
             </Card>
@@ -417,7 +433,7 @@ export default function MilestoneTracker() {
                 <div className="grid gap-4">
                   <h3 className="text-lg font-semibold text-gray-900">Quick Start Options</h3>
                   
-                  {allActivities && allActivities.length > 0 ? (
+                  {allActivities.length > 0 ? (
                     allActivities.slice(0, 3).map((activity: any, index: number) => (
                       <motion.div
                         key={activity.id}
@@ -687,10 +703,10 @@ export default function MilestoneTracker() {
             <TabsContent value="browse" className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-gray-900">Available Activities</h3>
-                <Badge variant="outline">{allActivities?.length || 0} Activities</Badge>
+                <Badge variant="outline">{allActivities.length || 0} Activities</Badge>
               </div>
               
-              {allActivities && allActivities.length > 0 ? (
+              {allActivities.length > 0 ? (
                 <div className="grid gap-4">
                   {allActivities.slice(0, 6).map((activity: any, index: number) => (
                     <motion.div

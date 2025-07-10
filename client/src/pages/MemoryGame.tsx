@@ -34,6 +34,24 @@ interface Player {
   connected: boolean;
 }
 
+// Space-themed card colors based on card value
+const getSpaceCardColor = (value: number) => {
+  const spaceColors = [
+    'bg-gradient-to-br from-purple-600 via-indigo-700 to-blue-800 shadow-[0_0_15px_rgba(79,70,229,0.4)]', // Deep space purple
+    'bg-gradient-to-br from-blue-600 via-cyan-700 to-teal-800 shadow-[0_0_15px_rgba(6,182,212,0.4)]', // Nebula blue
+    'bg-gradient-to-br from-indigo-600 via-purple-700 to-pink-800 shadow-[0_0_15px_rgba(168,85,247,0.4)]', // Galaxy purple
+    'bg-gradient-to-br from-emerald-600 via-teal-700 to-cyan-800 shadow-[0_0_15px_rgba(16,185,129,0.4)]', // Aurora green
+    'bg-gradient-to-br from-orange-600 via-red-700 to-pink-800 shadow-[0_0_15px_rgba(251,146,60,0.4)]', // Solar flare
+    'bg-gradient-to-br from-violet-600 via-fuchsia-700 to-pink-800 shadow-[0_0_15px_rgba(139,92,246,0.4)]', // Cosmic magenta
+    'bg-gradient-to-br from-slate-600 via-gray-700 to-zinc-800 shadow-[0_0_15px_rgba(71,85,105,0.4)]', // Asteroid gray
+    'bg-gradient-to-br from-amber-600 via-yellow-700 to-orange-800 shadow-[0_0_15px_rgba(245,158,11,0.4)]', // Stellar gold
+    'bg-gradient-to-br from-rose-600 via-pink-700 to-fuchsia-800 shadow-[0_0_15px_rgba(244,63,94,0.4)]', // Cosmic rose
+    'bg-gradient-to-br from-lime-600 via-green-700 to-emerald-800 shadow-[0_0_15px_rgba(132,204,22,0.4)]', // Alien green
+  ];
+  
+  return spaceColors[value % spaceColors.length];
+};
+
 export default function MemoryGame() {
   const [, setLocation] = useLocation();
   const [gameState, setGameState] = useState<GameState>({
@@ -129,14 +147,14 @@ export default function MemoryGame() {
       showBlocks: true
     }));
 
-    // Show sequence briefly, then hide
+    // Show sequence for 5 seconds, then hide
     const timer = setTimeout(() => {
       setGameState(prev => ({
         ...prev,
         gameStatus: 'playing',
         showBlocks: false
       }));
-    }, 2000);
+    }, 5000);
 
     // Cleanup function
     return () => clearTimeout(timer);
@@ -716,10 +734,10 @@ export default function MemoryGame() {
                   className={`
                     aspect-square rounded-xl text-white font-bold text-base sm:text-lg relative overflow-hidden
                     ${gameState.gameStatus === 'playing' 
-                      ? 'bg-gradient-to-br from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 active:scale-95' 
-                      : 'bg-gradient-to-br from-pink-500 to-purple-500'
+                      ? getSpaceCardColor(value) + ' hover:scale-110 hover:shadow-2xl active:scale-95' 
+                      : 'bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 shadow-[0_0_20px_rgba(147,51,234,0.5)]'
                     }
-                    transition-all duration-200 shadow-lg
+                    transition-all duration-300 shadow-lg border border-white/20
                   `}
                   style={{ minHeight: '50px' }}
                 >

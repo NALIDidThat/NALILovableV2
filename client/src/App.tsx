@@ -58,6 +58,10 @@ import CreateActivity from "@/pages/CreateActivity";
 import ActivityShare from "@/pages/ActivityShare";
 import GroupDashboard from "@/pages/GroupDashboard";
 import OnboardingFlow from "@/pages/OnboardingFlow";
+import Experience from "@/pages/onboarding/Experience";
+import Location from "@/pages/onboarding/Location";
+import ProfileSetup from "@/pages/onboarding/ProfileSetup";
+import AuthPageOnboarding from "@/pages/onboarding/AuthPage";
 import { WalletProvider } from "@/components/wallet/WalletProvider";
 import { WalletThemeProvider } from "@/components/wallet/WalletThemeProvider";
 
@@ -148,6 +152,12 @@ function Router() {
           
           {/* Authentication */}
           <Route path="/auth" component={Auth} />
+          
+          {/* Individual onboarding steps */}
+          <Route path="/onboarding/experience" component={Experience} />
+          <Route path="/onboarding/location" component={Location} />
+          <Route path="/onboarding/profile-setup" component={ProfileSetup} />
+          <Route path="/onboarding/auth-page" component={AuthPageOnboarding} />
           
           {/* Legacy onboarding flow */}
           <Route path="/user-type" component={UserType} />

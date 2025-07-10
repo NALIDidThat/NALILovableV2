@@ -200,7 +200,7 @@ export default function AuthPage() {
               <Button 
                 onClick={handleEmailAuth}
                 disabled={emailAuthMutation.isPending || !email || !password || (isSignUp && !name)}
-                className="w-full bg-nali-primary hover:bg-nali-primary/90 text-white py-3"
+                className="w-full bg-[#f20789] hover:bg-[#f20789]/90 text-white py-3"
                 size="lg"
               >
                 {emailAuthMutation.isPending 
@@ -216,7 +216,7 @@ export default function AuthPage() {
             <div className="text-center">
               <button
                 onClick={toggleAuthMode}
-                className="text-sm text-nali-primary hover:underline"
+                className="text-sm text-[#f20789] hover:underline"
               >
                 {isSignUp 
                   ? 'Already have an account? Sign in' 

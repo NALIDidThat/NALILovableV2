@@ -87,9 +87,9 @@ export default function ProfileSetup() {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
-              className="w-16 h-16 bg-nali-primary/10 rounded-full flex items-center justify-center mx-auto mb-4"
+              className="w-16 h-16 bg-[#f20789]/10 rounded-full flex items-center justify-center mx-auto mb-4"
             >
-              <User className="text-nali-primary" size={32} />
+              <User className="text-[#f20789]" size={32} />
             </motion.div>
             
             <CardTitle className="text-2xl font-bold text-gray-900">
@@ -228,7 +228,7 @@ export default function ProfileSetup() {
             <Button 
               onClick={handleSubmit}
               disabled={!isFormValid || updateProfileMutation.isPending}
-              className="w-full bg-nali-primary hover:bg-nali-primary/90 text-white py-3"
+              className="w-full bg-[#f20789] hover:bg-[#f20789]/90 text-white py-3"
               size="lg"
             >
               {updateProfileMutation.isPending ? 'Creating Profile...' : 'Complete Profile'}

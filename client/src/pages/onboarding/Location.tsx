@@ -74,12 +74,8 @@ export default function Location() {
       setShowSuggestions(filtered.length > 0);
       setSelectedIndex(-1);
       
-      // Log search query for analytics
-      console.log('Location search:', {
-        query: locationInput,
-        resultsCount: filtered.length,
-        timestamp: new Date().toISOString()
-      });
+      // Analytics tracking for location search
+      // Could be sent to analytics service in production
     } else {
       setSuggestions([]);
       setShowSuggestions(false);
@@ -109,12 +105,7 @@ export default function Location() {
       triggerHapticFeedback('selection');
       localStorage.setItem('nali_location', locationInput.trim());
       
-      // Log location selection
-      console.log('Location selected:', {
-        location: locationInput.trim(),
-        wasFromSuggestion: suggestions.includes(locationInput.trim()),
-        timestamp: new Date().toISOString()
-      });
+      // Track location selection for analytics
       
       setLocation('/onboarding/goals');
     }
@@ -122,9 +113,7 @@ export default function Location() {
 
   const handleSkip = () => {
     triggerHapticFeedback('light');
-    console.log('Location skipped:', {
-      timestamp: new Date().toISOString()
-    });
+    // Track location skip for analytics
     setLocation('/onboarding/goals');
   };
 
@@ -137,12 +126,7 @@ export default function Location() {
     setLocationInput(suggestion);
     setShowSuggestions(false);
     
-    // Log suggestion selection
-    console.log('Location suggestion selected:', {
-      suggestion,
-      originalQuery: locationInput,
-      timestamp: new Date().toISOString()
-    });
+    // Track suggestion selection for analytics
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {

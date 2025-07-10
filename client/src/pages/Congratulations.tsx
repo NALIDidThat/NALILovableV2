@@ -1,45 +1,14 @@
-import { useState } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
-import { Trophy, Sparkles, Lock, Eye, EyeOff } from "lucide-react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Trophy, Sparkles, ArrowLeft, Home } from "lucide-react";
 
 export default function Congratulations() {
   const [, setLocation] = useLocation();
-  const [showPasswordInput, setShowPasswordInput] = useState(false);
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [isValidating, setIsValidating] = useState(false);
-  const { toast } = useToast();
 
   const handleEnterDashboard = () => {
-    if (!showPasswordInput) {
-      setShowPasswordInput(true);
-      return;
-    }
-
-    setIsValidating(true);
-    
-    // Simulate password validation
-    setTimeout(() => {
-      if (password === "NALI2025") {
-        toast({
-          title: "Access granted!",
-          description: "Welcome to your dashboard!",
-        });
-        setLocation("/activity-assignment");
-      } else {
-        toast({
-          title: "Incorrect password",
-          description: "Please check your password and try again",
-          variant: "destructive",
-        });
-      }
-      setIsValidating(false);
-    }, 1000);
+    setLocation("/dashboard");
   };
 
   return (
@@ -166,66 +135,42 @@ export default function Congratulations() {
                 </motion.div>
               </div>
 
-              {/* Password input section */}
-              {showPasswordInput && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  transition={{ duration: 0.5 }}
-                  className="space-y-4"
+              {/* Action Buttons */}
+              <div className="space-y-3">
+                <Button
+                  onClick={handleEnterDashboard}
+                  className="w-full h-14 text-lg font-semibold rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
+                  style={{ 
+                    backgroundColor: '#f20789',
+                    background: 'linear-gradient(135deg, #f20789 0%, #ff4081 100%)'
+                  }}
                 >
-                  <div className="flex items-center justify-center gap-2 text-gray-600">
-                    <Lock size={16} />
-                    <span className="text-sm font-medium">Enter access password</span>
-                  </div>
-                  
-                  <div className="relative">
-                    <Input
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Enter password..."
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="border-2 border-gray-200 focus:border-[#f20789] transition-colors duration-200 rounded-lg h-12 pr-12"
-                      onKeyPress={(e) => e.key === 'Enter' && handleEnterDashboard()}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-4 text-gray-500 hover:text-gray-700"
-                    >
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-
-              {/* Enter Dashboard Button */}
-              <Button
-                onClick={handleEnterDashboard}
-                disabled={isValidating || (showPasswordInput && !password.trim())}
-                className="w-full h-14 text-lg font-semibold rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
-                style={{ 
-                  backgroundColor: '#f20789',
-                  background: 'linear-gradient(135deg, #f20789 0%, #ff4081 100%)'
-                }}
-              >
-                {isValidating ? (
-                  <span className="flex items-center gap-3">
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Validating access...
-                  </span>
-                ) : showPasswordInput ? (
-                  <span className="flex items-center gap-2">
-                    <Lock size={18} />
-                    Access Dashboard
-                  </span>
-                ) : (
                   <span className="flex items-center gap-2">
                     <Sparkles size={18} />
                     Enter Dashboard
                   </span>
-                )}
-              </Button>
+                </Button>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Button
+                    onClick={() => setLocation('/explore')}
+                    variant="outline"
+                    className="h-12 border-2 border-gray-200 hover:border-[#f20789] transition-colors"
+                  >
+                    <Home className="w-4 h-4 mr-2" />
+                    Explore
+                  </Button>
+                  
+                  <Button
+                    onClick={() => window.history.back()}
+                    variant="outline"
+                    className="h-12 border-2 border-gray-200 hover:border-[#f20789] transition-colors"
+                  >
+                    <ArrowLeft className="w-4 h-4 mr-2" />
+                    Back
+                  </Button>
+                </div>
+              </div>
 
               <motion.div
                 initial={{ opacity: 0 }}

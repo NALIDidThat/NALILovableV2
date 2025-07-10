@@ -20,7 +20,7 @@ import CreateExperience from "@/pages/CreateExperience";
 import InvitePartner from "@/pages/InvitePartner";
 import AccountabilityPartner from "@/pages/AccountabilityPartner";
 import Dashboard from "@/pages/DashboardNew";
-import TestBot from "@/pages/TestBot";
+
 import InvitationDemo from "@/pages/InvitationDemo";
 import PartnerProfile from "@/pages/PartnerProfile";
 import PartnershipDashboard from "@/pages/PartnershipDashboard";
@@ -31,7 +31,7 @@ import Explore from "@/pages/Explore";
 import JourneyDetail from "@/pages/JourneyDetail";
 import ChallengeDetail from "@/pages/ChallengeDetail";
 import JourneyTimeline from "@/pages/JourneyTimeline";
-import NotFound from "@/pages/not-found";
+
 import WelcomeInvite from "@/pages/Welcome";
 
 // Simple onboarding flow
@@ -48,6 +48,7 @@ import AIAgent from "@/pages/AIAgent";
 import MemoryGame from "@/pages/MemoryGame";
 import WelcomeSequence from "@/pages/WelcomeSequence";
 import Settings from "@/pages/Settings";
+import NotFound from "@/pages/NotFound";
 import SoundSettings from "@/pages/SoundSettings";
 import ExperienceDetails from "@/pages/ExperienceDetails";
 import PartnershipChat from "@/pages/PartnershipChat";
@@ -158,7 +159,7 @@ function Router() {
           <Route path="/invite-partner" component={InvitePartner} />
           <Route path="/accountability-partner" component={AccountabilityPartner} />
           <Route path="/dashboard" component={Dashboard} />
-          <Route path="/test-bot" component={TestBot} />
+
 
           <Route path="/demo" component={InvitationDemo} />
           <Route path="/partner-profile" component={PartnerProfile} />

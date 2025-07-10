@@ -6,7 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { 
   User, Target, Clock, MapPin, Brain, Trophy, 
   TrendingUp, Lightbulb, CheckCircle, ArrowRight,
-  Users, Calendar, Star
+  Users, Calendar, Star, Settings
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
@@ -318,82 +318,142 @@ export default function Insights() {
                 </div>
               </div>
             </div>
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
               {user ? (
-                <div className="grid md:grid-cols-3 gap-6">
-                  <div className="space-y-4">
-                    <h3 className="font-medium text-gray-900 mb-3">Basic Info</h3>
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-blue-50 rounded-lg">
-                          <Badge variant="outline" className="bg-blue-100 text-blue-700 border-blue-200">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                  <motion.div 
+                    className="space-y-3 sm:space-y-4"
+                    whileHover={{ scale: 1.02 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                  >
+                    <div className="flex items-center gap-2 mb-3 sm:mb-4">
+                      <div className="p-1.5 sm:p-2 bg-blue-50 rounded-lg">
+                        <User size={16} className="text-blue-600" />
+                      </div>
+                      <h3 className="font-semibold text-gray-900 text-sm sm:text-base">Basic Info</h3>
+                    </div>
+                    <div className="space-y-2.5 sm:space-y-3">
+                      <div className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 bg-gray-50/50 rounded-xl hover:bg-gray-50 transition-colors">
+                        <div className="p-1.5 sm:p-2 bg-blue-100 rounded-lg flex-shrink-0">
+                          <Badge variant="outline" className="bg-blue-100 text-blue-700 border-blue-200 text-xs sm:text-sm px-2 py-0.5">
                             {(user as any)?.userType || 'Professional'}
                           </Badge>
                         </div>
-                        <span className="text-sm text-gray-600">Role</span>
+                        <div className="min-w-0 flex-1">
+                          <span className="text-xs text-gray-500 block">Role</span>
+                          <span className="text-sm sm:text-base text-gray-800 font-medium">Professional</span>
+                        </div>
                       </div>
                       
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-gray-50 rounded-lg">
-                          <MapPin size={16} className="text-gray-500" />
+                      <div className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 bg-gray-50/50 rounded-xl hover:bg-gray-50 transition-colors">
+                        <div className="p-1.5 sm:p-2 bg-gray-100 rounded-lg flex-shrink-0">
+                          <MapPin size={14} className="text-gray-600" />
                         </div>
-                        <span className="text-sm text-gray-700">{(user as any)?.location || 'Location not set'}</span>
+                        <div className="min-w-0 flex-1">
+                          <span className="text-xs text-gray-500 block">Location</span>
+                          <span className="text-sm sm:text-base text-gray-800 font-medium truncate">{(user as any)?.location || 'Location not set'}</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                   
-                  <div className="space-y-4">
-                    <h3 className="font-medium text-gray-900 mb-3">Preferences</h3>
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-purple-50 rounded-lg">
-                          <Clock size={16} className="text-purple-500" />
+                  <motion.div 
+                    className="space-y-3 sm:space-y-4"
+                    whileHover={{ scale: 1.02 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                  >
+                    <div className="flex items-center gap-2 mb-3 sm:mb-4">
+                      <div className="p-1.5 sm:p-2 bg-purple-50 rounded-lg">
+                        <Settings size={16} className="text-purple-600" />
+                      </div>
+                      <h3 className="font-semibold text-gray-900 text-sm sm:text-base">Preferences</h3>
+                    </div>
+                    <div className="space-y-2.5 sm:space-y-3">
+                      <div className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 bg-purple-50/50 rounded-xl hover:bg-purple-50 transition-colors">
+                        <div className="p-1.5 sm:p-2 bg-purple-100 rounded-lg flex-shrink-0">
+                          <Clock size={14} className="text-purple-600" />
                         </div>
-                        <span className="text-sm text-gray-700 capitalize">{(user as any)?.preferredTime || 'flexible'} person</span>
+                        <div className="min-w-0 flex-1">
+                          <span className="text-xs text-gray-500 block">Schedule</span>
+                          <span className="text-sm sm:text-base text-gray-800 font-medium capitalize">{(user as any)?.preferredTime || 'flexible'} person</span>
+                        </div>
                       </div>
                       
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-green-50 rounded-lg">
-                          <Brain size={16} className="text-green-500" />
+                      <div className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 bg-purple-50/50 rounded-xl hover:bg-purple-50 transition-colors">
+                        <div className="p-1.5 sm:p-2 bg-green-100 rounded-lg flex-shrink-0">
+                          <Brain size={14} className="text-green-600" />
                         </div>
-                        <span className="text-sm text-gray-700 capitalize">{(user as any)?.motivationStyle?.replace('-', ' ') || 'self-driven'}</span>
+                        <div className="min-w-0 flex-1">
+                          <span className="text-xs text-gray-500 block">Style</span>
+                          <span className="text-sm sm:text-base text-gray-800 font-medium capitalize">{(user as any)?.motivationStyle?.replace('-', ' ') || 'self-driven'}</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                   
-                  <div className="space-y-4">
-                    <h3 className="font-medium text-gray-900 mb-3">Goals</h3>
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-orange-50 rounded-lg">
-                          <Target size={16} className="text-orange-500" />
+                  <motion.div 
+                    className="space-y-3 sm:space-y-4 sm:col-span-2 lg:col-span-1"
+                    whileHover={{ scale: 1.02 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                  >
+                    <div className="flex items-center gap-2 mb-3 sm:mb-4">
+                      <div className="p-1.5 sm:p-2 bg-orange-50 rounded-lg">
+                        <Target size={16} className="text-orange-600" />
+                      </div>
+                      <h3 className="font-semibold text-gray-900 text-sm sm:text-base">Goals</h3>
+                    </div>
+                    <div className="space-y-2.5 sm:space-y-3">
+                      <div className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 bg-orange-50/50 rounded-xl hover:bg-orange-50 transition-colors">
+                        <div className="p-1.5 sm:p-2 bg-orange-100 rounded-lg flex-shrink-0">
+                          <TrendingUp size={14} className="text-orange-600" />
                         </div>
-                        <span className="text-sm text-gray-700">{(user as any)?.challengeLevel || 'intermediate'} level</span>
+                        <div className="min-w-0 flex-1">
+                          <span className="text-xs text-gray-500 block">Challenge</span>
+                          <span className="text-sm sm:text-base text-gray-800 font-medium capitalize">{(user as any)?.challengeLevel || 'intermediate'} level</span>
+                        </div>
                       </div>
                       
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-indigo-50 rounded-lg">
-                          <Calendar size={16} className="text-indigo-500" />
+                      <div className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 bg-orange-50/50 rounded-xl hover:bg-orange-50 transition-colors">
+                        <div className="p-1.5 sm:p-2 bg-indigo-100 rounded-lg flex-shrink-0">
+                          <Calendar size={14} className="text-indigo-600" />
                         </div>
-                        <span className="text-sm text-gray-700">{(user as any)?.availableTimePerDay || 30} min/day</span>
+                        <div className="min-w-0 flex-1">
+                          <span className="text-xs text-gray-500 block">Time</span>
+                          <span className="text-sm sm:text-base text-gray-800 font-medium">{(user as any)?.availableTimePerDay || 30} min/day</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
               ) : (
-                <div className="text-center py-8">
-                  <div className="p-4 bg-gray-50 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center">
-                    <User className="text-gray-400" size={32} />
-                  </div>
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">Complete Your Profile</h3>
-                  <p className="text-gray-500 mb-4">Get personalized insights by completing your profile setup</p>
-                  <Button 
-                    onClick={() => setLocation('/onboarding/welcome')}
-                    className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
+                <motion.div 
+                  className="text-center py-6 sm:py-8"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                >
+                  <motion.div 
+                    className="p-3 sm:p-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-full w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-3 sm:mb-4 flex items-center justify-center"
+                    whileHover={{ scale: 1.1, rotate: 5 }}
+                    transition={{ type: "spring", stiffness: 300 }}
                   >
-                    Complete Profile
-                  </Button>
-                </div>
+                    <User className="text-blue-500" size={24} />
+                  </motion.div>
+                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">Complete Your Profile</h3>
+                  <p className="text-gray-600 mb-4 sm:mb-6 text-sm sm:text-base max-w-sm mx-auto leading-relaxed">Get personalized insights and recommendations by completing your profile setup</p>
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <Button 
+                      onClick={() => setLocation('/onboarding/welcome')}
+                      className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 shadow-lg hover:shadow-xl transition-all duration-200 px-6 py-2.5 text-sm sm:text-base"
+                    >
+                      <User size={16} className="mr-2" />
+                      Complete Profile
+                    </Button>
+                  </motion.div>
+                </motion.div>
               )}
             </CardContent>
           </Card>

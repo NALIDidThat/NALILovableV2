@@ -64,6 +64,7 @@ import ProfileSetup from "@/pages/onboarding/ProfileSetup";
 import AuthPageOnboarding from "@/pages/onboarding/AuthPage";
 import { WalletProvider } from "@/components/wallet/WalletProvider";
 import { WalletThemeProvider } from "@/components/wallet/WalletThemeProvider";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 function Router() {
   const [location] = useLocation();
@@ -187,9 +188,21 @@ function Router() {
           <Route path="/achievements" component={Achievements} />
           <Route path="/milestones" component={MilestoneTracker} />
           <Route path="/task-details/:goalId?" component={TaskDetails} />
-          <Route path="/ai-agent" component={AIAgent} />
+          <Route path="/ai-agent">
+            {() => (
+              <ErrorBoundary>
+                <AIAgent />
+              </ErrorBoundary>
+            )}
+          </Route>
           <Route path="/memory-game" component={MemoryGame} />
-          <Route path="/partnership-chat" component={PartnershipChat} />
+          <Route path="/partnership-chat">
+            {() => (
+              <ErrorBoundary>
+                <PartnershipChat />
+              </ErrorBoundary>
+            )}
+          </Route>
           <Route path="/partnership-activity" component={PartnershipActivityFeed} />
           <Route path="/partner-milestones" component={PartnerMilestones} />
           <Route path="/group-dashboard" component={GroupDashboard} />

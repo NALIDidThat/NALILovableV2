@@ -153,9 +153,27 @@ function MultiPartnerManager() {
       });
     },
     onError: (error: any) => {
+      let errorMessage = "Failed to send invitation";
+      let errorDetails = "Please try again or check your internet connection.";
+      
+      if (error.message) {
+        if (error.message.includes("Maximum partnerships reached")) {
+          errorMessage = "Partnership Limit Reached";
+          errorDetails = "You can have up to 3 accountability partners. Remove an existing partnership to add a new one.";
+        } else if (error.message.includes("Partner username is required")) {
+          errorMessage = "Invalid Username";
+          errorDetails = "Please enter a valid Telegram username.";
+        } else if (error.message.includes("network") || error.message.includes("fetch")) {
+          errorMessage = "Connection Error";
+          errorDetails = "Please check your internet connection and try again.";
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
       toast({
-        title: "❌ Error",
-        description: `⚠️ ${error.message || "Failed to send invitation"}`,
+        title: `❌ ${errorMessage}`,
+        description: `⚠️ ${errorDetails}`,
         variant: "destructive",
       });
     }
@@ -176,8 +194,31 @@ function MultiPartnerManager() {
       });
       return;
     }
+
+    // Validate username format
+    const cleanUsername = partnerUsername.replace('@', '').trim();
+    if (cleanUsername.length < 3) {
+      toast({
+        title: "❌ Invalid Username",
+        description: "⚠️ Username must be at least 3 characters long.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Check if user is trying to invite themselves
+    const currentUser = localStorage.getItem('nali_user_id');
+    if (cleanUsername === currentUser) {
+      toast({
+        title: "❌ Cannot Invite Yourself",
+        description: "⚠️ You cannot create a partnership with yourself.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     invitePartnerMutation.mutate({ 
-      username: partnerUsername.replace('@', ''), 
+      username: cleanUsername, 
       activityId: '1' // Default activity for general partnership
     });
   };

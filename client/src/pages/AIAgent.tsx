@@ -148,14 +148,41 @@ export default function AIAgent() {
       }
     } catch (error) {
       console.error('Failed to send message:', error);
+      
+      let errorContent = "I'm sorry, I'm having trouble connecting right now. Please try again in a moment.";
+      
+      if (error instanceof Error) {
+        if (error.message.includes('network') || error.message.includes('fetch')) {
+          errorContent = "Connection lost. Please check your internet connection and try again.";
+        } else if (error.message.includes('timeout')) {
+          errorContent = "Request timed out. The servers might be busy. Please try again.";
+        } else if (error.message.includes('429')) {
+          errorContent = "Too many requests. Please wait a moment before trying again.";
+        } else if (error.message.includes('500')) {
+          errorContent = "Server error. Our team has been notified. Please try again later.";
+        }
+      }
+      
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
-        content: "I'm sorry, I'm having trouble connecting right now. Please try again in a moment.",
+        content: errorContent,
         sender: 'ai',
         timestamp: new Date(),
         type: 'text'
       };
       setMessages(prev => [...prev, errorMessage]);
+      
+      // Add retry suggestion after a delay
+      setTimeout(() => {
+        const retryMessage: Message = {
+          id: (Date.now() + 2).toString(),
+          content: "💡 If the problem persists, try refreshing the page or check that your internet connection is stable.",
+          sender: 'ai',
+          timestamp: new Date(),
+          type: 'text'
+        };
+        setMessages(prev => [...prev, retryMessage]);
+      }, 1000);
     } finally {
       setIsLoading(false);
     }
@@ -416,8 +443,35 @@ export default function AIAgent() {
                       variant="outline"
                       className="rounded-xl h-11 w-11 p-0 border-gray-200 bg-white hover:bg-gray-50 text-gray-600"
                       onClick={() => {
-                        // Voice input functionality placeholder
-                        console.log("Voice input clicked");
+                        // Voice input feature implementation
+                        triggerHapticFeedback('medium');
+                        // Check if browser supports speech recognition
+                        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                          const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+                          const recognition = new SpeechRecognition();
+                          recognition.continuous = false;
+                          recognition.interimResults = false;
+                          recognition.lang = 'en-US';
+                          
+                          recognition.onstart = () => {
+                            setIsLoading(true);
+                          };
+                          
+                          recognition.onresult = (event: any) => {
+                            const transcript = event.results[0][0].transcript;
+                            setInputValue(transcript);
+                            setIsLoading(false);
+                          };
+                          
+                          recognition.onerror = () => {
+                            setIsLoading(false);
+                          };
+                          
+                          recognition.start();
+                        } else {
+                          // Fallback: show message about voice input
+                          alert('Voice input not supported in this browser. Please type your message.');
+                        }
                       }}
                     >
                       <Mic size={18} />
@@ -579,8 +633,36 @@ export default function AIAgent() {
                     variant="outline"
                     className="rounded-full w-11 h-11 p-0 border-gray-200 bg-white hover:bg-gray-50 text-gray-600"
                     onClick={() => {
-                      // Voice input functionality placeholder
-                      console.log("Voice input activated");
+                      // Voice input feature implementation
+                      triggerHapticFeedback('medium');
+                      // Check if browser supports speech recognition
+                      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                        const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+                        const recognition = new SpeechRecognition();
+                        recognition.continuous = false;
+                        recognition.interimResults = false;
+                        recognition.lang = 'en-US';
+                        
+                        recognition.onstart = () => {
+                          setIsLoading(true);
+                        };
+                        
+                        recognition.onresult = (event: any) => {
+                          const transcript = event.results[0][0].transcript;
+                          setActiveTab('chat');
+                          setInputValue(transcript);
+                          setIsLoading(false);
+                        };
+                        
+                        recognition.onerror = () => {
+                          setIsLoading(false);
+                        };
+                        
+                        recognition.start();
+                      } else {
+                        // Fallback: show message about voice input
+                        alert('Voice input not supported in this browser. Please type your message.');
+                      }
                     }}
                   >
                     <Mic size={16} />

@@ -16,6 +16,7 @@ import Interest from "@/pages/Interest";
 import ChallengeAssignment from "@/pages/ChallengeAssignment";
 import ActivityAssignment from "@/pages/ActivityAssignment";
 import ActivityHub from "@/pages/ActivityHubClean";
+import CreateExperience from "@/pages/CreateExperience";
 import InvitePartner from "@/pages/InvitePartner";
 import AccountabilityPartner from "@/pages/AccountabilityPartner";
 import Dashboard from "@/pages/DashboardNew";
@@ -153,6 +154,7 @@ function Router() {
           
           <Route path="/activity-assignment" component={ActivityHub} />
           <Route path="/activity-assignment-old" component={ActivityAssignment} />
+          <Route path="/create-experience" component={CreateExperience} />
           <Route path="/invite-partner" component={InvitePartner} />
           <Route path="/accountability-partner" component={AccountabilityPartner} />
           <Route path="/dashboard" component={Dashboard} />

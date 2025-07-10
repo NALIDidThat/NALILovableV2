@@ -1,0 +1,90 @@
+USERFLOW: “Create a New Experience”
+
+⸻
+
+1. Entry Point: Home / Dashboard / ‘Start New’ CTA
+	•	🔘 Trigger: User taps on “+ Start New” or “Create Journey/Task”
+	•	➡️ Leads to: NewExperience_StartScreen
+
+⸻
+
+2. Step-by-Step Interactive Form (Multi-Screen Flow)
+
+Each step uses a conversational UI with smooth transitions, brand styling, and visual indicators like “Step 1/5”.
+
+⸻
+
+🪧 Step 1: Name Your Experience
+	•	Screen: NewExperience_Title
+	•	🎯 Prompt: “What’s the title of your new journey/task/activity?”
+	•	✅ Input: Text field (title, max 60 characters)
+	•	➡️ CTA: “Next →”
+
+⸻
+
+🖋 Step 2: Describe It
+	•	Screen: NewExperience_Description
+	•	📜 Prompt: “Tell us more. What’s it about? What’s your intention?”
+	•	✅ Input: Text field (multi-line, optional emoji support)
+	•	💡 Tip: Encourage 1-3 sentences
+	•	➡️ CTA: “Next →”
+
+⸻
+
+🧩 Step 3: Add Milestones
+	•	Screen: NewExperience_Milestones
+	•	🧱 Prompt: “Break it down. Add up to 5 milestones.”
+	•	✅ Input: Repeatable blocks with:
+	•	Milestone Title
+	•	Optional Description
+	•	XP Allocation (dropdown or slider: 5–50 XP)
+	•	➕ “Add Another Milestone”
+	•	➡️ CTA: “Next →” (must have at least 1 milestone)
+
+⸻
+
+💥 Step 4: Set Difficulty & Total XP
+	•	Screen: NewExperience_DifficultyXP
+	•	🔥 Prompt: “How challenging is this for you?”
+	•	✅ Input: Difficulty preset (radio buttons w/ icons)
+	•	🌱 Easy – 25 XP
+	•	🌿 Medium – 50 XP
+	•	🌳 Growth – 100 XP
+	•	🔥 Heroic – 150 XP
+	•	⚙️ Optional toggle: “Auto-calculate based on milestones” or “Custom XP”
+	•	➡️ CTA: “Next →”
+
+⸻
+
+🤝 Step 5: Share or Stay Private
+	•	Screen: NewExperience_Sharing
+	•	💬 Prompt: “Want to share this with someone?”
+	•	✅ Input:
+	•	Toggle: “Keep Private” or “Share With…”
+	•	Dropdown/Chips: Choose from suggested partners, orgs, NALI Hubs, or Friends
+	•	➡️ CTA: “Next →”
+
+⸻
+
+✅ Final Preview & Confirmation
+	•	Screen: NewExperience_ReviewConfirm
+	•	🧾 Display: Stylized preview card w/ all data:
+	•	Title
+	•	Description
+	•	Milestones (with XP)
+	•	Total XP
+	•	Sharing selection
+	•	➡️ CTAs:
+	•	“Looks Good! Launch 🚀”
+	•	“Edit Details 🔁”
+
+⸻
+
+🎉 Success & XP Reward Animation
+	•	Screen: NewExperience_Success
+	•	🌈 Animation: Confetti, XP reward visual
+	•	🎁 Message: “Your journey has started! You’ve earned 5XP just for creating it.”
+	•	➕ Options:
+	•	“View on My Dashboard”
+	•	“Start Now”
+	•	“Invite Someone”

@@ -280,13 +280,12 @@ export default function ActivityHub() {
             <span className="text-xs text-gray-500">Discover pre-made journeys</span>
           </Button>
           <Button
-            onClick={() => setLocation('/ai-agent')}
-            variant="outline"
-            className="p-4 h-auto flex flex-col items-center space-y-2 bg-white/70 hover:bg-white hover:shadow-md transition-all"
+            onClick={() => setLocation('/create-experience')}
+            className="p-4 h-auto flex flex-col items-center space-y-2 bg-gradient-to-r from-[#f20789] to-pink-600 text-white hover:opacity-90 transition-all"
           >
-            <Brain className="w-6 h-6 text-purple-600" />
-            <span className="font-medium">AI Assistant</span>
-            <span className="text-xs text-gray-500">Get personalized guidance</span>
+            <Zap className="w-6 h-6 text-white" />
+            <span className="font-medium">Create Step-by-Step</span>
+            <span className="text-xs text-white/80">Interactive guided flow</span>
           </Button>
         </motion.div>
 

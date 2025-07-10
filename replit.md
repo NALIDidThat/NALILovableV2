@@ -28,6 +28,18 @@ A dynamic Telegram mini-app that transforms personal growth into an engaging, bl
 - Applied consistent NALI brand color scheme throughout rarity system and interactive elements
 - Created comprehensive reward redemption system with XP balance validation and locked state handling
 
+### ✓ Unified Achievement Rarity System Implementation with Legendary Onboarding Classifications
+- Updated all achievement components to use the same rarity system as the XP Rewards Shop for consistent visual branding
+- Enhanced AchievementBadge component with unified rarity configuration (Common, Rare, Epic, Legendary) and proper color schemes
+- Added rarity badges and exclusivity markers to all achievement displays across the application
+- Classified onboarding-related achievements (Welcome to NALI, Profile Pioneer, Journey Beginner) as Legendary rarity
+- Added onboarding category to Achievement interface and gallery system with Crown icons and proper categorization
+- Enhanced AchievementUnlockModal with rarity-specific backgrounds, icons, and exclusivity markers for onboarding achievements
+- Implemented consistent visual hierarchy: Common (Gray), Rare (Blue), Epic (Purple), Legendary (Orange) with proper glow effects
+- Added micro-interactions including hover animations, pulse effects, and collection sparkles for enhanced user engagement
+- Applied NALI brand color consistency throughout all achievement-related components and interfaces
+- Created comprehensive achievement categorization system supporting onboarding, milestone, streak, social, mastery, and special achievements
+
 ### ✓ Comprehensive PartnershipActivityFeed UX Enhancement with Modern Interactive Design Implementation
 - Completely redesigned PartnershipActivityFeed with modern gradient backgrounds and enhanced visual hierarchy using NALI brand colors
 - Enhanced header section with animated floating decorative elements and comprehensive activity statistics display in modern grid layout

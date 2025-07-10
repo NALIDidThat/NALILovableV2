@@ -39,36 +39,50 @@ export default function AchievementUnlockModal({
 
   if (!achievement) return null;
 
+  // Unified rarity system from shop
+  const rarityConfig = {
+    common: { color: 'bg-gray-500', textColor: 'text-gray-600', name: 'Common', icon: Star, glow: 'shadow-gray-200' },
+    rare: { color: 'bg-blue-500', textColor: 'text-blue-600', name: 'Rare', icon: Gem, glow: 'shadow-blue-200' },
+    epic: { color: 'bg-purple-500', textColor: 'text-purple-600', name: 'Epic', icon: Sparkles, glow: 'shadow-purple-200' },
+    legendary: { color: 'bg-orange-500', textColor: 'text-orange-600', name: 'Legendary', icon: Crown, glow: 'shadow-orange-200' }
+  };
+
   const getRarityData = (rarity: string) => {
+    const config = rarityConfig[rarity as keyof typeof rarityConfig] || rarityConfig.common;
     switch (rarity) {
       case 'legendary': return {
-        bg: 'from-purple-900 via-pink-900 to-yellow-900',
-        accent: 'from-purple-400 to-yellow-400',
-        text: 'text-yellow-100',
-        glow: 'shadow-purple-500/50'
+        bg: 'from-orange-900 via-orange-800 to-yellow-900',
+        accent: 'from-orange-400 to-yellow-400',
+        text: 'text-orange-100',
+        glow: 'shadow-orange-500/50',
+        icon: Crown
       };
       case 'epic': return {
-        bg: 'from-purple-900 to-blue-900',
-        accent: 'from-purple-400 to-blue-400',
+        bg: 'from-purple-900 to-indigo-900',
+        accent: 'from-purple-400 to-indigo-400',
         text: 'text-purple-100',
-        glow: 'shadow-purple-400/40'
+        glow: 'shadow-purple-400/40',
+        icon: Sparkles
       };
       case 'rare': return {
         bg: 'from-blue-900 to-cyan-900',
         accent: 'from-blue-400 to-cyan-400',
         text: 'text-blue-100',
-        glow: 'shadow-blue-400/30'
+        glow: 'shadow-blue-400/30',
+        icon: Gem
       };
       default: return {
-        bg: 'from-green-900 to-emerald-900',
-        accent: 'from-green-400 to-emerald-400',
-        text: 'text-green-100',
-        glow: 'shadow-green-400/20'
+        bg: 'from-gray-900 to-slate-900',
+        accent: 'from-gray-400 to-slate-400',
+        text: 'text-gray-100',
+        glow: 'shadow-gray-400/20',
+        icon: Star
       };
     }
   };
 
   const rarityData = getRarityData(achievement.rarity);
+  const RarityIcon = rarityData.icon;
 
   return (
     <AnimatePresence>
@@ -152,9 +166,19 @@ export default function AchievementUnlockModal({
                   <h2 className="text-2xl font-bold text-white mb-2">
                     {achievement.unlocked ? "Achievement Unlocked!" : "Achievement Preview"}
                   </h2>
-                  <Badge className={`bg-gradient-to-r ${rarityData.accent} text-white text-sm px-3 py-1`}>
-                    {achievement.rarity.charAt(0).toUpperCase() + achievement.rarity.slice(1)}
-                  </Badge>
+                  <div className="flex items-center justify-center space-x-2">
+                    <Badge className={`bg-gradient-to-r ${rarityData.accent} text-white text-sm px-3 py-1 flex items-center space-x-1`}>
+                      <RarityIcon className="w-3 h-3" />
+                      <span>{achievement.rarity.charAt(0).toUpperCase() + achievement.rarity.slice(1)}</span>
+                    </Badge>
+                    {/* Exclusivity marker for onboarding achievements */}
+                    {achievement.category === 'onboarding' && (
+                      <Badge className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-sm px-3 py-1 flex items-center space-x-1">
+                        <Crown className="w-3 h-3" />
+                        <span>Exclusive</span>
+                      </Badge>
+                    )}
+                  </div>
                 </motion.div>
 
                 {/* Achievement Badge */}

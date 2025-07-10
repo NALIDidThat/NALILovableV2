@@ -26,7 +26,7 @@ export interface Achievement {
   name: string;
   description: string;
   icon: string;
-  category: 'milestone' | 'streak' | 'social' | 'mastery' | 'special';
+  category: 'milestone' | 'streak' | 'social' | 'mastery' | 'special' | 'onboarding';
   rarity: 'common' | 'rare' | 'epic' | 'legendary';
   xpReward: number;
   unlocked: boolean;
@@ -70,31 +70,40 @@ export default function AchievementBadge({
   
   const IconComponent = iconMap[achievement.icon as keyof typeof iconMap] || Trophy;
   
+  // Unified rarity system from shop
+  const rarityConfig = {
+    common: { color: 'bg-gray-500', textColor: 'text-gray-600', name: 'Common', icon: Star, glow: 'shadow-gray-200' },
+    rare: { color: 'bg-blue-500', textColor: 'text-blue-600', name: 'Rare', icon: Gem, glow: 'shadow-blue-200' },
+    epic: { color: 'bg-purple-500', textColor: 'text-purple-600', name: 'Epic', icon: Sparkles, glow: 'shadow-purple-200' },
+    legendary: { color: 'bg-orange-500', textColor: 'text-orange-600', name: 'Legendary', icon: Crown, glow: 'shadow-orange-200' }
+  };
+
   const getRarityColors = (rarity: string) => {
+    const config = rarityConfig[rarity as keyof typeof rarityConfig] || rarityConfig.common;
     switch (rarity) {
       case 'legendary': return {
-        bg: 'from-pink-500 via-rose-500 to-pink-600',
-        border: 'border-pink-400',
-        glow: 'shadow-pink-500/50',
-        text: 'text-pink-100'
+        bg: 'from-orange-500 via-orange-600 to-orange-700',
+        border: 'border-orange-400',
+        glow: 'shadow-orange-500/50',
+        text: 'text-orange-100'
       };
       case 'epic': return {
-        bg: 'from-pink-600 to-rose-600',
-        border: 'border-pink-400',
-        glow: 'shadow-pink-400/40',
-        text: 'text-pink-100'
+        bg: 'from-purple-500 to-purple-600',
+        border: 'border-purple-400',
+        glow: 'shadow-purple-400/40',
+        text: 'text-purple-100'
       };
       case 'rare': return {
-        bg: 'from-pink-400 to-rose-500',
-        border: 'border-pink-300',
-        glow: 'shadow-pink-400/30',
-        text: 'text-pink-100'
+        bg: 'from-blue-500 to-blue-600',
+        border: 'border-blue-400',
+        glow: 'shadow-blue-400/30',
+        text: 'text-blue-100'
       };
       default: return {
-        bg: 'from-pink-500 to-rose-500',
-        border: 'border-pink-300',
-        glow: 'shadow-pink-400/20',
-        text: 'text-pink-100'
+        bg: 'from-gray-500 to-gray-600',
+        border: 'border-gray-400',
+        glow: 'shadow-gray-400/20',
+        text: 'text-gray-100'
       };
     }
   };
@@ -168,7 +177,16 @@ export default function AchievementBadge({
         ${achievement.unlocked ? 'hover:shadow-xl' : ''}
         ${size === 'small' ? 'achievement-card' : size === 'medium' ? 'achievement-card-medium' : 'achievement-card-large'}
       `}>
-        <CardContent className="p-3 sm:p-4 flex flex-col items-center justify-between text-center h-full border border-gray-100 rounded-lg shadow-sm bg-[#04adbf]">
+        <CardContent className="p-3 sm:p-4 flex flex-col items-center justify-between text-center h-full relative">
+          {/* Rarity Badge */}
+          {achievement.unlocked && (
+            <div className="absolute top-2 left-2 z-10">
+              <span className={`text-xs px-2 py-1 rounded-full ${rarityConfig[achievement.rarity as keyof typeof rarityConfig]?.color || rarityConfig.common.color} text-white capitalize`}>
+                {achievement.rarity}
+              </span>
+            </div>
+          )}
+          
           {/* Achievement Icon */}
           <div className={`
             relative mb-3 p-3 sm:p-4 rounded-full flex-shrink-0 transition-all duration-300
@@ -185,20 +203,24 @@ export default function AchievementBadge({
             
             {/* Rarity Indicator */}
             {achievement.unlocked && achievement.rarity !== 'common' && (
-              <div className="absolute -top-0.5 -right-0.5">
+              <div className="absolute -top-0.5 -right-0.5 flex items-center space-x-1">
                 {achievement.rarity === 'legendary' && (
                   <motion.div
                     animate={{ rotate: 360 }}
                     transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
                   >
-                    <Crown className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-300" />
+                    <Crown className="w-3 h-3 sm:w-4 sm:h-4 text-orange-300" />
                   </motion.div>
                 )}
                 {achievement.rarity === 'epic' && (
-                  <Gem className="w-3 h-3 sm:w-4 sm:h-4 text-purple-300" />
+                  <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 text-purple-300" />
                 )}
                 {achievement.rarity === 'rare' && (
-                  <Star className="w-3 h-3 sm:w-4 sm:h-4 text-blue-300" />
+                  <Gem className="w-3 h-3 sm:w-4 sm:h-4 text-blue-300" />
+                )}
+                {/* Exclusivity marker for onboarding achievements */}
+                {achievement.category === 'onboarding' && (
+                  <Crown className="w-2 h-2 sm:w-3 sm:h-3 text-orange-500" />
                 )}
               </div>
             )}
@@ -292,6 +314,7 @@ interface AchievementGalleryProps {
 
 export function AchievementGallery({ achievements, onAchievementClick }: AchievementGalleryProps) {
   const categories = {
+    onboarding: achievements.filter(a => a.category === 'onboarding'),
     milestone: achievements.filter(a => a.category === 'milestone'),
     streak: achievements.filter(a => a.category === 'streak'),
     social: achievements.filter(a => a.category === 'social'),
@@ -301,6 +324,7 @@ export function AchievementGallery({ achievements, onAchievementClick }: Achieve
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
+      case 'onboarding': return Crown;
       case 'milestone': return Target;
       case 'streak': return Flame;
       case 'social': return Users;
@@ -312,6 +336,7 @@ export function AchievementGallery({ achievements, onAchievementClick }: Achieve
 
   const getCategoryTitle = (category: string) => {
     switch (category) {
+      case 'onboarding': return 'Onboarding Achievements';
       case 'milestone': return 'Milestone Achievements';
       case 'streak': return 'Streak Achievements';
       case 'social': return 'Social Achievements';

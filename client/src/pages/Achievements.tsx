@@ -68,9 +68,47 @@ export default function Achievements() {
 
   // Fallback achievement data if API is unavailable
   const fallbackAchievements: Achievement[] = [
-    // Milestone Achievements
+    // Onboarding Achievements (Legendary)
     {
       id: '1',
+      name: 'Welcome to NALI',
+      description: 'Complete your first onboarding step',
+      icon: 'crown',
+      category: 'onboarding',
+      rarity: 'legendary',
+      xpReward: 100,
+      unlocked: true,
+      unlockedAt: '2025-06-20',
+      requirements: ['Complete onboarding welcome step']
+    },
+    {
+      id: '2',
+      name: 'Profile Pioneer',
+      description: 'Complete your profile setup',
+      icon: 'crown',
+      category: 'onboarding',
+      rarity: 'legendary',
+      xpReward: 150,
+      unlocked: true,
+      unlockedAt: '2025-06-19',
+      requirements: ['Complete full profile setup']
+    },
+    {
+      id: '3',
+      name: 'Journey Beginner',
+      description: 'Start your first personal growth journey',
+      icon: 'crown',
+      category: 'onboarding',
+      rarity: 'legendary',
+      xpReward: 200,
+      unlocked: true,
+      unlockedAt: '2025-06-18',
+      requirements: ['Complete onboarding flow and start first activity']
+    },
+    
+    // Milestone Achievements
+    {
+      id: '4',
       name: 'First Steps',
       description: 'Complete your first daily activity',
       icon: 'target',
@@ -82,7 +120,7 @@ export default function Achievements() {
       requirements: ['Complete any daily activity']
     },
     {
-      id: '2',
+      id: '5',
       name: 'Goal Setter',
       description: 'Create your first personal goal',
       icon: 'target',
@@ -94,7 +132,7 @@ export default function Achievements() {
       requirements: ['Create a personal development goal']
     },
     {
-      id: '3',
+      id: '6',
       name: 'Milestone Master',
       description: 'Complete 10 milestones across all goals',
       icon: 'trophy',

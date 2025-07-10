@@ -441,11 +441,11 @@ export default function DashboardNew() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="bg-white px-6 pt-12 pb-6"
+        className="bg-white mobile-padding pt-8 sm:pt-12 pb-4 sm:pb-6"
       >
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-4 sm:mb-6">
           <div className="flex items-center space-x-3">
-            <Avatar className="h-12 w-12">
+            <Avatar className="h-10 w-10 sm:h-12 sm:w-12">
               <AvatarImage src={userAvatar} alt={displayName} />
               <AvatarFallback className="bg-nali-primary/10 text-nali-primary font-semibold">
                 {displayName.charAt(0)}
@@ -453,16 +453,16 @@ export default function DashboardNew() {
             </Avatar>
             <div>
               <p className="text-sm text-gray-600">{greeting}</p>
-              <h1 className="text-lg font-bold text-gray-900">{displayName}</h1>
+              <h1 className="text-base sm:text-lg font-bold text-gray-900">{displayName}</h1>
             </div>
           </div>
-          <div className="w-10 h-10 bg-nali-primary/10 rounded-full flex items-center justify-center">
-            <div className="w-6 h-6 border-2 border-nali-primary border-t-transparent rounded-full animate-spin"></div>
+          <div className="w-8 h-8 sm:w-10 sm:h-10 bg-nali-primary/10 rounded-full flex items-center justify-center">
+            <div className="w-4 h-4 sm:w-6 sm:h-6 border-2 border-nali-primary border-t-transparent rounded-full animate-spin"></div>
           </div>
         </div>
 
         {/* Main Question */}
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">What do you want to do?</h2>
+        <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6">What do you want to do?</h2>
 
         {/* Search Bar */}
         <div className="relative">
@@ -477,15 +477,15 @@ export default function DashboardNew() {
           </button>
         </div>
       </motion.div>
-      <div className="px-6 space-y-6">
+      <div className="mobile-padding space-y-4 sm:space-y-6">
         {/* Active Goals Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.5 }}
         >
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">Active Goals</h3>
+          <div className="flex items-center justify-between mb-3 sm:mb-4">
+            <h3 className="text-base sm:text-lg font-semibold text-gray-900">Active Goals</h3>
             <Button variant="ghost" size="sm" onClick={() => setLocation('/milestones')}>
               View All
             </Button>
@@ -493,19 +493,19 @@ export default function DashboardNew() {
 
           {currentActiveContent ? (
             <Card className="text-white rounded-2xl border-0 shadow-lg" style={{ background: '#f20789' }}>
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center space-x-3">
-                    <Avatar className="h-12 w-12 border-2 border-white/20">
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex items-start justify-between mb-3 sm:mb-4">
+                  <div className="flex items-center space-x-2 sm:space-x-3">
+                    <Avatar className="h-10 w-10 sm:h-12 sm:w-12 border-2 border-white/20">
                       <AvatarFallback className="bg-white/20 text-white">
                         <Target size={20} />
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <h4 className="font-semibold">
+                      <h4 className="font-semibold text-sm sm:text-base">
                         {currentActiveContent.title}
                       </h4>
-                      <p className="text-white/80 text-sm">
+                      <p className="text-white/80 text-xs sm:text-sm">
                         {currentActiveContent.focusArea}
                       </p>
                       {currentActiveContent.type === 'activity' && currentActiveContent.totalMilestones > 0 && (
@@ -523,7 +523,7 @@ export default function DashboardNew() {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 mb-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-3 sm:mb-4">
                   <div className="flex items-center space-x-2">
                     <Calendar className="text-white/80" size={16} />
                     <div>

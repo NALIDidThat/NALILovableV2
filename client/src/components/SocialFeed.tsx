@@ -221,7 +221,7 @@ export default function SocialFeed() {
           </Badge>
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4 max-h-96 overflow-y-auto">
+      <CardContent className="space-y-3 sm:space-y-4 max-h-80 sm:max-h-96 overflow-y-auto p-4 sm:p-6">
         <AnimatePresence>
           {partnerActivities.map((activity: PartnerActivity, index: number) => {
             const ActivityIcon = activityIcons[activity.activityType] || Target;
@@ -238,9 +238,9 @@ export default function SocialFeed() {
               >
                 {/* Activity Header */}
                 <div className="flex items-start space-x-3">
-                  <Avatar className="w-10 h-10">
+                  <Avatar className="w-8 h-8 sm:w-10 sm:h-10">
                     <AvatarImage src={activity.partnerAvatar} />
-                    <AvatarFallback className="bg-[#f20789] text-white text-sm">
+                    <AvatarFallback className="bg-[#f20789] text-white text-xs sm:text-sm">
                       {activity.partnerName.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
@@ -258,8 +258,8 @@ export default function SocialFeed() {
                       )}
                     </div>
                     
-                    <h4 className="font-semibold text-gray-900 text-sm mb-1">{activity.title}</h4>
-                    <p className="text-sm text-gray-600 mb-2">{activity.description}</p>
+                    <h4 className="font-semibold text-gray-900 text-xs sm:text-sm mb-1">{activity.title}</h4>
+                    <p className="text-xs sm:text-sm text-gray-600 mb-2">{activity.description}</p>
                     
                     <div className="flex items-center space-x-1 text-xs text-gray-500">
                       <Clock className="w-3 h-3" />

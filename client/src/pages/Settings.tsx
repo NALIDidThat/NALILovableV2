@@ -45,12 +45,12 @@ export default function Settings() {
   };
 
   const renderMainSettings = () => (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
-          <p className="text-gray-600">Customize your NALI experience</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Settings</h1>
+          <p className="text-sm sm:text-base text-gray-600">Customize your NALI experience</p>
         </div>
         <Button
           variant="ghost"
@@ -74,7 +74,7 @@ export default function Settings() {
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 flex items-center justify-center text-white font-bold">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm sm:text-base">
                 {user?.telegram?.firstName?.[0] || user?.wallet?.address?.slice(0, 2) || 'U'}
               </div>
               <div>
@@ -270,7 +270,7 @@ export default function Settings() {
           <CardTitle className="text-lg text-gray-900">Quick Navigation</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3">
             <Button
               variant="outline"
               onClick={() => setLocation('/dashboard')}
@@ -343,8 +343,8 @@ export default function Settings() {
   );
 
   return (
-    <div className="min-h-screen bg-white p-4">
-      <div className="max-w-2xl mx-auto">
+    <div className="min-h-screen bg-white mobile-padding pb-20 sm:pb-24">
+      <div className="max-w-sm sm:max-w-md lg:max-w-lg mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

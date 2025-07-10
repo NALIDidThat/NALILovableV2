@@ -29,7 +29,7 @@ export default function BottomNavigation() {
 
   return (
     <div className="fixed-bottom-nav bg-white/95 backdrop-blur-lg border-t border-gray-200/80 pb-safe-bottom">
-      <div className="flex justify-around items-center py-3 px-4 max-w-md mx-auto">
+      <div className="flex justify-around items-center py-2 sm:py-3 px-2 sm:px-4 max-w-sm sm:max-w-md mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.path);
@@ -38,7 +38,7 @@ export default function BottomNavigation() {
             <motion.button
               key={item.path}
               onClick={() => handleNavigation(item.path)}
-              className={`flex flex-col items-center justify-center p-3 rounded-2xl min-w-[64px] transition-all duration-300 relative ${
+              className={`flex flex-col items-center justify-center p-2 sm:p-3 rounded-2xl min-w-[56px] sm:min-w-[64px] transition-all duration-300 relative ${
                 active 
                   ? 'text-white' 
                   : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100/50'
@@ -64,14 +64,14 @@ export default function BottomNavigation() {
                 transition={{ type: "spring", stiffness: 400, damping: 17 }}
               >
                 <Icon 
-                  size={22} 
-                  className={`transition-colors ${active ? 'text-white' : 'text-gray-500'}`}
+                  size={20} 
+                  className={`sm:w-[22px] sm:h-[22px] transition-colors ${active ? 'text-white' : 'text-gray-500'}`}
                   strokeWidth={active ? 2.5 : 2}
                 />
               </motion.div>
               
               <motion.span 
-                className={`text-xs mt-1.5 font-semibold transition-colors relative z-10 ${
+                className={`text-xs mt-1 sm:mt-1.5 font-semibold transition-colors relative z-10 ${
                   active ? 'text-white' : 'text-gray-500'
                 }`}
                 initial={false}

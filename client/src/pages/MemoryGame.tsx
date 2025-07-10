@@ -64,14 +64,23 @@ export default function MemoryGame() {
   const submitScoreMutation = useMutation({
     mutationFn: async (scoreData: { level: number, xp: number, moves: number }) => {
       try {
-        return await apiRequest('/api/memory-game/submit-score', {
+        const response = await fetch('/api/memory-game/submit-score', {
           method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
           body: JSON.stringify({
             userId,
             playerName: player.name || userData?.firstName || userData?.nickname || 'Anonymous',
             ...scoreData
           })
         });
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        return await response.json();
       } catch (error) {
         console.error('Score submission error:', error);
         throw error;
@@ -90,7 +99,11 @@ export default function MemoryGame() {
     queryKey: ['/api/memory-game/leaderboard', selectedTempo],
     queryFn: async () => {
       try {
-        return await apiRequest(`/api/memory-game/leaderboard?period=${selectedTempo}`);
+        const response = await fetch(`/api/memory-game/leaderboard?period=${selectedTempo}`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return await response.json();
       } catch (error) {
         console.error('Leaderboard fetch error:', error);
         return []; // Return empty array as fallback

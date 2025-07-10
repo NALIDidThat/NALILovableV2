@@ -51,22 +51,23 @@ function MultiPartnerManager() {
   const queryClient = useQueryClient();
   const userId = localStorage.getItem('nali_user_id');
 
-  // Fetch all partnerships (max 3) with enhanced real-time synchronization
+  // Fetch all partnerships (max 3) with optimized synchronization
   const { data: partnerships = [], isLoading } = useQuery({
     queryKey: [`/api/partnerships/all/${userId}`],
     enabled: !!userId,
-    refetchInterval: 5000, // Faster refresh every 5 seconds for better synchronization
-    refetchIntervalInBackground: true,
+    staleTime: 30000, // Data stays fresh for 30 seconds
+    gcTime: 300000, // Keep in cache for 5 minutes
     refetchOnWindowFocus: true, // Refresh when user returns to app
     refetchOnMount: true, // Always refresh on component mount
+    // Removed aggressive polling - only refresh on user interaction or focus
   });
 
-  // Additional partnership status monitoring
+  // Optimized partnership status monitoring - only when needed
   const { data: partnershipStatus } = useQuery({
     queryKey: [`/api/partnerships/status/${userId}`],
-    enabled: !!userId,
-    refetchInterval: 10000,
-    refetchIntervalInBackground: true,
+    enabled: !!userId && partnerships.length === 0, // Only check status when no partnerships exist
+    staleTime: 60000, // 1 minute cache
+    gcTime: 300000,
   });
 
   // Type guard for partnerships array
@@ -140,13 +141,11 @@ function MultiPartnerManager() {
       queryClient.invalidateQueries({ queryKey: [`/api/auth/me`] });
       queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}`] });
       
-      // Set up polling to detect when partnership is accepted
-      const pollForConnection = () => {
-        setTimeout(() => {
-          queryClient.invalidateQueries({ queryKey: [`/api/partnerships/all/${userId}`] });
-        }, 5000);
-      };
-      pollForConnection();
+      // Smart refresh after invitation - single refresh after reasonable delay
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: [`/api/partnerships/all/${userId}`] });
+        queryClient.invalidateQueries({ queryKey: [`/api/partnerships/status/${userId}`] });
+      }, 8000); // Single refresh after 8 seconds
       
       toast({
         title: "Invitation Sent Successfully",

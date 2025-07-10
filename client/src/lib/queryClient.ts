@@ -59,11 +59,25 @@ export const queryClient = new QueryClient({
       queryFn: getQueryFn({ on401: "throw" }),
       refetchInterval: false,
       refetchOnWindowFocus: false,
-      staleTime: Infinity,
-      retry: false,
+      staleTime: 300000, // 5 minutes default cache
+      gcTime: 600000, // 10 minutes in memory
+      retry: (failureCount, error: any) => {
+        // Don't retry on 4xx errors except 429 (rate limit)
+        if (error?.message?.includes('4') && !error?.message?.includes('429')) {
+          return false;
+        }
+        return failureCount < 3;
+      },
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
     },
     mutations: {
-      retry: false,
+      retry: (failureCount, error: any) => {
+        // Retry mutations only on network errors
+        if (error?.message?.includes('fetch')) {
+          return failureCount < 2;
+        }
+        return false;
+      },
     },
   },
 });

@@ -349,6 +349,57 @@ function extractTaskSuggestion(aiResponse: string, userMessage: string): any {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Performance monitoring and optimization
+  const requestStats = new Map<string, { count: number; totalTime: number; errors: number }>();
+  const cacheHits = { hits: 0, misses: 0 };
+
+  // Performance middleware
+  app.use((req, res, next) => {
+    const start = Date.now();
+    const route = `${req.method} ${req.path}`;
+    
+    res.on('finish', () => {
+      const duration = Date.now() - start;
+      const stats = requestStats.get(route) || { count: 0, totalTime: 0, errors: 0 };
+      
+      stats.count++;
+      stats.totalTime += duration;
+      if (res.statusCode >= 400) stats.errors++;
+      
+      requestStats.set(route, stats);
+      
+      // Log slow requests
+      if (duration > 1000) {
+        console.warn(`Slow request: ${route} took ${duration}ms`);
+      }
+    });
+    
+    next();
+  });
+
+  // Performance stats endpoint for monitoring
+  app.get('/api/performance/stats', (req, res) => {
+    const stats = Array.from(requestStats.entries()).map(([route, data]) => ({
+      route,
+      averageTime: data.count > 0 ? Math.round(data.totalTime / data.count) : 0,
+      requests: data.count,
+      errors: data.errors,
+      errorRate: data.count > 0 ? Math.round((data.errors / data.count) * 100) : 0
+    })).sort((a, b) => b.averageTime - a.averageTime);
+
+    res.json({
+      cachePerformance: {
+        hitRate: cacheHits.hits + cacheHits.misses > 0 
+          ? Math.round((cacheHits.hits / (cacheHits.hits + cacheHits.misses)) * 100) 
+          : 0,
+        totalRequests: cacheHits.hits + cacheHits.misses,
+        cacheHits: cacheHits.hits,
+        cacheMisses: cacheHits.misses
+      },
+      requestStats: stats.slice(0, 10) // Top 10 slowest endpoints
+    });
+  });
+
   // AI Chat endpoint
   app.post('/api/ai/chat', async (req, res) => {
     try {
@@ -912,10 +963,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get user by ID or Telegram ID
+  // Enhanced user cache for better performance
+  const userCache = new Map<string, { user: any; timestamp: number }>();
+  const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes cache
+
+  // Get user by ID with intelligent caching
   app.get("/api/users/:id", async (req, res) => {
     try {
       const { id } = req.params;
+      const now = Date.now();
+      
+      // Check cache first
+      const cached = userCache.get(id);
+      if (cached && (now - cached.timestamp) < CACHE_DURATION) {
+        cacheHits.hits++;
+        return res.json(cached.user);
+      }
+      cacheHits.misses++;
       
       // Try to get user by ID first
       let user = await storage.getUser(id);
@@ -927,6 +991,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (!user) {
         return res.status(404).json({ error: "User not found" });
+      }
+      
+      // Cache the result
+      userCache.set(id, { user, timestamp: now });
+      
+      // Clean old cache entries periodically
+      if (Math.random() < 0.01) { // 1% chance
+        for (const [key, value] of userCache.entries()) {
+          if ((now - value.timestamp) > CACHE_DURATION) {
+            userCache.delete(key);
+          }
+        }
       }
       
       res.json(user);
@@ -973,21 +1049,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get user by ID
-  app.get("/api/users/:id", async (req, res) => {
-    try {
-      const { id } = req.params;
-      const user = await storage.getUser(id);
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
-      }
-
-      res.json({ user });
-    } catch (error) {
-      console.error("Get user error:", error);
-      res.status(500).json({ error: "Failed to get user" });
-    }
-  });
+  // Get user by ID (removed duplicate - using cached version above)
 
   // Update user
   app.patch("/api/users/:id", async (req, res) => {
@@ -1183,16 +1245,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Activity operations (new MVP system)
+  // Activity cache for better performance
+  const activityCache = new Map<string, { data: any; timestamp: number }>();
+
+  // Activity operations with intelligent caching
   app.get("/api/activities", async (req, res) => {
     try {
       const { focusArea } = req.query;
+      const now = Date.now();
+      const cacheKey = focusArea ? `focus_${focusArea}` : 'all_activities';
       
+      // Check cache first (activities change less frequently)
+      const cached = activityCache.get(cacheKey);
+      if (cached && (now - cached.timestamp) < 15 * 60 * 1000) { // 15 minute cache
+        cacheHits.hits++;
+        return res.json(cached.data);
+      }
+      cacheHits.misses++;
+      
+      let activities;
       if (focusArea && typeof focusArea === 'string') {
-        const activities = await storage.getActivitiesByFocusArea(focusArea);
+        activities = await storage.getActivitiesByFocusArea(focusArea);
+        activityCache.set(cacheKey, { data: { activities }, timestamp: now });
         res.json({ activities });
       } else {
-        const activities = await storage.getAllActivities();
+        activities = await storage.getAllActivities();
+        activityCache.set(cacheKey, { data: { activities }, timestamp: now });
         res.json({ activities });
       }
     } catch (error) {

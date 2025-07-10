@@ -67,14 +67,43 @@ export const initTelegramWebApp = (): TelegramWebApp | null => {
 
 export const triggerHapticFeedback = (type: 'light' | 'medium' | 'heavy' | 'impact' | 'selection' = 'light') => {
   const webApp = getTelegramWebApp();
-  if (webApp?.HapticFeedback) {
-    if (type === 'selection') {
-      webApp.HapticFeedback.selectionChanged();
-    } else if (type === 'impact') {
-      webApp.HapticFeedback.notificationOccurred('success');
-    } else {
-      webApp.HapticFeedback.impactOccurred(type);
+  
+  // Check if HapticFeedback is supported and available
+  if (webApp?.HapticFeedback && typeof webApp.HapticFeedback.impactOccurred === 'function') {
+    try {
+      // Check Telegram WebApp version for haptic feedback support
+      const version = parseFloat(webApp.version || '0');
+      if (version >= 6.1) { // HapticFeedback is supported from version 6.1+
+        if (type === 'selection') {
+          webApp.HapticFeedback.selectionChanged();
+        } else if (type === 'impact') {
+          webApp.HapticFeedback.notificationOccurred('success');
+        } else {
+          webApp.HapticFeedback.impactOccurred(type);
+        }
+      }
+    } catch (error) {
+      // Silently handle haptic feedback errors - don't log to console to avoid spam
+      // Fallback to navigator vibration API if available
+      if (navigator.vibrate && type !== 'selection') {
+        const vibrationMap = {
+          light: 50,
+          medium: 100,
+          heavy: 200,
+          impact: 150
+        };
+        navigator.vibrate(vibrationMap[type] || 50);
+      }
     }
+  } else if (navigator.vibrate && type !== 'selection') {
+    // Fallback to standard vibration API
+    const vibrationMap = {
+      light: 50,
+      medium: 100,
+      heavy: 200,
+      impact: 150
+    };
+    navigator.vibrate(vibrationMap[type] || 50);
   }
 };
 

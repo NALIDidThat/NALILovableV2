@@ -24,6 +24,17 @@ export function TelegramProvider({ children }: { children: ReactNode }) {
       setWebApp(telegram);
       setUser(telegram.initDataUnsafe?.user || null);
       setIsReady(true);
+      
+      // Set theme colors for better integration
+      try {
+        if (telegram.themeParams) {
+          document.documentElement.style.setProperty('--tg-bg-color', telegram.themeParams.bg_color || '#ffffff');
+          document.documentElement.style.setProperty('--tg-text-color', telegram.themeParams.text_color || '#000000');
+          document.documentElement.style.setProperty('--tg-button-color', telegram.themeParams.button_color || '#f20789');
+        }
+      } catch (error) {
+        // Silently handle theme errors
+      }
     } else {
       // Fallback for development
       setIsReady(true);

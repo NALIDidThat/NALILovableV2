@@ -98,16 +98,19 @@ export default function Profile() {
   const { data: userData, isLoading } = useQuery({
     queryKey: [`/api/users/${userId}`],
     enabled: !!userId,
+    staleTime: 60000, // 1 minute cache for user data
+    gcTime: 300000, // 5 minutes in cache
     refetchOnWindowFocus: true,
-    refetchInterval: 15000,
-    staleTime: 0,
+    // Removed aggressive polling interval
   });
 
-  // Fetch user activities (all activities started by user)
+  // Fetch user activities with optimized caching
   const { data: userActivities } = useQuery({
     queryKey: [`/api/user-activities/all/${userId}`],
     enabled: !!userId,
-    refetchOnWindowFocus: true,
+    staleTime: 120000, // 2 minute cache
+    gcTime: 600000, // 10 minutes in cache
+    refetchOnWindowFocus: false, // Reduce unnecessary refetches
   });
 
   // Get active activities
@@ -118,31 +121,36 @@ export default function Profile() {
   const { data: activityHistory } = useQuery({
     queryKey: ['/api/activity-history'],
     enabled: !!userId,
-    refetchOnWindowFocus: true,
+    staleTime: 300000, // 5 minute cache for history
+    gcTime: 900000, // 15 minutes in cache
   });
 
   const { data: partnership } = useQuery({
     queryKey: [`/api/partnerships/${userId}`],
     enabled: !!userId,
-    refetchOnWindowFocus: true,
+    staleTime: 180000, // 3 minute cache for partnerships
+    gcTime: 600000,
   });
 
   const { data: userGoals } = useQuery({
     queryKey: [`/api/goals/${userId}`],
     enabled: !!userId,
-    refetchOnWindowFocus: true,
+    staleTime: 240000, // 4 minute cache for goals
+    gcTime: 600000,
   });
 
   const { data: userCheckins } = useQuery({
     queryKey: [`/api/users/checkins/${userId}`],
     enabled: !!userId,
-    refetchOnWindowFocus: true,
+    staleTime: 86400000, // 24 hour cache for checkins
+    gcTime: 172800000, // 48 hours in cache
   });
 
   const { data: completedJourneys } = useQuery({
     queryKey: [`/api/user-activities/completed/${userId}`],
     enabled: !!userId,
-    refetchOnWindowFocus: true,
+    staleTime: 600000, // 10 minute cache for completed journeys
+    gcTime: 1800000, // 30 minutes in cache
   });
 
   const { data: userAchievements } = useQuery({

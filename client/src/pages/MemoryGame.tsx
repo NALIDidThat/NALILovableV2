@@ -62,29 +62,45 @@ export default function MemoryGame() {
 
   // Submit score mutation
   const submitScoreMutation = useMutation({
-    mutationFn: (scoreData: { level: number, xp: number, moves: number }) => 
-      apiRequest('/api/memory-game/submit-score', {
-        method: 'POST',
-        body: JSON.stringify({
-          userId,
-          playerName: player.name || userData?.firstName || userData?.nickname || 'Anonymous',
-          ...scoreData
-        })
-      }),
+    mutationFn: async (scoreData: { level: number, xp: number, moves: number }) => {
+      try {
+        return await apiRequest('/api/memory-game/submit-score', {
+          method: 'POST',
+          body: JSON.stringify({
+            userId,
+            playerName: player.name || userData?.firstName || userData?.nickname || 'Anonymous',
+            ...scoreData
+          })
+        });
+      } catch (error) {
+        console.error('Score submission error:', error);
+        throw error;
+      }
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/memory-game/leaderboard'] });
+    },
+    onError: (error) => {
+      console.error('Failed to submit score:', error);
     }
   });
 
   // Get leaderboard data
   const { data: leaderboardData, isLoading: leaderboardLoading } = useQuery({
     queryKey: ['/api/memory-game/leaderboard', selectedTempo],
-    queryFn: () => apiRequest(`/api/memory-game/leaderboard?period=${selectedTempo}`)
+    queryFn: async () => {
+      try {
+        return await apiRequest(`/api/memory-game/leaderboard?period=${selectedTempo}`);
+      } catch (error) {
+        console.error('Leaderboard fetch error:', error);
+        return []; // Return empty array as fallback
+      }
+    }
   });
 
   // Initialize game
-  const initializeGame = useCallback(() => {
-    const blockCount = 5 + gameState.level; // Start with 6 blocks (5 + 1)
+  const initializeGame = useCallback((level: number = 1) => {
+    const blockCount = 5 + level; // Start with 6 blocks (5 + 1)
     const sequence = Array.from({ length: blockCount }, (_, i) => i);
     
     // Shuffle the sequence for block positions but keep correct order 0,1,2...
@@ -92,6 +108,7 @@ export default function MemoryGame() {
     
     setGameState(prev => ({
       ...prev,
+      level,
       blocks,
       correctSequence: sequence,
       playerSequence: [],
@@ -100,14 +117,17 @@ export default function MemoryGame() {
     }));
 
     // Show sequence briefly, then hide
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       setGameState(prev => ({
         ...prev,
         gameStatus: 'playing',
         showBlocks: false
       }));
     }, 2000);
-  }, [gameState.level]);
+
+    // Cleanup function
+    return () => clearTimeout(timer);
+  }, []);
 
   // Start new game
   const startNewGame = () => {
@@ -122,7 +142,9 @@ export default function MemoryGame() {
       showBlocks: false
     });
     setGameScreen('game');
-    initializeGame();
+    setTimeout(() => {
+      initializeGame(1);
+    }, 100);
   };
 
   // Handle block click
@@ -162,7 +184,7 @@ export default function MemoryGame() {
 
         // Start next level after brief delay
         setTimeout(() => {
-          initializeGame();
+          initializeGame(gameState.level + 1);
         }, 1500);
       }
     } else {
@@ -173,11 +195,15 @@ export default function MemoryGame() {
       }));
       
       // Submit score
-      submitScoreMutation.mutate({
-        level: gameState.level,
-        xp: gameState.currentXP,
-        moves: gameState.totalMoves
-      });
+      try {
+        submitScoreMutation.mutate({
+          level: gameState.level,
+          xp: gameState.currentXP,
+          moves: gameState.totalMoves
+        });
+      } catch (error) {
+        console.error('Error submitting score:', error);
+      }
       
       setGameScreen('gameOver');
     }
@@ -755,9 +781,10 @@ export default function MemoryGame() {
   // Initialize first game when component mounts
   useEffect(() => {
     if (gameScreen === 'game' && gameState.gameStatus === 'waiting' && gameState.level === 1) {
-      initializeGame();
+      const cleanup = initializeGame(1);
+      return cleanup;
     }
-  }, [gameScreen, gameState.gameStatus, gameState.level, initializeGame]);
+  }, [gameScreen, initializeGame]);
 
   // Render current screen
   switch (gameScreen) {

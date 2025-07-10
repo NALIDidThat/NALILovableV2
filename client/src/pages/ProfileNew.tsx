@@ -561,6 +561,176 @@ export default function Profile() {
           </motion.div>
         )}
 
+        {activeTab === 'communities' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="space-y-6"
+          >
+            {/* Partnership Hub Header */}
+            <div className="text-center">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-[#f20789] to-purple-500 rounded-2xl shadow-lg mb-4">
+                <Users className="w-8 h-8 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Partnership Hub</h2>
+              <p className="text-gray-600">Connect with accountability partners and grow together</p>
+            </div>
+
+            {/* Partnership Status */}
+            {partnership ? (
+              <Card className="border-0 shadow-lg">
+                <CardContent className="p-6 bg-white">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold text-gray-900">Active Partnership</h3>
+                    <div className="flex items-center space-x-2">
+                      <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                      <span className="text-emerald-600 text-sm font-medium">Connected</span>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center space-x-4 mb-4">
+                    <Avatar className="w-12 h-12 border-2 border-emerald-200">
+                      <AvatarFallback className="bg-emerald-100 text-emerald-700">
+                        {partnership.partnerName?.charAt(0).toUpperCase() || 'P'}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-gray-900">{partnership.partnerName || 'Partner'}</h4>
+                      <p className="text-gray-600 text-sm">Level {partnership.partnerLevel || 1} • {partnership.partnerXP || 0} XP</p>
+                    </div>
+                    <Button
+                      size="sm"
+                      onClick={() => setLocation('/partnership-chat')}
+                      className="bg-gradient-to-r from-[#f20789] to-purple-500 text-white"
+                    >
+                      <MessageCircle className="w-4 h-4 mr-1" />
+                      Chat
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-4 text-center">
+                    <div className="p-3 bg-blue-50 rounded-xl">
+                      <div className="text-xl font-bold text-blue-700">{partnership.daysConnected || 0}</div>
+                      <div className="text-blue-600 text-xs">Days</div>
+                    </div>
+                    <div className="p-3 bg-green-50 rounded-xl">
+                      <div className="text-xl font-bold text-green-700">{partnership.messagesSent || 0}</div>
+                      <div className="text-green-600 text-xs">Messages</div>
+                    </div>
+                    <div className="p-3 bg-purple-50 rounded-xl">
+                      <div className="text-xl font-bold text-purple-700">{partnership.syncRate || 85}%</div>
+                      <div className="text-purple-600 text-xs">Sync Rate</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card className="border-0 shadow-lg">
+                <CardContent className="p-8 bg-white text-center">
+                  <div className="p-6 bg-[#f20789]/10 rounded-3xl inline-flex mb-6">
+                    <UserPlus className="w-16 h-16 text-[#f20789]" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-4">Find Your Accountability Partner</h3>
+                  <p className="text-gray-600 mb-6">Partner with someone to stay motivated and achieve your goals together</p>
+                  <Button 
+                    className="w-full bg-gradient-to-r from-[#f20789] to-purple-600 text-white mb-3"
+                    onClick={() => setLocation('/partnership-chat')}
+                  >
+                    <UserPlus className="w-5 h-5 mr-2" />
+                    Connect with Partner
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="w-full"
+                    onClick={() => setLocation('/partnership-chat?tab=features')}
+                  >
+                    Learn About Partnerships
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Quick Partnership Actions */}
+            <div className="grid grid-cols-2 gap-4">
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-shadow cursor-pointer" onClick={() => setLocation('/partnership-chat')}>
+                <CardContent className="p-6 bg-white text-center">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                    <MessageSquare className="w-6 h-6 text-white" />
+                  </div>
+                  <h4 className="font-semibold text-gray-900 mb-2">Partnership Chat</h4>
+                  <p className="text-gray-600 text-sm">Connect and communicate with your accountability partner</p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-shadow cursor-pointer" onClick={() => setLocation('/partner-profile/1')}>
+                <CardContent className="p-6 bg-white text-center">
+                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-500 rounded-xl mx-auto mb-3 flex items-center justify-center">
+                    <Target className="w-6 h-6 text-white" />
+                  </div>
+                  <h4 className="font-semibold text-gray-900 mb-2">Progress Tracking</h4>
+                  <p className="text-gray-600 text-sm">View your partner's milestones and achievements</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Partnership Features */}
+            <Card className="border-0 shadow-lg">
+              <CardContent className="p-6 bg-white">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Partnership Benefits</h3>
+                <div className="space-y-3">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">
+                      <CheckCircle className="w-5 h-5 text-emerald-600" />
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-gray-900">Milestone Celebrations</h4>
+                      <p className="text-gray-600 text-sm">Get notified when your partner completes goals</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center space-x-3">
+                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                      <MessageCircle className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-gray-900">Motivational Messaging</h4>
+                      <p className="text-gray-600 text-sm">Send encouragement and stay connected</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center space-x-3">
+                    <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                      <Activity className="w-5 h-5 text-purple-600" />
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-gray-900">Shared Progress</h4>
+                      <p className="text-gray-600 text-sm">Track each other's journey and achievements</p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Leaderboard Preview */}
+            <Card className="border-0 shadow-lg">
+              <CardContent className="p-6 bg-white">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900">Community Leaderboard</h3>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setActiveTab('ranking')}
+                  >
+                    View Full Ranking
+                  </Button>
+                </div>
+                <Leaderboard variant="compact" />
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
         {activeTab === 'ranking' && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}

@@ -1608,12 +1608,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Select next activity based on user level and difficulty
+      // Select next activity based on user level and estimated duration (as difficulty proxy)
       const recommendedActivity = availableActivities.find(activity => {
-        const difficulty = activity.difficulty || 'beginner';
-        if (userLevel <= 2 && difficulty === 'beginner') return true;
-        if (userLevel > 2 && userLevel <= 5 && difficulty === 'intermediate') return true;
-        if (userLevel > 5 && difficulty === 'advanced') return true;
+        const estimatedDays = activity.estimatedDuration;
+        if (userLevel <= 2 && estimatedDays <= 7) return true; // Beginner: short activities
+        if (userLevel > 2 && userLevel <= 5 && estimatedDays <= 14) return true; // Intermediate: medium activities
+        if (userLevel > 5 && estimatedDays <= 30) return true; // Advanced: longer activities
         return false;
       }) || availableActivities[0]; // Fallback to first available
 
@@ -1632,7 +1632,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           id: activity.id,
           title: activity.title,
           focusArea: activity.focusArea,
-          difficulty: activity.difficulty
+          estimatedDuration: activity.estimatedDuration
         }))
       });
     } catch (error) {
@@ -1686,8 +1686,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await telegramBot.sendMilestoneNotification(
             userActivity.userId,
             milestone.title,
-            userActivity.activity.title,
-            true
+            userActivity.activity.title
           );
         }
       }
@@ -1705,10 +1704,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { partnerUsername, requesterUsername, requesterName, activityTitle, activityId, invitationId } = req.body;
       
       const result = await telegramBot.sendAccountabilityPartnerInvitation(
-        requesterName,
-        requesterUsername,
         partnerUsername,
-        activityTitle,
+        requesterName,
         invitationId
       );
 
@@ -1956,7 +1953,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const user = await storage.getUser(userId.toString());
         if (user) {
           await storage.updateUser(userId.toString(), {
-            naliXP: (user.naliXP || 0) + milestone.xpReward
+            naliXP: (user.naliXP || 0) + (milestone.xpReward ?? 100)
           });
         }
       }

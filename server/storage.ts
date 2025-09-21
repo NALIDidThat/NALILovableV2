@@ -2523,15 +2523,14 @@ export class DatabaseStorage implements IStorage {
 
     // Log activity history for XP award
     if (reason) {
-      await this.logActivityHistory({
+      await this.logActivityAction(
         userId,
-        activityType: 'xp_earned',
-        activityId: null,
-        activityTitle: reason,
-        description: `Earned ${xpAmount} XP: ${reason}`,
-        xpEarned: xpAmount,
-        timestamp: new Date()
-      });
+        'xp_earned',
+        `Earned ${xpAmount} XP: ${reason}`,
+        undefined,
+        undefined,
+        { xpAmount, reason }
+      );
     }
 
     return updatedUser || undefined;

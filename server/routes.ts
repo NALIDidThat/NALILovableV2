@@ -3871,19 +3871,20 @@ Current conversation context: The user is chatting with you in their personal de
       
       // Get user achievements
       const achievements = await storage.getUserAchievements(userId);
-      const unlockedAchievements = achievements.filter(a => a.isUnlocked);
+      const unlockedAchievements = achievements.slice(0, 3); // Take first 3 achievements
       
-      // Get user check-ins
-      const checkIns = await storage.getUserCheckIns(userId);
+      // Get check-ins from activity history
+      const allHistory = await storage.getActivityHistory(userId, 100);
+      const checkIns = allHistory.filter(action => action.actionType === 'daily_checkin' || action.actionDescription.toLowerCase().includes('check-in'));
       
       // Combine all experiences
       const experiences = [
         ...activityHistory.map(activity => ({
           id: activity.id,
           type: 'activity',
-          title: activity.activityTitle || 'Activity',
-          description: activity.activityDescription || 'User started an activity',
-          createdAt: activity.createdAt,
+          title: activity.actionDescription || 'Activity',
+          description: activity.actionDescription || 'User started an activity',
+          createdAt: activity.timestamp,
           xpEarned: 0
         })),
         ...completedMilestones.slice(0, 5).map(milestone => ({
@@ -3937,9 +3938,13 @@ Current conversation context: The user is chatting with you in their personal de
       const milestones = await storage.getUserMilestones(userId);
       const achievements = await storage.getUserAchievements(userId);
       const activities = await storage.getActivityHistory(userId, 100);
-      // Mock goals and check-ins for now since methods don't exist
-      const goals: any[] = [];
-      const checkIns: any[] = [];
+      // Get goals from user activities (active status)
+      const userActivities = await storage.getUserActivities(userId);
+      const goals = userActivities.filter(activity => activity.status === 'active');
+      
+      // Get check-ins from activity history  
+      const allHistoryForStats = await storage.getActivityHistory(userId, 100);
+      const checkIns = allHistoryForStats.filter(action => action.actionType === 'daily_checkin' || action.actionDescription.toLowerCase().includes('check-in'));
       
       const stats = {
         totalXP: user.naliXP || 0,
